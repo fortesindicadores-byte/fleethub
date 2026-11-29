@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611301030">
+<meta name="build" content="202611301200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1849,7 +1849,7 @@ function renderMatriz(){
   const f=lastF, body=$('body-mz'); if(!f||VW!=='matriz'||!body) return;
   const Q=mzDados(f,mzRef,mzCol), M=Q.M, REC=Q.REC, MD=mzModo;
   /* ▲ pp e Impacto dependem da receita: coluna sem receita no recorte (ex.: unidade só com custo) fica fora, em vez de uma coluna inteira de "–" */
-  const semRec=(MD==='pp'||MD==='imp')?Q.cols.filter(c=>!(REC[c]&&REC[c].real)):[];
+  const semRec=(MD==='pp'||MD==='imp')?Q.cols.filter(c=>!(REC[c]&&REC[c].real&&REC[c].ref)):[];  /* sem receita realizada OU sem receita de referência (ex.: CAB) */
   const cols=Q.cols.filter(c=>!semRec.includes(c));
   const RT=cols.reduce((a,c)=>{ const q=REC[c]; if(q){ a.ref+=q.ref; a.real+=q.real; } return a; },{ref:0,real:0});
   const soma=(arr,rec)=>arr.reduce((a,x)=>{ if(x){ a.ref+=x.ref; a.real+=x.real; } return a; },{ref:0,real:0,rec});
@@ -1885,8 +1885,11 @@ function renderMatriz(){
   linhas.sort((a,b)=>(val(b.t)??-1e18)-(val(a.t)??-1e18));   /* ranqueado pelo Total, do pior para o melhor */
   let mxC=0; linhas.forEach(o=>o.cel.forEach(x=>{ const v=val(x); if(v!=null) mxC=Math.max(mxC,Math.abs(v)); }));
   if(MD==='pct') mxC=Math.min(mxC,50);
-  linhas.forEach(o=>{ h+=`<tr><td class="conta">${o.k}</td>${o.cel.map(x=>calor(x,mxC)).join('')}${tot(o.t,1)}</tr>`; });
-  h+=`<tr class="total"><td class="conta">Total</td>${G.map(x=>tot(x)).join('')}${tot(soma(G,RT),1)}</tr>`;
+  /* coluna que ficaria inteira com "–" no modo escolhido não aparece (Renan, 29/11/2026: "ainda essa merda?") */
+  const vis=cols.map((c,i)=>linhas.some(o=>o.cel[i]&&txt(o.cel[i])!=='–')||txt(G[i])!=='–');
+  $('head-mz').innerHTML='<tr><th>'+(mzNivel==='pac'?'PACOTE':'CONTA')+'</th>'+cols.filter((c,i)=>vis[i]).map(c=>`<th class="num">${c}</th>`).join('')+'<th class="num sep-l">TOTAL</th></tr>';
+  linhas.forEach(o=>{ h+=`<tr><td class="conta">${o.k}</td>${o.cel.filter((x,i)=>vis[i]).map(x=>calor(x,mxC)).join('')}${tot(o.t,1)}</tr>`; });
+  h+=`<tr class="total"><td class="conta">Total</td>${G.filter((x,i)=>vis[i]).map(x=>tot(x)).join('')}${tot(soma(G,RT),1)}</tr>`;
   body.innerHTML=h;
   const isAc=!f.vig||!f.vig.length, per=isAc?'até o último mês com realizado':f.vig.length<=3?f.vig.slice().sort().map(lbVig).join(', '):f.vig.length+' meses';
   const rn=refNome(mzRef).toLowerCase();
@@ -2688,6 +2691,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>VfApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611301030"></script>
+<script src="../assets/build-check.js?v=202611301200"></script>
 </body>
 </html>
