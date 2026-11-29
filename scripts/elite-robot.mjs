@@ -1390,6 +1390,7 @@ async function rodaDia(page) {
         }
       }
     }
+    for (const [tela, ls] of Object.entries(porTela)) log(`  ${tela}: ${ls.map(r => Object.entries(r).filter(([k]) => /filial|ader|viagens|realizad|esperado/i.test(k)).map(([k, v]) => k + '=' + v).join(' ')).join(' | ')}`);
     const val = chkPorUnidade(porTela);
     log(`${dia}: ${Object.keys(porTela).length} tela(s) · ${Object.entries(val).map(([c, o]) => `${c} ${o.v}%`).join(' · ') || 'nenhuma unidade'}`);
     if (!SB_KEY) continue;
