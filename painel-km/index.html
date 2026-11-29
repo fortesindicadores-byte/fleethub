@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300225">
+<meta name="build" content="202611300245">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Painel KM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -425,6 +425,18 @@ body.vidro .kpi .km{color:rgba(255,255,255,.62);font-weight:500;}
 body.vidro .gcard{padding:16px 22px 12px;}
 body.vidro .gtit{font-weight:600;font-size:14px;}
 body.vidro .gsub,body.vidro .chart-leg span{color:rgba(255,255,255,.62);}
+/* tabelas no estilo da lista de dias do app de clima (Renan, 29/11/2026: "Olhe essa tabela… testar na visão placas"):
+   sem fundo nem filete, linhas altas, nome em branco forte à esquerda e o valor em destaque à direita */
+body.vidro .twrap{border:0;border-radius:0;background:none;}
+body.vidro table.dre{font-size:13.5px;}
+body.vidro table.dre thead th{background:rgba(12,30,86,.92);color:rgba(255,255,255,.58);font-weight:500;text-transform:none;
+  letter-spacing:0;font-size:12px;border:0;padding:12px 14px 10px;box-shadow:none;}
+body.vidro table.dre td{border:0;padding:15px 14px;color:rgba(255,255,255,.80);font-weight:500;}
+body.vidro table.dre tbody td:first-child,body.vidro table.dre td.conta{color:#fff;font-weight:600;font-size:14.5px;}
+body.vidro table.dre tbody tr:hover{background:rgba(255,255,255,.06);}
+body.vidro table.dre td.num{color:#fff;font-weight:600;}
+body.vidro table.dre .sep-l,body.vidro table.dre .sep-imp{border-left:0!important;}
+body.vidro table.dre tr.total td,body.vidro table.dre tfoot td{background:none;border-top:1px solid rgba(255,255,255,.14);color:#fff;font-weight:700;}
 body.vidro .cr,body.vidro .cr-t{color:#FF8A8A!important;}
 body.vidro .cg,body.vidro .cg-t{color:#6EE7A8!important;}
 </style>
@@ -2351,7 +2363,7 @@ document.addEventListener('DOMContentLoaded', () => { initAccessLog(); initData(
   } catch (e) {}
 })();
 </script>
-<script src="../assets/mobile.js?v=202611300225"></script>
+<script src="../assets/mobile.js?v=202611300245"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -2375,6 +2387,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>KmApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611300225"></script>
+<script src="../assets/build-check.js?v=202611300245"></script>
 </body>
 </html>
