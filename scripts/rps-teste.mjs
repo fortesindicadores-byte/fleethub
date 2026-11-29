@@ -195,6 +195,18 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
 
   // detalhe + gerar ação
   await vaiItem(pg, 'gerot');
+  // semana e acumulado abrem o detalhe da SEMANA, com o gráfico por semana (Renan, 29/11/2026)
+  for (const [q, nome] of [['td.sem[data-k="dp"][data-w="2026-11-22"]', 'clicar na semana'], ['td.n[data-k="dp"][data-w="2026-11-22"]', 'clicar no Real do acumulado']]) {
+    await pg.evaluate(q => { const d = document.getElementById('prev').contentDocument; d.querySelector(q).click(); }, q);
+    await pg.waitForTimeout(300);
+    const sw = await pg.evaluate(() => ({ t: document.getElementById('drT').textContent, lb: _drCh ? _drCh.data.labels : [] }));
+    t(/Disponibilidade · S\d+ · 22\/11 a 28\/11/.test(sw.t) && sw.lb.length >= 1 && sw.lb.every(l => /^S\d+$/.test(l)), nome + ' abre o detalhe da semana com o gráfico por semana', sw.t + ' ' + JSON.stringify(sw.lb));
+    await pg.evaluate(() => fechaDr());
+  }
+  for (const k of ['cons', 'score', 'qg']) {
+    const ok = await pg.evaluate(k => { const d = document.getElementById('prev').contentDocument, td = d.querySelector(`td.sem[data-k="${k}"]`); if (!td) return 'sem célula'; td.click(); const r = document.getElementById('drF').classList.contains('on') && /· S\d+ ·/.test(document.getElementById('drT').textContent); fechaDr(); return r; }, k);
+    t(ok === true, 'semana de ' + k + ' abre o detalhe da semana', ok);
+  }
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('td[data-k="dp"][data-d="2026-11-24"]').click(); });
   await pg.waitForTimeout(300);
   const dr = await pg.evaluate(() => ({ on: document.getElementById('drF').classList.contains('on'), t: document.getElementById('drT').textContent, kp: document.getElementById('drK').innerText.replace(/\s+/g, ' '), linhas: document.querySelectorAll('#drB tbody tr').length, uni: document.getElementById('drU').value, donos: [...document.getElementById('drD').options].map(o => o.text) }));
