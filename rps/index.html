@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611291600">
+<meta name="build" content="202611291700">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -868,9 +868,11 @@ function sGerot(inst){
     return `<tr><td class="ind"${x.dica?` title="${esc(x.dica)}"`:''}>${esc(x.t)}</td><td class="n">${x.cons?(mt==null?'—':nf(mt,2)):x.qtd?x.meta:x.meta+'%'}</td><td class="n b">${fmtV(x.k,r)}</td>`+
       `<td class="n b ${cDl}">${tDl}</td><td class="n b ${cDp}">${dp==null?'—':(dp>0?'+':'')+nf(dp,0)+'%'}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
   const corpo=IND.filter(x=>!x.custo).map(linha).join('')+IND.filter(x=>x.custo).map(linha).join('');
+  /* todas as semanas fechadas: o Indicadores com 26% e as outras colunas repartindo o resto por igual (Renan, 29/11/2026: "Quando eu fechar as semanas, deixe melhor distribuído") */
+  const fech=!cols.some(c=>c.d);
   const rs=valSem('score',VIG);
   const score=`<tr class="score"><td class="ind">Score</td><td class="n">90</td><td class="n b">${fmtV('score',rs)}</td><td></td><td></td>${cols.map(c=>{ const v=c.d?(c.fora?null:valDia('score',c.d)):valSem('score',c.w); const cl=v==null?'':clScore(v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
-  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx">${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span><i class="cg"></i>No alvo</span><span><i class="cy"></i>Atenção</span><span><i class="cr"></i>Fora</span><span><i class="cj"></i>Justificado</span><span>Clique no dia para abrir o detalhe e gerar a ação · Sem. = resultado da semana · o dia entra quando acaba${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
+  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx${fech?' fech':''}">${fech?`<colgroup><col class="ci">${'<col>'.repeat(4+cols.length)}</colgroup>`:''}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span><i class="cg"></i>No alvo</span><span><i class="cy"></i>Atenção</span><span><i class="cr"></i>Fora</span><span><i class="cj"></i>Justificado</span><span>Clique no dia para abrir o detalhe e gerar a ação · Sem. = resultado da semana · o dia entra quando acaba${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
 }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
   return {html:AS.conteudo({titulo:t.titulo||'Recado do gestor',uni:UNI(),per:PER(),corpo:`<div class="card" style="height:100%;padding:28px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px">${ls.map(l=>`<div style="display:flex;gap:14px;align-items:baseline"><span style="flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#F97316;transform:translateY(-3px)"></span><p style="font-size:calc(17px*var(--k));line-height:1.5">${esc(l)}</p></div>`).join('')||'<p>Escreva o recado.</p>'}</div>`}),sum:t.titulo||'Recado do gestor'}; }
@@ -920,6 +922,7 @@ table.rps-mx tbody td,table.rps-mx tr.h1 th{border-bottom:var(--fio,1px) solid r
 /* Score: só a fonte na cor da faixa; dias e Sem. com a mesma largura (Renan, 29/11/2026: "os dias tem que ter a mesma largura… proporcional") */
 table.rps-mx tr.score td.v.cg{color:#3BD13B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.v.cr{color:#FF6B6B!important}
 table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(50px*var(--k));max-width:calc(50px*var(--k))}
+table.rps-mx.fech{table-layout:fixed}table.rps-mx.fech col.ci{width:26%}table.rps-mx.fech th.dia,table.rps-mx.fech td.v{width:auto;min-width:0;max-width:none}
 `;
 
 /* ── detalhe do indicador num dia (clique na célula do Gerot) e "Gerar ação" → Plano de Ação (origem RPS) ── */
@@ -1453,6 +1456,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611291600"></script>
+<script src="../assets/build-check.js?v=202611291700"></script>
 </body>
 </html>

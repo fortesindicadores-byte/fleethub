@@ -241,6 +241,14 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   await pg.waitForFunction(() => { const d = document.getElementById('prev').contentDocument; return d && d.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length === 7; }, null, { timeout: 8000 }).catch(() => {});
   const n7 = await pg.evaluate(() => document.getElementById('prev').contentDocument.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length);
   t(n7 === 7, 'a semana vigente também fecha', n7);
+  // todas as semanas fechadas: Indicadores ~26% e as outras colunas da mesma largura (Renan, 29/11/2026: "Quando eu fechar as semanas, deixe melhor distribuído")
+  const clk = w => pg.evaluate(w => { document.getElementById('prev').contentDocument.querySelector(`th.sw[data-sem="${w}"]`).click(); }, w);
+  const ndia = n => pg.waitForFunction(n => { const d = document.getElementById('prev').contentDocument; return d && d.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length === n; }, n, { timeout: 8000 }).catch(() => {});
+  await clk('2026-11-15'); await ndia(0); await pg.waitForTimeout(200);
+  const dist = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, tb = d.querySelector('table.rps-mx'), ws = [...tb.querySelectorAll('tr.h2 th')].map(x => x.getBoundingClientRect().width); return { ind: ws[0] / tb.getBoundingClientRect().width, out: ws.slice(1) }; });
+  t(dist.out.length >= 6 && Math.max(...dist.out) - Math.min(...dist.out) < 1.5 && dist.ind > 0.22 && dist.ind < 0.3, 'semanas todas fechadas: colunas de número e semanas com a mesma largura', dist);
+  if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-fechado.png') });
+  await clk('2026-11-15'); await ndia(7);
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('th.sw[data-sem="2026-11-22"]').click(); });
   await pg.waitForFunction(() => { const d = document.getElementById('prev').contentDocument; return d && d.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length === 14; }, null, { timeout: 8000 }).catch(() => {});
   t(await pg.evaluate(() => document.getElementById('prev').contentDocument.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length) === 14, 'e abre de novo');
