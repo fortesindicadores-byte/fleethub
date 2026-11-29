@@ -119,7 +119,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
     const linha = n => [...tb.querySelectorAll('tbody tr')].find(tr => (tr.querySelector('td.ind') || {}).textContent === n);
     const dp = linha('Disponibilidade'), qg = linha('Quebras Grandes'), scr = tb.querySelector('tr.score');
     const cel = (tr, dd) => { const c = tr && tr.querySelector(`td[data-d="${dd}"]`); return c ? { t: c.textContent, c: c.className } : null; };
-    return { dias, sem: [...tb.querySelectorAll('tr.h1 th.sw')].map(x => x.textContent.trim()), dp24: cel(dp, '2026-11-24'), dp23: cel(dp, '2026-11-23'), qg18: (qg && qg.querySelector('td[data-w="2026-11-15"]') || {}).textContent, qg24: cel(qg, '2026-11-24'),
+    return { dias, sem: [...tb.querySelectorAll('th.sw')].map(x => x.textContent.trim()), dp24: cel(dp, '2026-11-24'), dp23: cel(dp, '2026-11-23'), qg18: (qg && qg.querySelector('td[data-w="2026-11-15"]') || {}).textContent, qg24: cel(qg, '2026-11-24'),
       sc24: cel(scr, '2026-11-24'), real: dp && dp.querySelectorAll('td')[2].textContent, temSep: !!tb.querySelector('tr.sep'),
       hoje: !!tb.querySelector(`td[data-d="${HOJE}"]`), nSem: tb.querySelectorAll('tr.h2 th.dia.sem').length,
       pvDl: (() => { const l = linha('Preventivas'); return l ? [l.querySelectorAll('td')[3].className, l.querySelectorAll('td')[4].className] : null; })(),
@@ -274,6 +274,8 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   const dist = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, tb = d.querySelector('table.rps-mx'), ws = [...tb.querySelectorAll('tr.h2 th')].map(x => x.getBoundingClientRect().width); return { ind: ws[0] / tb.getBoundingClientRect().width, out: ws.slice(1) }; });
   t(dist.out.length >= 6 && Math.max(...dist.out) - Math.min(...dist.out) < 1.5 && dist.ind > 0.22 && dist.ind < 0.3, 'semanas todas fechadas: colunas de número e semanas com a mesma largura', dist);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-fechado.png') });
+  const cab1 = await pg.evaluate(() => { const tb = document.getElementById('prev').contentDocument.querySelector('table.rps-mx'); return { h1: !!tb.querySelector('tr.h1'), sem: [...tb.querySelectorAll('tr.h2 th.sw')].map(x => x.textContent.trim()), alt: tb.getBoundingClientRect().height, card: tb.closest('.rps-mxw').getBoundingClientRect().height }; });
+  t(!cab1.h1 && cab1.sem.length === 4 && /^S45\s*01\/11$/.test(cab1.sem[0]) && cab1.alt > cab1.card * 0.8, 'semanas fechadas: o nome da semana dentro do cabeçalho e a tabela ocupando o card', cab1);
   await clk('2026-11-15'); await ndia(7);
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('th.sw[data-sem="2026-11-22"]').click(); });
   await pg.waitForFunction(() => { const d = document.getElementById('prev').contentDocument; return d && d.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length === 14; }, null, { timeout: 8000 }).catch(() => {});
