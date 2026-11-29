@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300350">
+<meta name="build" content="202611300400">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -858,14 +858,14 @@ function sGerot(inst){
   const w0=domDe(mes+'-01'); const ws=[]; for(let w=w0;w<=VIG;w=somaD(w,7)) ws.push(w);
   const abre=w=>w===VIG?!VIG_FECHADA:ABERTAS.has(w);
   /* semana aberta: os 7 dias e, no fim, o resultado da semana (Renan, 27/11/2026) */
-  const cols=[]; ws.forEach(w=>{ if(abre(w)){ for(let i=0;i<7;i++){ const d=somaD(w,i); cols.push({d,w,fora:d.slice(0,7)!==mes,sl:i===0}); } cols.push({w,fim:1,sl:1}); } else cols.push({w,sl:1}); });
+  const cols=[]; ws.forEach(w=>{ if(abre(w)){ for(let i=0;i<7;i++){ const d=somaD(w,i); cols.push({d,w,fora:d.slice(0,7)!==mes}); } cols.push({w,fim:1}); } else cols.push({w}); });
   /* sl = começa um bloco (cada semana fechada, o 1º dia da semana aberta e o resultado dela): linha vertical antes (Renan, 29/11/2026: "umas linhas assim separando acumulado e semanas") */
   /* a semana fechada leva o nome dentro do cabeçalho (S45 · 01/11); a linha de cima só existe para a semana aberta, com o "fechar" (Renan, 29/11/2026: "Isso pode estar dentro do cabeçalho") */
   /* a semana aberta também: o nome dela fica no lugar do "Sem." e clicar fecha (Renan, 29/11/2026: "Aqui dentro") */
   const head1='';
   const head2=`<tr class="h2"><th class="ind">Indicadores</th><th class="n">Meta</th><th class="n">Real</th><th class="n">▲</th><th class="n">▲ %</th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:(c.fim?`<th class="dia sem sw ab" data-sem="${c.w}" title="Fechar a semana">S${semN(c.w)}<small class="dt">${ddmm(c.w)}</small></th>`:`<th class="dia sem sw" data-sem="${c.w}" title="Abrir a semana">S${semN(c.w)}<small class="dt">${ddmm(c.w)}</small></th>`)).join('')}</tr>`;
   const cel=(k,c)=>{ const v=c.d?(c.fora?null:valDia(k,c.d)):valSem(k,c.w), js=c.d&&v!=null?jusDe(k,c.d):[], cl=js.length?'j':clDe(k,v,c.d?metaDe(k,c.d):metaDe(k,null,c.w));
-    return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${c.sl?' sl':''}"${js.length?` title="${esc('Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '))}"`:''}${v!=null&&c.d?` data-k="${k}" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="${k}" data-w="${c.w}"`:''}>${v==null?'':fmtV(k,v)}</td>`; };
+    return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${js.length?` title="${esc('Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '))}"`:''}${v!=null&&c.d?` data-k="${k}" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="${k}" data-w="${c.w}"`:''}>${v==null?'':fmtV(k,v)}</td>`; };
   /* ▲ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
   const linha=x=>{ const r=valSem(x.k,VIG), mt=x.cons?metaDe(x.k,null,VIG):x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, ruim=x.qtd?dl>0:dl<0, tol=x.cons?0.005:0.05;
     const cDl=dl==null?'':Math.abs(dl)<tol||!ruim?'cg':'cr', cDp=dp==null?'':Math.abs(dp)<0.05||!ruim?'cg':'cr';
@@ -923,9 +923,11 @@ body.escuro table.rps-mx td.cj{color:#A3ABBA;background:rgba(142,150,166,.18)}
 /* dias: só a fonte colorida, sem fundo; semana (Sem.): só o fundo, fonte do texto (Renan, 28/11/2026: "pinta o fundo só na semana, e só a fonte nos dias") */
 table.rps-mx td.v:not(.sem).cg,table.rps-mx td.v:not(.sem).cy,table.rps-mx td.v:not(.sem).cr,table.rps-mx td.v:not(.sem).cj,
 body.escuro table.rps-mx td.v:not(.sem).cg,body.escuro table.rps-mx td.v:not(.sem).cy,body.escuro table.rps-mx td.v:not(.sem).cr,body.escuro table.rps-mx td.v:not(.sem).cj{background:none}
+/* fundo da semana mais forte (Renan, 29/11/2026) */
+table.rps-mx td.sem.cg{background:rgba(0,179,0,.20)}table.rps-mx td.sem.cy{background:rgba(233,164,0,.26)}table.rps-mx td.sem.cr{background:rgba(255,0,0,.18)}body.escuro table.rps-mx td.sem.cg{background:rgba(59,179,59,.28)}body.escuro table.rps-mx td.sem.cy{background:rgba(244,161,0,.28)}body.escuro table.rps-mx td.sem.cr{background:rgba(255,82,82,.28)}
 table.rps-mx td.sem.cg,table.rps-mx td.sem.cy,table.rps-mx td.sem.cr,body.escuro table.rps-mx td.sem.cg,body.escuro table.rps-mx td.sem.cy,body.escuro table.rps-mx td.sem.cr{color:var(--txt)!important}
 /* filete entre as linhas em toda a largura da tabela, inclusive nos dias e nas semanas */
-table.rps-mx tbody tr:not(.score) td,table.rps-mx tr.h1 th{box-shadow:inset 0 calc(-1*var(--fio,1px)) 0 rgba(15,23,42,.16)}body.escuro table.rps-mx tbody tr:not(.score) td,body.escuro table.rps-mx tr.h1 th{box-shadow:inset 0 calc(-1*var(--fio,1px)) 0 rgba(255,255,255,.14)}html.h2c table.rps-mx tbody tr:not(.score) td,html.h2c table.rps-mx tr.h1 th{box-shadow:none;border-bottom:1px solid rgba(15,23,42,.16)}html.h2c body.escuro table.rps-mx tbody tr:not(.score) td,html.h2c body.escuro table.rps-mx tr.h1 th{border-bottom-color:rgba(255,255,255,.14)}body.escuro table.rps-mx td.n.cg,body.escuro table.rps-mx td.n.cr,body.escuro table.rps-mx td.n.cy{background:none}table.rps-mx tbody tr:not(.score) td.sl{box-shadow:inset var(--fio,1px) 0 0 rgba(15,23,42,.16),inset 0 calc(-1*var(--fio,1px)) 0 rgba(15,23,42,.16)}body.escuro table.rps-mx tbody tr:not(.score) td.sl{box-shadow:inset var(--fio,1px) 0 0 rgba(255,255,255,.14),inset 0 calc(-1*var(--fio,1px)) 0 rgba(255,255,255,.14)}html.h2c table.rps-mx tbody tr:not(.score) td.sl{box-shadow:none;border-left:1px solid rgba(15,23,42,.16)}html.h2c body.escuro table.rps-mx tbody tr:not(.score) td.sl{border-left-color:rgba(255,255,255,.14)}
+table.rps-mx tbody tr:not(.score) td,table.rps-mx tr.h1 th{box-shadow:inset 0 calc(-1*var(--fio,1px)) 0 rgba(15,23,42,.16)}body.escuro table.rps-mx tbody tr:not(.score) td,body.escuro table.rps-mx tr.h1 th{box-shadow:inset 0 calc(-1*var(--fio,1px)) 0 rgba(255,255,255,.14)}html.h2c table.rps-mx tbody tr:not(.score) td,html.h2c table.rps-mx tr.h1 th{box-shadow:none;border-bottom:1px solid rgba(15,23,42,.16)}html.h2c body.escuro table.rps-mx tbody tr:not(.score) td,html.h2c body.escuro table.rps-mx tr.h1 th{border-bottom-color:rgba(255,255,255,.14)}body.escuro table.rps-mx td.n.cg,body.escuro table.rps-mx td.n.cr,body.escuro table.rps-mx td.n.cy{background:none}
 /* Score: só a fonte na cor da faixa; dias e Sem. com a mesma largura (Renan, 29/11/2026: "os dias tem que ter a mesma largura… proporcional") */
 table.rps-mx tr.score td.n.cg{color:#3BD13B!important}table.rps-mx tr.score td.n.cr{color:#FF6B6B!important}table.rps-mx tr.score td.v.cg{color:#3BD13B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.v.cr{color:#FF6B6B!important}
 table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(50px*var(--k));max-width:calc(50px*var(--k))}
@@ -1469,9 +1471,9 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 
 initApp();
 </script>
-<script src="../assets/mobile.js?v=202611271500"></script>
+<script src="../assets/mobile.js?v=202611300400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611300350"></script>
+<script src="../assets/build-check.js?v=202611300400"></script>
 </body>
 </html>

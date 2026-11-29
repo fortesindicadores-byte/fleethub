@@ -31,10 +31,11 @@
 
   var CSS =
     '.afl-bt{position:fixed;right:22px;bottom:22px;z-index:9000;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;' +
-      'background:#F97316;color:#fff;display:flex;align-items:center;justify-content:center;' +
-      'box-shadow:0 10px 26px rgba(249,115,22,.38),0 3px 8px rgba(0,0,0,.28);transition:transform .15s ease,box-shadow .15s ease,opacity .2s}' +
-    '.afl-bt:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 14px 30px rgba(249,115,22,.45),0 4px 10px rgba(0,0,0,.3)}' +
-    '.afl-bt svg{width:24px;height:24px}' +
+      /* sem fundo: só o ícone laranja (Renan, 29/11/2026: "esse assistente deixe sem fundo") */
+      'background:transparent;color:#F97316;display:flex;align-items:center;justify-content:center;' +
+      'box-shadow:none;transition:transform .15s ease,opacity .2s}' +
+    '.afl-bt:hover{transform:translateY(-2px) scale(1.08)}' +
+    '.afl-bt svg{width:28px;height:28px}' +
     '.afl-bt .afl-dica{position:absolute;right:62px;top:50%;transform:translateY(-50%);background:#26262B;color:#EEF2FA;font:600 11.5px Montserrat,sans-serif;' +
       'padding:6px 10px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;box-shadow:0 8px 22px rgba(0,0,0,.35)}' +
     '.afl-bt:hover .afl-dica{opacity:1}' +
