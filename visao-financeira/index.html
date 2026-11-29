@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300400">
+<meta name="build" content="202611300700">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -420,23 +420,23 @@ table.dre tr.rec-row td.conta{font-weight:800;}
 }
 /* ── Análise Nominal · Gerot: a tabela no desenho do Gerot da RPS (cabeçalho grafite, filetes, total preto) ── */
 /* solta, sem espelho atrás e quadrada (Renan, 29/11/2026: "exatamente igual, quadrada, solta sem espelho atrás, linhas etc") */
-#vw-nominal.gerot .card.tsec{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 0 0;border-radius:0;}
-#vw-nominal.gerot .twrap{border:0;border-radius:0;background:none;}
-#vw-nominal.gerot table.dre{border-radius:0;}
-#vw-nominal.gerot table.dre thead th{border-radius:0!important;background:#15181D;color:#fff;font-weight:800;border:0;box-shadow:1px 0 0 #15181D;}
-#vw-nominal.gerot table.dre td{border-bottom:0;color:var(--txt);padding:9px 12px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);}
-body.claro #vw-nominal.gerot table.dre td{box-shadow:inset 0 -1px 0 rgba(15,23,42,.08);}
-#vw-nominal.gerot table.dre td.conta{font-weight:700;}
-#vw-nominal.gerot table.dre .sep-l{border-left:0;}
-#vw-nominal.gerot table.dre tbody tr:hover td{background-image:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06));}
-body.claro #vw-nominal.gerot table.dre tbody tr:hover td{background-image:linear-gradient(rgba(15,23,42,.06),rgba(15,23,42,.06));}
-#vw-nominal.gerot table.dre tr.total td{background:#111!important;color:#fff;border-top:0;box-shadow:1px 0 0 #111;font-weight:800;}
-#vw-nominal.gerot table.dre tr.total td.cg{color:#3BD13B!important;}
-#vw-nominal.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
-body.claro #vw-nominal.gerot table.dre td.cg{color:#00A000!important;}
-body.claro #vw-nominal.gerot table.dre td.cr{color:#E00000!important;}
-body.claro #vw-nominal.gerot table.dre tr.total td.cg{color:#3BD13B!important;}
-body.claro #vw-nominal.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
+.vw.gerot .card.tsec{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 0 0;border-radius:0;}
+.vw.gerot .twrap{border:0;border-radius:0;background:none;}
+.vw.gerot table.dre{border-radius:0;}
+.vw.gerot table.dre thead th{border-radius:0!important;background:#15181D;color:#fff;font-weight:800;border:0;box-shadow:1px 0 0 #15181D;}
+.vw.gerot table.dre td{border-bottom:0;color:var(--txt);padding:9px 12px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);}
+body.claro .vw.gerot table.dre td{box-shadow:inset 0 -1px 0 rgba(15,23,42,.08);}
+.vw.gerot table.dre td.conta{font-weight:700;}
+.vw.gerot table.dre .sep-l{border-left:0;}
+.vw.gerot table.dre tbody tr:hover td{background-image:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06));}
+body.claro .vw.gerot table.dre tbody tr:hover td{background-image:linear-gradient(rgba(15,23,42,.06),rgba(15,23,42,.06));}
+.vw.gerot table.dre tr.total td{background:#111!important;color:#fff;border-top:0;box-shadow:1px 0 0 #111;font-weight:800;}
+.vw.gerot table.dre tr.total td.cg{color:#3BD13B!important;}
+.vw.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
+body.claro .vw.gerot table.dre td.cg{color:#00A000!important;}
+body.claro .vw.gerot table.dre td.cr{color:#E00000!important;}
+body.claro .vw.gerot table.dre tr.total td.cg{color:#3BD13B!important;}
+body.claro .vw.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
 /* ── Resumo Gerencial · RPS (Renan, 29/11/2026: "copie o resumo gerencial da rps" → "porque espelho atrás? E gráficos, cards etc
    podem se manter nos mesmos lugares, apenas com o padrão de separação e padrão de barras"): a MESMA seção e o MESMO arranjo do Resumo,
    sem espelho atrás de nada, os blocos separados por filetes (como as linhas do slide da RPS) e barras de cantos retos ── */
@@ -500,7 +500,7 @@ body.claro #vw-nominal.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
     </button>
     <button class="s-item" data-vw="matriz" title="Desvio de cada conta em cada unidade, numa tela só">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
-      Conta × Unidade
+      Visão Matricial
     </button>
     <button class="s-item" data-vw="remmeta" id="it-remmeta" style="display:none" title="O que deveríamos ter recebido pelos mapas × Freightech contra o remunerado do DRE (só administradores)">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11M4 12h16M4 17h7"/><path d="M17 15l3 2-3 2"/></svg>
@@ -703,14 +703,18 @@ body.claro #vw-nominal.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
       </section>
 
       <!-- ══ Conta × Unidade: o desvio de cada conta em cada unidade ══ -->
-      <section class="vw" id="vw-matriz">
+      <section class="vw gerot" id="vw-matriz">
         <div class="card tsec">
           <div class="thead-row">
             <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap">
               <button class="rt" onclick="toggleMzRef()" title="Referência da comparação"><span class="l">vs</span> <span id="ref-mz-v">REM</span></button>
               <div class="dims">
-                <button class="dimb dim-mzm on" data-dim="brl" onclick="setMzModo('brl')">Δ BRL</button>
-                <button class="dimb dim-mzm" data-dim="pct" onclick="setMzModo('pct')">Δ %</button>
+                <button class="dimb dim-mzn on" data-dim="pac" onclick="setMzNivel('pac')">Pacote</button>
+                <button class="dimb dim-mzn" data-dim="conta" onclick="setMzNivel('conta')">Conta</button>
+              </div>
+              <div class="dims">
+                <button class="dimb dim-mzm on" data-dim="brl" onclick="setMzModo('brl')">Impacto</button>
+                <button class="dimb dim-mzm" data-dim="pct" onclick="setMzModo('pct')">▲ %</button>
               </div>
               <div class="dims">
                 <button class="dimb dim-mzc on" data-dim="uni" onclick="setMzCol('uni')">Unidade</button>
@@ -1731,7 +1735,7 @@ function atualizar(){
    bridge. Acumulado ou mês é só filtrar"). Tudo sai das mesmas linhas da aba
    Frota que o resto do painel lê; custo aparece positivo.
    ════════════════════════════════════════════════════════════════════════════ */
-let ptDim='pacote', ptRef='rem', mzRef='rem', mzModo='brl', mzCol='uni';
+let ptDim='pacote', ptRef='rem', mzRef='rem', mzModo='brl', mzCol='uni', mzNivel='pac';
 const chPt={};
 const refNome=r=>r==='orc'?'Orçado':'Remunerado', refAbr=r=>r==='orc'?'ORÇ':'REM';
 const PAC_ORD_MZ=['Combustíveis','Manutenções','Pneus','Seguros e licenças','ICMS','Outros'];
@@ -1833,32 +1837,39 @@ function renderMatriz(){
   const soma=arr=>arr.reduce((a,x)=>{ if(x){ a.ref+=x.ref; a.real+=x.real; } return a; },{ref:0,real:0});
   const val=x=>pct_?(x.ref?(x.real-x.ref)/Math.abs(x.ref)*100:null):x.real-x.ref;
   const txt=x=>{ const v=val(x); if(v==null) return '–'; if(pct_) return Math.abs(v)<0.5?'–':(v>0?'+':'')+Math.round(v)+'%'; return Math.abs(v)<0.5?'–':fmtC(v); };
-  $('head-mz').innerHTML='<tr><th>CONTA</th>'+cols.map(c=>`<th class="num">${c}</th>`).join('')+'<th class="num sep-l">TOTAL</th></tr>';
+  $('head-mz').innerHTML='<tr><th>'+(mzNivel==='pac'?'PACOTE':'CONTA')+'</th>'+cols.map(c=>`<th class="num">${c}</th>`).join('')+'<th class="num sep-l">TOTAL</th></tr>';
   const pacs=PAC_ORD_MZ.filter(p=>M[p]).concat(Object.keys(M).filter(p=>!PAC_ORD_MZ.includes(p)));
   if(!pacs.length||!cols.length){ body.innerHTML=`<tr><td colspan="${cols.length+2}" style="text-align:center;color:var(--txt3);padding:28px 12px">Nada no recorte.</td></tr>`; set('pe-mz',''); return; }
   // o calor é relativo à maior célula de conta do recorte (em %, satura em 50%)
   let mx=0; pacs.forEach(p=>Object.values(M[p]).forEach(ct=>Object.values(ct).forEach(x=>{ const v=val(x); if(v!=null) mx=Math.max(mx,Math.abs(v)); })));
   if(pct_) mx=Math.min(mx,50);
-  const calor=x=>{ if(!x) return '<td class="num mz0">–</td>'; const v=val(x), t=txt(x); if(t==='–') return '<td class="num mz0">–</td>';
-    const a=(0.07+0.38*Math.min(1,Math.abs(v)/(mx||1))).toFixed(2);
-    return `<td class="num mzc" style="background:rgba(${v>0?'255,102,102':'59,179,59'},${a})">${t}</td>`; };
+  /* o fundo de calor em TODA célula, pacote ou conta, e também na coluna Total (Renan, 29/11/2026: "tabela pinta assim, todos. Mais legal");
+     a coluna Total tem a própria régua, senão ela satura e as outras somem */
+  const calor=(x,m,sep)=>{ if(!x) return `<td class="num mz0${sep?' sep-l':''}">–</td>`; const v=val(x), t=txt(x); if(t==='–') return `<td class="num mz0${sep?' sep-l':''}">–</td>`;
+    const a=(0.07+0.38*Math.min(1,Math.abs(v)/(m||1))).toFixed(2);
+    return `<td class="num mzc${sep?' sep-l':''}" style="background:rgba(${v>0?'255,102,102':'59,179,59'},${a})">${t}</td>`; };
   const tot=(x,sep)=>{ const v=val(x), t=txt(x); return `<td class="num${sep?' sep-l':''} ${t==='–'?'mz0':v>0?'cr':'cg'}">${t}</td>`; };
   const ordem=x=>x.real-x.ref;
   let h=''; const G=cols.map(()=>({ref:0,real:0}));
+  /* Pacote OU Conta, sem segregar (Renan, 29/11/2026: "sem segregar pacote e conta. Deve ter toggle pacote e conta") */
+  const linhas=[];
   pacs.forEach(p=>{
     const ctas=Object.keys(M[p]), porCol=cols.map(c=>soma(ctas.map(k=>M[p][k][c])));
     porCol.forEach((x,i)=>{ G[i].ref+=x.ref; G[i].real+=x.real; });
-    h+=`<tr class="mz-pac"><td class="conta">${p}</td>${porCol.map(x=>tot(x)).join('')}${tot(soma(porCol),1)}</tr>`;
-    ctas.map(k=>({k,t:soma(cols.map(c=>M[p][k][c]))})).filter(o=>Math.abs(o.t.ref)>=0.5||Math.abs(o.t.real)>=0.5)
-      .sort((a,b)=>ordem(b.t)-ordem(a.t))
-      .forEach(o=>{ h+=`<tr><td class="conta">${o.k}</td>${cols.map(c=>calor(M[p][o.k][c])).join('')}${tot(o.t,1)}</tr>`; });
+    if(mzNivel==='pac') linhas.push({k:p,cel:porCol,t:soma(porCol)});
+    else ctas.forEach(k=>{ const cel=cols.map(c=>M[p][k][c]), t=soma(cel); if(Math.abs(t.ref)>=0.5||Math.abs(t.real)>=0.5) linhas.push({k,cel,t}); });
   });
+  if(mzNivel==='conta') linhas.sort((a,b)=>ordem(b.t)-ordem(a.t));
+  let mxC=0, mxT=0; linhas.forEach(o=>{ o.cel.forEach(x=>{ const v=x&&val(x); if(v!=null) mxC=Math.max(mxC,Math.abs(v)); }); const v=val(o.t); if(v!=null) mxT=Math.max(mxT,Math.abs(v)); });
+  if(pct_){ mxC=Math.min(mxC,50); mxT=Math.min(mxT,50); }
+  linhas.forEach(o=>{ h+=`<tr><td class="conta">${o.k}</td>${o.cel.map(x=>calor(x,mxC)).join('')}${calor(o.t,mxT,1)}</tr>`; });
   h+=`<tr class="total"><td class="conta">Total</td>${G.map(x=>tot(x)).join('')}${tot(soma(G),1)}</tr>`;
   body.innerHTML=h;
   const isAc=!f.vig||!f.vig.length, per=isAc?'até o último mês com realizado':f.vig.length<=3?f.vig.slice().sort().map(lbVig).join(', '):f.vig.length+' meses';
   set('pe-mz', `Δ = realizado − ${refNome(mzRef).toLowerCase()} de cada conta em cada ${mzCol==='proj'?'projeto':'unidade'} (${per})${pct_?', em % do '+refNome(mzRef).toLowerCase():', em R$'}. Vermelho quando gastou mais, verde quando gastou menos; quanto mais forte o fundo, maior o desvio.`);
 }
 function toggleMzRef(){ mzRef=mzRef==='rem'?'orc':'rem'; set('ref-mz-v',refAbr(mzRef)); renderMatriz(); }
+function setMzNivel(n){ mzNivel=n; document.querySelectorAll('.dim-mzn').forEach(b=>b.classList.toggle('on',b.dataset.dim===n)); renderMatriz(); }
 function setMzModo(m){ mzModo=m; document.querySelectorAll('.dim-mzm').forEach(b=>b.classList.toggle('on',b.dataset.dim===m)); renderMatriz(); }
 function setMzCol(c){ mzCol=c; document.querySelectorAll('.dim-mzc').forEach(b=>b.classList.toggle('on',b.dataset.dim===c)); renderMatriz(); }
 
@@ -2512,7 +2523,7 @@ loadDraft(); loadCens(); renderCenBar();
 
 /* ── navegação entre as visões ── */
 const TIT={resumo:'Resumo Gerencial',nominal:'Análise Nominal',nominalg:'Análise Nominal · Gerot',resumorps:'Resumo Gerencial · RPS',av:'Análise Horizontal e Vertical',
-  ponte:'Ponte do Custo',matriz:'Conta × Unidade',remmeta:'Rem Meta × Rem DRE',
+  ponte:'Ponte do Custo',matriz:'Visão Matricial',remmeta:'Rem Meta × Rem DRE',
   ytg:'YTG + TGT · Bridge',cen1:'YTG + TGT · Cenário 1',cen2:'YTG + TGT · Cenário 2',
   fct1:'Forecast · Cenário 1 — Receita Fixa',fct2:'Forecast · Cenário 2 — Receita Tendência'};
 function setVw(v){
@@ -2652,6 +2663,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>VfApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611300400"></script>
+<script src="../assets/build-check.js?v=202611300700"></script>
 </body>
 </html>
