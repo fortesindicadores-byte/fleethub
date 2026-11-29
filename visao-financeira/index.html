@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300330">
+<meta name="build" content="202611300340">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -437,29 +437,21 @@ body.claro #vw-nominal.gerot table.dre td.cg{color:#00A000!important;}
 body.claro #vw-nominal.gerot table.dre td.cr{color:#E00000!important;}
 body.claro #vw-nominal.gerot table.dre tr.total td.cg{color:#3BD13B!important;}
 body.claro #vw-nominal.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
-/* ── Resumo Gerencial · RPS (Renan, 29/11/2026: "copie o resumo gerencial da rps. pra vermos"): a MESMA seção do Resumo,
-   no desenho do Resumo Gerencial da RPS: um painel só, números à esquerda em grade com filetes, gráficos empilhados à direita ── */
+/* ── Resumo Gerencial · RPS (Renan, 29/11/2026: "copie o resumo gerencial da rps" → "porque espelho atrás? E gráficos, cards etc
+   podem se manter nos mesmos lugares, apenas com o padrão de separação e padrão de barras"): a MESMA seção e o MESMO arranjo do Resumo,
+   sem espelho atrás de nada, os blocos separados por filetes (como as linhas do slide da RPS) e barras de cantos retos ── */
 @media(min-width:861px){
-#vw-resumo.rps.on{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);
-  gap:0;background:var(--side);border:1px solid var(--card-brd);padding:24px 28px;overflow:hidden;}
-#vw-resumo.rps .fin-hero{grid-column:1;grid-row:1;flex-direction:row;align-items:flex-start;gap:28px;padding:0 28px 14px 0;border-bottom:1px solid var(--linha);}
-#vw-resumo.rps .heb{margin-left:0;text-align:left;}#vw-resumo.rps .heb .hdel{justify-content:flex-start;}
+#vw-resumo.rps.on{gap:0;}
+#vw-resumo.rps .fin-hero{padding:4px 0 16px;border-bottom:1px solid var(--linha);}
 #vw-resumo.rps .hlbl{font-size:13.5px;font-weight:800;color:var(--txt);text-transform:none;letter-spacing:0;}
-#vw-resumo.rps .hval{font-size:clamp(24px,4.2vh,44px);margin:6px 0 8px;}
-#vw-resumo.rps .kpis{grid-column:1;grid-template-columns:1fr 1fr;gap:0;padding-right:28px;}
-#vw-resumo.rps .kpis:nth-of-type(2){grid-row:2;}#vw-resumo.rps .kpis:nth-of-type(3){grid-row:3;}
+#vw-resumo.rps .kpis{gap:0;border-bottom:1px solid var(--linha);}
 #vw-resumo.rps .kpi{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
-  padding:clamp(5px,1vh,10px) 0;border-bottom:1px solid var(--linha);min-height:0;height:auto;}
-#vw-resumo.rps .kpi:nth-child(odd){border-right:1px solid var(--linha);padding-right:16px;}
-#vw-resumo.rps .kpi:nth-child(even){padding-left:16px;}
-#vw-resumo.rps .kpi .kl{font-size:10px;font-weight:800;color:var(--txt);letter-spacing:.8px;}
-#vw-resumo.rps .kpi .kv{font-size:clamp(14px,2.2vh,21px);margin-top:3px;}
-#vw-resumo.rps .kpi .km{margin-top:2px;font-size:9.5px;}
-#vw-resumo.rps .kpi .kl{font-size:9.5px!important;}
-#vw-resumo.rps .gr2{grid-column:2;grid-row:1 / span 4;grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:0;max-height:none;min-height:0;
-  border-left:1px solid var(--linha);padding-left:28px;}
-#vw-resumo.rps .gcard{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 0 14px;}
-#vw-resumo.rps .gcard+.gcard{border-top:1px solid var(--linha);padding-top:16px;padding-bottom:0;}
+  padding:14px 18px;border-right:1px solid var(--linha);}
+#vw-resumo.rps .kpi:first-child{padding-left:0;}#vw-resumo.rps .kpi:last-child{border-right:0;}
+#vw-resumo.rps .kpi .kl{color:var(--txt);font-weight:800;}
+#vw-resumo.rps .gr2{gap:0;padding-top:14px;}
+#vw-resumo.rps .gcard{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 20px 0 0;}
+#vw-resumo.rps .gcard+.gcard{border-left:1px solid var(--linha);padding:0 0 0 20px;}
 #vw-resumo.rps .gtit{font-size:14px;font-weight:800;}
 }
 </style>
@@ -1476,7 +1468,7 @@ function renderCharts(f){
       const o=ref&&ref[i]!=null?ref[i]:null; return (o==null||v>o)?vermelho:verde; });
     // sem barPercentage/categoryPercentage: o Painel KM usa o espaçamento padrão do Chart.js
     // (Renan, 20/09/2026: "distanciamento entre as barras") — colada era o desenho antigo
-    return {type:'bar',label,data,backgroundColor:bg,borderColor:bc,borderWidth:1,borderRadius:3,order:2};
+    return {type:'bar',label,data,backgroundColor:bg,borderColor:bc,borderWidth:1,borderRadius:document.getElementById('vw-resumo').classList.contains('rps')?0:3,order:2};
   }
   const dsLin=(data,label,c)=>({type:'line',label,data,borderColor:c,borderWidth:2.5,tension:.3,fill:false,
     borderDash:[5,3],pointRadius:mkR(data),pointBackgroundColor:mkBg(data,c),pointBorderColor:mkBg(data,c),
@@ -2634,7 +2626,7 @@ window.addEventListener('resize',()=>{ clearTimeout(_rt); _rt=setTimeout(()=>{ i
   }catch(e){}
 })();
 </script>
-<script src="../assets/mobile.js?v=202611300330"></script>
+<script src="../assets/mobile.js?v=202611300340"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -2660,6 +2652,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>VfApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611300330"></script>
+<script src="../assets/build-check.js?v=202611300340"></script>
 </body>
 </html>
