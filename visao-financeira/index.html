@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300850">
+<meta name="build" content="202611301030">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -900,7 +900,8 @@ const PACOTES_MAP = {
 };
 const getPac = r => PACOTES_MAP[r[C.cta]] || '-';
 const getNv3Prefix = v => v ? v.split('-')[0].trim() : v;
-const getUniLabel  = v => { if(!v) return ''; const i=v.indexOf('-'); const s=i>=0?v.slice(i+1).trim():v.trim(); return s.replace(/\s*\(INATIVO\)\s*/i,'').trim(); };
+/* o DRE escreve Goiânia como GOI e como GNA: é a mesma unidade (na tela o siglas.js mostra GOI) */
+const getUniLabel  = v => { if(!v) return ''; const i=v.indexOf('-'); const s=(i>=0?v.slice(i+1).trim():v.trim()).replace(/\s*\(INATIVO\)\s*/i,'').trim(); return s==='GOI'?'GNA':s; };
 // Unidade - Projeto (Renan, 13/10/2026: "crie mais um toggle Unidade - Projeto"): GRL - ROTA, GRL - ROTA (VAN)…
 const getUniProj   = v => { const u=getUniLabel(v), p=getNv3Prefix(v); return u&&p ? u+' - '+p : (u||p||''); };
 
@@ -1846,7 +1847,10 @@ const mzNum=v=>Math.abs(v)>=1e6?(v/1e6).toFixed(2).replace('.',',')+' mi':Math.r
    As linhas abrem ranqueadas pelo Total, do pior para o melhor. */
 function renderMatriz(){
   const f=lastF, body=$('body-mz'); if(!f||VW!=='matriz'||!body) return;
-  const Q=mzDados(f,mzRef,mzCol), cols=Q.cols, M=Q.M, REC=Q.REC, MD=mzModo;
+  const Q=mzDados(f,mzRef,mzCol), M=Q.M, REC=Q.REC, MD=mzModo;
+  /* ▲ pp e Impacto dependem da receita: coluna sem receita no recorte (ex.: unidade só com custo) fica fora, em vez de uma coluna inteira de "–" */
+  const semRec=(MD==='pp'||MD==='imp')?Q.cols.filter(c=>!(REC[c]&&REC[c].real)):[];
+  const cols=Q.cols.filter(c=>!semRec.includes(c));
   const RT=cols.reduce((a,c)=>{ const q=REC[c]; if(q){ a.ref+=q.ref; a.real+=q.real; } return a; },{ref:0,real:0});
   const soma=(arr,rec)=>arr.reduce((a,x)=>{ if(x){ a.ref+=x.ref; a.real+=x.real; } return a; },{ref:0,real:0,rec});
   const av=(x,k)=>x.rec&&x.rec[k]?x[k]/x.rec[k]*100:null;
@@ -1887,7 +1891,7 @@ function renderMatriz(){
   const isAc=!f.vig||!f.vig.length, per=isAc?'até o último mês com realizado':f.vig.length<=3?f.vig.slice().sort().map(lbVig).join(', '):f.vig.length+' meses';
   const rn=refNome(mzRef).toLowerCase();
   const como={brl:`▲ = realizado − ${rn}, em R$`,pct:`▲ % = realizado ÷ ${rn} − 1`,pp:`▲ pp = AV do realizado − AV do ${rn} (custo ÷ receita líquida)`,imp:`Impacto = ▲ pp × receita líquida realizada, em R$`}[MD];
-  set('pe-mz', `${como}, de cada ${mzNivel==='pac'?'pacote':'conta'} em cada ${mzCol==='proj'?'projeto':'unidade'} (${per}). Vermelho quando gastou mais, verde quando gastou menos, amarelo dentro da tolerância (${MD==='pp'?'até 2% do AV da referência':MD==='pct'?'até 5%':'até 5% da referência'}); quanto mais forte o fundo, maior o desvio. Linhas do pior para o melhor pelo Total.`);
+  set('pe-mz', `${como}, de cada ${mzNivel==='pac'?'pacote':'conta'} em cada ${mzCol==='proj'?'projeto':'unidade'} (${per}). Vermelho quando gastou mais, verde quando gastou menos, amarelo dentro da tolerância (${MD==='pp'?'até 2% do AV da referência':MD==='pct'?'até 5%':'até 5% da referência'}); quanto mais forte o fundo, maior o desvio. Linhas do pior para o melhor pelo Total.${semRec.length?` Sem receita no recorte, fora do ▲ pp e do Impacto: ${semRec.join(', ')}.`:''}`);
 }
 function toggleMzRef(){ mzRef=mzRef==='rem'?'orc':'rem'; set('ref-mz-v',refAbr(mzRef)); renderMatriz(); }
 function setMzNivel(n){ mzNivel=n; document.querySelectorAll('.dim-mzn').forEach(b=>b.classList.toggle('on',b.dataset.dim===n)); renderMatriz(); }
@@ -2684,6 +2688,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>VfApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611300850"></script>
+<script src="../assets/build-check.js?v=202611301030"></script>
 </body>
 </html>
