@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300620">
+<meta name="build" content="202611300730">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -762,6 +762,20 @@ async function leCons(){
     kml.forEach(r=>{ const ym=String(r.vigencia_orig||'').slice(0,7), rem=+r.km_l_rem_medio, k=_pk(r.placa);
       if(k) pl[k+'|'+ym]={proj:r.projeto,rem:rem>0?rem:null};
       if(rem>0){ const q=projKey(r.projeto)+'|'+ym; (pj[q]=pj[q]||[]).push(rem); } });
+    /* ANHANGUERA (Renan, 29/11/2026): o Km/L remunerado da Seara não está na aba Km/L da Ambev; vem da Base Remunerado
+       da Seara (KmPorLitro por placa e mês, a mesma da Árvore da Seara), e a placa sem linha fica com a média do mês */
+    if(CODS.includes('ANG')){ try{
+      const tS=(window.GvizCache&&GvizCache.tabelaConsumo)?await GvizCache.tabelaConsumo('seara_remunerado'):'sh_seara_remunerado';
+      const sr=await pagina(()=>sb.from(tS).select('vigencia_orig,placa,kmporlitro').gte('vigencia_orig',ini.slice(0,7)+'-01').order('vigencia_orig'));
+      const PJA='DISTRIBUIÇÃO URBANA - ANG';
+      sr.forEach(r=>{ const ym=String(r.vigencia_orig||'').slice(0,7), rem=+r.kmporlitro, k=_pk(r.placa); if(!(rem>0)||!ym) return;
+        if(k) pl[k+'|'+ym]={proj:PJA,rem}; const q=projKey(PJA)+'|'+ym; (pj[q]=pj[q]||[]).push(rem); });
+      /* a Base Remunerado chega depois do mês: mês sem linha usa o último valor da placa (e a média do último mês) */
+      const yms=[]; for(let d=new Date(ini.slice(0,7)+'-01T12:00:00');dISO(d)<=dISO(new Date());d.setMonth(d.getMonth()+1)) yms.push(dISO(d).slice(0,7));
+      const pls=[...new Set(sr.map(r=>_pk(r.placa)).filter(Boolean))], qk=m=>projKey(PJA)+'|'+m;
+      pls.forEach(k=>{ let ant=null; yms.forEach(m=>{ if(pl[k+'|'+m]) ant=pl[k+'|'+m]; else if(ant) pl[k+'|'+m]=ant; }); });
+      let antP=null; yms.forEach(m=>{ if(pj[qk(m)]) antP=pj[qk(m)]; else if(antP) pj[qk(m)]=antP; });
+    }catch(e){ console.warn('remunerado da Seara',e); } }
     const remPj=q=>{ const a=pj[q]; return a&&a.length?a.reduce((s,x)=>s+x,0)/a.length:null; };
     const ehD=r=>!r.tipo_combustivel||(/DIESEL/.test(_nrm(r.tipo_combustivel))&&!/ARLA/.test(_nrm(r.tipo_combustivel)));
     const porP={}; ab.filter(ehD).forEach(r=>{ const k=_pk(r.placa); if(k) (porP[k]=porP[k]||[]).push(r); });
@@ -1487,6 +1501,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611300430"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611300620"></script>
+<script src="../assets/build-check.js?v=202611300730"></script>
 </body>
 </html>

@@ -66,6 +66,9 @@ console.log(`Gestão à Vista pronto em ${((Date.now() - t0) / 1000).toFixed(0)}
 /* roda dentro da página: as funções e os dados do próprio Gestão à Vista */
 const FOTO = async () => {
   try { if (typeof PNEUS_OK !== 'undefined' && !PNEUS_OK && typeof loadPneus === 'function') await loadPneus(); } catch (e) {}
+  /* ANHANGUERA (Renan, 29/11/2026: "no Gerot, ANH pode ter algumas coisas"): o Prolog tem a filial (branch 2550),
+     que o Gestão à Vista deixa fora; aqui ela entra só para a foto da RPS (aferições, milimetragem e calibragem) */
+  try { if (typeof PNEUS_BRANCH !== 'undefined' && !PNEUS_BRANCH[2550]) { PNEUS_BRANCH[2550] = 'ANG'; _pneusLidos = null; await loadPneus(); } } catch (e) {}
   const B = 15, dd = d => d instanceof Date && !isNaN(d) ? String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear() : (d || '');
   const nn = v => v == null || v === '' ? '' : v;
   const ord = (a, f) => a.slice().sort((x, y) => (f(y) || 0) - (f(x) || 0));
@@ -146,9 +149,32 @@ const FOTO = async () => {
     const score = avgA([s.sv, s.se, s.cf, s.pv, s.al, s.os, s.dp, s.af, s.mm, s.ca]);
     out[c] = { score: score == null ? null : Math.round(score * 10) / 10, ind };
   });
+  try {
+    const c = 'ANG', s = pneusStats(c), ind = {};
+    const put = (k, v, cls, fn) => { let b = []; try { b = fn ? fn(c) : []; } catch (e) { b = []; } ind[k] = { v: v == null ? null : Math.round(v * 10) / 10, cls, n: b.length, nf: b.length, b: b.slice(0, B) }; };
+    if (s.af != null) put('af', s.af, clsPctMeta(s.af, 95, 85), BOT.af);
+    if (s.mm != null) put('mm', s.mm, clsPctMeta(s.mm, 90, 75), BOT.mm);
+    if (s.ca != null) put('ca', s.ca, clsPctMeta(s.ca, 90, 75), BOT.ca);
+    if (Object.keys(ind).length) out.ANG = { score: null, ind };
+  } catch (e) {}
   return out;
 };
 const foto = await pg.evaluate(FOTO);
+/* PREVENTIVAS DA ANHANGUERA: a aderência do painel Preventivas Seara (montadora + frio, pelo prazo) e as placas fora do prazo */
+try {
+  await pg.goto(BASE + '/preventivas-seara/index.html', { waitUntil: 'domcontentloaded' });
+  await pg.waitForFunction("typeof VEICS!=='undefined'&&VEICS.length>0&&typeof LANCS!=='undefined'&&document.getElementById('gAder')&&/%/.test(document.getElementById('gAder').textContent)", null, { timeout: 90000, polling: 1000 });
+  const pv = await pg.evaluate(() => {
+    const M = linhasDe('montadora'), F = linhasDe('frio'), T = [...M, ...F], hoje = hojeBRT();
+    const ST = { vencida: ['Vencida', 'cr'], atencao: ['Atenção', 'cy'], prazo: ['No prazo', 'cg'] }, O = { cr: 0, cy: 1, cg: 2 };
+    const b = T.filter(l => !l.noPrazo || l.status !== 'prazo').map(l => ({ Placa: l.placa, Tipo: M.includes(l) ? 'Montadora' : 'Frio', 'Próxima': l.tipoProx || '', 'Dias da última': l.dataUlt ? difDias(String(l.dataUlt).slice(0, 10), hoje) : '—', Status: ST[l.status][0], _s: l.noPrazo ? ST[l.status][1] : 'cr' }))
+      .sort((x, y) => O[x._s] - O[y._s]);
+    return { v: aderencia(T), n: b.length, nf: T.filter(l => !l.noPrazo).length, b };
+  });
+  if (pv.v != null) { foto.ANG = foto.ANG || { score: null, ind: {} };
+    foto.ANG.ind.pv = { v: pv.v, cls: pv.v >= 100 ? 'cg' : pv.v >= 95 ? 'cy' : 'cr', n: pv.n, nf: pv.nf, b: pv.b.slice(0, 15) }; }
+  console.log(`ANG preventivas: ${pv.v}% · ${pv.nf} fora do prazo`);
+} catch (e) { console.log('ANG preventivas: não lidas', e.message); }
 // A foto é o RESULTADO DO DIA (Renan, 27/11/2026: "o dia a dia é resultado do dia mesmo, então
 // hoje não teria"): a rodada das 04:00 grava o dia ANTERIOR (o estado ao fim dele); rodada à mão
 // depois do meio-dia grava o dia de hoje, que a RPS só mostra quando ele acabar. GAV_DIA força.
