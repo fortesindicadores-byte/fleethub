@@ -98,7 +98,7 @@ const FOTO = async () => {
     blz: c => piorPrimeiro((DATA.blitz || []).filter(r => r.cod === c && ((r.nunca + r.nao + r.fora) > 0 || (r.dias != null && r.dias <= 7))).map(r => fx({ Placa: r.placa, 'Última blitz': dd(r.ult), Limite: dd(r.lim), 'Dias p/ limite': nn(r.dias), _o: -(r.dias ?? 0) }, dDe(r.ult), pz(r.dias) || 'cr')), r => r._o),
     docs: c => piorPrimeiro((DATA.docs || []).filter(r => r.cod === c && r.dias != null && r.dias <= 7).map(r => fx({ Placa: r.placa, Documento: r.doc, Vence: dd(r.prox), 'Dias p/ vencer': r.dias, _o: -(r.dias) }, dDe(r.ult), pz(r.dias))), r => r._o),
   };
-  // QUEBRAS GRANDES: lançamento da Carta do mês acima de 10% do remunerado da conta na unidade
+  // QUEBRAS GRANDES: lançamento da Carta do mês acima de 10% do remunerado da conta na unidade, em qualquer etapa (RC, OC ou NF)
   let LANC = [], qErro = '';
   try {
     const sbc = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -107,6 +107,8 @@ const FOTO = async () => {
     if (r.erro) qErro = r.erro.message || String(r.erro); LANC = (r.data || []).filter(l => !l.origem);
   } catch (e) { qErro = e.message || String(e); }
   const canon = c => (CartaCalc.canonConta ? CartaCalc.canonConta(c) : c);
+  // etapa do lançamento na Carta: conta desde a RC; NF lançada → NF, OC preenchida → OC, senão RC (Renan, 29/11/2026)
+  const etapa = l => String(l.nf || '').trim() ? 'NF' : String(l.oc || '').trim() ? 'OC' : 'RC';
   const out = {};
   Object.keys(UNIDADES).forEach(c => {
     const s = unitStats(c);
@@ -117,7 +119,7 @@ const FOTO = async () => {
     const rem = {}; (DATA.custos || []).filter(x => x.cod === c).forEach(x => { rem[canon(x.conta)] = (rem[canon(x.conta)] || 0) + Math.abs(x.rem || 0); });
     const qb = LANC.filter(l => l.unidade === c).map(l => { const ct = canon(l.conta), rm = rem[ct] || 0; return { l, ct, rm }; })
       .filter(x => x.rm > 0 && Math.abs(+x.l.valor || 0) > 0.1 * x.rm)
-      .map(x => ({ Data: x.l.data ? String(x.l.data).slice(0, 10).split('-').reverse().join('/') : '', dia: x.l.data ? String(x.l.data).slice(0, 10) : '', Conta: x.ct, Grupo: x.l.grupo || '', Placa: x.l.equipamento || '', Fornecedor: x.l.fornecedor || '', Valor: Math.round(+x.l.valor || 0), 'Rem. da conta': Math.round(x.rm), '% do rem.': Math.round(Math.abs(+x.l.valor || 0) / x.rm * 100) }));
+      .map(x => ({ Data: x.l.data ? String(x.l.data).slice(0, 10).split('-').reverse().join('/') : '', dia: x.l.data ? String(x.l.data).slice(0, 10) : '', Conta: x.ct, Grupo: x.l.grupo || '', Placa: x.l.equipamento || '', Fornecedor: x.l.fornecedor || '', Valor: Math.round(+x.l.valor || 0), 'Rem. da conta': Math.round(x.rm), '% do rem.': Math.round(Math.abs(+x.l.valor || 0) / x.rm * 100), Status: etapa(x.l) }));
     const ind = {};
     /* nf = quantos itens do bottom derrubam o % (para o "quanto falta para a meta" da RPS): em Disponibilidade, Conformidade,
        pneus, Stress Test e CIVF todo item da lista conta; em Preventivas, Alinhamento, Aferições e OS só os vencidos (Atenção ainda está no prazo) */
