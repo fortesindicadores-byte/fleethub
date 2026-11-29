@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300800">
+<meta name="build" content="202611300830">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -718,8 +718,10 @@ body.claro .vw.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
                 <button class="dimb dim-mzn" data-dim="conta" onclick="setMzNivel('conta')">Conta</button>
               </div>
               <div class="dims">
-                <button class="dimb dim-mzm on" data-dim="brl" onclick="setMzModo('brl')">Impacto</button>
+                <button class="dimb dim-mzm" data-dim="brl" onclick="setMzModo('brl')">▲</button>
                 <button class="dimb dim-mzm" data-dim="pct" onclick="setMzModo('pct')">▲ %</button>
+                <button class="dimb dim-mzm" data-dim="pp" onclick="setMzModo('pp')">▲ pp</button>
+                <button class="dimb dim-mzm on" data-dim="imp" onclick="setMzModo('imp')">Impacto</button>
               </div>
               <div class="dims">
                 <button class="dimb dim-mzc on" data-dim="uni" onclick="setMzCol('uni')">Unidade</button>
@@ -1740,7 +1742,7 @@ function atualizar(){
    bridge. Acumulado ou mês é só filtrar"). Tudo sai das mesmas linhas da aba
    Frota que o resto do painel lê; custo aparece positivo.
    ════════════════════════════════════════════════════════════════════════════ */
-let ptDim='pacote', ptRef='rem', mzRef='rem', mzModo='brl', mzCol='uni', mzNivel='pac';
+let ptDim='pacote', ptRef='rem', mzRef='rem', mzModo='imp', mzCol='uni', mzNivel='pac';
 const chPt={};
 const refNome=r=>r==='orc'?'Orçado':'Remunerado', refAbr=r=>r==='orc'?'ORÇ':'REM';
 const PAC_ORD_MZ=['Combustíveis','Manutenções','Pneus','Seguros e licenças','ICMS','Outros'];
@@ -1829,51 +1831,57 @@ function togglePtRef(){ ptRef=ptRef==='rem'?'orc':'rem'; set('ref-pt-v',refAbr(p
 function mzDados(f, RK, col){
   const isAc=!f.vig||!f.vig.length, rows=isAc?ateUltimoReal(filterMes(allRows,f)):filterMes(allRows,f);
   const colDe=col==='proj'?r=>getNv3Prefix(r[C.nv3]):r=>getUniLabel(r[C.nv3]);
-  const M={}, cols=new Set();
-  rows.forEach(r=>{ if(r[C.cta]==='Receita Líquida') return; const c=colDe(r); if(!c) return;
+  const M={}, cols=new Set(), REC={};
+  rows.forEach(r=>{ const c=colDe(r); if(!c) return;
+    /* a receita de cada coluna: a régua do ▲ pp e do Impacto (Δ pp × receita realizada), como na AH e AV */
+    if(r[C.cta]==='Receita Líquida'){ const q=REC[c]=REC[c]||{ref:0,real:0}; q.ref+=Math.abs(+r[C[RK]]||0); q.real+=Math.abs(+r[C.real]||0); return; }
     const a=-(+r[C[RK]]||0), b=-(+r[C.real]||0); if(!a&&!b) return; cols.add(c);
     const pc=(M[pacNome(r)]=M[pacNome(r)]||{}), ct=(pc[ctaNome(r)]=pc[ctaNome(r)]||{}), y=(ct[c]=ct[c]||{ref:0,real:0}); y.ref+=a; y.real+=b; });
-  return {M,cols:[...cols].sort((a,b)=>a.localeCompare(b,'pt-BR'))};
+  return {M,REC,cols:[...cols].sort((a,b)=>a.localeCompare(b,'pt-BR'))};
 }
+/* VISÃO MATRICIAL (Renan, 29/11/2026): ▲ (R$) · ▲ % · ▲ pp (AV real − AV ref, sobre a receita) · Impacto (Δ pp × receita realizada, o padrão).
+   Célula pintada não leva seta (a cor já diz); a coluna e a linha Total, que não são pintadas, levam ▲/▼ com só a seta colorida.
+   As linhas abrem ranqueadas pelo Total, do pior para o melhor. */
 function renderMatriz(){
   const f=lastF, body=$('body-mz'); if(!f||VW!=='matriz'||!body) return;
-  const Q=mzDados(f,mzRef,mzCol), cols=Q.cols, M=Q.M, pct_=mzModo==='pct';
-  const soma=arr=>arr.reduce((a,x)=>{ if(x){ a.ref+=x.ref; a.real+=x.real; } return a; },{ref:0,real:0});
-  const val=x=>pct_?(x.ref?(x.real-x.ref)/Math.abs(x.ref)*100:null):x.real-x.ref;
-  const txt=x=>{ const v=val(x); if(v==null) return '–'; if(pct_) return Math.abs(v)<0.5?'–':Math.round(Math.abs(v))+'%'; return Math.abs(v)<0.5?'–':fmtC(Math.abs(v)); };
-  /* ▲/▼ com só a seta pintada, o número na cor do texto (Renan, 29/11/2026) */
+  const Q=mzDados(f,mzRef,mzCol), cols=Q.cols, M=Q.M, REC=Q.REC, MD=mzModo;
+  const RT=cols.reduce((a,c)=>{ const q=REC[c]; if(q){ a.ref+=q.ref; a.real+=q.real; } return a; },{ref:0,real:0});
+  const soma=(arr,rec)=>arr.reduce((a,x)=>{ if(x){ a.ref+=x.ref; a.real+=x.real; } return a; },{ref:0,real:0,rec});
+  const av=(x,k)=>x.rec&&x.rec[k]?x[k]/x.rec[k]*100:null;
+  const val=x=>{ if(!x) return null;
+    if(MD==='pct') return x.ref?(x.real-x.ref)/Math.abs(x.ref)*100:null;
+    if(MD==='pp'||MD==='imp'){ const a=av(x,'real'), b=av(x,'ref'); if(a==null||b==null) return null; return MD==='pp'?a-b:(a-b)/100*x.rec.real; }
+    return x.real-x.ref; };
+  const txt=x=>{ const v=val(x); if(v==null) return '–';
+    if(MD==='pct') return Math.abs(v)<0.5?'–':Math.round(Math.abs(v))+'%';
+    if(MD==='pp') return Math.abs(v)<0.005?'–':Math.abs(v).toFixed(2).replace('.',',')+' pp';
+    return Math.abs(v)<0.5?'–':fmtC(Math.abs(v)); };
   const seta=(x,t)=>{ const v=val(x); return t==='–'?t:`<span class="${v>0?'cr':'cg'}">${v>0?'▲':'▼'}</span> ${t}`; };
   $('head-mz').innerHTML='<tr><th>'+(mzNivel==='pac'?'PACOTE':'CONTA')+'</th>'+cols.map(c=>`<th class="num">${c}</th>`).join('')+'<th class="num sep-l">TOTAL</th></tr>';
   const pacs=PAC_ORD_MZ.filter(p=>M[p]).concat(Object.keys(M).filter(p=>!PAC_ORD_MZ.includes(p)));
   if(!pacs.length||!cols.length){ body.innerHTML=`<tr><td colspan="${cols.length+2}" style="text-align:center;color:var(--txt3);padding:28px 12px">Nada no recorte.</td></tr>`; set('pe-mz',''); return; }
-  // o calor é relativo à maior célula de conta do recorte (em %, satura em 50%)
-  let mx=0; pacs.forEach(p=>Object.values(M[p]).forEach(ct=>Object.values(ct).forEach(x=>{ const v=val(x); if(v!=null) mx=Math.max(mx,Math.abs(v)); })));
-  if(pct_) mx=Math.min(mx,50);
-  /* o fundo de calor em TODA célula, pacote ou conta, e também na coluna Total (Renan, 29/11/2026: "tabela pinta assim, todos. Mais legal");
-     a coluna Total tem a própria régua, senão ela satura e as outras somem */
-  const calor=(x,m,sep)=>{ if(!x) return `<td class="num mz0${sep?' sep-l':''}">–</td>`; const v=val(x), t=txt(x); if(t==='–') return `<td class="num mz0${sep?' sep-l':''}">–</td>`;
-    const a=(0.12+0.48*Math.min(1,Math.abs(v)/(m||1))).toFixed(2);   /* vermelho e verde de verdade, não rosa (Renan, 29/11/2026) */
-    if(sep) return `<td class="num mzT sep-l">${seta(x,t)}</td>`;   /* coluna Total: cinza escuro, só a fonte (Renan, 29/11/2026) */
-    return `<td class="num mzc" style="background:rgba(${v>0?'235,0,0':'0,170,0'},${a})">${seta(x,t)}</td>`; };
+  const calor=(x,m)=>{ const v=val(x), t=x?txt(x):'–'; if(t==='–') return '<td class="num mz0">–</td>';
+    const a=(0.12+0.48*Math.min(1,Math.abs(v)/(m||1))).toFixed(2);   /* vermelho e verde de verdade, não rosa */
+    return `<td class="num mzc" style="background:rgba(${v>0?'235,0,0':'0,170,0'},${a})">${t}</td>`; };
   const tot=(x,sep)=>{ const t=txt(x); return `<td class="num${sep?' sep-l mzT':''}${t==='–'?' mz0':''}">${seta(x,t)}</td>`; };
-  const ordem=x=>x.real-x.ref;
-  let h=''; const G=cols.map(()=>({ref:0,real:0}));
-  /* Pacote OU Conta, sem segregar (Renan, 29/11/2026: "sem segregar pacote e conta. Deve ter toggle pacote e conta") */
+  let h=''; const G=cols.map(c=>({ref:0,real:0,rec:REC[c]}));
   const linhas=[];
   pacs.forEach(p=>{
-    const ctas=Object.keys(M[p]), porCol=cols.map(c=>soma(ctas.map(k=>M[p][k][c])));
+    const ctas=Object.keys(M[p]), porCol=cols.map((c,i)=>soma(ctas.map(k=>M[p][k][c]),REC[c]));
     porCol.forEach((x,i)=>{ G[i].ref+=x.ref; G[i].real+=x.real; });
-    if(mzNivel==='pac') linhas.push({k:p,cel:porCol,t:soma(porCol)});
-    else ctas.forEach(k=>{ const cel=cols.map(c=>M[p][k][c]), t=soma(cel); if(Math.abs(t.ref)>=0.5||Math.abs(t.real)>=0.5) linhas.push({k,cel,t}); });
+    if(mzNivel==='pac') linhas.push({k:p,cel:porCol,t:soma(porCol,RT)});
+    else ctas.forEach(k=>{ const cel=cols.map(c=>M[p][k][c]?Object.assign({},M[p][k][c],{rec:REC[c]}):null), t=soma(cel,RT); if(Math.abs(t.ref)>=0.5||Math.abs(t.real)>=0.5) linhas.push({k,cel,t}); });
   });
-  if(mzNivel==='conta') linhas.sort((a,b)=>ordem(b.t)-ordem(a.t));
-  let mxC=0, mxT=0; linhas.forEach(o=>{ o.cel.forEach(x=>{ const v=x&&val(x); if(v!=null) mxC=Math.max(mxC,Math.abs(v)); }); const v=val(o.t); if(v!=null) mxT=Math.max(mxT,Math.abs(v)); });
-  if(pct_){ mxC=Math.min(mxC,50); mxT=Math.min(mxT,50); }
-  linhas.forEach(o=>{ h+=`<tr><td class="conta">${o.k}</td>${o.cel.map(x=>calor(x,mxC)).join('')}${calor(o.t,mxT,1)}</tr>`; });
-  h+=`<tr class="total"><td class="conta">Total</td>${G.map(x=>tot(x)).join('')}${tot(soma(G),1)}</tr>`;
+  linhas.sort((a,b)=>(val(b.t)??-1e18)-(val(a.t)??-1e18));   /* ranqueado pelo Total, do pior para o melhor */
+  let mxC=0; linhas.forEach(o=>o.cel.forEach(x=>{ const v=val(x); if(v!=null) mxC=Math.max(mxC,Math.abs(v)); }));
+  if(MD==='pct') mxC=Math.min(mxC,50);
+  linhas.forEach(o=>{ h+=`<tr><td class="conta">${o.k}</td>${o.cel.map(x=>calor(x,mxC)).join('')}${tot(o.t,1)}</tr>`; });
+  h+=`<tr class="total"><td class="conta">Total</td>${G.map(x=>tot(x)).join('')}${tot(soma(G,RT),1)}</tr>`;
   body.innerHTML=h;
   const isAc=!f.vig||!f.vig.length, per=isAc?'até o último mês com realizado':f.vig.length<=3?f.vig.slice().sort().map(lbVig).join(', '):f.vig.length+' meses';
-  set('pe-mz', `Δ = realizado − ${refNome(mzRef).toLowerCase()} de cada conta em cada ${mzCol==='proj'?'projeto':'unidade'} (${per})${pct_?', em % do '+refNome(mzRef).toLowerCase():', em R$'}. Vermelho quando gastou mais, verde quando gastou menos; quanto mais forte o fundo, maior o desvio.`);
+  const rn=refNome(mzRef).toLowerCase();
+  const como={brl:`▲ = realizado − ${rn}, em R$`,pct:`▲ % = realizado ÷ ${rn} − 1`,pp:`▲ pp = AV do realizado − AV do ${rn} (custo ÷ receita líquida)`,imp:`Impacto = ▲ pp × receita líquida realizada, em R$`}[MD];
+  set('pe-mz', `${como}, de cada ${mzNivel==='pac'?'pacote':'conta'} em cada ${mzCol==='proj'?'projeto':'unidade'} (${per}). Vermelho quando gastou mais, verde quando gastou menos; quanto mais forte o fundo, maior o desvio. Linhas do pior para o melhor pelo Total.`);
 }
 function toggleMzRef(){ mzRef=mzRef==='rem'?'orc':'rem'; set('ref-mz-v',refAbr(mzRef)); renderMatriz(); }
 function setMzNivel(n){ mzNivel=n; document.querySelectorAll('.dim-mzn').forEach(b=>b.classList.toggle('on',b.dataset.dim===n)); renderMatriz(); }
@@ -2670,6 +2678,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>VfApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611300800"></script>
+<script src="../assets/build-check.js?v=202611300830"></script>
 </body>
 </html>
