@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202611271950">
+<meta name="build" content="202611300130">
 <title>Plano de Ação · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -795,6 +795,20 @@ body.claro .na{background:#fff;box-shadow:0 18px 44px rgba(15,23,42,.22);}
 .na-cancel{background:none;border:1px solid var(--card-brd);color:var(--txt2);}
 .na-ok{background:var(--laranja,#F97316);border:1px solid var(--laranja,#F97316);color:#fff;}
 .na-ok:disabled{opacity:.5;cursor:default;}
+/* Plano de Ação: só a ação (29/11/2026) */
+#kmodal-ov .ac-bd>div.cheio:first-child,#kmodal-ov .ac-bd>div:has(#km-causa){display:none!important;}
+#kmodal-ov .ac-bd>div:has(#km-acao){grid-column:1/-1;}
+#kmodal-ov .ac-ft .lnk:not(.del){display:none;}
+table.pa-tab{table-layout:auto;width:100%;}
+table.pa-tab td{vertical-align:top;}
+table.pa-tab td.pa-o{font-weight:700;color:var(--laranja)!important;font-size:10px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;}
+table.pa-tab td.pa-v,table.pa-tab td.pa-p,table.pa-tab td.pa-r,table.pa-tab td:last-child{white-space:nowrap;}
+table.pa-tab td.pa-a{width:52%;white-space:normal;line-height:1.4;}
+.pa-far{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;}
+.pa-dim{color:var(--txt4);}
+.pa-card .pa-org{color:var(--laranja);font-weight:800;text-transform:uppercase;letter-spacing:.4px;}
+.pa-card .pa-ac{padding-bottom:4px;color:var(--txt)!important;font-size:12.5px!important;}
+.pa-ini{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--hover);font-size:9.5px;font-weight:800;color:var(--txt2);}
 </style>
 </head>
 <body>
@@ -853,8 +867,8 @@ body.claro .na{background:#fff;box-shadow:0 18px 44px rgba(15,23,42,.22);}
       <div class="hfilter"><label>Vigência</label><div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')"><span class="ms-lbl">Vigência</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Projeto</label><div class="ms-wrap" id="ms-proj"><button class="ms-btn" onclick="toggleMs('ms-proj')"><span class="ms-lbl">Projeto</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Origem</label><div class="ms-wrap" id="ms-org"><button class="ms-btn" onclick="toggleMs('ms-org')"><span class="ms-lbl">Origem</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
-      <div class="hfilter"><label>Fato</label><div class="ms-wrap" id="ms-ind"><button class="ms-btn" onclick="toggleMs('ms-ind')"><span class="ms-lbl">Fato</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
-      <div class="hfilter"><label>Indicador/Conta</label><div class="ms-wrap" id="ms-conta"><button class="ms-btn" onclick="toggleMs('ms-conta')"><span class="ms-lbl">Indicador/Conta</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
+      <div class="hfilter" style="display:none"><label>Fato</label><div class="ms-wrap" id="ms-ind"><button class="ms-btn" onclick="toggleMs('ms-ind')"><span class="ms-lbl">Fato</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
+      <div class="hfilter" style="display:none"><label>Indicador/Conta</label><div class="ms-wrap" id="ms-conta"><button class="ms-btn" onclick="toggleMs('ms-conta')"><span class="ms-lbl">Indicador/Conta</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Status</label><div class="ms-wrap" id="ms-st"><button class="ms-btn" onclick="toggleMs('ms-st')"><span class="ms-lbl">Status</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Status Prazo</label><div class="ms-wrap" id="ms-prazo"><button class="ms-btn" onclick="toggleMs('ms-prazo')"><span class="ms-lbl">Status Prazo</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Responsável</label><input type="text" id="f-resp" class="f-resp" placeholder="Responsável" autocomplete="off" oninput="aplicar()"></div>
@@ -879,8 +893,8 @@ body.claro .na{background:#fff;box-shadow:0 18px 44px rgba(15,23,42,.22);}
     <div class="na-seg" id="naOrig"><button type="button" data-v="Dia a dia" class="on">Dia a dia</button><button type="button" data-v="RPS">RPS</button></div>
     <label for="naProj">Projeto</label>
     <select id="naProj"></select>
-    <label for="naFato">Assunto</label>
-    <input id="naFato" type="text" maxlength="160" placeholder="Ex.: Pátio sem sinalização de manobra" autocomplete="off">
+    <label for="naFato">Ação</label>
+    <input id="naFato" type="text" maxlength="300" placeholder="Ex.: Sinalizar o pátio de manobra" autocomplete="off">
     <div class="na-rod"><span class="na-msg" id="naMsg"></span><button class="na-cancel" onclick="fechaNova()">Cancelar</button><button class="na-ok" id="naOk" onclick="criaNova()">Criar e abrir</button></div>
   </div>
 </div>
@@ -1771,7 +1785,7 @@ function ganttHTMLpre(vis){
   const fs=getMsValues('ms-st'), fpz=getMsValues('ms-prazo'), fr=respFiltro();
   const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp,fr)&&buscaAc(r,f);
   const itens=[]; vis.forEach(f=>{const key=keyOf(f);(_DBROWS[key]||[]).forEach(r=>{
-    if(acMatch(r,f)&&r.id) itens.push({r,f});});});
+    if(acMatch(r,f)&&r.id&&temAcao(r)) itens.push({r,f});});});
   if(!itens.length) return '<div class="cvazia">Nenhuma ação com os filtros atuais</div>';
   itens.sort((a,b)=>String(a.r.prazo||'9999').localeCompare(String(b.r.prazo||'9999')));
   const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -1808,9 +1822,9 @@ function ganttHTMLpre(vis){
       barra+=`<em style="left:${Math.max(b,st==='Vencida'?hj:b)}%">${String(r.prazo).slice(0,10).split('-').reverse().join('/').slice(0,5)}</em>`;
     }
     const sub=[projLabel(f.proj),f.vig,r.responsavel].filter(Boolean).join(' · ');
-    const dica=[_firstLine(f.nome||f.fato),r.acao,r.responsavel].filter(Boolean).join(' · ');
+    const dica=[f.origem,acaoTxt(r.acao),r.responsavel].filter(Boolean).join(' · ');
     return `<div class="grow" data-id="${esc(r.id)}" title="${esc(dica)}">
-      <div class="glbl"><b>${esc(_firstLine(f.nome||f.fato))||'—'}</b><span>${esc(r.acao)||'(ação não preenchida)'}</span><em class="gsub">${esc(sub)}</em></div>
+      <div class="glbl"><b>${esc(f.origem||'')}</b><span>${esc(acaoTxt(r.acao))}</span><em class="gsub">${esc(sub)}</em></div>
       <div class="gbar"><span class="ghoje" style="left:${hj}%"></span>${barra}</div>
     </div>`;
   }).join('');
@@ -1834,7 +1848,17 @@ function showTabelaPre(){VIEW=VIEW==='flat'?'tabela':'flat';updateViewBtnsPre();
 function _firstLine(s){return String(s==null?'':s).split('\n')[0].trim();}
 // FCA automático = ação ainda não preenchida (gerado do Gerot/DRE e não tratado)
 const isAutoAcao=r=>!String((r&&r.acao)||'').trim();
+/* O PLANO É DE AÇÕES (Renan, 29/11/2026: "O plano de ação não precisa de fato. Nem fato nem causa. é mais direcionado
+   pra ações ali, com suas origens"): tabela, Kanban, Gantt e caixa mostram só a ação e a origem; linha sem ação fica fora. */
+const temAcao=r=>!!String((r&&r.acao)||'').trim();
+const acaoTxt=t=>String(t||'').replace(/^\s*\d+(?:\.\d+)*\.\s*/,'').trim();
 function kcardHTMLpre(x){const r=x.r,f=x.f;
+  const pz=prazoTextoK(r), ini=String(r.responsavel||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  return `<div class="kcard pa-card" draggable="true" data-id="${esc(r.id||'')}">
+    <div class="kcard-top"><b class="pa-org">${esc(f.origem||'')}</b>${[projLabel(f.proj),f.vig].filter(Boolean).map(v=>' · '+esc(v)).join('')}</div>
+    <div class="kcard-ac pa-ac">${esc(acaoTxt(r.acao))}</div>
+    <div class="kcard-meta"><span>${pz}</span>${ini?`<span class="pa-ini" title="${esc(r.responsavel)}">${esc(ini)}</span>`:''}</div></div>`;}
+function kcardHTMLantigo(x){const r=x.r,f=x.f;
   // o card do FCA Automático (assets/fca-tabela.js, o mesmo do Admin)
   return FcaTabela.card({id:r.id||'',origem:f.origem,uni:UNIDADE_COD,proj:projLabel(f.proj),vig:f.vig,fato:f.nome||f.fato,
     desvio:r.fato_desvio||stripTags(f.desvio||'').trim(),causa:r.causa,acao:r.acao,resp:r.responsavel,prazoHTML:prazoTextoK(r),sozinha:FcaTabela.sozinha(_DBROWS[x.key]||[],r),
@@ -1842,19 +1866,19 @@ function kcardHTMLpre(x){const r=x.r,f=x.f;
 
 // ── Resumo: a MESMA visão do FCA Gerencial (assets/aderencia-view.js) ──
 // A unidade enxerga a aderência dela por Conta/Indicador — que é o "fato".
-const DIMS_ADER=[{k:'conta',rot:'Conta / Indicador'}];
+const DIMS_ADER=[{k:'conta',rot:'Origem'}];
 function linhasAderenciaFCA(vis){
   const fs=getMsValues('ms-st'), fpz=getMsValues('ms-prazo'), fr=respFiltro();
   const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp,fr)&&buscaAc(r,f);
   const out=[];
   vis.forEach(f=>{const key=keyOf(f);(_DBROWS[key]||[]).forEach(r=>{
-    if(!acMatch(r,f))return;
+    if(!acMatch(r,f)||!temAcao(r))return;
     const st=String(r.status||DEFAULT_STATUS);
     out.push({
       vig:f.vig||r.vigencia||'', ord:vigNum(f.vig||r.vigencia||''),
       concl:/conclu/i.test(st)?'Concluída':(/andamento/i.test(st)?'Andamento':'Não Iniciada'),
       venc:prazoState(r)==='Vencida',
-      dims:{conta:_firstLine(f.nome||f.fato)||'—'},
+      dims:{conta:f.origem||'—'},
     });
   });});
   return out;
@@ -1870,7 +1894,7 @@ function pintaResumoFCA(vis,visSemVig,vigsSel){
 function kanbanHTMLpre(vis){
   const fs=getMsValues('ms-st'), fpz=getMsValues('ms-prazo'), fr=respFiltro();
   const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp,fr)&&buscaAc(r,f);
-  const cards=[]; vis.forEach(f=>{const key=keyOf(f);(_DBROWS[key]||[]).forEach(r=>{if(acMatch(r,f))cards.push({r,f,key});});});
+  const cards=[]; vis.forEach(f=>{const key=keyOf(f);(_DBROWS[key]||[]).forEach(r=>{if(acMatch(r,f)&&temAcao(r))cards.push({r,f,key});});});
   const COLS=[{k:'Não iniciada',cls:'nao'},{k:'Em andamento',cls:'and'},{k:'Concluída',cls:'con'}];
   // Os títulos ficam numa faixa FORA da área que rola — o quadro continua com
   // UMA barra de rolagem só, e o nome da etapa nunca sai da tela.
@@ -1897,7 +1921,7 @@ function chipStatusRel(st){
 function relatorioHTMLpre(vis){
   const fs=getMsValues('ms-st'), fpz=getMsValues('ms-prazo'), fr=respFiltro();
   const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp,fr)&&buscaAc(r,f);
-  const rows=[]; vis.forEach(f=>{const key=keyOf(f);loadAcoes(key,f.causaAuto).forEach(a=>{if(acMatch(a,f))rows.push({f,a});});});
+  const rows=[]; vis.forEach(f=>{const key=keyOf(f);loadAcoes(key,f.causaAuto).forEach(a=>{if(acMatch(a,f)&&a.id&&temAcao(a))rows.push({f,a});});});
   if(!rows.length)return '<div class="empty">Nenhuma ação com os filtros selecionados.</div>';
   // A situação manda primeiro: as vencidas encabeçam a tabela, da mais
   // vencida para a menos (prazo mais antigo = mais dias de atraso). Depois
@@ -1908,11 +1932,11 @@ function relatorioHTMLpre(vis){
     ((prazoState(x.a)==='Vencida'?0:1)-(prazoState(y.a)==='Vencida'?0:1))
     ||String(x.a.prazo||'9999').localeCompare(String(y.a.prazo||'9999'))
     ||((isAutoAcao(x.a)?0:1)-(isAutoAcao(y.a)?0:1)));
-  // NO DESENHO DO FCA AUTOMÁTICO (Renan, 16/10/2026): um bloco por fato (Projeto · Vigência · Fato mesclados),
-  // uma linha por ação na ordem da causa e a causa mesclada sobre as ações dela — assets/fca-tabela.js, o mesmo do Admin.
-  return FcaTabela.html(rows.map(({f,a})=>({id:a.id||'',org:f.origem,proj:projLabel(f.proj),vig:f.vig,fato:f.nome||f.fato,desvio:a.fdesv||stripTags(f.desvio||'').trim(),
-    causa:a.causa,acao:a.acao,resp:a.resp,prazo:a.prazo,status:a.status||DEFAULT_STATUS})),
-    {uni:false,org:true,add:true,tri,chip:chipStatusRel,prazoState:x=>prazoState({status:x.status,prazo:x.prazo}),diasVenc,defaultStatus:DEFAULT_STATUS});
+  const pz=a=>{ if(!a.prazo) return '<span class="pa-dim">—</span>'; const st=prazoState({status:a.status,prazo:a.prazo});
+    const cor=st==='Vencida'?'var(--vermelho)':'var(--verde)'; return `<span class="pa-far" style="background:${cor}"></span>${String(a.prazo).slice(0,10).split('-').reverse().join('/')}`; };
+  return `<div class="twrap"><table class="dre rel pa-tab" data-no-sort><thead><tr><th>Origem</th><th>Projeto</th><th>Vig.</th><th>Ação</th><th>Resp.</th><th>Prazo</th><th>Status</th></tr></thead><tbody>${
+    rows.map(({f,a})=>`<tr data-id="${esc(a.id)}"><td class="pa-o">${esc(f.origem||'')}</td><td>${esc(projLabel(f.proj)||'Geral')}</td><td class="pa-v">${esc(f.vig||'')}</td>
+      <td class="pa-a">${esc(acaoTxt(a.acao))}</td><td class="pa-r">${esc(a.resp||'—')}</td><td class="pa-p">${pz(a)}</td><td>${chipStatusRel(a.status||DEFAULT_STATUS)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 async function moveCardPre(id,status){
   if(!id||PREVIEW||!sb)return;
@@ -1947,8 +1971,8 @@ function openKModal(id){
   const f=_FATOS.find(x=>keyOf(x)===hit.key)||{};
   _kmKey=hit.key;
   const nome=_firstLine(f.nome||f.fato||r.fato||'')||'—';
-  document.getElementById('km-fato').textContent=nome;
-  document.getElementById('km-ctx').textContent=[f.origem,typeof UNIDADE_COD!=='undefined'?UNIDADE_COD:'',projLabel(f.proj),f.vig].filter(Boolean).join(' · ');
+  document.getElementById('km-fato').textContent='Ação · '+(f.origem||r.origem||'');
+  document.getElementById('km-ctx').textContent=[typeof UNIDADE_COD!=='undefined'?UNIDADE_COD:'',projLabel(f.proj)||'Geral',f.vig].filter(Boolean).join(' · ');
   // o fato por extenso (nome + desvio) — quem abre pelo Kanban/Tabela precisa
   // ver de onde a ação nasceu sem ter de voltar na tela de Fatos
   // O desvio tem VÁRIAS LINHAS: 1ª é o valor do pacote, as demais são as contas.
@@ -2219,11 +2243,11 @@ document.addEventListener('keydown',e=>{ const o=document.getElementById('naOv')
   if(e.key==='Escape'){ e.preventDefault(); fechaNova(); } if(e.key==='Enter'&&e.target.id==='naFato'){ e.preventDefault(); criaNova(); } });
 async function criaNova(){
   const fato=(document.getElementById('naFato').value||'').trim(), msg=document.getElementById('naMsg');
-  if(!fato){ msg.textContent='Escreva o assunto.'; document.getElementById('naFato').focus(); return; }
+  if(!fato){ msg.textContent='Escreva a ação.'; document.getElementById('naFato').focus(); return; }
   if(PREVIEW||!sb){ msg.textContent='Sem conexão com o banco.'; return; }
   const nu=(window.FcaTabela&&FcaTabela.numeracao)?FcaTabela.numeracao([],'','causa'):{causa:'1. ',acao:'1.1. '};
-  const nova={unidade:UNIDADE_COD,vigencia:vigLbl(new Date()),origem:NA_ORIG,fato,projeto:document.getElementById('naProj').value||null,
-    fato_desvio:null,causa:nu.causa||null,acao:nu.acao||null,responsavel:(window.FcaAuto&&FcaAuto.gestorDe(UNIDADE_COD))||null,prazo:null,status:DEFAULT_STATUS,acompanhamento:null};
+  const nova={unidade:UNIDADE_COD,vigencia:vigLbl(new Date()),origem:NA_ORIG,fato:NA_ORIG,projeto:document.getElementById('naProj').value||null,
+    fato_desvio:null,causa:null,acao:fato,responsavel:(window.FcaAuto&&FcaAuto.gestorDe(UNIDADE_COD))||null,prazo:null,status:DEFAULT_STATUS,acompanhamento:null};
   const bt=document.getElementById('naOk'); bt.disabled=true;
   const {data,error}=await sb.from('plano_acao').insert(nova).select('*').single();
   bt.disabled=false;
@@ -2232,7 +2256,7 @@ async function criaNova(){
   (_DBROWS[k]=_DBROWS[k]||[]).push(r);
   const todas=[];for(const x in _DBROWS)todas.push(..._DBROWS[x]); writeCache('plano_cache_'+UNIDADE_COD,todas);
   fechaNova(); render(fatosDaBase()); flashSavedPre(); openKModal(r.id);
-  const ta=document.getElementById('km-causa'); if(ta){ ta.focus(); const n=ta.value.length; try{ta.setSelectionRange(n,n);}catch(e){} }
+  const ta=document.getElementById('km-acao'); if(ta){ ta.focus(); const n=ta.value.length; try{ta.setSelectionRange(n,n);}catch(e){} }
 }
 function avisoPlano(){ const a=document.getElementById('planoAviso'); if(!a) return;
   a.textContent=PLANO_ERR?'As ações da RPS e do dia a dia ainda não aparecem: falta rodar o SQL do Plano de Ação no banco. As do FCA aparecem normalmente.':'';
@@ -2327,6 +2351,6 @@ initApp();
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/build-check.js?v=202611271950"></script>
+<script src="../assets/build-check.js?v=202611300130"></script>
 </body>
 </html>

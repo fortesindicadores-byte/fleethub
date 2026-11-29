@@ -50,7 +50,7 @@ async function abre({ w = 1600, h = 900, tema = 'dark', planoErr = false } = {})
     r.fulfill({ status: 200, contentType: /\.css|fonts/.test(u) ? 'text/css' : 'application/javascript', body: '' }); });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + RAIZ + '/plano-acao/index.html?u=MCC%20T2');
-  await pg.waitForFunction(() => document.querySelector('table.rel tbody.fg') || document.querySelector('.empty'), null, { timeout: 15000 });
+  await pg.waitForFunction(() => document.querySelector('table.pa-tab tbody tr') || document.querySelector('.empty'), null, { timeout: 15000 });
   await pg.waitForTimeout(400);
   return { ctx, pg, errs };
 }
@@ -58,41 +58,37 @@ async function abre({ w = 1600, h = 900, tema = 'dark', planoErr = false } = {})
 console.log('1 · MCC T2: FCA + RPS + dia a dia numa tabela');
 {
   const { ctx, pg, errs } = await abre();
-  const fatos = await pg.$$eval('table.rel tbody.fg td.fato .fa-pac', l => l.map(e => e.textContent.trim()));
-  t(fatos.includes('Combustíveis') && fatos.includes('Saída sem checklist') && fatos.includes('Pátio sem sinalização'), 'as ações do FCA e do plano aparecem juntas', fatos);
-  t(!fatos.includes('Pneus'), 'só a unidade aberta (CGR fora)');
-  const orgs = await pg.$$eval('table.rel tbody.fg td.fato .fg-org', l => l.map(e => e.textContent.trim()).sort());
-  t(JSON.stringify(orgs) === JSON.stringify(['Dia a dia', 'FCA · Custos', 'FCA · RPM', 'RPS']), 'cada fato diz a origem', orgs);
+  const acoes = await pg.$$eval('table.pa-tab tbody td.pa-a', l => l.map(e => e.textContent.trim()));
+  t(JSON.stringify(acoes.slice().sort()) === JSON.stringify(['Pintar o pátio', 'Treinar a equipe', 'Vistoriar placas']), 'só as ações (FCA e plano juntas), sem o número, e fato sem ação fica fora', acoes);
+  const cab = await pg.$$eval('table.pa-tab thead th', l => l.map(e => e.textContent.trim()));
+  t(JSON.stringify(cab) === JSON.stringify(['Origem', 'Projeto', 'Vig.', 'Ação', 'Resp.', 'Prazo', 'Status']), 'tabela sem Fato e sem Causa', cab);
+  const orgs = await pg.$$eval('table.pa-tab tbody td.pa-o', l => l.map(e => e.textContent.trim()).sort());
+  t(JSON.stringify(orgs) === JSON.stringify(['Dia a dia', 'FCA · Custos', 'RPS']), 'cada ação diz a origem', orgs);
+  t(await pg.$eval('#ms-ind', e => e.closest('.hfilter').style.display === 'none') && await pg.$eval('#ms-conta', e => e.closest('.hfilter').style.display === 'none'), 'filtros Fato e Indicador/Conta fora');
   const orig = await pg.evaluate(() => { toggleMs('ms-org'); const v = [...document.querySelectorAll('#ms-org .ms-opt input[data-v]')].map(i => i.dataset.v); toggleMs('ms-org'); return v.sort(); });
   t(JSON.stringify(orig) === JSON.stringify(['Dia a dia', 'FCA · Custos', 'FCA · RPM', 'RPS']), 'filtro de origem: FCA · Custos · FCA · RPM · RPS · Dia a dia', orig);
   // filtrar só RPS
   await pg.evaluate(() => { const w = document.getElementById('ms-org'); w._sel = new Set(['RPS']); aplicar(); });
-  const soRps = await pg.$$eval('table.rel tbody.fg td.fato .fa-pac', l => l.map(e => e.textContent.trim()));
-  t(soRps.length === 1 && soRps[0] === 'Saída sem checklist', 'filtro RPS deixa só a ação da RPS', soRps);
+  const soRps = await pg.$$eval('table.pa-tab tbody td.pa-a', l => l.map(e => e.textContent.trim()));
+  t(soRps.length === 1 && soRps[0] === 'Treinar a equipe', 'filtro RPS deixa só a ação da RPS', soRps);
   await pg.evaluate(() => { const w = document.getElementById('ms-org'); w._sel = new Set(); aplicar(); });
 
   // ação do FCA: status muda na tabela fca, com a origem certa
   await pg.evaluate(() => openKModal('f1'));
-  t(await pg.$eval('#km-fato-ed', e => e.readOnly), 'no FCA o fato é só leitura');
+  t(await pg.evaluate(() => getComputedStyle(document.getElementById('km-causa').parentElement).display === 'none' && getComputedStyle(document.getElementById('km-fato-ed').parentElement).display === 'none'), 'a caixa não mostra fato nem causa');
+  t(await pg.$eval('#km-fato', e => e.textContent === 'Ação · FCA · Custos'), 'a caixa diz a origem');
   await pg.evaluate(() => { const s = document.getElementById('km-status'); s.value = 'Concluída'; s.dispatchEvent(new Event('change')); });
   await pg.waitForTimeout(200);
   let u = await pg.evaluate(() => window.__upd.slice(-1)[0]);
   t(u && u.tab === 'fca' && u.p.status === 'Concluída' && u.ids[0] === 'f1' && !('origem' in u.p), 'ação do FCA grava na tabela fca', u);
   await pg.evaluate(() => closeKModal());
 
-  // ação do plano: grava em plano_acao; o assunto muda em todas as ações dele
+  // ação do plano: grava em plano_acao
   await pg.evaluate(() => openKModal('p1'));
-  t(!(await pg.$eval('#km-fato-ed', e => e.readOnly)), 'no plano o assunto se edita');
   await pg.evaluate(() => { const s = document.getElementById('km-status'); s.value = 'Em andamento'; s.dispatchEvent(new Event('change')); });
   await pg.waitForTimeout(200);
   u = await pg.evaluate(() => window.__upd.slice(-1)[0]);
   t(u && u.tab === 'plano_acao' && u.p.status === 'Em andamento', 'ação da RPS grava em plano_acao', u);
-  await pg.evaluate(() => { const f = document.getElementById('km-fato-ed'); f.value = 'Saída sem checklist de cabine'; f.dispatchEvent(new Event('change')); });
-  await pg.waitForTimeout(300);
-  u = await pg.evaluate(() => window.__upd.filter(x => x.p.fato).slice(-1)[0]);
-  t(u && u.tab === 'plano_acao' && u.p.fato === 'Saída sem checklist de cabine', 'assunto novo gravado em plano_acao', u);
-  const f2 = await pg.$$eval('table.rel tbody.fg td.fato .fa-pac', l => l.map(e => e.textContent.trim()));
-  t(f2.includes('Saída sem checklist de cabine'), 'a tabela mostra o assunto novo', f2);
   await pg.evaluate(() => closeKModal());
 
   // + nova ação do dia a dia
@@ -101,16 +97,8 @@ console.log('1 · MCC T2: FCA + RPS + dia a dia numa tabela');
   await pg.evaluate(() => { document.getElementById('naProj').value = 'ROTA - MCC'; });
   await pg.click('#naOk'); await pg.waitForTimeout(400);
   const ins = await pg.evaluate(() => window.__ins.slice(-1)[0]);
-  t(ins && ins.tab === 'plano_acao' && ins.r.origem === 'Dia a dia' && ins.r.unidade === 'MCC T2' && ins.r.projeto === 'ROTA - MCC' && ins.r.causa === '1. ' && ins.r.acao === '1.1. ', 'nova ação do dia a dia em plano_acao, numerada e na unidade', ins);
+  t(ins && ins.tab === 'plano_acao' && ins.r.origem === 'Dia a dia' && ins.r.unidade === 'MCC T2' && ins.r.projeto === 'ROTA - MCC' && ins.r.causa === null && ins.r.acao === 'Lavar a frota da Rota', 'nova ação do dia a dia em plano_acao, já com o texto da ação e na unidade', ins);
   t(await pg.$eval('#kmodal-ov', e => getComputedStyle(e).display !== 'none'), 'a caixa da ação abre em seguida');
-  // + ação dentro do mesmo assunto vai para plano_acao com a origem certa
-  await pg.evaluate(() => novaAcaoDoModal()); await pg.waitForTimeout(400);
-  const ins2 = await pg.evaluate(() => window.__ins.slice(-1)[0]);
-  t(ins2 && ins2.tab === 'plano_acao' && ins2.r.origem === 'Dia a dia' && ins2.r.fato === 'Lavar a frota da Rota' && !('_tab' in ins2.r), '+ ação no mesmo assunto fica no plano', ins2);
-  // + ação numa ação do FCA vai para a fca com a origem do FCA
-  await pg.evaluate(() => { closeKModal(); openKModal('f2'); }); await pg.evaluate(() => novaCausaDoModal()); await pg.waitForTimeout(400);
-  const ins3 = await pg.evaluate(() => window.__ins.slice(-1)[0]);
-  t(ins3 && ins3.tab === 'fca' && ins3.r.origem === 'RPM' && ins3.r.fato === 'Preventivas', '+ causa numa ação do FCA grava na fca com a origem RPM', ins3);
   // excluir uma ação do plano
   await pg.evaluate(() => { closeKModal(); openKModal('p2'); }); await pg.evaluate(() => excluirDoModal()); await pg.waitForTimeout(300);
   const del = await pg.evaluate(() => window.__del.slice(-1)[0]);
@@ -129,8 +117,8 @@ console.log('1 · MCC T2: FCA + RPS + dia a dia numa tabela');
 console.log('2 · sem a tabela plano_acao no banco');
 {
   const { ctx, pg, errs } = await abre({ planoErr: true });
-  const fatos = await pg.$$eval('table.rel tbody.fg td.fato .fa-pac', l => l.map(e => e.textContent.trim()));
-  t(fatos.includes('Combustíveis') && !fatos.includes('Saída sem checklist'), 'as do FCA aparecem mesmo sem a tabela nova', fatos);
+  const fatos = await pg.$$eval('table.pa-tab tbody td.pa-a', l => l.map(e => e.textContent.trim()));
+  t(fatos.includes('Vistoriar placas') && !fatos.includes('Treinar a equipe'), 'as do FCA aparecem mesmo sem a tabela nova', fatos);
   t(await pg.$eval('#planoAviso', e => e.style.display !== 'none' && /SQL/.test(e.textContent)), 'aviso para rodar o SQL');
   t(!errs.length, 'sem erro de JavaScript', errs);
   await ctx.close();
