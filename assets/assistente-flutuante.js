@@ -18,6 +18,7 @@
   var CHAVE = 'sb-lozwipoeacpvplgkrxkq-auth-token';
   var eu = d.currentScript && d.currentScript.src;
   var URL_IA = eu ? eu.replace(/assets\/assistente-flutuante\.js.*$/, 'assistente/') : '../assistente/';
+  var SIM = eu ? eu.replace(/assistente-flutuante\.js.*$/, 'img/fleethub/fleet-hub-simbolo-preto.svg') : '../assets/img/fleethub/fleet-hub-simbolo-preto.svg';
 
   function emailSessao() {
     try { var j = JSON.parse(localStorage.getItem(CHAVE) || 'null'); var u = j && (j.user || (j.currentSession && j.currentSession.user)); return u && u.email ? String(u.email).toLowerCase() : ''; } catch (e) { return ''; }
@@ -35,7 +36,11 @@
       'background:transparent;color:#F97316;display:flex;align-items:center;justify-content:center;' +
       'box-shadow:none;transition:transform .15s ease,opacity .2s}' +
     '.afl-bt:hover{transform:translateY(-2px) scale(1.08)}' +
-    '.afl-bt svg{width:28px;height:28px}' +
+    /* o símbolo do Fleet Hub, preto e girando como na lateral, do tamanho do ícone do Bússola (Renan, 29/11/2026) */
+    '.afl-bt .afl-sim{width:32px;height:35px;animation:aflGira 9s cubic-bezier(.65,0,.35,1) 1.2s infinite}' +
+    '@keyframes aflGira{0%{transform:rotate(0)}12%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}' +
+    '@media (prefers-reduced-motion:reduce){.afl-bt .afl-sim{animation:none}}' +
+    'body:not(.claro):not(.light-mode) .afl-bt .afl-sim{filter:invert(1)}' +
     '.afl-bt .afl-dica{position:absolute;right:62px;top:50%;transform:translateY(-50%);background:#26262B;color:#EEF2FA;font:600 11.5px Montserrat,sans-serif;' +
       'padding:6px 10px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;box-shadow:0 8px 22px rgba(0,0,0,.35)}' +
     '.afl-bt:hover .afl-dica{opacity:1}' +
@@ -64,7 +69,7 @@
   function monta() {
     var st = d.createElement('style'); st.textContent = CSS; d.head.appendChild(st);
     bt = d.createElement('button'); bt.className = 'afl-bt'; bt.type = 'button'; bt.setAttribute('aria-label', 'Assistente');
-    bt.setAttribute('data-html2canvas-ignore', 'true'); bt.innerHTML = ICO + '<span class="afl-dica">Assistente</span>';
+    bt.setAttribute('data-html2canvas-ignore', 'true'); bt.innerHTML = '<img class="afl-sim" src="' + SIM + '" alt="">' + '<span class="afl-dica">Assistente</span>';
     gv = d.createElement('div'); gv.className = 'afl-gv'; gv.setAttribute('data-html2canvas-ignore', 'true');
     gv.innerHTML = '<div class="afl-cab"><span class="afl-ic">' + ICO + '</span><span class="afl-t">Assistente</span>' +
       '<button type="button" data-a="nova" title="Nova conversa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' +
