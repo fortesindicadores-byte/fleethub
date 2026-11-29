@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611292300">
+<meta name="build" content="202611292330">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -707,11 +707,13 @@ const DIAS_COM=()=>[...new Set(GDL.filter(r=>CODS.includes(r.unidade)).map(r=>r.
 /* valor do indicador num dia (as unidades do recorte juntas: média; quantidades: soma) */
 function valDia(k,dia){
   if(k==='cons'){ const a=consAgg([dia]); return a?a.v:null; }
-  const rs=GD.filter(r=>r.dia===dia&&CODS.includes(r.unidade)); if(!rs.length) return null;
-  if(k==='score'){ const v=rs.map(r=>r.dados&&r.dados.score).filter(v=>v!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; }
-  if(k==='qg'){   // quebra conta no dia do LANÇAMENTO: a lista mais recente do mês
+  /* quebra conta no dia do LANÇAMENTO, pela lista mais recente do mês: vale também nos dias sem foto do Gestão à Vista
+     (antes de 27/11), senão as semanas fechadas ficavam vazias (Renan, 29/11/2026: "porque quebras grandes não aparecem na semana?") */
+  if(k==='qg'){ if(dia>=dISO(new Date())) return null;
     const ult=ultimaFoto(dia); if(!ult.length) return null;
     let n=0; ult.forEach(r=>{ const q=r.dados&&r.dados.ind&&r.dados.ind.qg; (q&&q.b||[]).forEach(b=>{ if(b.dia===dia) n++; }); }); return n; }
+  const rs=GD.filter(r=>r.dia===dia&&CODS.includes(r.unidade)); if(!rs.length) return null;
+  if(k==='score'){ const v=rs.map(r=>r.dados&&r.dados.score).filter(v=>v!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; }
   const v=rs.map(r=>r.dados&&r.dados.ind&&r.dados.ind[k]&&r.dados.ind[k].v).filter(v=>v!=null);
   if(!v.length) return null; const it=indDe(k); return it&&it.qtd?v.reduce((a,b)=>a+b,0):v.reduce((a,b)=>a+b,0)/v.length;
 }
@@ -911,7 +913,7 @@ table.rps-mx tr.score td{background:#111!important;box-shadow:1px 0 0 #111;color
 .rps-leg i.cg{background:#00B300}.rps-leg i.cy{background:#E9A400}.rps-leg i.cr{background:#FF0000}.rps-leg i.cj{background:#A3ABBA}
 body.escuro .rps-kp div{background:#2C2E34}
 body.escuro table.rps-mx td.cg{color:#3BB33B;background:rgba(59,179,59,.16)}body.escuro table.rps-mx td.cy{color:#F4A100;background:rgba(244,161,0,.16)}body.escuro table.rps-mx td.cr{color:#FF5252;background:rgba(255,82,82,.16)}
-body.escuro table.rps-mx tr.score td{background:#000!important;box-shadow:1px 0 0 #000}
+body.escuro table.rps-mx tr.score td{background:#111!important;box-shadow:1px 0 0 #111}
 body.escuro table.rps-mx td.cj{color:#A3ABBA;background:rgba(142,150,166,.18)}
 /* dias: só a fonte colorida, sem fundo; semana (Sem.): só o fundo, fonte do texto (Renan, 28/11/2026: "pinta o fundo só na semana, e só a fonte nos dias") */
 table.rps-mx td.v:not(.sem).cg,table.rps-mx td.v:not(.sem).cy,table.rps-mx td.v:not(.sem).cr,table.rps-mx td.v:not(.sem).cj,
@@ -1339,7 +1341,7 @@ function mostraShow(){ const d=$('showF').contentDocument; if(d) d.querySelector
 function escala(){ const e=Math.min(innerWidth/1280,innerHeight/720); $('showF').style.transform=`scale(${e})`; fio($('showF'),e); }
 /* o slide é encolhido por transform; o filete de 1 px vira fração de pixel e some em algumas linhas: compensa a escala (Renan, 28/11/2026) */
 /* filetes com 1,5 pixel de tela: com 1 px, o que cai entre dois pixels fica com metade da cor em cada um e some (Renan, 29/11/2026: "em alguns lugares parece que a linha não aparece direito"). Conta a escala da prévia e a do Windows (devicePixelRatio) */
-function fio(f,e){ try{ const d=f.contentDocument; if(d&&d.documentElement) d.documentElement.style.setProperty('--fio',(1.5/((e||1)*(window.devicePixelRatio||1))).toFixed(3)+'px'); }catch(x){} }
+function fio(f,e){ try{ const d=f.contentDocument; if(d&&d.documentElement) d.documentElement.style.setProperty('--fio',(1.25/((e||1)*(window.devicePixelRatio||1))).toFixed(3)+'px'); }catch(x){} }
 function sairShow(){ if(!SHOW) return; SHOW=false; $('show').classList.remove('on'); POS=SP; mostra(); desenhaSeq();
   if(document.fullscreenElement||document.webkitFullscreenElement){ try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} } }
 function passo(d){ SP=Math.max(0,Math.min(DECK.length-1,SP+d)); mostraShow(); }
@@ -1465,6 +1467,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611292300"></script>
+<script src="../assets/build-check.js?v=202611292330"></script>
 </body>
 </html>
