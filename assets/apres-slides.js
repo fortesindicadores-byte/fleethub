@@ -617,7 +617,7 @@
         var mins = base.filter(function (v, i) { return !g.passos[i].t; }).concat(val.filter(function (v, i) { return g.passos[i].t; })), bb = bounds(base.map(function (b0, i) { return g.passos[i].t ? b0 + val[i] : b0; }).concat(base.map(function (b0, i) { return b0 + val[i]; })), 1.4, .14);
         op.xAxis = eixoX(g.passos.map(function (p) { return p.n; })); op.xAxis.axisLabel.fontSize = fs(11); op.yAxis = { show: false, min: bb.min, max: bb.max };
         op.series = [{ type: 'bar', stack: 'w', silent: true, itemStyle: { color: 'transparent' }, data: base.map(function (v, i) { return g.passos[i].t ? 0 : v; }) },
-          { type: 'bar', stack: 'w', barWidth: '56%', data: val.map(function (v, i) { var p = g.passos[i]; return { value: p.t ? p.v : v, itemStyle: { color: p.t ? degr(ESC ? '#C9D0DD' : '#1F2328', .95) : degr(cores[i], .95, .55), borderRadius: fs(5) },
+          { type: 'bar', stack: 'w', barWidth: '56%', data: val.map(function (v, i) { var p = g.passos[i]; return { value: p.t ? p.v : v, itemStyle: { color: p.t ? degr(ESC ? '#C9D0DD' : '#1F2328', .95) : degr(cores[i], .95, .55), borderRadius: 0 },   /* barras quadradas (Renan, 29/11/2026) */
             label: { show: true, position: 'top', fontSize: fs(11.5), fontWeight: 700, color: C_LBL, formatter: p.t ? fmt(p.v) : fmt(Math.abs(p.v)) } }; }) }];
       } else if (g.tipo === 'meta' || g.tipo === 'faixa') {
         var corDe = function (v) { if (v == null) return null; if (g.tipo === 'meta') return v > g.meta ? VERM : VERDE; for (var q = 0; q < g.faixas.length; q++) if (v >= g.faixas[q][0]) return g.faixas[q][1]; return VERM; };
