@@ -41,7 +41,7 @@
 
   /* ── CSS do deck ── */
   var CSS = [
-    ':root{--fil:rgba(15,23,42,.16);--txt:#161D2B;--txt2:#4A5568;--txt3:#737D91;--linha:rgba(15,23,42,.10);--brd:rgba(15,23,42,.10);--laranja:#F97316;--k:1;--v:1;--card:rgba(255,255,255,.74);--card-brd:rgba(15,23,42,.10);--cabec:#DCDFE6;--hover:transparent;--red:#FF0000;--green:#00B300;--vermelho:#FF0000;--verde:#00B300;--orange:#F97316}',
+    ':root{--fil:rgba(15,23,42,.24);--txt:#161D2B;--txt2:#4A5568;--txt3:#737D91;--linha:rgba(15,23,42,.10);--brd:rgba(15,23,42,.10);--laranja:#F97316;--k:1;--v:1;--card:rgba(255,255,255,.74);--card-brd:rgba(15,23,42,.10);--cabec:#DCDFE6;--hover:transparent;--red:#FF0000;--green:#00B300;--vermelho:#FF0000;--verde:#00B300;--orange:#F97316}',
     '*{box-sizing:border-box;margin:0;padding:0}',
     'html,body{background:#fff}body:not(.final){overflow:hidden}',
     'body{font-family:Montserrat,sans-serif;color:var(--txt);-webkit-font-smoothing:antialiased}',
@@ -123,12 +123,13 @@
     '.hero .v{font-size:calc(44px*var(--k));font-weight:800;line-height:1;margin-top:10px;letter-spacing:-1px;white-space:nowrap}',
     '.fl{display:inline-block;width:.36em;height:.36em;border-radius:50%;margin-left:.32em;vertical-align:.08em}',   /* farol: número escuro com a bolinha da condição ao lado (Renan, 27/11/2026) */
     '.hero .sub{font-size:calc(11px*var(--k));color:var(--txt3);margin-top:6px;font-weight:600}',
-    '.hero .gr{display:grid;grid-template-columns:1fr 1fr;margin-top:calc(22px*var(--k));border-top:1px solid var(--fil)}',
-    '.hero .gr>div{padding:calc(14px*var(--k)) 0 calc(12px*var(--k));border-bottom:1px solid var(--fil);min-width:0}',
-    '.hero .gr>div:nth-child(odd){padding-right:14px;border-right:1px solid var(--fil)}',
+    '.hero .gr{display:grid;grid-template-columns:1fr 1fr;margin-top:calc(22px*var(--k));box-shadow:inset 0 var(--fio,1px) 0 var(--fil)}',
+    '.hero .gr>div{padding:calc(14px*var(--k)) 0 calc(12px*var(--k));box-shadow:inset 0 calc(-1*var(--fio,1px)) 0 var(--fil);min-width:0}',
+    '.hero .gr>div:nth-child(odd){padding-right:14px;box-shadow:inset 0 calc(-1*var(--fio,1px)) 0 var(--fil),inset calc(-1*var(--fio,1px)) 0 0 var(--fil)}',
     '.hero .gr>div:nth-child(even){padding-left:16px}',
     '.hero .hrem{display:flex;align-items:baseline;gap:8px;margin-top:calc(10px*var(--k))}.hero .hrem b{font-size:calc(17px*var(--k));font-weight:800;white-space:nowrap}.hero .hrem small{font-size:calc(10px*var(--k));color:var(--txt3);font-weight:600}',
-    '.hero .gr>div.gr2{grid-column:1/3;border-right:0;padding-right:0}',
+    '.hero .gr>div.gr2{grid-column:1/3;border-right:0;padding-right:0;box-shadow:inset 0 calc(-1*var(--fio,1px)) 0 var(--fil)}',
+    'html.h2c .hero .gr,html.h2c .hero .gr>div{box-shadow:none!important}html.h2c .hero .gr{border-top:1px solid var(--fil)}html.h2c .hero .gr>div{border-bottom:1px solid var(--fil)}html.h2c .hero .gr>div:nth-child(odd):not(.gr2){border-right:1px solid var(--fil)}',
     '.hero .gr b{display:block;font-size:calc(20px*var(--k));font-weight:800;margin-top:6px;white-space:nowrap}',
     '.hero .gr small{display:block;font-size:calc(10px*var(--k));color:var(--txt3);font-weight:600;margin-top:3px}',
     '.leit{margin-top:auto;font-size:calc(12px*var(--k));line-height:1.55;color:var(--txt2);border-top:1px solid var(--linha);padding-top:12px}',
@@ -295,7 +296,7 @@
     '.recado{padding:34px 40px;font-size:calc(20px*var(--k));line-height:1.6;white-space:pre-wrap}'
   ].join('\n');
   var CSS_ESCURO = [
-    'body.escuro{--fil:rgba(255,255,255,.14);--txt:#EEF2FA;--txt2:#C9D0DD;--txt3:#A9B1C0;--linha:rgba(255,255,255,.08);--brd:rgba(255,255,255,.09);--card:rgba(40,42,48,.78);--card-brd:rgba(255,255,255,.09);--cabec:#2B2D33;--red:#FF5252;--green:#3BB33B;--vermelho:#FF5252;--verde:#3BB33B}',
+    'body.escuro{--fil:rgba(255,255,255,.20);--txt:#EEF2FA;--txt2:#C9D0DD;--txt3:#A9B1C0;--linha:rgba(255,255,255,.08);--brd:rgba(255,255,255,.09);--card:rgba(40,42,48,.78);--card-brd:rgba(255,255,255,.09);--cabec:#2B2D33;--red:#FF5252;--green:#3BB33B;--vermelho:#FF5252;--verde:#3BB33B}',
     'html:has(body.escuro),body.escuro{background:#141518}',
     'body.escuro .cont{background:radial-gradient(80% 60% at 90% 0%,rgba(255,244,232,.04) 0%,transparent 60%),#1B1C20}',
     'body.escuro .cab{background:#F97316;border-bottom-color:#fff}.cab .fhs.pr,body.escuro .cab .fhs.co{display:none}body.escuro .cab .fhs.pr{display:block}body.escuro .cab h2,body.escuro .cab .un,body.escuro .cab .per{color:#111}body.escuro .cab .un{border-left-color:#2A2A2A}',   /* no escuro o cabeçalho é o laranja do logo com o filete branco, com título, unidade e símbolo em preto e o separador cinza quase preto (Renan, 27/11/2026) */

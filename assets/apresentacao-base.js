@@ -461,6 +461,7 @@ window.__ajusta=aj;aj();if(document.fonts&&document.fonts.ready)document.fonts.r
     try {
       await new Promise(r => { ifr.onload = r; ifr.srcdoc = doc; });
       const d = ifr.contentDocument;
+      d.documentElement.classList.add('h2c');   // foto: as linhas feitas com sombra interna voltam a ser borda (o html2canvas desenha sombra interna errado)
       try { await d.fonts.ready; } catch (_) {}
       try { if (ifr.contentWindow.__ajusta) ifr.contentWindow.__ajusta(); } catch (_) {}
       await Promise.all([...d.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));

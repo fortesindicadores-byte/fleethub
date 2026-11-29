@@ -165,10 +165,16 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   await vaiItem(pg, 'resumo'); await pg.waitForTimeout(300);
   const sep = await pg.evaluate(() => { const f = document.getElementById('prev'), d = f.contentDocument, sc = f.getBoundingClientRect().width / 1280; const ls = [...d.querySelectorAll('.sep-l')].filter(x => x.offsetParent);
     return { n: ls.length, px: ls.map(x => +(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height) * sc).toFixed(2)), cor: ls[0] ? getComputedStyle(ls[0]).backgroundColor : '' }; });
-  t(sep.n >= 2 && sep.px.every(v => v >= 1.4) && /0\.16|0\.14/.test(sep.cor), 'linhas do Resumo com 1,5 pixel de tela e no tom do Gerot', sep);
+  t(sep.n >= 2 && sep.px.every(v => v >= 1.4) && /0\.24|0\.2\)/.test(sep.cor), 'linhas do Resumo com 1,5 pixel de tela', sep);
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(200);
   const scd = await pg.evaluate(() => { const r = document.getElementById('prev').contentDocument.querySelector('table.rps-mx tr.score'); return [...r.children].slice(0, 5).map(x => [x.textContent, x.className]); });
   t(/pts$/.test(scd[3][0]) && /%$/.test(scd[4][0]) && /c[gr]/.test(scd[3][1]), 'Score com ▲ (pts) e ▲% contra a meta de 90', scd);
+  // foto do slide pelo html2canvas real (o mesmo do PDF/PPT): a sombra interna das linhas não pode virar bloco
+  if (process.env.H2C && SHOT) for (const it of ['resumo', 'gerot']) { await vaiItem(pg, it); await pg.waitForTimeout(300);
+    const png = await pg.evaluate(async src => { const f = document.getElementById('prev'), w = f.contentWindow, d = f.contentDocument; if (!w.html2canvas) { const sc = d.createElement('script'); sc.textContent = src; d.head.appendChild(sc); } d.documentElement.classList.add('h2c'); d.querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));
+      const sl = [...d.querySelectorAll('.slide')].find(x => x.offsetParent !== null && x.getBoundingClientRect().width > 0) || d.querySelector('.slide'); const c = await w.html2canvas(sl, { scale: 1, backgroundColor: '#ffffff', logging: false, windowWidth: 1280, windowHeight: 720 }); return c.toDataURL('image/png'); }, fs.readFileSync(process.env.H2C, 'utf8'));
+    fs.writeFileSync(path.join(SHOT, 'h2c-' + it + '.png'), Buffer.from(png.split(',')[1], 'base64')); }
+  if (process.env.H2C) await pg.evaluate(() => document.getElementById('prev').contentDocument.documentElement.classList.remove('h2c'));
   // detalhe do consumo
   await vaiItem(pg, 'gerot');
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('td[data-k="cons"][data-d="2026-11-23"]').click(); });
