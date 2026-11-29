@@ -1206,13 +1206,14 @@ async function coletarPneusApi(vigencia) {
 }
 
 // ── COLETA de 1 indicador em 1 vigência/escopo ──────────────────────────────
-async function coletar(page, ind, vigencia, escopo) {
+async function coletar(page, ind, vigencia, escopo, opts = {}) {
   const ref = refDe(vigencia);
-  const ini = escopo === 'ano' ? new Date(ref.getFullYear(), ind.mesInicial || 0, 1) : ref;
+  // opts.dia (Date): um dia só, data inicial = final (modo `dia`, checklist da RPS)
+  const ini = opts.dia || (escopo === 'ano' ? new Date(ref.getFullYear(), ind.mesInicial || 0, 1) : ref);
   // mês corrente (prévia): a data final é hoje, não o fim do mês
   const hojeD = new Date(); hojeD.setHours(0, 0, 0, 0);
-  const fim = fimDoMes(ref) > hojeD ? hojeD : fimDoMes(ref);
-  const tag = `${ind.chave}-${vigencia.replace('/', '-')}-${escopo}`;
+  const fim = opts.dia || (fimDoMes(ref) > hojeD ? hojeD : fimDoMes(ref));
+  const tag = `${ind.chave}-${opts.dia ? dataDe(opts.dia).split('/').reverse().join('-') : vigencia.replace('/', '-')}-${escopo}`;
 
   // indicador que vem de API não abre navegador nenhum
   if (ind.api === 'pneus') {
@@ -1351,8 +1352,66 @@ async function coletar(page, ind, vigencia, escopo) {
       }
     }
   }
+  if (opts.gravar) { try { fs.unlinkSync(arq); } catch (e) {} return opts.gravar(linhas); }
   await gravarSupabase(ind.chave, vigencia, escopo, linhas);
   if (SB_KEY) { try { fs.unlinkSync(arq); } catch (e) {} }
+}
+
+// ── CHECKLIST DIA A DIA (modo `dia`, Renan, 29/11/2026: "ali é Gestão à Vista. Melhor ter dia a dia") ──
+// As três telas de aderência com data inicial = final = o dia. As linhas cruas vão
+// para ginfo_hist (chave `<tela>-dia`, dia = o do resultado) e o valor por unidade
+// entra em gav_diario.dados.ind.ch (a linha Checklist da RPS). Padrão: ontem em
+// Brasília; ELITE_DIA_DE / ELITE_DIA_ATE (AAAA-MM-DD) refazem um intervalo.
+async function rodaDia(page) {
+  const { chkPorUnidade, chkInd } = await import('./checklist-dia.mjs');
+  const iso = d => `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
+  const deIso = s => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d); };
+  const brt = new Date(Date.now() - 3 * 3600e3), ontem = new Date(brt.getUTCFullYear(), brt.getUTCMonth(), brt.getUTCDate() - 1);
+  const de = /^\d{4}-\d{2}-\d{2}$/.test(process.env.ELITE_DIA_DE || '') ? deIso(process.env.ELITE_DIA_DE) : ontem;
+  const ate = /^\d{4}-\d{2}-\d{2}$/.test(process.env.ELITE_DIA_ATE || '') ? deIso(process.env.ELITE_DIA_ATE) : de;
+  const dias = []; for (let d = new Date(de); d <= ate; d.setDate(d.getDate() + 1)) dias.push(new Date(d));
+  const telas = ['checklist-t2', 'checklist-t1', 'checklist-wh'].map(k => INDICADORES.find(i => i.chave === k)).filter(Boolean);
+  const H = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+  log(`checklist dia a dia: ${dias.length} dia(s), ${iso(dias[0])} → ${iso(dias[dias.length - 1])}`);
+  let erros = 0;
+  for (const d of dias) {
+    const dia = iso(d), vig = `${dois(d.getMonth() + 1)}/${d.getFullYear()}`, porTela = {};
+    for (const ind of telas) {
+      for (let tent = 1; tent <= 3; tent++) {
+        try {
+          if (/\/login/i.test(page.url())) { log('sessão caiu — refazendo o login'); await login(page); }
+          porTela[ind.chave] = await coletar(page, ind, vig, 'mes', { dia: d, gravar: l => l });
+          break;
+        } catch (e) {
+          log(`ERRO ${ind.chave} ${dia} (tentativa ${tent}):`, e.message);
+          await shot(page, `99-erro-${ind.chave}-${dia}-t${tent}`);
+          if (tent > 1) await garantirPortal(page);
+          if (tent === 3) erros++;
+        }
+      }
+    }
+    const val = chkPorUnidade(porTela);
+    log(`${dia}: ${Object.keys(porTela).length} tela(s) · ${Object.entries(val).map(([c, o]) => `${c} ${o.v}%`).join(' · ') || 'nenhuma unidade'}`);
+    if (!SB_KEY) continue;
+    for (const [tela, linhas] of Object.entries(porTela)) {
+      const r = await fetch(`${SB_URL}/rest/v1/ginfo_hist?on_conflict=chave,dia`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify([{ chave: tela + '-dia', dia, data: linhas, linhas: linhas.length, updated_at: new Date().toISOString() }]) });
+      if (!r.ok) log(`::warning::ginfo_hist ${tela} ${dia}: ${r.status} ${(await r.text()).slice(0, 160)}`);
+    }
+    if (!Object.keys(val).length) continue;
+    // junta na foto do dia: a linha que já existe ganha o ind.ch; unidade sem foto ganha uma linha só com ele
+    const rq = await fetch(`${SB_URL}/rest/v1/gav_diario?dia=eq.${dia}&select=unidade,dados`, { headers: H });
+    const ex = rq.ok ? await rq.json() : [];
+    const linhas = Object.entries(val).map(([unidade, o]) => {
+      const e = ex.find(x => x.unidade === unidade), dados = (e && e.dados) || { score: null, ind: {} };
+      dados.ind = dados.ind || {}; dados.ind.ch = chkInd(o.v);
+      return { dia, unidade, dados, updated_at: new Date().toISOString() };
+    });
+    const w = await fetch(`${SB_URL}/rest/v1/gav_diario?on_conflict=dia,unidade`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(linhas) });
+    if (!w.ok) { log(`::warning::gav_diario ${dia}: ${w.status} ${(await w.text()).slice(0, 160)}`); erros++; }
+    else log(`gav_diario ${dia}: checklist em ${linhas.length} unidade(s)`);
+  }
+  if (erros) { console.error(`${erros} coleta(s) do checklist do dia com erro`); process.exit(1); }
 }
 
 // ── PLANO DE EXECUÇÃO ───────────────────────────────────────────────────────
@@ -1614,6 +1673,7 @@ async function main() {
     await login(page);
     if (MODE === 'login') { log('modo login: só o teste de acesso. Veja os screenshots nos artifacts.'); return; }
     if (MODE === 'conf-drill') { await sondaConfDrill(page); return; }
+    if (MODE === 'dia') { await rodaDia(page); return; }
     if (MODE === 'conf-detalhe') {
       // primeiro as contagens do mês corrente (conformidade-dia); depois o
       // detalhe por placa. A falha de uma não derruba a outra.

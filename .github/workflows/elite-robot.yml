@@ -12,11 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "login = acesso · mes = rotina · backfill = histórico · conf-drill = sonda · conf-detalhe = cobrança por placa da Conformidade"
+        description: "login = acesso · mes = rotina · backfill = histórico · conf-drill = sonda · conf-detalhe = cobrança por placa da Conformidade · dia = checklist dia a dia da RPS"
         required: true
         default: "login"
         type: choice
-        options: [login, mes, backfill, conf-drill, conf-detalhe]
+        options: [login, mes, backfill, conf-drill, conf-detalhe, dia]
       indicador:
         description: "(opcional) indicadores separados por vírgula — ex.: disponibilidade,pneus"
         required: false
@@ -43,6 +43,14 @@ on:
         required: false
         default: false
         type: boolean
+      dia_de:
+        description: "dia: primeiro dia AAAA-MM-DD (default ontem)"
+        required: false
+        type: string
+      dia_ate:
+        description: "dia: último dia AAAA-MM-DD (default = dia_de)"
+        required: false
+        type: string
   # todo dia às 7:30 BRT (10:30 UTC). Do dia 01 ao 15 grava o mês fechado;
   # todo dia grava a prévia do mês corrente (19/11/2026). O Conf Detalhe roda
   # depois dele, no mesmo job, todo dia.
@@ -83,6 +91,8 @@ jobs:
           ELITE_ESCOPOS:            ${{ github.event.inputs.escopos }}
           ELITE_FORCAR:             ${{ github.event.inputs.forcar == 'true' && '1' || '' }}
           ELITE_REFAZER:            ${{ github.event.inputs.refazer == 'true' && '1' || '' }}
+          ELITE_DIA_DE:             ${{ github.event.inputs.dia_de }}
+          ELITE_DIA_ATE:            ${{ github.event.inputs.dia_ate }}
           GINFO_USER:               ${{ secrets.GINFO_USER }}
           GINFO_PASS:               ${{ secrets.GINFO_PASS }}
           GINFO_URL:                ${{ secrets.GINFO_URL }}
@@ -100,6 +110,17 @@ jobs:
         run: node scripts/elite-robot.mjs
         env:
           ELITE_MODE:               conf-detalhe
+          GINFO_USER:               ${{ secrets.GINFO_USER }}
+          GINFO_PASS:               ${{ secrets.GINFO_PASS }}
+          GINFO_URL:                ${{ secrets.GINFO_URL }}
+          GINFO_EMPRESA:            ${{ secrets.GINFO_EMPRESA }}
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+      # Checklist dia a dia da RPS (Renan, 29/11/2026): ontem, nas três telas de aderência
+      - name: Checklist do dia (RPS)
+        if: always() && github.event_name == 'schedule'
+        run: node scripts/elite-robot.mjs
+        env:
+          ELITE_MODE:               dia
           GINFO_USER:               ${{ secrets.GINFO_USER }}
           GINFO_PASS:               ${{ secrets.GINFO_PASS }}
           GINFO_URL:                ${{ secrets.GINFO_URL }}

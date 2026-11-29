@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300500">
+<meta name="build" content="202611300530">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -690,6 +690,7 @@ const IND=[
   {k:'se',  t:'Stress Test Empilhadeiras',meta:100, cl:pm(99.95,95)},
   {k:'cf',  t:'CIVF',                     meta:100, cl:pm(99.95,95)},
   {k:'os',  t:'OS no prazo',              meta:90,  cl:pm(90,70)},
+  {k:'ch',  t:'Checklist',                meta:95,  cl:pm(95,85), dica:'Aderência ao checklist no dia, no Ginfo: 031120 (T2), Empurrada (saída) e Armazém (empilhadeira)'},
   {k:'ck',  t:'Saída com OS crítica',     meta:100, cl:v=>v>=100?'g':'r'},
   {k:'conf',t:'Conformidade',             meta:100, cl:pm(99.95,90)},
   {k:'blz', t:'Blitz de Segurança',       meta:100, cl:pm(99.95,90)},
@@ -794,7 +795,7 @@ const semDados=()=>GD_ERR?'Não deu para ler a foto diária: '+GD_ERR:!DIAS_COM(
 const farolCel=h=>String(h).replace(/<span style="color:(#[0-9A-Fa-f]{6})">([\s\S]*?)<\/span>/g,'$2<i class="fl" style="background:$1"></i>').replace(/<b class="(cr|cg)">([\s\S]*?)<\/b>/g,(m,c,t)=>t+'<i class="fl" style="background:'+(c==='cr'?'#FF0000':'#00B300')+'"></i>');
 const heroInd=(rot,val,corv,cells,leit)=>`<div class="card hero"><div class="rot">${rot}</div><div class="v">${val}${val==='—'?'':`<i class="fl" style="background:${corv}"></i>`}</div><div class="gr">${cells.map((c,i)=>`<div${i===cells.length-1&&cells.length%2?' class="gr2"':''}><span class="rot">${c[0]}</span><b>${c[1]}</b>${c[2]?`<small>${c[2]}</small>`:''}</div>`).join('')}</div>${leit?`<div class="leit">${leit}</div>`:''}</div>`;
 const corpoInd=(hero,graf,dq)=>`<div class="g2" style="grid-template-columns:370px 1fr;grid-template-rows:1fr 1fr">${hero.replace('class="card hero"','class="card hero" style="grid-row:1/3"')}${graf}${dq}</div>`;
-const NCUR={'Disponibilidade':'Disponib.','Preventivas':'Prevent.','Aferições':'Aferiç.','Milimetragem':'Milimetr.','Calibragem':'Calibr.','Alinhamento':'Alinham.','Stress Test Veículos':'ST Veíc.','Stress Test Empilhadeiras':'ST Emp.','CIVF':'CIVF','OS no prazo':'OS prazo','Saída com OS crítica':'Saída crít.','Conformidade':'Conform.','Blitz de Segurança':'Blitz','Aderência ao FCA':'FCA'};
+const NCUR={'Disponibilidade':'Disponib.','Preventivas':'Prevent.','Aferições':'Aferiç.','Milimetragem':'Milimetr.','Calibragem':'Calibr.','Alinhamento':'Alinham.','Stress Test Veículos':'ST Veíc.','Stress Test Empilhadeiras':'ST Emp.','CIVF':'CIVF','OS no prazo':'OS prazo','Checklist':'Checklist','Saída com OS crítica':'Saída crít.','Conformidade':'Conform.','Blitz de Segurança':'Blitz','Aderência ao FCA':'FCA'};
 const COR=c=>({g:'#00B300',y:'#E9A400',r:'#FF0000'})[c]||'#8E96A6';
 const ORD_COR={'#FF0000':0,'#E9A400':2,'#00B300':3};
 
@@ -981,7 +982,7 @@ function abreDrill(k,dia,w){
   const num=v=>typeof v==='number'?(Math.abs(v)>=1000?FS.brl(v):nf(v,Number.isInteger(v)?0:1)):esc(v==null?'':v);
   const gv=GAV_VW[k], lk=gv?`<a class="dr-lk" target="_blank" rel="noopener" id="drGav" href="../gestao-a-vista/index.html?u=${encodeURIComponent(uAc)}&vw=${gv}">Ver todas no Gestão à Vista ↗</a>`:'';
   $('drQ').innerHTML=quantoFalta(k,x,dia,us);
-  $('drB').innerHTML=(tit||lk?`<div class="dr-h5"><h5>${esc(tit)}</h5>${lk}</div>`:'')+(bot.length?`<div class="dr-tw"><table class="dr-t"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${bot.map(r=>`<tr>${cols.map(c=>c==='Status'&&r._s?`<td class="st"><i class="${r._s}"></i>${esc(r[c])}</td>`:`<td${r._cc&&r._cc[c]?` class="c${r._cc[c]}"`:''}>${num(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="dr-vz">${k==='fca'?'A aderência ao FCA não tem lista por placa.':'Nada pendente neste dia.'}</div>`);
+  $('drB').innerHTML=(tit||lk?`<div class="dr-h5"><h5>${esc(tit)}</h5>${lk}</div>`:'')+(bot.length?`<div class="dr-tw"><table class="dr-t"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${bot.map(r=>`<tr>${cols.map(c=>c==='Status'&&r._s?`<td class="st"><i class="${r._s}"></i>${esc(r[c])}</td>`:`<td${r._cc&&r._cc[c]?` class="c${r._cc[c]}"`:''}>${num(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="dr-vz">${k==='fca'?'A aderência ao FCA não tem lista por placa.':k==='ch'?'O checklist do Ginfo não tem lista por placa: a aderência vem por filial.':'Nada pendente neste dia.'}</div>`);
   /* gráfico: o mês dia a dia contra a meta */
   const mes=dia.slice(0,7);
   /* na semana: as últimas 8 semanas até a da RPS (só as que têm valor), a clicada em foco */
@@ -1486,6 +1487,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611300430"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611300500"></script>
+<script src="../assets/build-check.js?v=202611300530"></script>
 </body>
 </html>

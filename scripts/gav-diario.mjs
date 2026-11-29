@@ -155,6 +155,15 @@ const foto = await pg.evaluate(FOTO);
 const brt = new Date(Date.now() - 3 * 3600e3);
 const dia = /^\d{4}-\d{2}-\d{2}$/.test(process.env.GAV_DIA || '') ? process.env.GAV_DIA
   : brt.getUTCHours() < 12 ? new Date(brt.getTime() - 864e5).toISOString().slice(0, 10) : brt.toISOString().slice(0, 10);
+// CHECKLIST DO DIA (Renan, 29/11/2026): o robô do Elite (modo `dia`) grava as três telas de aderência
+// do dia em ginfo_hist; se já estiverem lá, entram na foto, senão o próprio robô do Elite junta depois.
+try {
+  const { chkPorUnidade, chkInd } = await import('./checklist-dia.mjs');
+  const r = await fetch(`${SB}/rest/v1/ginfo_hist?dia=eq.${dia}&chave=in.(checklist-t2-dia,checklist-t1-dia,checklist-wh-dia)&select=chave,data`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+  const hs = r.ok ? await r.json() : [];
+  if (hs.length) { const val = chkPorUnidade(Object.fromEntries(hs.map(h => [h.chave.replace(/-dia$/, ''), h.data])));
+    Object.entries(val).forEach(([c, o]) => { if (foto[c]) foto[c].ind.ch = chkInd(o.v); }); console.log(`checklist do dia: ${Object.keys(val).length} unidade(s)`); }
+} catch (e) { console.log('checklist do dia: não lido', e.message); }
 const linhas = Object.entries(foto).map(([unidade, dados]) => ({ dia, unidade, dados, updated_at: new Date().toISOString() }));
 for (const l of linhas) {
   const i = l.dados.ind, cont = Object.keys(i).map(k => `${k} ${i[k].v == null ? '—' : i[k].v}${i[k].n ? '(' + i[k].n + ')' : ''}`).join(' · ');
