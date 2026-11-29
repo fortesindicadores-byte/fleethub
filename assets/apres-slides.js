@@ -159,7 +159,7 @@
     '.tb .t{padding:calc(12px*var(--k)) 16px calc(8px*var(--k));font-size:calc(13.5px*var(--k));font-weight:800}',
     '.tb .t span{font-size:calc(10.5px*var(--k));color:var(--txt3);font-weight:600;margin-left:8px}',
     'table.dre{width:100%;border-collapse:collapse;font-size:calc(11.5px*var(--k))}',
-    'table.dre th{background:#1E2833;font-size:calc(9.5px*var(--k));font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#fff;text-align:left;padding:calc(7px*var(--k)) 12px;white-space:nowrap}',
+    'table.dre th{background:#15181D;font-size:calc(9.5px*var(--k));font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#fff;text-align:left;padding:calc(7px*var(--k)) 12px;white-space:nowrap}',
     'table.dre th.n,table.dre td.n{text-align:right}',
     'table.dre td{padding:calc(7px*var(--k)*var(--v)) 12px;border-top:1px solid var(--linha);vertical-align:top;line-height:1.4}',
     'table.dre td.n{white-space:nowrap;font-variant-numeric:tabular-nums}',
@@ -221,7 +221,7 @@
     /* a Tabela do FCA do painel (FcaTabela + as regras do table.rel do FCA · Admin, tema claro) */
     '.fcap{padding:0;overflow:hidden;background:var(--card);border:1px solid var(--card-brd);border-radius:5px;box-shadow:none}',
     'table.rel{width:100%;border-collapse:collapse;font-size:calc(10.5px*var(--k));table-layout:fixed}',
-    'table.rel thead th{background:#1E2833!important;color:#fff!important;padding:calc(9px*var(--k)) 10px!important;border-bottom:1px solid var(--card-brd)!important;text-align:left;font-size:calc(9.5px*var(--k));font-weight:700;text-transform:uppercase;letter-spacing:.3px!important;white-space:nowrap}',
+    'table.rel thead th{background:#15181D!important;color:#fff!important;padding:calc(9px*var(--k)) 10px!important;border-bottom:1px solid var(--card-brd)!important;text-align:left;font-size:calc(9.5px*var(--k));font-weight:700;text-transform:uppercase;letter-spacing:.3px!important;white-space:nowrap}',
     'table.rel tbody td{padding:calc(8px*var(--k)*var(--v)) 10px!important;color:var(--txt2)!important;border-bottom:1px solid var(--linha)!important;vertical-align:top;line-height:1.45}',
     'body table.rel.fg-rel tbody.fg td.ln{padding-top:calc(7px*var(--k)*var(--v))!important;padding-bottom:calc(7px*var(--k)*var(--v))!important}',
     'table.rel td.txt{white-space:normal;overflow-wrap:anywhere}table.rel td.txt b{color:var(--txt)}',
@@ -279,7 +279,7 @@
     'table.dre tr.eu td{background:rgba(249,115,22,.10);font-weight:800}',
     /* AH e AV: a tabela com a mesma altura das observações; EBITDA no grafite do cabeçalho (Renan, 26/11/2026) */
     '.tb.alto{height:100%}.tb.alto table.dre{height:100%}.tb.alto table.dre thead tr{height:0}',
-    'table.dre tr.esc td{background:#1E2833!important;color:#fff!important}table.dre tr.esc td .cg,table.dre tr.esc td [style*="00B300"]{color:#3BD13B!important}table.dre tr.esc td .cr,table.dre tr.esc td [style*="FF0000"]{color:#FF6B6B!important}',
+    'table.dre tr.esc td{background:#15181D!important;color:#fff!important}table.dre tr.esc td .cg,table.dre tr.esc td [style*="00B300"]{color:#3BD13B!important}table.dre tr.esc td .cr,table.dre tr.esc td [style*="FF0000"]{color:#FF6B6B!important}',
     /* sem nenhum canto arredondado nos blocos do slide (Renan, 26/11/2026) */
     '.cont .card,.cont .tn,.cont .com .caixa,.cont .fcap,.cont .pn-kpi,.cont .tc,.cont .el-kpi,.cont .eg-st div,.cont table,.cont .tb{border-radius:0!important}',
     '.tb.compacta table.dre{font-size:10.5px}.tb.compacta table.dre th{font-size:9px;padding:6px 10px}.tb.compacta table.dre td{padding:5px 10px}',
@@ -502,7 +502,7 @@
     '.eh-row .eh-l{font-size:calc(10px*var(--k));font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px}',
     '.eh-row .eh-v{font-size:calc(30px*var(--k));font-weight:800;line-height:1.1;margin-top:calc(6px*var(--k));white-space:nowrap;color:var(--txt)}.eh-row .eh-v small{font-size:.5em;font-weight:700;color:var(--txt3);margin-left:4px}',
     '.eh-row .eh-m{font-size:calc(10.5px*var(--k));font-weight:600;color:var(--txt3);margin-top:calc(4px*var(--k))}',
-    '.eh-row .card.eh-main{background:#1E2833!important;border-color:#1E2833!important;box-shadow:0 2px 12px rgba(0,0,0,.12)!important}',
+    '.eh-row .card.eh-main{background:#15181D!important;border-color:#15181D!important;box-shadow:0 2px 12px rgba(0,0,0,.12)!important}',
     '.eh-row .card.eh-main .eh-l,.eh-row .card.eh-main .eh-m,.eh-row .card.eh-main .eh-v small{color:#C9D0DD}.eh-row .card.eh-main .eh-v{font-size:calc(44px*var(--k))}',
     'body.est-limpo .cont .card{padding-left:0!important;padding-right:0!important}body.est-limpo .cont .pn-dq .l{padding-left:0;padding-right:0;border-bottom:0}',   /* sem card, o conteúdo começa na mesma linha do hero (Renan, 26/11/2026) */
     '.ech{position:absolute;inset:0}.cv{position:relative}',
