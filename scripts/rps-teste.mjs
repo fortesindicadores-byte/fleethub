@@ -151,6 +151,11 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
       hs.forEach((h, j) => { const a = getComputedStyle(h).textAlign, b = getComputedStyle(bs[j]).textAlign; const n = x => x === 'start' ? 'left' : x === 'end' ? 'right' : x; if (n(a) !== n(b)) out.push(DECK[i].item + ':' + h.textContent.trim() + ' ' + a + '≠' + b); }); }); }
     return out; });
   t(!desal.length, 'todo cabeçalho de tabela alinhado com o conteúdo (Meta, Real, ▲, ▲% à direita)', desal);
+  await vaiItem(pg, 'gerot'); await pg.waitForTimeout(200);
+  // botão direito no slide abre o menu de exportação do portal
+  await pg.waitForFunction(() => { const d = document.getElementById('prev').contentDocument; return d && d.querySelector('script[src*="excel-export"]') && d.defaultView.H2CPrep; }, null, { timeout: 8000 }).catch(() => {});
+  const xl = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, td = d.querySelector('table.rps-mx tbody td.ind'); td.dispatchEvent(new d.defaultView.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 50 })); const m = d.getElementById('xl-menu'); return m ? m.innerText.replace(/\s+/g, ' ') : null; });
+  t(xl && /Exportar Excel/.test(xl) && /Exportar imagem/.test(xl), 'botão direito na tabela do slide: Exportar Excel e imagem', xl);
   // detalhe do consumo
   await vaiItem(pg, 'gerot');
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('td[data-k="cons"][data-d="2026-11-23"]').click(); });

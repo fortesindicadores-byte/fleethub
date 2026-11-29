@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611291800">
+<meta name="build" content="202611291900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -892,11 +892,11 @@ table.rps-ac tr[data-rps]{cursor:pointer}
 /* Resumo Gerencial: as linhas divisórias no tom das do Gerot, para comparar (Renan, 29/11/2026: "faça apenas aqui no resumo gerencial para eu ver") */
 .miolo:has(.hero) .sep-l{background:rgba(15,23,42,.16)}.miolo .hero .gr,.miolo .hero .gr>div{border-color:rgba(15,23,42,.16)}
 body.escuro .miolo:has(.hero) .sep-l{background:rgba(255,255,255,.14)}body.escuro .miolo .hero .gr,body.escuro .miolo .hero .gr>div{border-color:rgba(255,255,255,.14)}
-table.rps-mx{width:100%;border-collapse:collapse;font-size:calc(10.5px*var(--k));table-layout:auto}
+table.rps-mx{width:100%;border-collapse:collapse;font-size:calc(9.7px*var(--k));table-layout:auto}
 table.rps-mx th,table.rps-mx td{padding:calc(4px*var(--k)) calc(4px*var(--k));text-align:center;white-space:nowrap}
-table.rps-mx tr.h2 th{background:#1E2833;box-shadow:1px 0 0 #1E2833;color:#fff;font-weight:800;font-size:calc(10px*var(--k))}
-table.rps-mx tr.h2 th small{display:block;font-weight:600;opacity:.7;font-size:calc(8.5px*var(--k))}
-table.rps-mx tr.h1 th{font-size:calc(9.5px*var(--k));font-weight:800;color:var(--txt2);padding-bottom:2px}
+table.rps-mx tr.h2 th{background:#1E2833;box-shadow:1px 0 0 #1E2833;color:#fff;font-weight:800;font-size:calc(9.2px*var(--k))}
+table.rps-mx tr.h2 th small{display:block;font-weight:600;opacity:.7;font-size:calc(7.7px*var(--k))}
+table.rps-mx tr.h1 th{font-size:calc(8.7px*var(--k));font-weight:800;color:var(--txt2);padding-bottom:2px}
 table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-weight:600;color:var(--txt3)}
 table.rps-mx th.dia.fora{opacity:.45}
 table.rps-mx td.ind,table.rps-mx th.ind{text-align:left;font-weight:700}
@@ -1245,8 +1245,10 @@ function desenhaPrev(){
   n.onload=()=>{ let k=0; const w=n.contentWindow; (function pronto(){ if(tok!==_pv){ n.remove(); return; } if(!(w&&w.__deckPronto)&&k++<60){ setTimeout(pronto,50); return; } troca(); })(); };
   n.srcdoc=html;
 }
+/* botão direito no slide = o menu do portal (Exportar Excel · imagem PNG · PNG transparente), o mesmo excel-export.js dos painéis (Renan, 29/11/2026) */
+function exportaNoDeck(d){ try{ if(!d||d.__xl) return; d.__xl=1; const s=d.createElement('script'); s.src=new URL('../assets/excel-export.js?v=202611291900',location.href).href; d.body.appendChild(s); }catch(e){} }
 function ligaPrev(){
-  const d=$('prev').contentDocument; if(!d) return;
+  const d=$('prev').contentDocument; if(!d) return; exportaNoDeck(d);
   d.addEventListener('click',e=>{ const td=e.target.closest('td[data-k]'); if(td){ abreDrill(td.dataset.k,td.dataset.d||null,td.dataset.w||null); return; }
     const th=e.target.closest('th.sw[data-sem]'); if(th){ const w=th.dataset.sem; if(w===VIG) VIG_FECHADA=!VIG_FECHADA; else if(ABERTAS.has(w)) ABERTAS.delete(w); else ABERTAS.add(w); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
     const tr=e.target.closest('tr[data-rps]'); if(tr) abreAc(tr.dataset.rps); });
@@ -1459,6 +1461,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611291800"></script>
+<script src="../assets/build-check.js?v=202611291900"></script>
 </body>
 </html>
