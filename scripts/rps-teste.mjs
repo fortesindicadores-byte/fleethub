@@ -154,6 +154,10 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
     return out; });
   t(!desal.length, 'todo cabeçalho de tabela alinhado com o conteúdo (Meta, Real, ▲, ▲% à direita)', desal);
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(200);
+  // legenda do Gerot: mesma letra, peso e tom da coluna Meta; a dica em itálico (Renan, 29/11/2026)
+  const lg = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, L = d.querySelector('.rps-leg span'), M = d.querySelector('table.rps-mx tbody tr td.n'), I = d.querySelector('.rps-leg span.li');
+    if (!L || !M) return null; const a = getComputedStyle(L), b = getComputedStyle(M); return { cor: a.color === b.color, peso: a.fontWeight === b.fontWeight, tam: a.fontSize === b.fontSize, ita: !!I && getComputedStyle(I).fontStyle === 'italic', a: [a.color, a.fontWeight, a.fontSize], b: [b.color, b.fontWeight, b.fontSize] }; });
+  t(lg && lg.cor && lg.peso && lg.tam && lg.ita, 'legenda do Gerot com a letra, o peso e o tom da Meta, e a dica em itálico', lg);
   // mouse no Gerot: linha e coluna em cinza claro, sem contorno laranja
   const hov = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, tb = d.querySelector('table.rps-mx'), r = tb.querySelectorAll('tbody tr')[2], td = r.children[6];
     td.dispatchEvent(new d.defaultView.MouseEvent('mouseover', { bubbles: true }));
@@ -202,7 +206,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(/Resolvendo/.test(ex.q) && /sobe para/.test(ex.q) && /Score/.test(ex.q), 'quanto falta para a meta e quanto soma no Score', ex.q);
   t(ex.btv && /Verificar ações já abertas \(\d+\)/.test(ex.bt), 'botão "Verificar ações já abertas" no lugar da lista', ex.bt);
   t(ex.vis >= 1, 'a tabela das placas aparece com linhas', ex.vis);
-  t(ex.thc === 'rgb(30, 40, 51)', 'tabela das placas no formato do Gerot (cabeçalho grafite)', ex.thc);
+  t(ex.thc === 'rgb(21, 24, 29)', 'tabela das placas no formato do Gerot (cabeçalho grafite)', ex.thc);
   await pg.evaluate(() => abreAbertas());
   const ab = await pg.evaluate(() => ({ on: document.getElementById('abF').classList.contains('on'), tx: document.getElementById('abB').innerText.replace(/\s+/g, ' ') }));
   t(ab.on && /Oficina/.test(ab.tx) && /ABC1D23/.test(ab.tx) && /Em andamento/.test(ab.tx), 'a caixa das ações já abertas lista as ações das placas do bottom', ab.tx);
