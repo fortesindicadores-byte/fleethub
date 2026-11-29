@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300140">
+<meta name="build" content="202611300235">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -419,7 +419,11 @@ table.dre tr.rec-row td.conta{font-weight:800;}
   .fct-kpis .kpi .kv{font-size:clamp(15px,min(2.211vh,1.094vw),21px);}
 }
 /* ── Análise Nominal · Gerot: a tabela no desenho do Gerot da RPS (cabeçalho grafite, filetes, total preto) ── */
-#vw-nominal.gerot table.dre thead th{background:#1E2833;color:#fff;font-weight:800;border:0;box-shadow:1px 0 0 #1E2833;}
+/* solta, sem espelho atrás e quadrada (Renan, 29/11/2026: "exatamente igual, quadrada, solta sem espelho atrás, linhas etc") */
+#vw-nominal.gerot .card.tsec{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 0 0;border-radius:0;}
+#vw-nominal.gerot .twrap{border:0;border-radius:0;background:none;}
+#vw-nominal.gerot table.dre{border-radius:0;}
+#vw-nominal.gerot table.dre thead th{border-radius:0!important;background:#1E2833;color:#fff;font-weight:800;border:0;box-shadow:1px 0 0 #1E2833;}
 #vw-nominal.gerot table.dre td{border-bottom:0;color:var(--txt);padding:9px 12px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.12);}
 body.claro #vw-nominal.gerot table.dre td{box-shadow:inset 0 -1px 0 rgba(15,23,42,.14);}
 #vw-nominal.gerot table.dre td.conta{font-weight:700;}
@@ -2600,7 +2604,7 @@ window.addEventListener('resize',()=>{ clearTimeout(_rt); _rt=setTimeout(()=>{ i
   }catch(e){}
 })();
 </script>
-<script src="../assets/mobile.js?v=202611300140"></script>
+<script src="../assets/mobile.js?v=202611300235"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -2626,6 +2630,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>VfApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611300140"></script>
+<script src="../assets/build-check.js?v=202611300235"></script>
 </body>
 </html>
