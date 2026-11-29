@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300200">
+<meta name="build" content="202611300225">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Painel KM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -396,14 +396,14 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 body.vidro{--txt:#FFFFFF;--txt2:rgba(255,255,255,.88);--txt3:rgba(255,255,255,.66);--txt4:rgba(255,255,255,.48);
   --card-brd:transparent;--side:rgba(255,255,255,.07);--linha:rgba(255,255,255,.10);--hover:rgba(255,255,255,.10);
   --pop:#14306E;--cabec:rgba(255,255,255,.08);--app:transparent;--luz:none;--luz-card:none;--brilho:none;
-  font-family:'Inter',-apple-system,sans-serif;background:#081A4F;}
+  font-family:'Inter',-apple-system,sans-serif;background:#050F33;}
 body.vidro::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(52,104,214,.62) 0%,rgba(22,58,150,.78) 38%,rgba(10,30,92,.90) 70%,rgba(6,20,64,.96) 100%),
+  background:linear-gradient(180deg,rgba(16,40,108,.86) 0%,rgba(9,26,80,.92) 38%,rgba(5,15,52,.96) 70%,rgba(3,9,32,.99) 100%),
     url('../assets/img/capa-frota.jpg') center 42%/cover no-repeat;}
 body.vidro::after{opacity:.35;}
 body.vidro .app{inset:14px;border:0;border-radius:30px;box-shadow:none;background:transparent;}
-body.vidro .app::before{background:rgba(6,18,60,.12);}
-body.vidro .side{background:rgba(255,255,255,.06);border-right:0;box-shadow:none;backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);border-radius:30px 0 0 30px;}
+body.vidro .app::before{background:rgba(3,10,36,.18);}
+body.vidro .side{background:rgba(255,255,255,.04);border-right:0;box-shadow:none;backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);border-radius:30px 0 0 30px;}
 body.vidro .s-item{border-radius:14px;}
 body.vidro .s-item.on{background:rgba(255,255,255,.14);}
 body.vidro .s-sec{color:rgba(255,255,255,.55);}
@@ -411,7 +411,7 @@ body.vidro #btTema{display:none;}
 body.vidro .top h1,body.vidro .top .tit{font-weight:600;}
 body.vidro .ms-btn,body.vidro .top button{border-radius:999px;}
 body.vidro .card,body.vidro .kpi,body.vidro #vw-resumo .fin-hero{
-  background:linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 100%);
+  background:linear-gradient(180deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.03) 100%);
   border:0;border-radius:28px;box-shadow:none;backdrop-filter:blur(24px) saturate(1.25);-webkit-backdrop-filter:blur(24px) saturate(1.25);}
 body.vidro #vw-resumo .fin-hero{padding:20px 26px 22px;}
 body.vidro .hlbl,body.vidro .kpi .kl{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:rgba(255,255,255,.86);}
@@ -2351,7 +2351,7 @@ document.addEventListener('DOMContentLoaded', () => { initAccessLog(); initData(
   } catch (e) {}
 })();
 </script>
-<script src="../assets/mobile.js?v=202611300200"></script>
+<script src="../assets/mobile.js?v=202611300225"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -2375,6 +2375,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>KmApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611300200"></script>
+<script src="../assets/build-check.js?v=202611300225"></script>
 </body>
 </html>
