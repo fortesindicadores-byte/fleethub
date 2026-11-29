@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202611292345">
+<meta name="build" content="202611300030">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -151,8 +151,11 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opac
 body.claro .lg-fh .esc{display:none}body.claro .lg-fh .clr{display:block}
 .lg-auth{display:flex;justify-content:center}.lg-auth img{height:92px}
 /* topo da lateral (Renan, 29/11/2026): símbolo à esquerda + "Fleet Hub" com as letras do próprio logo (Beautifully Delicious, fonte paga, só em curvas) */
-.lg-lado{display:flex;align-items:center;gap:11px;line-height:0}.lg-lado img{height:34px;width:auto;display:block}
-.lg-lado img.nm{height:22px}.lg-lado .clr{display:none}body.claro .lg-lado .esc{display:none}body.claro .lg-lado .clr{display:block}
+.lg-lado{display:flex;align-items:center;gap:9px;line-height:0}.lg-lado img{height:28px;width:auto;display:block}
+.lg-lado img.nm{height:17px}
+.lg-lado img.sim{animation:fhGiraHub 9s cubic-bezier(.65,0,.35,1) 1.2s infinite}
+@keyframes fhGiraHub{0%{transform:rotate(0)}12%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.lg-lado img.sim{animation:none}}.lg-lado .clr{display:none}body.claro .lg-lado .esc{display:none}body.claro .lg-lado .clr{display:block}
 .mk-mini{width:28px;height:28px;flex:0 0 28px;border-radius:9px;display:flex;align-items:center;justify-content:center;
   background:var(--brilho), color-mix(in srgb,var(--laranja) 16%,transparent);
   border:1px solid color-mix(in srgb,var(--laranja) 30%,transparent);box-shadow:var(--luz-card);}
@@ -230,7 +233,7 @@ body.claro .lg-fh .esc{display:none}body.claro .lg-fh .clr{display:block}
   #hub-screen{flex-direction:column;}
   .hside{width:auto;flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;
     padding:10px 12px;border-right:0;border-bottom:1px solid var(--linha);}
-  .hside .s-top{padding:0 6px 0 0;} .hside .s-top div{display:none;} .hside .lg-lado img{height:26px;} .hside .lg-lado img.nm{height:17px;}
+  .hside .s-top{padding:0 6px 0 0;} .hside .s-top div{display:none;} .hside .lg-lado img{height:24px;} .hside .lg-lado img.nm{height:14px;}
   .s-sec{display:none;}
   #hnav{display:flex;gap:6px;}                 /* senão os clusters empilham dentro da fileira */
   .s-item{width:auto;flex:0 0 auto;white-space:nowrap;}
@@ -664,7 +667,7 @@ table.acc-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:11p
 <div class="app" id="hub-screen" style="display:none">
   <aside class="hside">
     <div class="s-top">
-      <span class="lg-lado" title="Fleet Hub · Business Intelligence"><img src="assets/img/fleethub/fleet-hub-simbolo.svg" alt=""><img class="nm esc" src="assets/img/fleethub/fleet-hub-nome-branco.svg" alt="Fleet Hub"><img class="nm clr" src="assets/img/fleethub/fleet-hub-nome-preto.svg" alt="Fleet Hub"></span>
+      <span class="lg-lado" title="Fleet Hub · Business Intelligence"><img class="sim" src="assets/img/fleethub/fleet-hub-simbolo.svg" alt=""><img class="nm esc" src="assets/img/fleethub/fleet-hub-nome-branco.svg" alt="Fleethub"><img class="nm clr" src="assets/img/fleethub/fleet-hub-nome-preto.svg" alt="Fleethub"></span>
     </div>
     <div class="s-sec">Clusters</div>
     <div id="hnav"></div>
@@ -2187,6 +2190,6 @@ init();
 <script src="assets/mobile.js?v=202611271500"></script>
 <script src="assets/modo-tv.js?v=202611261200"></script>
 <script src="assets/ctrlk.js"></script>
-<script src="assets/build-check.js?v=202611292345"></script>
+<script src="assets/build-check.js?v=202611300030"></script>
 </body>
 </html>
