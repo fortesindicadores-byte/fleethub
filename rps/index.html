@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611291700">
+<meta name="build" content="202611291800">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -889,6 +889,9 @@ table.rps-ac td{vertical-align:top}table.rps-ac td.rps-txt{white-space:normal;mi
 table.rps-ac tr[data-rps]{cursor:pointer}
 .rps-st{display:inline-block;padding:2px 8px;color:#fff;font-weight:800;font-size:calc(10px*var(--k));white-space:nowrap}
 .rps-mxw{height:100%;display:flex;flex-direction:column;padding:calc(6px*var(--k))!important}
+/* Resumo Gerencial: as linhas divisórias no tom das do Gerot, para comparar (Renan, 29/11/2026: "faça apenas aqui no resumo gerencial para eu ver") */
+.miolo:has(.hero) .sep-l{background:rgba(15,23,42,.16)}.miolo .hero .gr,.miolo .hero .gr>div{border-color:rgba(15,23,42,.16)}
+body.escuro .miolo:has(.hero) .sep-l{background:rgba(255,255,255,.14)}body.escuro .miolo .hero .gr,body.escuro .miolo .hero .gr>div{border-color:rgba(255,255,255,.14)}
 table.rps-mx{width:100%;border-collapse:collapse;font-size:calc(10.5px*var(--k));table-layout:auto}
 table.rps-mx th,table.rps-mx td{padding:calc(4px*var(--k)) calc(4px*var(--k));text-align:center;white-space:nowrap}
 table.rps-mx tr.h2 th{background:#1E2833;box-shadow:1px 0 0 #1E2833;color:#fff;font-weight:800;font-size:calc(10px*var(--k))}
@@ -1456,6 +1459,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611291700"></script>
+<script src="../assets/build-check.js?v=202611291800"></script>
 </body>
 </html>
