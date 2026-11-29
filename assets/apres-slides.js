@@ -35,7 +35,9 @@
     /* ▲/▼ com a classe: bom = o lado favorável (custo: cair é bom) */
     seta: function (v, txt, ruimSeSobe) { if (v == null || !isFinite(v)) return '<b class="nt">—</b>';
       var zero = Math.abs(v) < 1e-9, ruim = ruimSeSobe === false ? v < 0 : v > 0;
-      return '<b class="' + (zero ? 'nt' : ruim ? 'cr' : 'cg') + '">' + (zero ? '= ' : v > 0 ? '▲ ' : '▼ ') + txt + '</b>'; },
+      /* só a seta pintada, o número na cor do texto (Renan, 29/11/2026: "só os ▲ e ▼ pintados… mesma lógica pra todos") */
+      if (zero) return '<b class="nt">= ' + txt + '</b>';
+      return '<b class="sv"><span class="' + (ruim ? 'cr' : 'cg') + '">' + (v > 0 ? '▲' : '▼') + '</span> ' + txt + '</b>'; },
     MES: MES
   };
 
@@ -419,7 +421,7 @@
 
   /* FCA no desenho da Tabela do FCA: fato mesclado (desvio, contas, YTD), causa mesclada sobre as ações dela,
      uma linha por ação com dono, prazo e situação. grupos = [{fato, proj, tot, contas[], ytd, linhas:[{id, causa, acao, resp, prazo, status}]}] */
-  var tri = function (t) { return esc(t).replace(/▲[^▲▼(]*(\([^)]*\))?/g, function (m) { return '<span class="tri-r">' + m + '</span>'; }).replace(/▼[^▲▼(]*(\([^)]*\))?/g, function (m) { return '<span class="tri-g">' + m + '</span>'; }); };
+  var tri = function (t) { return esc(t).replace(/▲/g, '<span class="tri-r">▲</span>').replace(/▼/g, '<span class="tri-g">▼</span>'); };
   var nCausa = function (t) { var m = String(t || '').match(/^\s*(\d+)\.(\s|$)/); return m ? +m[1] : null; };
   var nAcao = function (t) { var m = String(t || '').match(/^\s*(\d+)\.(\d+)\.(\s|$)/); return m ? [+m[1], +m[2]] : null; };
   var normC = function (t) { return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); };

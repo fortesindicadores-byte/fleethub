@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300300">
+<meta name="build" content="202611300620">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <script src="../assets/carta-calc.js"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
-<script src="../assets/apres-slides.js?v=202611300300"></script>
+<script src="../assets/apres-slides.js?v=202611300620"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
 <script src="../assets/fca-tabela.js?v=202611252050"></script>
 <script src="../assets/fca-caixa.js?v=202610170015"></script>
@@ -1087,7 +1087,9 @@ function sComp(inst){
 }
 /* slides de indicadores no arranjo do Financeiro: card do resultado à esquerda, gráfico no meio, indicadores à direita (Renan, 26/11/2026) */
 /* fora da Visão Financeira o número fica escuro e a condição vira uma bolinha à direita (Renan, 27/11/2026) */
-const farolCel=h=>String(h).replace(/<span style="color:(#[0-9A-Fa-f]{6})">([\s\S]*?)<\/span>/g,'$2<i class="fl" style="background:$1"></i>').replace(/<b class="(cr|cg)">([\s\S]*?)<\/b>/g,(m,c,t)=>t+'<i class="fl" style="background:'+(c==='cr'?'#FF0000':'#00B300')+'"></i>');
+const farolCel=h=>String(h).replace(/<span style="color:(#[0-9A-Fa-f]{6})">([\s\S]*?)<\/span>/g,'$2<i class="fl" style="background:$1"></i>').replace(/<b class="(cr|cg)">([\s\S]*?)<\/b>/g,(m,c,t)=>{ const cor=c==='cr'?'#FF0000':'#00B300';
+  /* com ▲ ou ▼: só a seta pintada, sem a bolinha (Renan, 29/11/2026: "apenas pinta os ▲ e ▼ quando tiver. Não precisa ter o farol bolinha") */
+  const s=t.match(/^([▲▼])\s*([\s\S]*)$/); return s?`<span class="seta" style="color:${cor}">${s[1]}</span> ${s[2]}`:t+'<i class="fl" style="background:'+cor+'"></i>'; });
 const heroInd=(rot,val,cor,cells,leit)=>`<div class="card hero"><div class="rot">${rot}</div><div class="v">${val}${val==='—'?'':`<i class="fl" style="background:${cor}"></i>`}</div><div class="gr">${cells.map((c,i)=>`<div${i===cells.length-1&&cells.length%2?' class="gr2"':''}><span class="rot">${c[0]}</span><b>${farolCel(c[1])}</b>${c[2]?`<small>${c[2]}</small>`:''}</div>`).join('')}</div>${leit?`<div class="leit">${leit}</div>`:''}</div>`;
 const corpoInd=(hero,graf,dq)=>`<div class="g2" style="grid-template-columns:370px 1fr;grid-template-rows:1fr 1fr">${hero.replace('class="card hero"','class="card hero" style="grid-row:1/3"')}${graf}${dq}</div>`;
 /* gráfico de baixo: os indicadores em barras, na ordem do farol (vermelho, laranja, amarelo, verde; dentro da cor do menor para o maior), nome curto no rótulo (Renan, 26/11/2026) */
@@ -1535,6 +1537,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611300430"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611300300"></script>
+<script src="../assets/build-check.js?v=202611300620"></script>
 </body>
 </html>
