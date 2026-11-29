@@ -159,7 +159,11 @@ console.log('1 · números');
 console.log('2 · telas');
 for (const [w, h] of [[1366, 768], [1600, 900], [1920, 1080]]) for (const tema of ['dark', 'light']) {
   const { ctx, page, errs } = await abre(w, h, tema);
-  for (const v of ['ponte', 'matriz']) {
+  // Resumo Gerencial · RPS desenha os gráficos sozinho (bug real, 29/11/2026: "Cadê a porra dos gráficos?"; o renderCharts só rodava na visão 'resumo')
+  if (CHART_JS) { const g = await page.evaluate(async () => { Chart.getChart('ch-receita')?.destroy(); Chart.getChart('ch-av')?.destroy(); setVw('ponte'); setVw('resumorps'); await new Promise(r => setTimeout(r, 300));
+      return [!!Chart.getChart('ch-receita'), !!Chart.getChart('ch-av')]; });
+    ok(`Resumo Gerencial · RPS ${w}×${h} ${tema}: os dois gráficos desenhados`, g[0] && g[1], JSON.stringify(g)); }
+  for (const v of ['ponte', 'matriz', 'resumorps']) {
     await page.evaluate(v => setVw(v), v); await page.waitForTimeout(350);
     const r = await semRolagem(page);
     ok(`${v} ${w}×${h} ${tema}: sem rolagem de página nem barra lateral`, r.pagina && r.visao && r.lateral, JSON.stringify(r));
