@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300030">
+<meta name="build" content="202611300100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -876,7 +876,7 @@ function sGerot(inst){
   const fech=!cols.some(c=>c.d);
   const rs=valSem('score',VIG);
   const score=`<tr class="score"><td class="ind">Score</td><td class="n">90</td><td class="n b">${fmtV('score',rs)}</td>${(()=>{ if(rs==null) return '<td class="n b">—</td><td class="n b">—</td>'; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}">${(dl>0?'+':'')+nf(dl,1)} pts</td><td class="n b ${c}">${(dp>0?'+':'')+nf(dp,0)}%</td>`; })()}${cols.map(c=>{ const v=c.d?(c.fora?null:valDia('score',c.d)):valSem('score',c.w); const cl=v==null?'':clScore(v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
-  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx${fech?' fech':''}">${fech?`<colgroup><col class="ci">${'<col>'.repeat(4+cols.length)}</colgroup>`:''}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span><i class="cg"></i>No alvo</span><span><i class="cy"></i>Atenção</span><span><i class="cr"></i>Fora</span><span><i class="cj"></i>Justificado</span><span>Clique no dia para abrir o detalhe e gerar a ação · S = resultado da semana (clique para abrir ou fechar os dias) · o dia entra quando acaba${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
+  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx${fech?' fech':''}">${fech?`<colgroup><col class="ci">${'<col>'.repeat(4+cols.length)}</colgroup>`:''}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span><i class="cg"></i>No alvo</span><span><i class="cy"></i>Atenção</span><span><i class="cr"></i>Fora</span><span><i class="cj"></i>Justificado</span><span>Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
 }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
   return {html:AS.conteudo({titulo:t.titulo||'Recado do gestor',uni:UNI(),per:PER(),corpo:`<div class="card" style="height:100%;padding:28px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px">${ls.map(l=>`<div style="display:flex;gap:14px;align-items:baseline"><span style="flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#F97316;transform:translateY(-3px)"></span><p style="font-size:calc(17px*var(--k));line-height:1.5">${esc(l)}</p></div>`).join('')||'<p>Escreva o recado.</p>'}</div>`}),sum:t.titulo||'Recado do gestor'}; }
@@ -913,7 +913,7 @@ table.rps-mx td.n.cg,table.rps-mx td.n.cr,table.rps-mx td.n.cy{background:none}
 table.rps-mx td.cj{color:#6B7280;background:rgba(142,150,166,.20);text-decoration:underline dotted;text-underline-offset:3px}
 table.rps-mx tr.score td{background:#111!important;box-shadow:1px 0 0 #111;color:#fff;font-weight:800}
 .rps-leg{display:flex;gap:16px;align-items:center;margin-top:auto;padding-top:8px;font-size:calc(9.5px*var(--k));color:var(--txt3);font-weight:600}
-.rps-leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.rps-leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}.rps-leg span{white-space:nowrap}
 .rps-leg i.cg{background:#00B300}.rps-leg i.cy{background:#E9A400}.rps-leg i.cr{background:#FF0000}.rps-leg i.cj{background:#A3ABBA}
 body.escuro .rps-kp div{background:#2C2E34}
 body.escuro table.rps-mx td.cg{color:#3BB33B;background:rgba(59,179,59,.16)}body.escuro table.rps-mx td.cy{color:#F4A100;background:rgba(244,161,0,.16)}body.escuro table.rps-mx td.cr{color:#FF5252;background:rgba(255,82,82,.16)}
@@ -1471,6 +1471,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611300030"></script>
+<script src="../assets/build-check.js?v=202611300100"></script>
 </body>
 </html>
