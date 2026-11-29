@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300830">
+<meta name="build" content="202611300850">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1839,6 +1839,8 @@ function mzDados(f, RK, col){
     const pc=(M[pacNome(r)]=M[pacNome(r)]||{}), ct=(pc[ctaNome(r)]=pc[ctaNome(r)]||{}), y=(ct[c]=ct[c]||{ref:0,real:0}); y.ref+=a; y.real+=b; });
   return {M,REC,cols:[...cols].sort((a,b)=>a.localeCompare(b,'pt-BR'))};
 }
+/* número da matriz: inteiro com ponto de milhar (20.000 · 850.000) e "mi" a partir de 1 milhão (Renan, 29/11/2026) */
+const mzNum=v=>Math.abs(v)>=1e6?(v/1e6).toFixed(2).replace('.',',')+' mi':Math.round(v).toLocaleString('pt-BR');
 /* VISÃO MATRICIAL (Renan, 29/11/2026): ▲ (R$) · ▲ % · ▲ pp (AV real − AV ref, sobre a receita) · Impacto (Δ pp × receita realizada, o padrão).
    Célula pintada não leva seta (a cor já diz); a coluna e a linha Total, que não são pintadas, levam ▲/▼ com só a seta colorida.
    As linhas abrem ranqueadas pelo Total, do pior para o melhor. */
@@ -1855,12 +1857,16 @@ function renderMatriz(){
   const txt=x=>{ const v=val(x); if(v==null) return '–';
     if(MD==='pct') return Math.abs(v)<0.5?'–':Math.round(Math.abs(v))+'%';
     if(MD==='pp') return Math.abs(v)<0.005?'–':Math.abs(v).toFixed(2).replace('.',',')+' pp';
-    return Math.abs(v)<0.5?'–':fmtC(Math.abs(v)); };
+    return Math.abs(v)<0.5?'–':mzNum(Math.abs(v)); };
   const seta=(x,t)=>{ const v=val(x); return t==='–'?t:`<span class="${v>0?'cr':'cg'}">${v>0?'▲':'▼'}</span> ${t}`; };
   $('head-mz').innerHTML='<tr><th>'+(mzNivel==='pac'?'PACOTE':'CONTA')+'</th>'+cols.map(c=>`<th class="num">${c}</th>`).join('')+'<th class="num sep-l">TOTAL</th></tr>';
   const pacs=PAC_ORD_MZ.filter(p=>M[p]).concat(Object.keys(M).filter(p=>!PAC_ORD_MZ.includes(p)));
   if(!pacs.length||!cols.length){ body.innerHTML=`<tr><td colspan="${cols.length+2}" style="text-align:center;color:var(--txt3);padding:28px 12px">Nada no recorte.</td></tr>`; set('pe-mz',''); return; }
+  /* AMARELO = dentro da tolerância (Renan, 29/11/2026): ▲ % até 5%; ▲ e Impacto até 5% do volume da referência
+     da célula; ▲ pp até 2% do AV da referência (AV de 10% do remunerado → até 0,2 pp) */
+  const tolDe=x=>{ if(!x) return null; if(MD==='pct') return 5; if(MD==='pp'){ const b=av(x,'ref'); return b==null?null:Math.abs(b)*0.02; } return Math.abs(x.ref)*0.05; };
   const calor=(x,m)=>{ const v=val(x), t=x?txt(x):'–'; if(t==='–') return '<td class="num mz0">–</td>';
+    const tl=tolDe(x); if(tl!=null&&Math.abs(v)<=tl) return `<td class="num mzc" style="background:rgba(233,164,0,.42)">${t}</td>`;
     const a=(0.12+0.48*Math.min(1,Math.abs(v)/(m||1))).toFixed(2);   /* vermelho e verde de verdade, não rosa */
     return `<td class="num mzc" style="background:rgba(${v>0?'235,0,0':'0,170,0'},${a})">${t}</td>`; };
   const tot=(x,sep)=>{ const t=txt(x); return `<td class="num${sep?' sep-l mzT':''}${t==='–'?' mz0':''}">${seta(x,t)}</td>`; };
@@ -1881,7 +1887,7 @@ function renderMatriz(){
   const isAc=!f.vig||!f.vig.length, per=isAc?'até o último mês com realizado':f.vig.length<=3?f.vig.slice().sort().map(lbVig).join(', '):f.vig.length+' meses';
   const rn=refNome(mzRef).toLowerCase();
   const como={brl:`▲ = realizado − ${rn}, em R$`,pct:`▲ % = realizado ÷ ${rn} − 1`,pp:`▲ pp = AV do realizado − AV do ${rn} (custo ÷ receita líquida)`,imp:`Impacto = ▲ pp × receita líquida realizada, em R$`}[MD];
-  set('pe-mz', `${como}, de cada ${mzNivel==='pac'?'pacote':'conta'} em cada ${mzCol==='proj'?'projeto':'unidade'} (${per}). Vermelho quando gastou mais, verde quando gastou menos; quanto mais forte o fundo, maior o desvio. Linhas do pior para o melhor pelo Total.`);
+  set('pe-mz', `${como}, de cada ${mzNivel==='pac'?'pacote':'conta'} em cada ${mzCol==='proj'?'projeto':'unidade'} (${per}). Vermelho quando gastou mais, verde quando gastou menos, amarelo dentro da tolerância (${MD==='pp'?'até 2% do AV da referência':MD==='pct'?'até 5%':'até 5% da referência'}); quanto mais forte o fundo, maior o desvio. Linhas do pior para o melhor pelo Total.`);
 }
 function toggleMzRef(){ mzRef=mzRef==='rem'?'orc':'rem'; set('ref-mz-v',refAbr(mzRef)); renderMatriz(); }
 function setMzNivel(n){ mzNivel=n; document.querySelectorAll('.dim-mzn').forEach(b=>b.classList.toggle('on',b.dataset.dim===n)); renderMatriz(); }
@@ -2678,6 +2684,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>VfApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611300830"></script>
+<script src="../assets/build-check.js?v=202611300850"></script>
 </body>
 </html>
