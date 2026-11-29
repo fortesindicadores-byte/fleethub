@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611291900">
+<meta name="build" content="202611292000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -901,14 +901,14 @@ table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-we
 table.rps-mx th.dia.fora{opacity:.45}
 table.rps-mx td.ind,table.rps-mx th.ind{text-align:left;font-weight:700}
 table.rps-mx td.n,table.rps-mx th.n{text-align:right}table.rps-mx td.b{font-weight:800}
-table.rps-mx td.v{font-weight:500}table.rps-mx td.v[data-k]{cursor:pointer}table.rps-mx td.v[data-k]:hover{outline:2px solid #F97316;outline-offset:-2px}
+table.rps-mx td.v{font-weight:500}table.rps-mx td.v[data-k]{cursor:pointer}table.rps-mx td.hl{background-image:linear-gradient(rgba(15,23,42,.06),rgba(15,23,42,.06))}body.escuro table.rps-mx td.hl{background-image:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.07))}
 table.rps-mx td.sem{font-weight:500}
 /* negrito só em Real, ▲, ▲ % e no Sem. da semana da RPS; dias e semanas anteriores sem negrito (Renan, 28/11/2026) */
 table.rps-mx td.sem.atual,table.rps-mx tr.score td.v.atual{font-weight:800}table.rps-mx tr.score td.v{font-weight:500}
 table.rps-mx td.cg{color:#00A000;background:rgba(0,179,0,.10)}table.rps-mx td.cy{color:#B07C00;background:rgba(233,164,0,.14)}table.rps-mx td.cr{color:#E00000;background:rgba(255,0,0,.10)}
 table.rps-mx td.n.cg,table.rps-mx td.n.cr,table.rps-mx td.n.cy{background:none}
 table.rps-mx td.cj{color:#6B7280;background:rgba(142,150,166,.20);text-decoration:underline dotted;text-underline-offset:3px}
-table.rps-mx tr.score td{background:#111!important;box-shadow:1px 0 0 #111;color:#fff;font-weight:800}table.rps-mx tr.score td.v[data-k]:hover{outline-color:#F97316}
+table.rps-mx tr.score td{background:#111!important;box-shadow:1px 0 0 #111;color:#fff;font-weight:800}
 .rps-leg{display:flex;gap:16px;align-items:center;margin-top:auto;padding-top:8px;font-size:calc(9.5px*var(--k));color:var(--txt3);font-weight:600}
 .rps-leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
 .rps-leg i.cg{background:#00B300}.rps-leg i.cy{background:#E9A400}.rps-leg i.cr{background:#FF0000}.rps-leg i.cj{background:#A3ABBA}
@@ -1249,6 +1249,12 @@ function desenhaPrev(){
 function exportaNoDeck(d){ try{ if(!d||d.__xl) return; d.__xl=1; const s=d.createElement('script'); s.src=new URL('../assets/excel-export.js?v=202611291900',location.href).href; d.body.appendChild(s); }catch(e){} }
 function ligaPrev(){
   const d=$('prev').contentDocument; if(!d) return; exportaNoDeck(d);
+  /* passar o mouse no Gerot acende a linha e a coluna num cinza bem claro, no lugar do contorno laranja (Renan, 29/11/2026) */
+  const limpa=()=>d.querySelectorAll('table.rps-mx td.hl').forEach(x=>x.classList.remove('hl'));
+  d.addEventListener('mouseover',e=>{ const td=e.target.closest('table.rps-mx tbody td'); limpa(); if(!td) return; const tr=td.parentElement; if(tr.classList.contains('score')) return;
+    const i=td.cellIndex, tb=td.closest('table'); [...tr.children].forEach(x=>x.classList.add('hl'));
+    if(i>0) tb.querySelectorAll('tbody tr:not(.score)').forEach(r=>{ const c=r.children[i]; if(c) c.classList.add('hl'); }); });
+  d.addEventListener('mouseleave',limpa);
   d.addEventListener('click',e=>{ const td=e.target.closest('td[data-k]'); if(td){ abreDrill(td.dataset.k,td.dataset.d||null,td.dataset.w||null); return; }
     const th=e.target.closest('th.sw[data-sem]'); if(th){ const w=th.dataset.sem; if(w===VIG) VIG_FECHADA=!VIG_FECHADA; else if(ABERTAS.has(w)) ABERTAS.delete(w); else ABERTAS.add(w); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
     const tr=e.target.closest('tr[data-rps]'); if(tr) abreAc(tr.dataset.rps); });
@@ -1461,6 +1467,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611291900"></script>
+<script src="../assets/build-check.js?v=202611292000"></script>
 </body>
 </html>

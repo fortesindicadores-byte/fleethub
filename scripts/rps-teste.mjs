@@ -152,6 +152,12 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
     return out; });
   t(!desal.length, 'todo cabeçalho de tabela alinhado com o conteúdo (Meta, Real, ▲, ▲% à direita)', desal);
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(200);
+  // mouse no Gerot: linha e coluna em cinza claro, sem contorno laranja
+  const hov = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, tb = d.querySelector('table.rps-mx'), r = tb.querySelectorAll('tbody tr')[2], td = r.children[6];
+    td.dispatchEvent(new d.defaultView.MouseEvent('mouseover', { bubbles: true }));
+    const hl = [...tb.querySelectorAll('td.hl')], lin = [...r.children].every(x => x.classList.contains('hl')), col = [...tb.querySelectorAll('tbody tr:not(.score)')].every(x => !x.children[6] || x.children[6].classList.contains('hl'));
+    return { n: hl.length, lin, col, bg: getComputedStyle(td).backgroundImage.slice(0, 40), out: getComputedStyle(td).outlineStyle }; });
+  t(hov.lin && hov.col && /gradient/.test(hov.bg) && hov.out === 'none', 'mouse no Gerot acende a linha e a coluna (cinza), sem contorno laranja', hov);
   // botão direito no slide abre o menu de exportação do portal
   await pg.waitForFunction(() => { const d = document.getElementById('prev').contentDocument; return d && d.querySelector('script[src*="excel-export"]') && d.defaultView.H2CPrep; }, null, { timeout: 8000 }).catch(() => {});
   const xl = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, td = d.querySelector('table.rps-mx tbody td.ind'); td.dispatchEvent(new d.defaultView.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 50 })); const m = d.getElementById('xl-menu'); return m ? m.innerText.replace(/\s+/g, ' ') : null; });
