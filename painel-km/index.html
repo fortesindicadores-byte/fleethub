@@ -2,10 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611271500">
+<meta name="build" content="202611300200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Painel KM · Fleet Hub</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <style>
@@ -390,6 +390,43 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
   .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
   .kpis.k4 .kpi .kv{font-size:clamp(22px,min(3.369vh,1.667vw),32px);}
 }
+/* ══ ESTILO VIDRO (?estilo=vidro) — Renan, 29/11/2026: "Meu sonho era ter um painel com essa visão espelhada clean…
+   o resumo gerencial do km… com fundo nosso caminhão, meio azulado escuro". Inspiração: o app de clima da Samsung.
+   Só a apresentação muda; números e filtros são os do Painel KM. ══ */
+body.vidro{--txt:#FFFFFF;--txt2:rgba(255,255,255,.88);--txt3:rgba(255,255,255,.66);--txt4:rgba(255,255,255,.48);
+  --card-brd:transparent;--side:rgba(255,255,255,.07);--linha:rgba(255,255,255,.10);--hover:rgba(255,255,255,.10);
+  --pop:#14306E;--cabec:rgba(255,255,255,.08);--app:transparent;--luz:none;--luz-card:none;--brilho:none;
+  font-family:'Inter',-apple-system,sans-serif;background:#081A4F;}
+body.vidro::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(52,104,214,.62) 0%,rgba(22,58,150,.78) 38%,rgba(10,30,92,.90) 70%,rgba(6,20,64,.96) 100%),
+    url('../assets/img/capa-frota.jpg') center 42%/cover no-repeat;}
+body.vidro::after{opacity:.35;}
+body.vidro .app{inset:14px;border:0;border-radius:30px;box-shadow:none;background:transparent;}
+body.vidro .app::before{background:rgba(6,18,60,.12);}
+body.vidro .side{background:rgba(255,255,255,.06);border-right:0;box-shadow:none;backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);border-radius:30px 0 0 30px;}
+body.vidro .s-item{border-radius:14px;}
+body.vidro .s-item.on{background:rgba(255,255,255,.14);}
+body.vidro .s-sec{color:rgba(255,255,255,.55);}
+body.vidro #btTema{display:none;}
+body.vidro .top h1,body.vidro .top .tit{font-weight:600;}
+body.vidro .ms-btn,body.vidro .top button{border-radius:999px;}
+body.vidro .card,body.vidro .kpi,body.vidro #vw-resumo .fin-hero{
+  background:linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 100%);
+  border:0;border-radius:28px;box-shadow:none;backdrop-filter:blur(24px) saturate(1.25);-webkit-backdrop-filter:blur(24px) saturate(1.25);}
+body.vidro #vw-resumo .fin-hero{padding:20px 26px 22px;}
+body.vidro .hlbl,body.vidro .kpi .kl{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:rgba(255,255,255,.86);}
+body.vidro .hval{font-weight:600;letter-spacing:-.5px;margin:6px 0 10px;}
+body.vidro .hrem{color:rgba(255,255,255,.80);}
+body.vidro .hdel div{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:rgba(255,255,255,.66);}
+body.vidro .hdel b{font-weight:600;font-size:15px;}
+body.vidro .kpi{display:flex;flex-direction:column;padding:18px 22px;}
+body.vidro .kpi .kv{margin-top:auto;font-weight:600;letter-spacing:-.4px;}
+body.vidro .kpi .km{color:rgba(255,255,255,.62);font-weight:500;}
+body.vidro .gcard{padding:16px 22px 12px;}
+body.vidro .gtit{font-weight:600;font-size:14px;}
+body.vidro .gsub,body.vidro .chart-leg span{color:rgba(255,255,255,.62);}
+body.vidro .cr,body.vidro .cr-t{color:#FF8A8A!important;}
+body.vidro .cg,body.vidro .cg-t{color:#6EE7A8!important;}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script>window.__gvizDispBanco=false;/* este painel junta set/26+ da dispersao_km por conta própria (fetchDispBanco/indexaDispTudo): sem isto o shim poria o mês na aba e ele entraria duas vezes ou sem o detalhe por placa */</script>
@@ -399,6 +436,7 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 <script src="../assets/remun-mapas.js?v=202611181700"></script>
 </head>
 <body>
+<script>if(new URLSearchParams(location.search).get('estilo')==='vidro')document.body.classList.add('vidro');</script>
 <div class="app">
   <aside class="side">
     <div class="s-top">
@@ -2154,6 +2192,28 @@ function renderCharts(F) {
     mkVertBar(projByKm,  'delta', v => fmt(Math.abs(v))));
   chProjPct = new Chart(document.getElementById('chart-proj-pct').getContext('2d'),
     mkVertBar(projByPct, 'pct',   v => Math.round(Math.abs(v)) + '%'));
+  if(document.body.classList.contains('vidro')) vidroCharts();
+}
+/* estilo vidro: barras em degradê (cor cheia em cima, quase transparente embaixo) com um filete claro no topo,
+   como as barras do app de clima; a cor de cada barra continua a do painel (verde/vermelho pela meta) */
+function vidroCharts(){
+  const cor=c=>{ c=String(c||''); let m=c.match(/rgba?\(([^)]+)\)/); if(m){ const p=m[1].split(',').map(x=>+x); return [p[0],p[1],p[2],p.length>3?p[3]:1]; }
+    m=c.match(/^#([0-9a-f]{6})$/i); if(m){ const n=parseInt(m[1],16); return [n>>16&255,n>>8&255,n&255,1]; } return null; };
+  [chEvo,chImp,chKmFrota,chKmViagem,chProjKm,chProjPct,chBmRs,chBmKm].forEach(ch=>{ if(!ch) return;
+    ch.data.datasets.forEach(ds=>{ if((ds.type||ch.config.type)!=='bar') return;
+      const bg=[].concat(ds.backgroundColor), bc=[].concat(ds.borderColor);
+      ds.backgroundColor=ctx=>{ const v=bg[ctx.dataIndex%bg.length], k=cor(v); if(!k||v==='transparent') return 'transparent';
+        const ca=ctx.chart.chartArea; if(!ca) return v; const g=ctx.chart.ctx.createLinearGradient(0,ca.top,0,ca.bottom);
+        const a=Math.max(.35,k[3]); g.addColorStop(0,`rgba(${k[0]},${k[1]},${k[2]},${Math.min(.95,a)})`); g.addColorStop(1,`rgba(${k[0]},${k[1]},${k[2]},${(a*.12).toFixed(3)})`); return g; };
+      ds.borderColor=ctx=>{ const v=bc[ctx.dataIndex%bc.length]; if(!v||v==='transparent') return 'transparent';
+        const k=cor(v); return k?`rgba(${Math.round(k[0]+(255-k[0])*.45)},${Math.round(k[1]+(255-k[1])*.45)},${Math.round(k[2]+(255-k[2])*.45)},1)`:v; };
+      ds.borderWidth={top:2,left:0,right:0,bottom:0}; ds.borderSkipped='bottom'; ds.borderRadius={topLeft:7,topRight:7,bottomLeft:0,bottomRight:0};
+    });
+    const o=ch.options;
+    if(o.scales) Object.values(o.scales).forEach(sc=>{ if(sc.ticks) sc.ticks.color='rgba(255,255,255,.78)'; if(sc.ticks&&sc.ticks.font) sc.ticks.font.family='Inter'; });
+    if(o.plugins&&o.plugins.datalabels){ o.plugins.datalabels.color='#FFFFFF'; if(o.plugins.datalabels.font) o.plugins.datalabels.font={...o.plugins.datalabels.font,family:'Inter',weight:'600'}; }
+    ch.update('none');
+  });
 }
 
 const CACHE_KEY='bi_cache_km_v19';  // v19: linhas com o km da 1ª viagem, recarga e noturna (Revisão de km) · v18: de out/26 em diante o banco (2artd + CT-e) vence a aba · v17: planilha de viagens também em ago/26 (T2) · v16: placa T1 pela Km/L fora das placas de T2 · v15: placas de set/26+ pela planilha de viagens, T1 fora · v14: placas de set/26+ pela aba Abertura · v13: set/26 do banco ligado (com o balanço dele) · v12: balanço sem resposta do banco não cai na aba · v11: set/26 do banco desligado até validar · v10: set/26 em diante do banco (Dispersão de km importada) · v9: balanço só de mês com realizado · v8: balanço rateado pela diferença do mês · v7: balanço de massa rateado no ano · v6: balanço de massa pela coluna Valor 85% · v5: placas
@@ -2266,8 +2326,9 @@ if(localStorage.getItem('km_mini')==='1'){ document.querySelector('.side').class
 const _SOL=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2M12 20.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1.5 12h2M20.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>`;
 const _LUA=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 function aplicaTema(t){
+  const vidro=document.body.classList.contains('vidro'); if(vidro) t='dark';   // o estilo vidro é sempre escuro (azul)
   document.body.classList.toggle('claro', t==='light');
-  localStorage.setItem('bi_theme', t);
+  if(!vidro) localStorage.setItem('bi_theme', t);
   const b=document.getElementById('btTema'); if(b) b.innerHTML = t==='light'?_LUA:_SOL;
   if(ALL.length) render();
 }
@@ -2290,7 +2351,7 @@ document.addEventListener('DOMContentLoaded', () => { initAccessLog(); initData(
   } catch (e) {}
 })();
 </script>
-<script src="../assets/mobile.js?v=202611271500"></script>
+<script src="../assets/mobile.js?v=202611300200"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -2314,6 +2375,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>KmApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611271500"></script>
+<script src="../assets/build-check.js?v=202611300200"></script>
 </body>
 </html>
