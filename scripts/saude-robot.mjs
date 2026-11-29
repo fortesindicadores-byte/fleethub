@@ -21,7 +21,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const OWNER = 'fortesindicadores-byte', REPO = 'gestao-em-movimento';
+// o nome do repositório vem do próprio Actions (GITHUB_REPOSITORY): sobrevive a renomear o repositório
+const [OWNER, REPO] = (process.env.GITHUB_REPOSITORY || 'fortesindicadores-byte/fleethub').split('/');
 const RAIZ = new URL('..', import.meta.url).pathname;
 const SUPA = 'https://lozwipoeacpvplgkrxkq.supabase.co';
 const KEY = process.env.GEM_SUPABASE_SERVICE_KEY;

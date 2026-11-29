@@ -14,7 +14,8 @@ if (!KEY || !FROM || !TO) {
   process.exit(1);
 }
 
-const HUB = 'https://fortesindicadores-byte.github.io/gestao-em-movimento/farol-frota/';
+const _rp = (process.env.GITHUB_REPOSITORY || 'fortesindicadores-byte/fleethub').split('/');
+const HUB = `https://${_rp[0]}.github.io/${_rp[1]}/farol-frota/`;   // segue o nome do repositório
 const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 
 // dot de farol (inline style p/ e-mail)
