@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300245">
+<meta name="build" content="202611300410">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Painel KM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -396,9 +396,9 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 body.vidro{--txt:#FFFFFF;--txt2:rgba(255,255,255,.88);--txt3:rgba(255,255,255,.66);--txt4:rgba(255,255,255,.48);
   --card-brd:transparent;--side:rgba(255,255,255,.07);--linha:rgba(255,255,255,.10);--hover:rgba(255,255,255,.10);
   --pop:#14306E;--cabec:rgba(255,255,255,.08);--app:transparent;--luz:none;--luz-card:none;--brilho:none;
-  font-family:'Inter',-apple-system,sans-serif;background:#050F33;}
+  font-family:'Inter',-apple-system,sans-serif;background:#030A24;}
 body.vidro::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(16,40,108,.86) 0%,rgba(9,26,80,.92) 38%,rgba(5,15,52,.96) 70%,rgba(3,9,32,.99) 100%),
+  background:linear-gradient(180deg,rgba(9,24,70,.92) 0%,rgba(5,16,52,.95) 38%,rgba(3,10,36,.98) 70%,rgba(2,6,22,.995) 100%),
     url('../assets/img/capa-frota.jpg') center 42%/cover no-repeat;}
 body.vidro::after{opacity:.35;}
 body.vidro .app{inset:14px;border:0;border-radius:30px;box-shadow:none;background:transparent;}
@@ -428,8 +428,10 @@ body.vidro .gsub,body.vidro .chart-leg span{color:rgba(255,255,255,.62);}
 /* tabelas no estilo da lista de dias do app de clima (Renan, 29/11/2026: "Olhe essa tabela… testar na visão placas"):
    sem fundo nem filete, linhas altas, nome em branco forte à esquerda e o valor em destaque à direita */
 body.vidro .twrap{border:0;border-radius:0;background:none;}
+/* espelho da tabela bem transparente (Renan, 29/11/2026) */
+body.vidro .card:has(.twrap),body.vidro .card.tsec{background:rgba(255,255,255,.018);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
 body.vidro table.dre{font-size:13.5px;}
-body.vidro table.dre thead th{background:rgba(12,30,86,.92);color:rgba(255,255,255,.58);font-weight:500;text-transform:none;
+body.vidro table.dre thead th{background:rgba(4,12,40,.88);color:rgba(255,255,255,.58);font-weight:500;text-transform:none;
   letter-spacing:0;font-size:12px;border:0;padding:12px 14px 10px;box-shadow:none;}
 body.vidro table.dre td{border:0;padding:15px 14px;color:rgba(255,255,255,.80);font-weight:500;}
 body.vidro table.dre tbody td:first-child,body.vidro table.dre td.conta{color:#fff;font-weight:600;font-size:14.5px;}
@@ -2387,6 +2389,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>KmApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611300245"></script>
+<script src="../assets/build-check.js?v=202611300410"></script>
 </body>
 </html>
