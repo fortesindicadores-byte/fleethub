@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611291500">
+<meta name="build" content="202611291600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -858,7 +858,7 @@ function sGerot(inst){
   /* semana aberta: os 7 dias e, no fim, o resultado da semana (Renan, 27/11/2026) */
   const cols=[]; ws.forEach(w=>{ if(abre(w)){ for(let i=0;i<7;i++){ const d=somaD(w,i); cols.push({d,w,fora:d.slice(0,7)!==mes}); } cols.push({w,fim:1}); } else cols.push({w}); });
   const head1=`<tr class="h1"><th colspan="5"></th>${ws.map(w=>abre(w)?`<th colspan="8" class="sw ab" data-sem="${w}">S${semN(w)} <small>fechar</small></th>`:`<th class="sw" data-sem="${w}" title="Abrir a semana">S${semN(w)}<small>${ddmm(w)}</small></th>`).join('')}</tr>`;
-  const head2=`<tr class="h2"><th class="ind">Indicadores</th><th>Meta</th><th>Real</th><th>▲</th><th>▲ %</th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:`<th class="dia sem">Sem.</th>`).join('')}</tr>`;
+  const head2=`<tr class="h2"><th class="ind">Indicadores</th><th class="n">Meta</th><th class="n">Real</th><th class="n">▲</th><th class="n">▲ %</th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:`<th class="dia sem">Sem.</th>`).join('')}</tr>`;
   const cel=(k,c)=>{ const v=c.d?(c.fora?null:valDia(k,c.d)):valSem(k,c.w), js=c.d&&v!=null?jusDe(k,c.d):[], cl=js.length?'j':clDe(k,v,c.d?metaDe(k,c.d):metaDe(k,null,c.w));
     return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${js.length?` title="${esc('Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '))}"`:''}${v!=null&&c.d?` data-k="${k}" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="${k}" data-w="${c.w}"`:''}>${v==null?'':fmtV(k,v)}</td>`; };
   /* ▲ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
@@ -895,7 +895,7 @@ table.rps-mx tr.h1 th{font-size:calc(9.5px*var(--k));font-weight:800;color:var(-
 table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-weight:600;color:var(--txt3)}
 table.rps-mx th.dia.fora{opacity:.45}
 table.rps-mx td.ind,table.rps-mx th.ind{text-align:left;font-weight:700}
-table.rps-mx td.n{text-align:right}table.rps-mx td.b{font-weight:800}
+table.rps-mx td.n,table.rps-mx th.n{text-align:right}table.rps-mx td.b{font-weight:800}
 table.rps-mx td.v{font-weight:500}table.rps-mx td.v[data-k]{cursor:pointer}table.rps-mx td.v[data-k]:hover{outline:2px solid #F97316;outline-offset:-2px}
 table.rps-mx td.sem{font-weight:500}
 /* negrito só em Real, ▲, ▲ % e no Sem. da semana da RPS; dias e semanas anteriores sem negrito (Renan, 28/11/2026) */
@@ -1453,6 +1453,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611291500"></script>
+<script src="../assets/build-check.js?v=202611291600"></script>
 </body>
 </html>

@@ -144,6 +144,13 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(mx && mx.cons && !mx.cons.c25, 'Consumo depois do último dia completo do ERP fica vazio', mx && mx.cons);
   t(mx && mx.cons && mx.cons.real === '2,00' && mx.cons.meta === '2,20' && mx.cons.dl === '-0,20' && mx.cons.sem === '2,00', 'Consumo da semana: 1.100 km ÷ 550 L = 2,00 contra 2,20 de remunerado (régua de litros), Arla e CGR fora', mx && mx.cons);
 
+  // cabeçalho alinhado com o conteúdo em toda tabela do deck (Renan, 29/11/2026: "cabeçalho desalinhado com o conteúdo? Isso é nosso padrão")
+  const desal = await pg.evaluate(async () => { const out = []; for (let i = 0; i < DECK.length; i++) { POS = i; mostra(); await new Promise(r => setTimeout(r, 120));
+    const d = document.getElementById('prev').contentDocument; d.querySelectorAll('table').forEach(tb => { const trs = [...tb.querySelectorAll('tr')], hr = trs.filter(r => r.querySelector('th') && !r.querySelector('td')).pop(), br = trs.find(r => !r.querySelector('th') && r.querySelectorAll('td').length > 2); if (!hr || !br) return;
+      const hs = [...hr.children], bs = [...br.children]; if (hs.length !== bs.length) return;
+      hs.forEach((h, j) => { const a = getComputedStyle(h).textAlign, b = getComputedStyle(bs[j]).textAlign; const n = x => x === 'start' ? 'left' : x === 'end' ? 'right' : x; if (n(a) !== n(b)) out.push(DECK[i].item + ':' + h.textContent.trim() + ' ' + a + '≠' + b); }); }); }
+    return out; });
+  t(!desal.length, 'todo cabeçalho de tabela alinhado com o conteúdo (Meta, Real, ▲, ▲% à direita)', desal);
   // detalhe do consumo
   await vaiItem(pg, 'gerot');
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('td[data-k="cons"][data-d="2026-11-23"]').click(); });
