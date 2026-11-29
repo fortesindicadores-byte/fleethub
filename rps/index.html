@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611281800">
+<meta name="build" content="202611290900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -866,7 +866,7 @@ function sGerot(inst){
     const tDl=dl==null?'—':x.cons?(dl>0?'+':'')+nf(dl,2):x.qtd?(dl>0?'+':'')+nf(dl,0):(dl>0?'+':'')+nf(dl,1)+' pp';
     return `<tr><td class="ind"${x.dica?` title="${esc(x.dica)}"`:''}>${esc(x.t)}</td><td class="n">${x.cons?(mt==null?'—':nf(mt,2)):x.qtd?x.meta:x.meta+'%'}</td><td class="n b">${fmtV(x.k,r)}</td>`+
       `<td class="n b ${cDl}">${tDl}</td><td class="n b ${cDp}">${dp==null?'—':(dp>0?'+':'')+nf(dp,0)+'%'}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
-  const corpo=IND.filter(x=>!x.custo).map(linha).join('')+`<tr class="sep"><td colspan="${5+cols.length}">Custos</td></tr>`+IND.filter(x=>x.custo).map(linha).join('');
+  const corpo=IND.filter(x=>!x.custo).map(linha).join('')+IND.filter(x=>x.custo).map(linha).join('');
   const rs=valSem('score',VIG);
   const score=`<tr class="score"><td class="ind">Score</td><td class="n">90</td><td class="n b">${fmtV('score',rs)}</td><td></td><td></td>${cols.map(c=>{ const v=c.d?(c.fora?null:valDia('score',c.d)):valSem('score',c.w); return `<td class="v${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
   return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx">${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span><i class="cg"></i>No alvo</span><span><i class="cy"></i>Atenção</span><span><i class="cr"></i>Fora</span><span><i class="cj"></i>Justificado</span><span>Clique no dia para abrir o detalhe e gerar a ação · Sem. = resultado da semana · o dia entra quando acaba${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
@@ -893,18 +893,16 @@ table.rps-mx tr.h2 th small{display:block;font-weight:600;opacity:.7;font-size:c
 table.rps-mx tr.h1 th{font-size:calc(9.5px*var(--k));font-weight:800;color:var(--txt2);padding-bottom:2px}
 table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-weight:600;color:var(--txt3)}
 table.rps-mx th.sw.ab{border-bottom:2px solid #F97316}
-table.rps-mx th.dia.fora{opacity:.45}table.rps-mx th.dia.sem{background:#2C3846}
+table.rps-mx th.dia.fora{opacity:.45}
 table.rps-mx td.ind,table.rps-mx th.ind{text-align:left;font-weight:700}
 table.rps-mx td.n{text-align:right}table.rps-mx td.b{font-weight:800}
-table.rps-mx tbody tr{border-bottom:1px solid var(--linha)}
 table.rps-mx td.v{font-weight:500}table.rps-mx td.v[data-k]{cursor:pointer}table.rps-mx td.v[data-k]:hover{outline:2px solid #F97316;outline-offset:-2px}
-table.rps-mx td.sem{background:rgba(30,40,51,.06);font-weight:500}
+table.rps-mx td.sem{font-weight:500}
 /* negrito só em Real, ▲, ▲ % e no Sem. da semana da RPS; dias e semanas anteriores sem negrito (Renan, 28/11/2026) */
 table.rps-mx td.sem.atual,table.rps-mx tr.score td.v.atual{font-weight:800}table.rps-mx tr.score td.v{font-weight:500}
 table.rps-mx td.cg{color:#00A000;background:rgba(0,179,0,.10)}table.rps-mx td.cy{color:#B07C00;background:rgba(233,164,0,.14)}table.rps-mx td.cr{color:#E00000;background:rgba(255,0,0,.10)}
 table.rps-mx td.n.cg,table.rps-mx td.n.cr,table.rps-mx td.n.cy{background:none}
 table.rps-mx td.cj{color:#6B7280;background:rgba(142,150,166,.20);text-decoration:underline dotted;text-underline-offset:3px}
-table.rps-mx tr.sep td{text-align:left;font-size:calc(9px*var(--k));font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--txt3);padding-top:calc(8px*var(--k))}
 table.rps-mx tr.score td{background:#111;color:#fff;font-weight:800}table.rps-mx tr.score td.v[data-k]:hover{outline-color:#F97316}
 .rps-leg{display:flex;gap:16px;align-items:center;margin-top:auto;padding-top:8px;font-size:calc(9.5px*var(--k));color:var(--txt3);font-weight:600}
 .rps-leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
@@ -918,7 +916,7 @@ table.rps-mx td.v:not(.sem).cg,table.rps-mx td.v:not(.sem).cy,table.rps-mx td.v:
 body.escuro table.rps-mx td.v:not(.sem).cg,body.escuro table.rps-mx td.v:not(.sem).cy,body.escuro table.rps-mx td.v:not(.sem).cr,body.escuro table.rps-mx td.v:not(.sem).cj{background:none}
 table.rps-mx td.sem.cg,table.rps-mx td.sem.cy,table.rps-mx td.sem.cr,body.escuro table.rps-mx td.sem.cg,body.escuro table.rps-mx td.sem.cy,body.escuro table.rps-mx td.sem.cr{color:var(--txt)!important}
 /* filete entre as linhas em toda a largura da tabela, inclusive nos dias e nas semanas */
-table.rps-mx tbody td{border-bottom:var(--fio,1px) solid rgba(15,23,42,.16)}table.rps-mx tbody tr.sep td{border-bottom:0}body.escuro table.rps-mx tbody td{border-bottom-color:rgba(255,255,255,.14)}body.escuro table.rps-mx tbody tr.sep td{border-bottom:0}body.escuro table.rps-mx td.n.cg,body.escuro table.rps-mx td.n.cr,body.escuro table.rps-mx td.n.cy{background:none}
+table.rps-mx tbody td,table.rps-mx tr.h1 th{border-bottom:var(--fio,1px) solid rgba(15,23,42,.16)}body.escuro table.rps-mx tbody td,body.escuro table.rps-mx tr.h1 th{border-bottom-color:rgba(255,255,255,.14)}body.escuro table.rps-mx td.n.cg,body.escuro table.rps-mx td.n.cr,body.escuro table.rps-mx td.n.cy{background:none}
 `;
 
 /* ── detalhe do indicador num dia (clique na célula do Gerot) e "Gerar ação" → Plano de Ação (origem RPS) ── */
@@ -1440,6 +1438,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611281800"></script>
+<script src="../assets/build-check.js?v=202611290900"></script>
 </body>
 </html>

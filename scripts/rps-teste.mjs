@@ -135,7 +135,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(mx && mx.qg18 === '2', 'Quebras Grandes contam no dia do lançamento (18/11, T1 e T2 = 2 na S47)', mx && mx.qg18);
   t(mx && mx.qg24 && mx.qg24.t === '0', 'Quebras Grandes: 0 nos outros dias', mx && mx.qg24);
   t(mx && mx.sc24 && mx.sc24.t === '89,0', 'linha Score por dia', mx && mx.sc24);
-  t(mx && mx.temSep, 'Custos separado no fim');
+  t(mx && !mx.temSep, 'sem a linha Custos no meio da tabela');
   t(mx && !mx.hoje, 'o dia de hoje não aparece (o dia entra quando acaba)', mx && mx.hoje);
   t(mx && mx.nSem === 4, 'Sem. nas três semanas fechadas e no fim da semana aberta', mx && mx.nSem);
   t(mx && mx.pvDl && mx.pvDl.every(c => /\bcg\b/.test(c) && /\bb\b/.test(c)), '▲ zero (Preventivas 100% de 100%) em verde', mx && mx.pvDl);
