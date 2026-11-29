@@ -41,7 +41,7 @@
 
   /* ── CSS do deck ── */
   var CSS = [
-    ':root{--txt:#161D2B;--txt2:#4A5568;--txt3:#737D91;--linha:rgba(15,23,42,.10);--brd:rgba(15,23,42,.10);--laranja:#F97316;--k:1;--v:1;--card:rgba(255,255,255,.74);--card-brd:rgba(15,23,42,.10);--cabec:#DCDFE6;--hover:transparent;--red:#FF0000;--green:#00B300;--vermelho:#FF0000;--verde:#00B300;--orange:#F97316}',
+    ':root{--fil:rgba(15,23,42,.16);--txt:#161D2B;--txt2:#4A5568;--txt3:#737D91;--linha:rgba(15,23,42,.10);--brd:rgba(15,23,42,.10);--laranja:#F97316;--k:1;--v:1;--card:rgba(255,255,255,.74);--card-brd:rgba(15,23,42,.10);--cabec:#DCDFE6;--hover:transparent;--red:#FF0000;--green:#00B300;--vermelho:#FF0000;--verde:#00B300;--orange:#F97316}',
     '*{box-sizing:border-box;margin:0;padding:0}',
     'html,body{background:#fff}body:not(.final){overflow:hidden}',
     'body{font-family:Montserrat,sans-serif;color:var(--txt);-webkit-font-smoothing:antialiased}',
@@ -123,9 +123,9 @@
     '.hero .v{font-size:calc(44px*var(--k));font-weight:800;line-height:1;margin-top:10px;letter-spacing:-1px;white-space:nowrap}',
     '.fl{display:inline-block;width:.36em;height:.36em;border-radius:50%;margin-left:.32em;vertical-align:.08em}',   /* farol: número escuro com a bolinha da condição ao lado (Renan, 27/11/2026) */
     '.hero .sub{font-size:calc(11px*var(--k));color:var(--txt3);margin-top:6px;font-weight:600}',
-    '.hero .gr{display:grid;grid-template-columns:1fr 1fr;margin-top:calc(22px*var(--k));border-top:1px solid var(--linha)}',
-    '.hero .gr>div{padding:calc(14px*var(--k)) 0 calc(12px*var(--k));border-bottom:1px solid var(--linha);min-width:0}',
-    '.hero .gr>div:nth-child(odd){padding-right:14px;border-right:1px solid var(--linha)}',
+    '.hero .gr{display:grid;grid-template-columns:1fr 1fr;margin-top:calc(22px*var(--k));border-top:1px solid var(--fil)}',
+    '.hero .gr>div{padding:calc(14px*var(--k)) 0 calc(12px*var(--k));border-bottom:1px solid var(--fil);min-width:0}',
+    '.hero .gr>div:nth-child(odd){padding-right:14px;border-right:1px solid var(--fil)}',
     '.hero .gr>div:nth-child(even){padding-left:16px}',
     '.hero .hrem{display:flex;align-items:baseline;gap:8px;margin-top:calc(10px*var(--k))}.hero .hrem b{font-size:calc(17px*var(--k));font-weight:800;white-space:nowrap}.hero .hrem small{font-size:calc(10px*var(--k));color:var(--txt3);font-weight:600}',
     '.hero .gr>div.gr2{grid-column:1/3;border-right:0;padding-right:0}',
@@ -295,7 +295,7 @@
     '.recado{padding:34px 40px;font-size:calc(20px*var(--k));line-height:1.6;white-space:pre-wrap}'
   ].join('\n');
   var CSS_ESCURO = [
-    'body.escuro{--txt:#EEF2FA;--txt2:#C9D0DD;--txt3:#A9B1C0;--linha:rgba(255,255,255,.08);--brd:rgba(255,255,255,.09);--card:rgba(40,42,48,.78);--card-brd:rgba(255,255,255,.09);--cabec:#2B2D33;--red:#FF5252;--green:#3BB33B;--vermelho:#FF5252;--verde:#3BB33B}',
+    'body.escuro{--fil:rgba(255,255,255,.14);--txt:#EEF2FA;--txt2:#C9D0DD;--txt3:#A9B1C0;--linha:rgba(255,255,255,.08);--brd:rgba(255,255,255,.09);--card:rgba(40,42,48,.78);--card-brd:rgba(255,255,255,.09);--cabec:#2B2D33;--red:#FF5252;--green:#3BB33B;--vermelho:#FF5252;--verde:#3BB33B}',
     'html:has(body.escuro),body.escuro{background:#141518}',
     'body.escuro .cont{background:radial-gradient(80% 60% at 90% 0%,rgba(255,244,232,.04) 0%,transparent 60%),#1B1C20}',
     'body.escuro .cab{background:#F97316;border-bottom-color:#fff}.cab .fhs.pr,body.escuro .cab .fhs.co{display:none}body.escuro .cab .fhs.pr{display:block}body.escuro .cab h2,body.escuro .cab .un,body.escuro .cab .per{color:#111}body.escuro .cab .un{border-left-color:#2A2A2A}',   /* no escuro o cabeçalho é o laranja do logo com o filete branco, com título, unidade e símbolo em preto e o separador cinza quase preto (Renan, 27/11/2026) */
@@ -494,7 +494,7 @@
     'body.est-limpo .cont .hero{padding-top:0}',
     'body.est-limpo .cont .lsup{border-top:1px solid var(--linha);padding-top:14px;box-sizing:border-box}',   /* linha acima dos cards (Renan, 26/11/2026, O que prometemos) */
     /* linhas entre os blocos vizinhos, no meio do vão (separa(), Renan, 26/11/2026: "Em todos que tiverem separações entre gráficos, cards etc") */
-    '.sep-l{position:absolute;background:var(--linha);pointer-events:none;z-index:1}',
+    '.sep-l{position:absolute;background:var(--fil);pointer-events:none;z-index:1}',
     /* cópia ECharts: o hero vira uma fileira de cards, o principal no grafite do cabeçalho (Renan, 26/11/2026) */
     '.eh-row{display:grid;gap:12px;flex:0 0 calc(132px*var(--k));min-height:0}',
     '.eh-row .card{display:flex;flex-direction:column;justify-content:center;padding:calc(12px*var(--k)) 20px}',
@@ -693,7 +693,7 @@
       var HL = [];
       [].forEach.call(s.querySelectorAll('.hero .gr>div'), function (c) { c.style.paddingBottom = ''; });
       var linha = function (x, y, w, h) { var k = [x, y, w, h].map(Math.round).join(','); if (feito[k]) return; feito[k] = 1; if (h === 1) HL.push({ x: x, y: y }); var d = document.createElement('div'); d.className = 'sep-l';
-        d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px'; m.appendChild(d); };
+        d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + (w === 1 ? 'var(--fio,1px)' : w + 'px') + ';height:' + (h === 1 ? 'var(--fio,1px)' : h + 'px'); m.appendChild(d); };
       var R = function (e) { var r = e.getBoundingClientRect(); return { l: (r.left - mr.left) / sc, t: (r.top - mr.top) / sc, r: (r.right - mr.left) / sc, b: (r.bottom - mr.top) / sc }; };
       (function anda(el) { if (el.matches('.arv,table,.tb,.pn-dq,.fcap,.fca,.gr')) return;
         var bs = [].filter.call(el.children, function (c) { return c.offsetWidth > 20 && c.offsetHeight > 20 && (c.matches('.card') || c.querySelector('.card')); }), rs = bs.map(R);

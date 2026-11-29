@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611292000">
+<meta name="build" content="202611292100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <script src="../assets/carta-calc.js"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611271500"></script>
-<script src="../assets/apres-slides.js?v=202611271800"></script>
+<script src="../assets/apres-slides.js?v=202611292100"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
 <script src="../assets/fca-tabela.js?v=202611252050"></script>
@@ -871,7 +871,7 @@ function sGerot(inst){
   /* todas as semanas fechadas: o Indicadores com 26% e as outras colunas repartindo o resto por igual (Renan, 29/11/2026: "Quando eu fechar as semanas, deixe melhor distribuído") */
   const fech=!cols.some(c=>c.d);
   const rs=valSem('score',VIG);
-  const score=`<tr class="score"><td class="ind">Score</td><td class="n">90</td><td class="n b">${fmtV('score',rs)}</td><td></td><td></td>${cols.map(c=>{ const v=c.d?(c.fora?null:valDia('score',c.d)):valSem('score',c.w); const cl=v==null?'':clScore(v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
+  const score=`<tr class="score"><td class="ind">Score</td><td class="n">90</td><td class="n b">${fmtV('score',rs)}</td>${(()=>{ if(rs==null) return '<td class="n b">—</td><td class="n b">—</td>'; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}">${(dl>0?'+':'')+nf(dl,1)} pts</td><td class="n b ${c}">${(dp>0?'+':'')+nf(dp,0)}%</td>`; })()}${cols.map(c=>{ const v=c.d?(c.fora?null:valDia('score',c.d)):valSem('score',c.w); const cl=v==null?'':clScore(v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
   return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx${fech?' fech':''}">${fech?`<colgroup><col class="ci">${'<col>'.repeat(4+cols.length)}</colgroup>`:''}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span><i class="cg"></i>No alvo</span><span><i class="cy"></i>Atenção</span><span><i class="cr"></i>Fora</span><span><i class="cj"></i>Justificado</span><span>Clique no dia para abrir o detalhe e gerar a ação · Sem. = resultado da semana · o dia entra quando acaba${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
 }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
@@ -889,9 +889,6 @@ table.rps-ac td{vertical-align:top}table.rps-ac td.rps-txt{white-space:normal;mi
 table.rps-ac tr[data-rps]{cursor:pointer}
 .rps-st{display:inline-block;padding:2px 8px;color:#fff;font-weight:800;font-size:calc(10px*var(--k));white-space:nowrap}
 .rps-mxw{height:100%;display:flex;flex-direction:column;padding:calc(6px*var(--k))!important}
-/* Resumo Gerencial: as linhas divisórias no tom das do Gerot, para comparar (Renan, 29/11/2026: "faça apenas aqui no resumo gerencial para eu ver") */
-.miolo:has(.hero) .sep-l{background:rgba(15,23,42,.16)}.miolo .hero .gr,.miolo .hero .gr>div{border-color:rgba(15,23,42,.16)}
-body.escuro .miolo:has(.hero) .sep-l{background:rgba(255,255,255,.14)}body.escuro .miolo .hero .gr,body.escuro .miolo .hero .gr>div{border-color:rgba(255,255,255,.14)}
 table.rps-mx{width:100%;border-collapse:collapse;font-size:calc(9.7px*var(--k));table-layout:auto}
 table.rps-mx th,table.rps-mx td{padding:calc(4px*var(--k)) calc(4px*var(--k));text-align:center;white-space:nowrap}
 table.rps-mx tr.h2 th{background:#1E2833;box-shadow:1px 0 0 #1E2833;color:#fff;font-weight:800;font-size:calc(9.2px*var(--k))}
@@ -901,7 +898,7 @@ table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-we
 table.rps-mx th.dia.fora{opacity:.45}
 table.rps-mx td.ind,table.rps-mx th.ind{text-align:left;font-weight:700}
 table.rps-mx td.n,table.rps-mx th.n{text-align:right}table.rps-mx td.b{font-weight:800}
-table.rps-mx td.v{font-weight:500}table.rps-mx td.v[data-k]{cursor:pointer}table.rps-mx td.hl{background-image:linear-gradient(rgba(15,23,42,.06),rgba(15,23,42,.06))}body.escuro table.rps-mx td.hl{background-image:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.07))}
+table.rps-mx td.v{font-weight:500}table.rps-mx td.v[data-k]{cursor:pointer}table.rps-mx td.hl{background-image:linear-gradient(rgba(15,23,42,.10),rgba(15,23,42,.10))}body.escuro table.rps-mx td.hl{background-image:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.10))}
 table.rps-mx td.sem{font-weight:500}
 /* negrito só em Real, ▲, ▲ % e no Sem. da semana da RPS; dias e semanas anteriores sem negrito (Renan, 28/11/2026) */
 table.rps-mx td.sem.atual,table.rps-mx tr.score td.v.atual{font-weight:800}table.rps-mx tr.score td.v{font-weight:500}
@@ -921,9 +918,9 @@ table.rps-mx td.v:not(.sem).cg,table.rps-mx td.v:not(.sem).cy,table.rps-mx td.v:
 body.escuro table.rps-mx td.v:not(.sem).cg,body.escuro table.rps-mx td.v:not(.sem).cy,body.escuro table.rps-mx td.v:not(.sem).cr,body.escuro table.rps-mx td.v:not(.sem).cj{background:none}
 table.rps-mx td.sem.cg,table.rps-mx td.sem.cy,table.rps-mx td.sem.cr,body.escuro table.rps-mx td.sem.cg,body.escuro table.rps-mx td.sem.cy,body.escuro table.rps-mx td.sem.cr{color:var(--txt)!important}
 /* filete entre as linhas em toda a largura da tabela, inclusive nos dias e nas semanas */
-table.rps-mx tbody td,table.rps-mx tr.h1 th{border-bottom:var(--fio,1px) solid rgba(15,23,42,.16)}body.escuro table.rps-mx tbody td,body.escuro table.rps-mx tr.h1 th{border-bottom-color:rgba(255,255,255,.14)}body.escuro table.rps-mx td.n.cg,body.escuro table.rps-mx td.n.cr,body.escuro table.rps-mx td.n.cy{background:none}
+table.rps-mx tbody tr:not(.score) td,table.rps-mx tr.h1 th{box-shadow:inset 0 calc(-1*var(--fio,1px)) 0 rgba(15,23,42,.16)}body.escuro table.rps-mx tbody tr:not(.score) td,body.escuro table.rps-mx tr.h1 th{box-shadow:inset 0 calc(-1*var(--fio,1px)) 0 rgba(255,255,255,.14)}body.escuro table.rps-mx td.n.cg,body.escuro table.rps-mx td.n.cr,body.escuro table.rps-mx td.n.cy{background:none}
 /* Score: só a fonte na cor da faixa; dias e Sem. com a mesma largura (Renan, 29/11/2026: "os dias tem que ter a mesma largura… proporcional") */
-table.rps-mx tr.score td.v.cg{color:#3BD13B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.v.cr{color:#FF6B6B!important}
+table.rps-mx tr.score td.n.cg{color:#3BD13B!important}table.rps-mx tr.score td.n.cr{color:#FF6B6B!important}table.rps-mx tr.score td.v.cg{color:#3BD13B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.v.cr{color:#FF6B6B!important}
 table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(50px*var(--k));max-width:calc(50px*var(--k))}
 table.rps-mx.fech{table-layout:fixed}table.rps-mx.fech col.ci{width:26%}table.rps-mx.fech th.dia,table.rps-mx.fech td.v{width:auto;min-width:0;max-width:none}
 `;
@@ -1341,7 +1338,8 @@ function apresentar(){
 function mostraShow(){ const d=$('showF').contentDocument; if(d) d.querySelectorAll('.slide').forEach((s,i)=>{ s.style.display=i===SP?'':'none'; }); set('showC',`${SP+1} / ${DECK.length}`); }
 function escala(){ const e=Math.min(innerWidth/1280,innerHeight/720); $('showF').style.transform=`scale(${e})`; fio($('showF'),e); }
 /* o slide é encolhido por transform; o filete de 1 px vira fração de pixel e some em algumas linhas: compensa a escala (Renan, 28/11/2026) */
-function fio(f,e){ try{ const d=f.contentDocument; if(d&&d.documentElement) d.documentElement.style.setProperty('--fio',(Math.max(1,1/(e||1))).toFixed(2)+'px'); }catch(x){} }
+/* filetes com 1,5 pixel de tela: com 1 px, o que cai entre dois pixels fica com metade da cor em cada um e some (Renan, 29/11/2026: "em alguns lugares parece que a linha não aparece direito"). Conta a escala da prévia e a do Windows (devicePixelRatio) */
+function fio(f,e){ try{ const d=f.contentDocument; if(d&&d.documentElement) d.documentElement.style.setProperty('--fio',(1.5/((e||1)*(window.devicePixelRatio||1))).toFixed(3)+'px'); }catch(x){} }
 function sairShow(){ if(!SHOW) return; SHOW=false; $('show').classList.remove('on'); POS=SP; mostra(); desenhaSeq();
   if(document.fullscreenElement||document.webkitFullscreenElement){ try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} } }
 function passo(d){ SP=Math.max(0,Math.min(DECK.length-1,SP+d)); mostraShow(); }
@@ -1467,6 +1465,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611292000"></script>
+<script src="../assets/build-check.js?v=202611292100"></script>
 </body>
 </html>
