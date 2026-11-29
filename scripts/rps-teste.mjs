@@ -29,8 +29,8 @@ const HOJE = (() => { const d = new Date(); return d.getFullYear() + '-' + Strin
 /* consumo: abastecimentos de diesel do ERP e o Km/L remunerado do projeto (consumo automático, dados até 24/11) */
 const ERP = [
   { ordem_servico: 1, data: '2026-11-20', placa: 'MCC1A11', projeto_os: 'EMPURRADA - MCC', hodometro: 10000, km_rodado: null, litros: 300, tipo_combustivel: 'DIESEL S10' },
-  { ordem_servico: 2, data: '2026-11-22', placa: 'MCC1A11', projeto_os: 'EMPURRADA - MCC', hodometro: 10400, km_rodado: 400, litros: 200, tipo_combustivel: 'DIESEL S10' },
-  { ordem_servico: 3, data: '2026-11-23', placa: 'MCC1A11', projeto_os: 'EMPURRADA - MCC', hodometro: 10800, km_rodado: 400, litros: 250, tipo_combustivel: 'DIESEL S10' },
+  { ordem_servico: 2, data: '2026-11-22', placa: 'MCC1A11', projeto_os: 'EMPURRADA - MCC', hodometro: 10400, km_rodado: 400, litros: 200, valor: 1200, tipo_combustivel: 'DIESEL S10' },
+  { ordem_servico: 3, data: '2026-11-23', placa: 'MCC1A11', projeto_os: 'EMPURRADA - MCC', hodometro: 10800, km_rodado: 400, litros: 250, valor: 1500, tipo_combustivel: 'DIESEL S10' },
   { ordem_servico: 4, data: '2026-11-25', placa: 'MCC1A11', projeto_os: 'EMPURRADA - MCC', hodometro: 11200, km_rodado: 400, litros: 160, tipo_combustivel: 'DIESEL S10' },
   { ordem_servico: 5, data: '2026-11-21', placa: 'MCC2B22', projeto_os: 'ROTA - MCC', hodometro: 5000, km_rodado: null, litros: 90, tipo_combustivel: 'DIESEL S10' },
   { ordem_servico: 6, data: '2026-11-22', placa: 'MCC2B22', projeto_os: 'ROTA - MCC', hodometro: 5300, km_rodado: 300, litros: 100, tipo_combustivel: 'DIESEL S10' },
@@ -149,7 +149,11 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('td[data-k="cons"][data-d="2026-11-23"]').click(); });
   await pg.waitForTimeout(300);
   const dc = await pg.evaluate(() => ({ kp: document.getElementById('drK').innerText.replace(/\s+/g, ' '), bot: document.getElementById('drB').innerText.replace(/\s+/g, ' ') }));
-  t(/Meta 2,00/i.test(dc.kp) && /MCC1A11/.test(dc.bot) && /1,60/.test(dc.bot), 'detalhe do consumo: meta do dia e as placas que abasteceram', dc);
+  t(/Meta 2,00/i.test(dc.kp) && /MCC1A11/.test(dc.bot) && /1,78/.test(dc.bot), 'detalhe do consumo: meta do dia e as placas que abasteceram', dc);
+  const dct = await pg.evaluate(() => { const tb = document.querySelector('#drB table'); if (!tb) return null; const tr = tb.querySelector('tbody tr'); return { cab: [...tb.querySelectorAll('th')].map(x => x.textContent), cel: [...tr.querySelectorAll('td')].map(x => [x.textContent, x.className]), trc: tr.className, n: tb.querySelectorAll('tbody tr:not(.mais)').length, tit: !!document.querySelector('#drB h5') }; });
+  t(dct && dct.cab.join('|') === 'Placa|Unidade|Rem|Real|▲|▲ %|Impacto' && !dct.tit, 'tabela do consumo só com Placa, (Unidade), Rem, Real, ▲, ▲% e Impacto, sem título em cima', dct && dct.cab);
+  t(dct && dct.cel.map(c => c[0]).join('|') === 'MCC1A11|MCC T1|2,00|1,78|−0,22|−11,1%|+300' && dct.n === 2, 'acumulado de 01 a 23/11: MCC1A11 800 km ÷ 450 L = 1,78 contra 2,00, impacto +300 (50 L × R$ 6/L), e a placa de 21–22/11 entra', dct && dct.cel);
+  t(dct && !dct.trc && !dct.cel[0][1] && !dct.cel[1][1] && !dct.cel[2][1] && !dct.cel[3][1] && dct.cel[4][1] === 'cr' && dct.cel[5][1] === 'cr' && dct.cel[6][1] === 'cr', 'só ▲, ▲% e Impacto têm cor; a linha não pinta', dct);
   await pg.evaluate(() => fechaDr());
 
   // detalhe + gerar ação

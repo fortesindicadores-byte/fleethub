@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611291100">
+<meta name="build" content="202611291500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -437,7 +437,7 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dr-kp div{background:var(--app);border:1px solid var(--card-brd);border-radius:8px;padding:8px 14px;min-width:96px;}
 .dr-kp span{display:block;font-size:9.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.6px;}
 .dr-kp b{font-size:20px;font-weight:800;}
-.dr-kp b.cg,.dr-t tr.cg td:last-child{color:var(--verde)}.dr-kp b.cy{color:var(--ambar)}.dr-kp b.cr,.dr-t tr.cr td:last-child{color:var(--vermelho)}.dr-t tr.cy td:last-child{color:var(--ambar)}
+.dr-kp b.cg,.dr-t td.cg{color:var(--verde)}.dr-kp b.cy,.dr-t td.cy{color:var(--ambar)}.dr-kp b.cr,.dr-t td.cr{color:var(--vermelho)}
 .dr-g{height:190px;margin:4px 0 12px;position:relative;}
 .cx h5{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--txt2);margin:10px 0 6px;}
 .dr-tw{overflow:hidden;min-height:118px;margin-bottom:6px;}
@@ -753,7 +753,7 @@ async function leCons(){
     try{ const {data:c}=await sb.from('consumo_auto_base').select('tabela,linhas,erro,resumo').eq('slug','consumo_km_litro').maybeSingle();
       if(c&&!c.erro&&c.linhas>0){ tab=c.tabela||'ca_consumo_km_litro'; CONS_ATE=(c.resumo&&c.resumo.dados_ate)||''; } }catch(e){}
     const [ab,kml]=await Promise.all([
-      pagina(()=>sb.from('erp_abastecimentos').select('ordem_servico,data,placa,projeto_os,hodometro,km_rodado,litros,tipo_combustivel').gte('data',ini).or(suf.map(x=>`projeto_os.ilike.*- ${x}*`).join(',')).order('data').order('ordem_servico')),
+      pagina(()=>sb.from('erp_abastecimentos').select('ordem_servico,data,placa,projeto_os,hodometro,km_rodado,litros,valor,tipo_combustivel').gte('data',ini).or(suf.map(x=>`projeto_os.ilike.*- ${x}*`).join(',')).order('data').order('ordem_servico')),
       pagina(()=>sb.from(tab).select('vigencia_orig,projeto,placa,km_l_rem_medio').gte('vigencia_orig',ini.slice(0,7)+'-01').or(suf.map(x=>`projeto.ilike.*- ${x}*`).join(',')).order('linha'))]);
     const pl={}, pj={};
     kml.forEach(r=>{ const ym=String(r.vigencia_orig||'').slice(0,7), rem=+r.km_l_rem_medio, k=_pk(r.placa);
@@ -771,13 +771,13 @@ async function leCons(){
         if(km==null) km=(kr>=0&&kr<=3000)?kr:0;
         if(h>0) hAnt=h;
         if(dia<conta||dia>ate) return;
-        const lit=+r.litros||0; if(!(lit>0)||!(km>0)) return;
+        const lit=+r.litros||0, val=+r.valor||0; if(!(lit>0)||!(km>0)) return;
         const ym=dia.slice(0,7), p=pl[k+'|'+ym], proj=p?p.proj:r.projeto_os, cod=codDoProj(proj);
         if(!cod||!CODS.includes(cod)) return;
         const rem=(p&&p.rem)||remPj(projKey(proj)+'|'+ym); if(!rem) return;
         const o=((CONS[dia]=CONS[dia]||{})[cod]=CONS[dia][cod]||{km:0,lit:0,prev:0,pl:{}});
         o.km+=km; o.lit+=lit; o.prev+=km/rem;
-        const q=o.pl[r.placa]=o.pl[r.placa]||{km:0,lit:0,prev:0}; q.km+=km; q.lit+=lit; q.prev+=km/rem; });
+        const q=o.pl[r.placa]=o.pl[r.placa]||{km:0,lit:0,prev:0,val:0}; q.km+=km; q.lit+=lit; q.prev+=km/rem; q.val+=val; });
     });
   }catch(e){ CONS_ERR=(e&&e.message)||String(e); } }
 
@@ -940,10 +940,17 @@ function abreDrill(k,dia,w){
   const uAc=us.length?us.slice().sort((a,b)=>{ const va=vu(a), vb=vu(b); return x.qtd?(vb||0)-(va||0):(va??1e9)-(vb??1e9); })[0]:CODS[0];
   /* bottom: a lista do próprio Gestão à Vista naquele dia (quebras: as do dia do lançamento) */
   let bot=[], tit='';
-  if(k==='cons'){ tit='Placas que abasteceram no dia · do pior para o melhor contra o remunerado';
-    us.forEach(c=>Object.entries(CONS[dia][c].pl).forEach(([p,o])=>{ const r=o.km/o.lit, m=o.km/o.prev; const b={Placa:p,Km:Math.round(o.km),Litros:Math.round(o.lit),'Km/L':nf(r,2),'Km/L rem.':nf(m,2),_r:r/m,_c:clDe('cons',r,m)}; if(us.length>1) b.Unidade=c; bot.push(b); }));
+  if(k==='cons'){ tit='';
+    /* só Rem · Real · ▲ · ▲% · Impacto, com a cor só nas células de variação, e ACUMULADO no mês até o dia clicado:
+       no dia 26 as piores placas do dia 1 ao 26 (Renan, 29/11/2026). Impacto = litros a mais que o remunerado previa × R$/L pago (positivo = contra nós) */
+    const dAc=Object.keys(CONS).filter(d=>d.slice(0,7)===dia.slice(0,7)&&d<=dia), usA=CODS.filter(c=>dAc.some(d=>CONS[d][c])), ac={}; dAc.forEach(d=>usA.forEach(c=>{ const u=CONS[d][c]; if(!u) return;
+      Object.entries(u.pl).forEach(([p,o])=>{ const q=ac[c+'|'+p]=ac[c+'|'+p]||{c,p,km:0,lit:0,prev:0,val:0}; q.km+=o.km; q.lit+=o.lit; q.prev+=o.prev; q.val+=o.val||0; }); }));
+    Object.values(ac).forEach(o=>{ const r=o.km/o.lit, m=o.km/o.prev, d=r-m, dp=(r/m-1)*100, pr=o.val>0?o.val/o.lit:null, im=pr!=null?(o.lit-o.prev)*pr:null;
+      const sg=(v,cs)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),cs), cv=d>=0?'g':'r';
+      const b={Placa:o.p}; if(usA.length>1) b.Unidade=o.c;
+      Object.assign(b,{Rem:nf(m,2),Real:nf(r,2),'▲':sg(d,2),'▲ %':sg(dp,1)+'%',Impacto:im==null?'—':(im>0?'+':im<0?'−':'')+FS.brl(Math.abs(im)),_r:r/m,_cc:{'▲':cv,'▲ %':cv,Impacto:im==null?'':im>0?'r':'g'}}); bot.push(b); });
     bot.sort((a,b)=>a._r-b._r); }
-  else if(k==='score'){ tit='Indicadores do dia'; bot=IND.filter(i=>!i.qtd).map(i=>({Indicador:i.t,Real:fmtV(i.k,valDia(i.k,dia)),Meta:metaTxt(i.k,dia),_c:clDia(i.k,dia)})).filter(r=>r.Real!=='—').sort((a,b)=>({r:0,y:1,g:2}[a._c]??3)-({r:0,y:1,g:2}[b._c]??3)); }
+  else if(k==='score'){ tit='Indicadores do dia'; bot=IND.filter(i=>!i.qtd).map(i=>({Indicador:i.t,Real:fmtV(i.k,valDia(i.k,dia)),Meta:metaTxt(i.k,dia),_c:clDia(i.k,dia),_cc:{Real:clDia(i.k,dia)}})).filter(r=>r.Real!=='—').sort((a,b)=>({r:0,y:1,g:2}[a._c]??3)-({r:0,y:1,g:2}[b._c]??3)); }
   else if(k==='qg'){ tit='Lançamentos da Carta acima de 10% do remunerado da conta'; ultimaFoto(dia).forEach(r=>{ const q=r.dados.ind&&r.dados.ind.qg; (q&&q.b||[]).filter(b=>b.dia===dia).forEach(b=>{ const o=Object.assign({},b); delete o.dia; if(us.length>1) o.Unidade=r.unidade; bot.push(o); }); }); }
   else { tit='Bottom do dia'; us.forEach(c=>{ const i=fotoDe(c,dia).dados.ind[k]; (i&&i.b||[]).forEach(b=>{ const o=Object.assign({},b); if(us.length>1) o.Unidade=c; bot.push(o); }); });
     const n=us.reduce((s,c)=>{ const i=fotoDe(c,dia).dados.ind[k]; return s+(i?i.n||0:0); },0); if(n>bot.length) tit+=` · ${bot.length} de ${n}`;
@@ -953,7 +960,7 @@ function abreDrill(k,dia,w){
   const num=v=>typeof v==='number'?(Math.abs(v)>=1000?FS.brl(v):nf(v,Number.isInteger(v)?0:1)):esc(v==null?'':v);
   const gv=GAV_VW[k], lk=gv?`<a class="dr-lk" target="_blank" rel="noopener" id="drGav" href="../gestao-a-vista/index.html?u=${encodeURIComponent(uAc)}&vw=${gv}">Ver todas no Gestão à Vista ↗</a>`:'';
   $('drQ').innerHTML=quantoFalta(k,x,dia,us);
-  $('drB').innerHTML=`<div class="dr-h5"><h5>${esc(tit)}</h5>${lk}</div>`+(bot.length?`<div class="dr-tw"><table class="dr-t"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${bot.map(r=>`<tr${r._c?` class="c${r._c}"`:''}>${cols.map(c=>c==='Status'&&r._s?`<td class="st"><i class="${r._s}"></i>${esc(r[c])}</td>`:`<td>${num(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="dr-vz">${k==='fca'?'A aderência ao FCA não tem lista por placa.':'Nada pendente neste dia.'}</div>`);
+  $('drB').innerHTML=(tit||lk?`<div class="dr-h5"><h5>${esc(tit)}</h5>${lk}</div>`:'')+(bot.length?`<div class="dr-tw"><table class="dr-t"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${bot.map(r=>`<tr>${cols.map(c=>c==='Status'&&r._s?`<td class="st"><i class="${r._s}"></i>${esc(r[c])}</td>`:`<td${r._cc&&r._cc[c]?` class="c${r._cc[c]}"`:''}>${num(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="dr-vz">${k==='fca'?'A aderência ao FCA não tem lista por placa.':'Nada pendente neste dia.'}</div>`);
   /* gráfico: o mês dia a dia contra a meta */
   const mes=dia.slice(0,7), ds=(k==='cons'?Object.keys(CONS).sort():DIAS_COM()).filter(d=>d.slice(0,7)===mes);
   const cv=$('drC'); if(_drCh){ try{ _drCh.destroy(); }catch(e){} _drCh=null; }
@@ -988,7 +995,7 @@ function ajustaDr(){
   const cabe=()=>tw.scrollHeight<=tw.clientHeight+1&&cx.scrollHeight<=cx.clientHeight+1;
   if(cabe()) return;
   const mais=document.createElement('tr'); mais.className='mais'; mais.innerHTML=`<td colspan="${nc}"></td>`; tb.appendChild(mais);
-  let vis=rs.length; const pinta=()=>{ mais.firstChild.textContent=`+ ${rs.length-vis} ${rs.length-vis===1?'linha':'linhas'} · ver todas no Gestão à Vista`; };
+  let vis=rs.length; const pinta=()=>{ mais.firstChild.textContent=`+ ${rs.length-vis} ${rs.length-vis===1?'linha':'linhas'}`+($('drGav')?' · ver todas no Gestão à Vista':''); };
   while(vis>1){ vis--; rs[vis].style.display='none'; pinta(); if(cabe()) break; }
 }
 window.addEventListener('resize',()=>{ if($('drF')&&$('drF').classList.contains('on')) ajustaDr(); });
@@ -1446,6 +1453,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611291100"></script>
+<script src="../assets/build-check.js?v=202611291500"></script>
 </body>
 </html>

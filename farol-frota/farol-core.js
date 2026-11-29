@@ -527,9 +527,10 @@ async function _loadPneus(){
   const porPos={};lista.forEach(t=>{const k=(t.veiculoId==null||t.posicao==null)?('sem|'+(t.serial||t.dt)):(t.veiculoId+'|'+t.posicao);const cur=porPos[k];if(!cur||new Date(t.dt)>new Date(cur.dt))porPos[k]=t;});
   const tires=Object.values(porPos);
   // aferição por veículo (última data) p/ aderência
+  const _plV={};merged.vehicles.forEach(v=>{if(v&&v.id!=null&&v.placa)_plV[v.id]=v.placa;});
   const veic={};merged.inspections.forEach(i=>{if(i.veiculoId==null)return;
     if(_vAtivo.size&&!_vAtivo.has(i.veiculoId))return;      // veículo fora da operação não conta na aderência
-    const d=new Date(i.dataInspecao);const cur=veic[i.veiculoId];if(!cur||d>cur.dt)veic[i.veiculoId]={cod:i._cod,tier:i._tier||'',dt:d};});
+    const d=new Date(i.dataInspecao);const cur=veic[i.veiculoId];if(!cur||d>cur.dt)veic[i.veiculoId]={cod:i._cod,tier:i._tier||'',dt:d,veiculoId:i.veiculoId,placa:_plV[i.veiculoId]||i.placa||''};});
   // PREVISÃO DE TROCA — motor idêntico ao painel /pneus/ (km/dia da Km/L + cascata de taxa de desgaste)
   let KMDIA={placa:{},modelo:{},cidade:{}};
   try{ KMDIA=await loadKmDiaFarol(); }catch(e){ console.warn('Km/L não carregou — previsão usa km/dia do odômetro.',e); }
