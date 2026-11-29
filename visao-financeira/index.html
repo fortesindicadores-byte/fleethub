@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611300700">
+<meta name="build" content="202611300800">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -430,6 +430,11 @@ body.claro .vw.gerot table.dre td{box-shadow:inset 0 -1px 0 rgba(15,23,42,.08);}
 .vw.gerot table.dre .sep-l{border-left:0;}
 .vw.gerot table.dre tbody tr:hover td{background-image:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06));}
 body.claro .vw.gerot table.dre tbody tr:hover td{background-image:linear-gradient(rgba(15,23,42,.06),rgba(15,23,42,.06));}
+.vw.gerot .thead-row{margin-bottom:12px;}
+#vw-matriz table.dre td.mzT{background:#2B2E35!important;color:#fff!important;font-weight:700;box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);}
+#vw-matriz table.dre td.mzT .cr,#vw-matriz table.dre tr.total td .cr{color:#FF6B6B!important;}
+#vw-matriz table.dre td.mzT .cg,#vw-matriz table.dre tr.total td .cg{color:#3BD13B!important;}
+#vw-matriz table.dre tr.total td.mzT{background:#111!important;}
 .vw.gerot table.dre tr.total td{background:#111!important;color:#fff;border-top:0;box-shadow:1px 0 0 #111;font-weight:800;}
 .vw.gerot table.dre tr.total td.cg{color:#3BD13B!important;}
 .vw.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
@@ -1766,11 +1771,7 @@ const ptQuebra=t=>{ const out=[]; let l=''; String(t).split(/\s+/).forEach(w=>{ 
 const ptDesenho={afterDatasetsDraw(chart){
   const P=chart.$pt; if(!P) return; const meta=chart.getDatasetMeta(0), ctx=chart.ctx, y=chart.scales.y, claro=document.body.classList.contains('claro');
   ctx.save();
-  // o fio que liga o topo de uma barra ao começo da seguinte
-  ctx.strokeStyle=claro?'rgba(22,29,43,.35)':'rgba(238,242,250,.35)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
-  for(let i=0;i<meta.data.length-1;i++){ const a=meta.data[i], b=meta.data[i+1]; if(!a||!b) continue; const py=y.getPixelForValue(P.nivel[i]);
-    ctx.beginPath(); ctx.moveTo(a.x+a.width/2,py); ctx.lineTo(b.x-b.width/2,py); ctx.stroke(); }
-  ctx.setLineDash([]); ctx.textAlign='center'; ctx.textBaseline='bottom';
+  ctx.textAlign='center'; ctx.textBaseline='bottom';
   const pq=chart.width<430;
   meta.data.forEach((bar,i)=>{ if(!bar) return; const t=P.rot[i];
     ctx.font=(t.tot?'800 ':'700 ')+(pq?10:t.tot?13:12)+'px Montserrat,sans-serif';
@@ -1781,16 +1782,18 @@ const ptDesenho={afterDatasetsDraw(chart){
 function drawPonte(id, D, RK){
   const cv=$(id); if(!cv) return; if(chPt[id]){ chPt[id].destroy(); chPt[id]=null; }
   if(!D.ref&&!D.real) return;
-  const claro=document.body.classList.contains('claro'), neutro=claro?'#161D2B':'#EEF2FA', verde='#3BB33B', vermelho='#FF6666', lar='#F97316';
+  /* PADRÃO DA BRIDGE DOS SLIDES (Renan, 29/11/2026: "padrão da nossa bridge"): as duas pontas em cinza escuro, os passos
+     cheios em vermelho e verde, rótulo na cor do texto, sem sinal e sem o tracejado entre as barras */
+  const claro=document.body.classList.contains('claro'), neutro=claro?'#1F2328':'#8E96A6', verde=claro?'#00B300':'#3BB33B', vermelho=claro?'#FF0000':'#FF5252', lar=neutro;
   const labels=[ptQuebra(refNome(RK))], bars=[[0,D.ref]], cores=[neutro], rot=[{txt:fmt(D.ref),hi:D.ref,tot:1}], nivel=[D.ref], niveis=[D.ref,D.real];
   let run=D.ref;
   D.st.forEach(s=>{ const a=run, b=run+s.d; bars.push([Math.min(a,b),Math.max(a,b)]); const c=s.d>0?vermelho:verde; cores.push(c);
-    rot.push({txt:(s.d>0?'+':'−')+fmt(Math.abs(s.d)),hi:Math.max(a,b),cor:c}); labels.push(ptQuebra(s.nome)); run=b; nivel.push(run); niveis.push(run); });
+    rot.push({txt:fmt(Math.abs(s.d)),hi:Math.max(a,b)}); labels.push(ptQuebra(s.nome)); run=b; nivel.push(run); niveis.push(run); });
   labels.push(['Realizado']); bars.push([0,D.real]); cores.push(lar); rot.push({txt:fmt(D.real),hi:D.real,tot:1}); nivel.push(D.real);
   const mn=Math.min(...niveis), mx=Math.max(...niveis), span=Math.max(mx-mn, mx*0.02);
   const tickC=claro?'#4A5568':'#B2BCD2';
   chPt[id]=new Chart(cv,{type:'bar',
-    data:{labels,datasets:[{data:bars,backgroundColor:cores.map(c=>c+'A6'),borderColor:cores,borderWidth:1,borderRadius:3,borderSkipped:false,maxBarThickness:150}]},
+    data:{labels,datasets:[{data:bars,backgroundColor:cores.map(c=>c===neutro?c:c+'D9'),borderColor:cores,borderWidth:1,borderRadius:0,borderSkipped:false,maxBarThickness:150}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:24}},
       plugins:{legend:{display:false},datalabels:{display:false},
         tooltip:{callbacks:{title:it=>String(it[0].label).replace(/,/g,' '),label:c=>{ const v=c.raw; return 'R$ '+fmt(Math.abs(v[1]-v[0])); }},
@@ -1804,7 +1807,8 @@ function drawPonte(id, D, RK){
 function ptNums(id, D, RK){
   const d=D.real-D.ref, p=D.ref?d/Math.abs(D.ref)*100:null, c=Math.abs(d)<0.5?'':d>0?'cr':'cg';
   $(id).innerHTML=`<div><span>${refNome(RK)}</span><b>${fmt(D.ref)}</b></div><div><span>Realizado</span><b>${fmt(D.real)}</b></div>`+
-    `<div><span>Δ Real × ${refAbr(RK)==='ORÇ'?'Orç.':'Rem.'}</span><b class="${c}">${fmtD(d)}</b></div><div><span>Δ %</span><b class="${c}">${pct(p)}</b></div>`;
+    /* só a seta pintada (Renan, 29/11/2026) */
+    `<div><span>Δ Real × ${refAbr(RK)==='ORÇ'?'Orç.':'Rem.'}</span><b>${c?`<span class="${c}">${d>0?'▲':'▼'}</span> `:''}${fmt(Math.abs(d))}</b></div><div><span>Δ %</span><b>${c&&p!=null?`<span class="${c}">${p>0?'▲':'▼'}</span> `:''}${p==null?"—":Math.abs(p).toFixed(1)+"%"}</b></div>`;
 }
 function renderPonte(){
   const f=lastF; if(!f||VW!=='ponte') return;
@@ -1836,7 +1840,9 @@ function renderMatriz(){
   const Q=mzDados(f,mzRef,mzCol), cols=Q.cols, M=Q.M, pct_=mzModo==='pct';
   const soma=arr=>arr.reduce((a,x)=>{ if(x){ a.ref+=x.ref; a.real+=x.real; } return a; },{ref:0,real:0});
   const val=x=>pct_?(x.ref?(x.real-x.ref)/Math.abs(x.ref)*100:null):x.real-x.ref;
-  const txt=x=>{ const v=val(x); if(v==null) return '–'; if(pct_) return Math.abs(v)<0.5?'–':(v>0?'+':'')+Math.round(v)+'%'; return Math.abs(v)<0.5?'–':fmtC(v); };
+  const txt=x=>{ const v=val(x); if(v==null) return '–'; if(pct_) return Math.abs(v)<0.5?'–':Math.round(Math.abs(v))+'%'; return Math.abs(v)<0.5?'–':fmtC(Math.abs(v)); };
+  /* ▲/▼ com só a seta pintada, o número na cor do texto (Renan, 29/11/2026) */
+  const seta=(x,t)=>{ const v=val(x); return t==='–'?t:`<span class="${v>0?'cr':'cg'}">${v>0?'▲':'▼'}</span> ${t}`; };
   $('head-mz').innerHTML='<tr><th>'+(mzNivel==='pac'?'PACOTE':'CONTA')+'</th>'+cols.map(c=>`<th class="num">${c}</th>`).join('')+'<th class="num sep-l">TOTAL</th></tr>';
   const pacs=PAC_ORD_MZ.filter(p=>M[p]).concat(Object.keys(M).filter(p=>!PAC_ORD_MZ.includes(p)));
   if(!pacs.length||!cols.length){ body.innerHTML=`<tr><td colspan="${cols.length+2}" style="text-align:center;color:var(--txt3);padding:28px 12px">Nada no recorte.</td></tr>`; set('pe-mz',''); return; }
@@ -1846,9 +1852,10 @@ function renderMatriz(){
   /* o fundo de calor em TODA célula, pacote ou conta, e também na coluna Total (Renan, 29/11/2026: "tabela pinta assim, todos. Mais legal");
      a coluna Total tem a própria régua, senão ela satura e as outras somem */
   const calor=(x,m,sep)=>{ if(!x) return `<td class="num mz0${sep?' sep-l':''}">–</td>`; const v=val(x), t=txt(x); if(t==='–') return `<td class="num mz0${sep?' sep-l':''}">–</td>`;
-    const a=(0.07+0.38*Math.min(1,Math.abs(v)/(m||1))).toFixed(2);
-    return `<td class="num mzc${sep?' sep-l':''}" style="background:rgba(${v>0?'255,102,102':'59,179,59'},${a})">${t}</td>`; };
-  const tot=(x,sep)=>{ const v=val(x), t=txt(x); return `<td class="num${sep?' sep-l':''} ${t==='–'?'mz0':v>0?'cr':'cg'}">${t}</td>`; };
+    const a=(0.12+0.48*Math.min(1,Math.abs(v)/(m||1))).toFixed(2);   /* vermelho e verde de verdade, não rosa (Renan, 29/11/2026) */
+    if(sep) return `<td class="num mzT sep-l">${seta(x,t)}</td>`;   /* coluna Total: cinza escuro, só a fonte (Renan, 29/11/2026) */
+    return `<td class="num mzc" style="background:rgba(${v>0?'235,0,0':'0,170,0'},${a})">${seta(x,t)}</td>`; };
+  const tot=(x,sep)=>{ const t=txt(x); return `<td class="num${sep?' sep-l mzT':''}${t==='–'?' mz0':''}">${seta(x,t)}</td>`; };
   const ordem=x=>x.real-x.ref;
   let h=''; const G=cols.map(()=>({ref:0,real:0}));
   /* Pacote OU Conta, sem segregar (Renan, 29/11/2026: "sem segregar pacote e conta. Deve ter toggle pacote e conta") */
@@ -2663,6 +2670,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>VfApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611300700"></script>
+<script src="../assets/build-check.js?v=202611300800"></script>
 </body>
 </html>

@@ -86,7 +86,7 @@ console.log('1 · números');
   const rowsDe = `(f => { const ac = !f.vig || !f.vig.length; return ac ? ateUltimoReal(filterMes(allRows, f)) : filterMes(allRows, f); })(lastF)`;
   const lePonte = () => page.evaluate(rd => { const M = ptDados(eval(rd), ptRef, ptDim);
     return { M, tit: document.getElementById('tit').textContent, sub: document.getElementById('pt-sub').textContent,
-      nums: [...document.querySelectorAll('#pt-nums b')].map(b => b.textContent), cls: [...document.querySelectorAll('#pt-nums b')].map(b => b.className),
+      nums: [...document.querySelectorAll('#pt-nums b')].map(b => b.textContent), cls: [...document.querySelectorAll('#pt-nums b')].map(b => (b.querySelector('span') || b).className),
       cards: document.querySelectorAll('#vw-ponte .gcard').length, canvas: document.querySelectorAll('#vw-ponte canvas').length,
       pe: document.getElementById('pe-pt').textContent, barras: (window.Chart.getChart && Chart.getChart('ch-pt')) ? Chart.getChart('ch-pt').data.datasets[0].data : (window.__charts || []).slice(-1)[0].data.datasets[0].data }; }, rowsDe);
   const P = await lePonte();
@@ -126,27 +126,27 @@ console.log('1 · números');
   const MzP = await lerMz();
   ok('Visão Matricial: título e padrão Pacote', /Visão Matricial/.test(MzP.tit) && MzP.head.join('|') === 'PACOTE|CGR|GRL|PIR|TOTAL', MzP.tit + ' ' + MzP.head.join('|'));
   ok('Visão Matricial: pacotes na ordem do painel e o Total no fim', MzP.linhas.slice(0, -1).map(l => l.c[0]).join('|') === 'Combustíveis|Manutenções|Pneus|Seguros e licenças' && MzP.linhas.slice(-1)[0].c[0] === 'Total', MzP.linhas.map(l => l.c[0]).join('|'));
-  ok('Visão Matricial: pacote soma as contas (Combustíveis do GRL = 10,0k + 500)', MzP.linhas[0].c[2] === '10,5k', MzP.linhas[0].c.join('|'));
-  ok('Visão Matricial: calor também na linha de pacote e na coluna Total', /255, ?102, ?102/.test(MzP.linhas[0].bg[2]) && !!MzP.linhas[0].bg[4], MzP.linhas[0].bg.join('|'));
+  ok('Visão Matricial: pacote soma as contas (Combustíveis do GRL = 10,0k + 500)', MzP.linhas[0].c[2] === '▲ 10,5k', MzP.linhas[0].c.join('|'));
+  ok('Visão Matricial: calor também na linha de pacote, coluna Total em cinza escuro', /235, ?0, ?0/.test(MzP.linhas[0].bg[2]) && /mzT/.test(MzP.linhas[0].k[4]), MzP.linhas[0].bg.join('|'));
   ok('Visão Matricial: cabeçalho do Gerot e sem espelho atrás', MzP.th === 'rgb(21, 24, 29)' && /rgba\(0, 0, 0, 0\)|transparent/.test(MzP.card), MzP.th + ' ' + MzP.card);
   await page.evaluate(() => setMzNivel('conta')); await page.waitForTimeout(100);
   const Mz = await lerMz();
   ok('Visão Matricial · Conta: só contas, sem as linhas de pacote', Mz.head[0] === 'CONTA' && !Mz.linhas.some(l => l.c[0] === 'Manutenções'), Mz.linhas.map(l => l.c[0]).join('|'));
   const ctaL = (L, n) => L.filter(l => (l.c || l)[0] === n)[0];
-  ok('Matriz (out/26): GRL × Combustíveis = +10,0k', ctaL(Mz.linhas, 'Combustíveis').c[2] === '10,0k', ctaL(Mz.linhas, 'Combustíveis').c.join('|'));
-  ok('Matriz: célula com calor (vermelho no estouro, verde no saving)', /255, ?102, ?102/.test(ctaL(Mz.linhas, 'Combustíveis').bg[2]) && /59, ?179, ?59/.test(ctaL(Mz.linhas, 'Combustíveis').bg[3]));
-  ok('Matriz (out/26): PIR × Pneus Novos = +40,0k (o triplo do remunerado)', ctaL(Mz.linhas, 'Pneus Novos').c[3] === '40,0k', ctaL(Mz.linhas, 'Pneus Novos').c.join('|'));
-  ok('Matriz (out/26): Total geral = realizado − remunerado', Mz.linhas.slice(-1)[0].c[4] === ((esp.real - esp.ref) / 1e3).toFixed(1).replace('.', ',') + 'k', Mz.linhas.slice(-1)[0].c.join('|'));
-  ok('Matriz: linha Total sem calor e colorida', (() => { const t = Mz.linhas.slice(-1)[0]; return t.bg.every(b => !b) && /cr|cg/.test(t.k[4]); })());
+  ok('Matriz (out/26): GRL × Combustíveis = +10,0k', ctaL(Mz.linhas, 'Combustíveis').c[2] === '▲ 10,0k', ctaL(Mz.linhas, 'Combustíveis').c.join('|'));
+  ok('Matriz: célula com calor (vermelho no estouro, verde no saving)', /235, ?0, ?0/.test(ctaL(Mz.linhas, 'Combustíveis').bg[2]) && /0, ?170, ?0/.test(ctaL(Mz.linhas, 'Combustíveis').bg[3]));
+  ok('Matriz (out/26): PIR × Pneus Novos = +40,0k (o triplo do remunerado)', ctaL(Mz.linhas, 'Pneus Novos').c[3] === '▲ 40,0k', ctaL(Mz.linhas, 'Pneus Novos').c.join('|'));
+  ok('Matriz (out/26): Total geral = realizado − remunerado', Mz.linhas.slice(-1)[0].c[4] === '▲ ' + ((esp.real - esp.ref) / 1e3).toFixed(1).replace('.', ',') + 'k', Mz.linhas.slice(-1)[0].c.join('|'));
+  ok('Matriz: linha Total sem calor e colorida', (() => { const t = Mz.linhas.slice(-1)[0]; return t.bg.every(b => !b) && /mzT/.test(t.k[4]); })());
   ok('Matriz: explicação embaixo da tabela', /quanto mais forte o fundo/.test(Mz.pe));
   await page.evaluate(() => { document.getElementById('ms-vig')._sel.clear(); atualizar(); }); await page.waitForTimeout(200);
   const Mz2 = (await lerMz()).linhas;
-  ok('Matriz (todas as vigências): GRL × Combustíveis = 22 meses × 10 mil = 220k', ctaL(Mz2, 'Combustíveis').c[2] === '220k', ctaL(Mz2, 'Combustíveis').c.join('|'));
-  ok('Matriz (todas): PIR × Pneus = 21 meses de −2 mil + 40 mil = −2,0k', ctaL(Mz2, 'Pneus Novos').c[3] === '-2,0k', ctaL(Mz2, 'Pneus Novos').c.join('|'));
+  ok('Matriz (todas as vigências): GRL × Combustíveis = 22 meses × 10 mil = 220k', ctaL(Mz2, 'Combustíveis').c[2] === '▲ 220k', ctaL(Mz2, 'Combustíveis').c.join('|'));
+  ok('Matriz (todas): PIR × Pneus = 21 meses de −2 mil + 40 mil = −2,0k', ctaL(Mz2, 'Pneus Novos').c[3] === '▼ 2,0k', ctaL(Mz2, 'Pneus Novos').c.join('|'));
   await page.evaluate(() => { const x = document.getElementById('ms-vig')._sel; x.clear(); x.add('2026-10'); atualizar(); }); await page.waitForTimeout(200);
   await page.evaluate(() => setMzModo('pct')); await page.waitForTimeout(100);
   const Mz3 = (await lerMz()).linhas;
-  ok('Matriz em %: GRL × Combustíveis = +10%, PIR × Pneus = +200%', ctaL(Mz3, 'Combustíveis').c[2] === '+10%' && ctaL(Mz3, 'Pneus Novos').c[3] === '+200%', ctaL(Mz3, 'Combustíveis').c.join('|'));
+  ok('Matriz em %: GRL × Combustíveis = +10%, PIR × Pneus = +200%', ctaL(Mz3, 'Combustíveis').c[2] === '▲ 10%' && ctaL(Mz3, 'Pneus Novos').c[3] === '▲ 200%', ctaL(Mz3, 'Combustíveis').c.join('|'));
   await page.evaluate(() => { setMzModo('brl'); setMzCol('proj'); }); await page.waitForTimeout(100);
   const hp = await page.evaluate(() => [...document.querySelectorAll('#tbl-mz thead th')].map(x => x.textContent).join('|'));
   ok('Matriz por projeto', hp === 'CONTA|AUTO SERVIÇO|EMPURRADA|ROTA|TOTAL', hp);
