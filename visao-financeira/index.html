@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611271500">
+<meta name="build" content="202611300140">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -418,6 +418,21 @@ table.dre tr.rec-row td.conta{font-weight:800;}
   .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
   .fct-kpis .kpi .kv{font-size:clamp(15px,min(2.211vh,1.094vw),21px);}
 }
+/* ── Análise Nominal · Gerot: a tabela no desenho do Gerot da RPS (cabeçalho grafite, filetes, total preto) ── */
+#vw-nominal.gerot table.dre thead th{background:#1E2833;color:#fff;font-weight:800;border:0;box-shadow:1px 0 0 #1E2833;}
+#vw-nominal.gerot table.dre td{border-bottom:0;color:var(--txt);padding:9px 12px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.12);}
+body.claro #vw-nominal.gerot table.dre td{box-shadow:inset 0 -1px 0 rgba(15,23,42,.14);}
+#vw-nominal.gerot table.dre td.conta{font-weight:700;}
+#vw-nominal.gerot table.dre .sep-l{border-left:0;}
+#vw-nominal.gerot table.dre tbody tr:hover td{background-image:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06));}
+body.claro #vw-nominal.gerot table.dre tbody tr:hover td{background-image:linear-gradient(rgba(15,23,42,.06),rgba(15,23,42,.06));}
+#vw-nominal.gerot table.dre tr.total td{background:#111!important;color:#fff;border-top:0;box-shadow:1px 0 0 #111;font-weight:800;}
+#vw-nominal.gerot table.dre tr.total td.cg{color:#3BD13B!important;}
+#vw-nominal.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
+body.claro #vw-nominal.gerot table.dre td.cg{color:#00A000!important;}
+body.claro #vw-nominal.gerot table.dre td.cr{color:#E00000!important;}
+body.claro #vw-nominal.gerot table.dre tr.total td.cg{color:#3BD13B!important;}
+body.claro #vw-nominal.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
@@ -445,6 +460,10 @@ table.dre tr.rec-row td.conta{font-weight:800;}
     <button class="s-item" data-vw="nominal">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
       Análise Nominal
+    </button>
+    <button class="s-item" data-vw="nominalg">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+      Análise Nominal · Gerot
     </button>
     <button class="s-item" data-vw="av">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>
@@ -2467,14 +2486,16 @@ function renderFCT(){
 loadDraft(); loadCens(); renderCenBar();
 
 /* ── navegação entre as visões ── */
-const TIT={resumo:'Resumo Gerencial',nominal:'Análise Nominal',av:'Análise Horizontal e Vertical',
+const TIT={resumo:'Resumo Gerencial',nominal:'Análise Nominal',nominalg:'Análise Nominal · Gerot',av:'Análise Horizontal e Vertical',
   ponte:'Ponte do Custo',matriz:'Conta × Unidade',remmeta:'Rem Meta × Rem DRE',
   ytg:'YTG + TGT · Bridge',cen1:'YTG + TGT · Cenário 1',cen2:'YTG + TGT · Cenário 2',
   fct1:'Forecast · Cenário 1 — Receita Fixa',fct2:'Forecast · Cenário 2 — Receita Tendência'};
 function setVw(v){
   VW=v;
   document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
-  document.querySelectorAll('.vw').forEach(s=>s.classList.toggle('on', s.id==='vw-'+v));
+  // a cópia "· Gerot" (Renan, 29/11/2026) é a MESMA seção da Análise Nominal, só com a tabela no desenho do Gerot da RPS
+  document.querySelectorAll('.vw').forEach(s=>s.classList.toggle('on', s.id==='vw-'+(v==='nominalg'?'nominal':v)));
+  { const n=document.getElementById('vw-nominal'); if(n) n.classList.toggle('gerot', v==='nominalg'); }
   set('tit', TIT[v]||'');
   if(v==='resumo' && lastF) setTimeout(()=>renderCharts(lastF),30);
   if(v==='ytg'||v==='cen1'||v==='cen2') setTimeout(renderYTG,30);       // canvas/tabela precisam estar visíveis
@@ -2579,7 +2600,7 @@ window.addEventListener('resize',()=>{ clearTimeout(_rt); _rt=setTimeout(()=>{ i
   }catch(e){}
 })();
 </script>
-<script src="../assets/mobile.js?v=202611271500"></script>
+<script src="../assets/mobile.js?v=202611300140"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -2605,6 +2626,6 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>VfApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611271500"></script>
+<script src="../assets/build-check.js?v=202611300140"></script>
 </body>
 </html>
