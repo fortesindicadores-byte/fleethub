@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611290900">
+<meta name="build" content="202611291000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -429,7 +429,7 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .cx input:focus,.cx textarea:focus{border-color:var(--laranja);}
 .cx .dic{font-size:10px;color:var(--txt3);margin-top:5px;}
 .cx-pe{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;}
-.cx.dr{width:min(1020px,96vw);max-height:94vh;overflow:hidden;display:flex;flex-direction:column;}.cx.dr>*{flex:none}.cx.dr>#drB{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}#drB .dr-h5{flex:none}#drB .dr-tw{flex:0 1 auto;min-height:0}@media(max-height:820px){.dr-g{height:140px!important}}
+.cx.dr{width:min(1020px,96vw);max-height:94vh;overflow:hidden;display:flex;flex-direction:column;}.cx.dr>*{flex:none}.cx.dr>#drB{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}#drB .dr-h5{flex:none}#drB .dr-tw{flex:0 1 auto;min-height:118px}@media(max-height:820px){.dr-g{height:140px!important}}
 .dr-top{display:flex;align-items:flex-start;gap:12px;}.dr-top>div{flex:1;min-width:0}.dr-top h4{margin:0 0 3px;}
 .dr-sub{font-size:11px;color:var(--txt3);}
 .dr-x{background:none;border:0;color:var(--txt2);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;}
@@ -440,10 +440,10 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dr-kp b.cg,.dr-t tr.cg td:last-child{color:var(--verde)}.dr-kp b.cy{color:var(--ambar)}.dr-kp b.cr,.dr-t tr.cr td:last-child{color:var(--vermelho)}.dr-t tr.cy td:last-child{color:var(--ambar)}
 .dr-g{height:190px;margin:4px 0 12px;position:relative;}
 .cx h5{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--txt2);margin:10px 0 6px;}
-.dr-tw{overflow:hidden;border:1px solid var(--card-brd);border-radius:8px;}
+.dr-tw{overflow:hidden;min-height:118px;margin-bottom:6px;}
 .dr-t{width:100%;border-collapse:collapse;font-size:11.5px;}
-.dr-t th{position:sticky;top:0;background:var(--cabec);text-align:left;font-size:10px;font-weight:700;color:var(--txt2);padding:7px 10px;white-space:nowrap;}
-.dr-t td{padding:6px 10px;border-top:1px solid var(--linha);white-space:nowrap;}
+.dr-t th{position:sticky;top:0;background:#1E2833;color:#fff;text-align:center;font-size:10.5px;font-weight:800;padding:7px 10px;white-space:nowrap;}.dr-t th:first-child,.dr-t td:first-child{text-align:left;}
+.dr-t td{padding:6px 10px;border-bottom:1px solid rgba(15,23,42,.16);white-space:nowrap;text-align:center;}body:not(.claro) .dr-t td{border-bottom-color:rgba(255,255,255,.14);}.dr-t td:first-child{font-weight:700;}
 /* status do bottom: texto preto e só o farol redondo colorido (Renan, 28/11/2026) */
 .dr-t td.st{color:var(--txt);}.dr-t td.st i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0;}
 .dr-t td.st i.cr{background:var(--vermelho);}.dr-t td.st i.cy{background:var(--ambar);}.dr-t td.st i.cg{background:var(--verde);}
@@ -460,10 +460,8 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dr-leg i.med{border-top:2px solid #8E96A6;}.dr-leg i.mel{border-top:2px dotted #8E96A6;}
 .dr-q{padding:10px 12px;margin:0 0 10px;border-radius:8px;background:var(--hover);font-size:12.5px;line-height:1.45;color:var(--txt);}
 .dr-h5{display:flex;align-items:baseline;gap:10px;}.dr-h5 h5{margin-right:auto;}
-.dr-ab{margin:12px 0 2px;}.dr-ab-i{display:flex;gap:10px;align-items:baseline;padding:7px 2px;border-top:1px solid var(--linha);font-size:12px;line-height:1.4;}
-.dr-ab-i .o{flex:0 0 auto;font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;min-width:74px;}
-.dr-ab-i .a{flex:1;color:var(--txt);}.dr-ab-i .m{flex:0 0 auto;color:var(--txt3);white-space:nowrap;}
-.dr-ab-i .s{flex:0 0 auto;white-space:nowrap;color:var(--txt);}.dr-ab-i .s i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+.cx.ab{width:min(1100px,96vw);max-height:90vh;display:flex;flex-direction:column;}.ab-tw{overflow:auto;min-height:0;margin-top:12px;}
+.dr-t td.tx{white-space:normal;text-align:left;min-width:260px;line-height:1.4;}.dr-t td.st i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;}
 .dr-modo{display:inline-flex;gap:0;margin:0 0 8px;border:1px solid var(--card-brd);border-radius:8px;overflow:hidden;}
 .dr-modo button{background:transparent;border:0;padding:7px 14px;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--txt2);cursor:pointer;}
 .dr-modo button.on{background:var(--laranja);color:#fff;}
@@ -577,12 +575,15 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   <div class="dr-leg" id="drLeg"></div>
   <div id="drQ"></div>
   <div id="drB"></div>
-  <div id="drAb"></div>
-  <div class="dr-ac"><div class="dr-modo"><button data-m="acao" class="on" onclick="drModo('acao')">Gerar ação</button><button data-m="jus" onclick="drModo('jus')">Justificar sem ação</button></div><button class="dr-lk" id="drPl" onclick="preenchePlacas()">Preencher com as placas</button>
+  <div class="dr-ac"><div class="dr-modo"><button data-m="acao" class="on" onclick="drModo('acao')">Gerar ação</button><button data-m="jus" onclick="drModo('jus')">Justificar sem ação</button></div><button class="dr-lk" id="drPl" onclick="preenchePlacas()">Preencher com as placas</button><button class="dr-lk" id="drAbB" onclick="abreAbertas()">Verificar ações já abertas</button>
     <div id="drJx"></div>
     <textarea id="drA" maxlength="900" placeholder="O que vai ser feito"></textarea>
     <div class="dr-l"><label id="drUw">Unidade<select id="drU"></select></label><label id="drDw">Dono<select id="drD"></select></label><label id="drPw">Prazo<input type="date" id="drP"></label><button class="bt pri" id="drGo" onclick="drGo()">Gerar ação</button></div>
     <div class="dr-msg" id="drM"></div></div>
+</div></div>
+<div class="cx-fundo" id="abF"><div class="cx ab">
+  <div class="dr-top"><div><h4 id="abT">Ações já abertas</h4><div class="dr-sub" id="abS"></div></div><button class="dr-x" onclick="fechaAb()" title="Fechar (Esc)">×</button></div>
+  <div class="ab-tw" id="abB"></div>
 </div></div>
 <div class="cx-fundo" id="acF"><div class="cx">
   <h4 id="acT">Ação</h4><div class="dr-sub" id="acS"></div>
@@ -892,7 +893,6 @@ table.rps-mx tr.h2 th{background:#1E2833;color:#fff;font-weight:800;font-size:ca
 table.rps-mx tr.h2 th small{display:block;font-weight:600;opacity:.7;font-size:calc(8.5px*var(--k))}
 table.rps-mx tr.h1 th{font-size:calc(9.5px*var(--k));font-weight:800;color:var(--txt2);padding-bottom:2px}
 table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-weight:600;color:var(--txt3)}
-table.rps-mx th.sw.ab{border-bottom:2px solid #F97316}
 table.rps-mx th.dia.fora{opacity:.45}
 table.rps-mx td.ind,table.rps-mx th.ind{text-align:left;font-weight:700}
 table.rps-mx td.n{text-align:right}table.rps-mx td.b{font-weight:800}
@@ -969,7 +969,7 @@ function abreDrill(k,dia,w){
         scales:{x:{grid:{display:false},ticks:{color:tx,font:{family:'Montserrat',size:10}}},y:{min:lo,max:hi,grid:{color:esc_?'rgba(255,255,255,.06)':'rgba(0,0,0,.06)'},ticks:{stepSize:pas,color:tx,font:{family:'Montserrat',size:9},callback:t=>x.qtd||k==='score'||k==='cons'?nf(t,k==='cons'?1:0):t>100?'':nf(t,0)+'%'}}}},plugins:[rot]}); }
   $('drG').style.display=ds.length?'':'none';
   $('drLeg').innerHTML=ds.length?'<span><i></i>Meta</span>':''; if(ds.length&&k!=='cons') poeRede(k,dia,mes,ds);
-  $('drAb').innerHTML=abertasHtml(k,x,bot);
+  _drAbs=abertasDe(k,x,bot); $('drAbB').style.display=_drAbs.length?'':'none'; $('drAbB').textContent=`Verificar ações já abertas (${_drAbs.length})`;
   $('drPl').style.display=bot.some(r=>r.Placa&&r.Placa!=='—')?'':'none';
   /* gerar ação */
   $('drU').innerHTML=CODS.map(c=>`<option value="${esc(c)}"${c===uAc?' selected':''}>${esc(c)}</option>`).join(''); $('drUw').style.display=CODS.length>1?'':'none';
@@ -1064,16 +1064,20 @@ const aberta=r=>!/conclu|cancel/i.test(r.status||'');
 async function leAbertas(){ ABERTAS_PA=[]; ABERTAS_FCA=[];
   try{ ABERTAS_PA=(await pagina(()=>sb.from('plano_acao').select('*').in('unidade',CODS).order('id'))).filter(aberta); }catch(e){}
   try{ ABERTAS_FCA=(await pagina(()=>sb.from('fca').select('id,unidade,vigencia,origem,fato,fato_desvio,causa,acao,responsavel,prazo,status').in('unidade',CODS).order('id'))).filter(r=>aberta(r)&&(r.acao||'').trim()); }catch(e){} }
-function abertasHtml(k,x,bot){
+let _drAbs=[];
+function abertasDe(k,x,bot){
   const kw=KW[k]||[_nrm(x.t)], pls=[...new Set(bot.map(r=>r.Placa).filter(p=>p&&p!=='—'))];
   const al=t=>_nrm(t).replace(/[^A-Z0-9]/g,'');
   const casa=r=>{ const tx=_nrm([r.fato,r.fato_desvio,r.causa,r.acao].join(' ')), ta=al(tx); const pl=pls.filter(p=>ta.includes(al(p))||ta.includes(_pk(p)));
     return {pl, ind:kw.some(w=>tx.includes(w))}; };
-  const its=[...ABERTAS_PA.map(r=>({r,o:r.origem==='RPS'?'RPS':r.origem||'Plano'})),...ABERTAS_FCA.map(r=>({r,o:'FCA · '+(r.origem||'')}))]
-    .map(z=>Object.assign(z,casa(z.r))).filter(z=>z.ind||z.pl.length).sort((a,b)=>b.pl.length-a.pl.length);
-  if(!its.length) return '';
-  const cor=st=>ST_COR[st||'Não iniciada']||'#8E96A6';
-  return `<div class="dr-ab"><h5>Ações já abertas · ${its.length}</h5>${its.slice(0,3).map(({r,o,pl})=>`<div class="dr-ab-i"><span class="o">${esc(o)}</span><span class="a">${esc(r.fato||'')}${pl.length?' · <b>'+esc(pl.join(', '))+'</b>':''} — ${esc(String(r.acao||'').replace(/\s+/g,' ').slice(0,160))}</span><span class="m">${esc([CODS.length>1?r.unidade:'',r.responsavel||'',r.prazo?ddmm(String(r.prazo).slice(0,10)):''].filter(Boolean).join(' · '))}</span><span class="s"><i style="background:${cor(r.status)}"></i>${esc(r.status||'Não iniciada')}</span></div>`).join('')}${its.length>3?`<div class="dr-ab-i"><span class="a" style="color:var(--txt3)">+ ${its.length-3} no Plano de Ação e no FCA</span></div>`:''}${its.length>8?`<div class="dr-ab-i"><span class="m">+ ${its.length-8} no Plano de Ação e no FCA</span></div>`:''}</div>`; }
+  return [...ABERTAS_PA.map(r=>({r,o:r.origem==='RPS'?'RPS':r.origem||'Plano'})),...ABERTAS_FCA.map(r=>({r,o:'FCA · '+(r.origem||'')}))]
+    .map(z=>Object.assign(z,casa(z.r))).filter(z=>z.ind||z.pl.length).sort((a,b)=>b.pl.length-a.pl.length); }
+/* ações já abertas numa caixa própria, na tabela do Gerot (Renan, 29/11/2026: "Melhor seria ter um botão apenas 'verificar ações já abertas'") */
+function abreAbertas(){ if(!_dr) return; const its=_drAbs, cor=st=>ST_COR[st||'Não iniciada']||'#8E96A6', mu=CODS.length>1;
+  set('abT','Ações já abertas · '+its.length); set('abS',_dr.x.t+' · '+UNI()+' · Plano de Ação e FCA, com o indicador ou com as placas da lista');
+  $('abB').innerHTML=`<table class="dr-t"><thead><tr><th>Origem</th>${mu?'<th>Unidade</th>':''}<th>Fato</th><th>Placas</th><th>Ação</th><th>Dono</th><th>Prazo</th><th>Status</th></tr></thead><tbody>${its.map(({r,o,pl})=>`<tr><td>${esc(o)}</td>${mu?`<td>${esc(r.unidade||'')}</td>`:''}<td>${esc(r.fato||'')}</td><td>${esc(pl.join(', ')||'—')}</td><td class="tx">${esc(String(r.acao||'').replace(/\s+/g,' '))}</td><td>${esc(r.responsavel||'—')}</td><td>${r.prazo?ddmm(String(r.prazo).slice(0,10)):'—'}</td><td class="st"><i style="background:${cor(r.status)}"></i>${esc(r.status||'Não iniciada')}</td></tr>`).join('')}</tbody></table>`;
+  $('abF').classList.add('on'); }
+function fechaAb(){ $('abF').classList.remove('on'); }
 /* AÇÃO JÁ COM AS PLACAS: preenche o texto com as placas do bottom (as vencidas primeiro) */
 let _drBot=[];
 function preenchePlacas(){ const v=_drBot.filter(r=>r.Placa&&r.Placa!=='—'), venc=v.filter(r=>r._s==='cr'), us=(venc.length?venc:v).map(r=>r.Placa);
@@ -1322,6 +1326,7 @@ document.addEventListener('fullscreenchange',()=>{ if(SHOW&&!document.fullscreen
 window.addEventListener('resize',()=>{ if(SHOW) escala(); });
 document.addEventListener('keydown',e=>{
   if($('cxF').classList.contains('on')){ if(e.key==='Escape') fechaCx(); return; }
+  if($('abF').classList.contains('on')){ if(e.key==='Escape') fechaAb(); return; }
   if($('drF').classList.contains('on')){ if(e.key==='Escape') fechaDr(); return; }
   if($('acF').classList.contains('on')){ if(e.key==='Escape') fechaAc(); return; }
   const km=$('kmodal-ov'); if(km&&km.style.display==='flex') return;
@@ -1438,6 +1443,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611290900"></script>
+<script src="../assets/build-check.js?v=202611291000"></script>
 </body>
 </html>
