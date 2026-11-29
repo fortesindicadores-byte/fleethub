@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611291000">
+<meta name="build" content="202611291100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -869,7 +869,7 @@ function sGerot(inst){
       `<td class="n b ${cDl}">${tDl}</td><td class="n b ${cDp}">${dp==null?'—':(dp>0?'+':'')+nf(dp,0)+'%'}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
   const corpo=IND.filter(x=>!x.custo).map(linha).join('')+IND.filter(x=>x.custo).map(linha).join('');
   const rs=valSem('score',VIG);
-  const score=`<tr class="score"><td class="ind">Score</td><td class="n">90</td><td class="n b">${fmtV('score',rs)}</td><td></td><td></td>${cols.map(c=>{ const v=c.d?(c.fora?null:valDia('score',c.d)):valSem('score',c.w); return `<td class="v${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
+  const score=`<tr class="score"><td class="ind">Score</td><td class="n">90</td><td class="n b">${fmtV('score',rs)}</td><td></td><td></td>${cols.map(c=>{ const v=c.d?(c.fora?null:valDia('score',c.d)):valSem('score',c.w); const cl=v==null?'':clScore(v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
   return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx">${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span><i class="cg"></i>No alvo</span><span><i class="cy"></i>Atenção</span><span><i class="cr"></i>Fora</span><span><i class="cj"></i>Justificado</span><span>Clique no dia para abrir o detalhe e gerar a ação · Sem. = resultado da semana · o dia entra quando acaba${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
 }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
@@ -889,7 +889,7 @@ table.rps-ac tr[data-rps]{cursor:pointer}
 .rps-mxw{height:100%;display:flex;flex-direction:column;padding:calc(6px*var(--k))!important}
 table.rps-mx{width:100%;border-collapse:collapse;font-size:calc(10.5px*var(--k));table-layout:auto}
 table.rps-mx th,table.rps-mx td{padding:calc(4px*var(--k)) calc(4px*var(--k));text-align:center;white-space:nowrap}
-table.rps-mx tr.h2 th{background:#1E2833;color:#fff;font-weight:800;font-size:calc(10px*var(--k))}
+table.rps-mx tr.h2 th{background:#1E2833;box-shadow:1px 0 0 #1E2833;color:#fff;font-weight:800;font-size:calc(10px*var(--k))}
 table.rps-mx tr.h2 th small{display:block;font-weight:600;opacity:.7;font-size:calc(8.5px*var(--k))}
 table.rps-mx tr.h1 th{font-size:calc(9.5px*var(--k));font-weight:800;color:var(--txt2);padding-bottom:2px}
 table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-weight:600;color:var(--txt3)}
@@ -903,13 +903,13 @@ table.rps-mx td.sem.atual,table.rps-mx tr.score td.v.atual{font-weight:800}table
 table.rps-mx td.cg{color:#00A000;background:rgba(0,179,0,.10)}table.rps-mx td.cy{color:#B07C00;background:rgba(233,164,0,.14)}table.rps-mx td.cr{color:#E00000;background:rgba(255,0,0,.10)}
 table.rps-mx td.n.cg,table.rps-mx td.n.cr,table.rps-mx td.n.cy{background:none}
 table.rps-mx td.cj{color:#6B7280;background:rgba(142,150,166,.20);text-decoration:underline dotted;text-underline-offset:3px}
-table.rps-mx tr.score td{background:#111;color:#fff;font-weight:800}table.rps-mx tr.score td.v[data-k]:hover{outline-color:#F97316}
+table.rps-mx tr.score td{background:#111!important;box-shadow:1px 0 0 #111;color:#fff;font-weight:800}table.rps-mx tr.score td.v[data-k]:hover{outline-color:#F97316}
 .rps-leg{display:flex;gap:16px;align-items:center;margin-top:auto;padding-top:8px;font-size:calc(9.5px*var(--k));color:var(--txt3);font-weight:600}
 .rps-leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
 .rps-leg i.cg{background:#00B300}.rps-leg i.cy{background:#E9A400}.rps-leg i.cr{background:#FF0000}.rps-leg i.cj{background:#A3ABBA}
 body.escuro .rps-kp div{background:#2C2E34}
 body.escuro table.rps-mx td.cg{color:#3BB33B;background:rgba(59,179,59,.16)}body.escuro table.rps-mx td.cy{color:#F4A100;background:rgba(244,161,0,.16)}body.escuro table.rps-mx td.cr{color:#FF5252;background:rgba(255,82,82,.16)}
-body.escuro table.rps-mx tr.score td{background:#000}
+body.escuro table.rps-mx tr.score td{background:#000!important;box-shadow:1px 0 0 #000}
 body.escuro table.rps-mx td.cj{color:#A3ABBA;background:rgba(142,150,166,.18)}
 /* dias: só a fonte colorida, sem fundo; semana (Sem.): só o fundo, fonte do texto (Renan, 28/11/2026: "pinta o fundo só na semana, e só a fonte nos dias") */
 table.rps-mx td.v:not(.sem).cg,table.rps-mx td.v:not(.sem).cy,table.rps-mx td.v:not(.sem).cr,table.rps-mx td.v:not(.sem).cj,
@@ -917,6 +917,9 @@ body.escuro table.rps-mx td.v:not(.sem).cg,body.escuro table.rps-mx td.v:not(.se
 table.rps-mx td.sem.cg,table.rps-mx td.sem.cy,table.rps-mx td.sem.cr,body.escuro table.rps-mx td.sem.cg,body.escuro table.rps-mx td.sem.cy,body.escuro table.rps-mx td.sem.cr{color:var(--txt)!important}
 /* filete entre as linhas em toda a largura da tabela, inclusive nos dias e nas semanas */
 table.rps-mx tbody td,table.rps-mx tr.h1 th{border-bottom:var(--fio,1px) solid rgba(15,23,42,.16)}body.escuro table.rps-mx tbody td,body.escuro table.rps-mx tr.h1 th{border-bottom-color:rgba(255,255,255,.14)}body.escuro table.rps-mx td.n.cg,body.escuro table.rps-mx td.n.cr,body.escuro table.rps-mx td.n.cy{background:none}
+/* Score: só a fonte na cor da faixa; dias e Sem. com a mesma largura (Renan, 29/11/2026: "os dias tem que ter a mesma largura… proporcional") */
+table.rps-mx tr.score td.v.cg{color:#3BD13B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.v.cr{color:#FF6B6B!important}
+table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(50px*var(--k));max-width:calc(50px*var(--k))}
 `;
 
 /* ── detalhe do indicador num dia (clique na célula do Gerot) e "Gerar ação" → Plano de Ação (origem RPS) ── */
@@ -1443,6 +1446,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611271500"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611291000"></script>
+<script src="../assets/build-check.js?v=202611291100"></script>
 </body>
 </html>

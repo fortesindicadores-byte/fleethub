@@ -238,6 +238,13 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
     return { fio, realCor: real ? /\bc[gyr]\b/.test(real.className) : null }; });
   t(fx.fio > 1, 'o filete compensa a escala da prévia', fx);
   t(fx.realCor === false, 'Real sem a fonte pintada', fx);
+  const lw = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument;
+    const ws = [...d.querySelectorAll('table.rps-mx tr.h2 th.dia')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
+    const sc = [...d.querySelectorAll('table.rps-mx tr.score td.v')].filter(td => td.textContent.trim()), cs = d.defaultView.getComputedStyle.bind(d.defaultView);
+    return { ws, min: Math.min(...ws), max: Math.max(...ws), scCor: sc.length && sc.every(td => /\bc[gyr]\b/.test(td.className) && cs(td).color !== 'rgb(255, 255, 255)'), thSh: cs(d.querySelector('table.rps-mx tr.h2 th')).boxShadow }; });
+  t(lw.max - lw.min < 1, 'dias e Sem. com a mesma largura', lw.ws);
+  t(lw.scCor, 'Score com a fonte na cor da faixa', lw);
+  t(lw.thSh && lw.thSh !== 'none', 'cabeçalho cobre a fresta entre as células', lw);
 
   // trocar de semana
   await pg.evaluate(() => { VIG = '2026-11-15'; ABERTAS = new Set(); filtros(); monta(); }); await pg.waitForTimeout(300);
