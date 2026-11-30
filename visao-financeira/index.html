@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612010600">
+<meta name="build" content="202612010640">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -461,10 +461,11 @@ body.claro .vw.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
 }
 /* ── ?estilo=deck · cópia no desenho do slide da consultoria, a mesma do Árvores (Renan, 01/12/2026: "FAÇA O VISÃO FINANCEIRA NESSA LÓGICA DE LAYOUT PRA VER. CÓPIA") ── */
 html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:#1B1B1B;--dk-brd:rgba(255,255,255,.09);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cab:#2A2A2A;}
-html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#FFFFFF;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cab:#E9E8E3;}
+html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#232323;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cab:#E9E8E3;}
 html.deck body{background:var(--dk-bg);} html.deck body::after{display:none;}
 html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app::before{display:none;}
-html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}   /* um tom próprio, para a lateral se ver (Renan, 01/12/2026) */
+html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}
+html.deck body.claro .side{--txt:#F2EFE8;--txt2:#B8B4AC;--txt3:#8C8880;--hover:rgba(255,255,255,.07);--linha:rgba(255,255,255,.08);--card-brd:rgba(255,255,255,.09);--pop:#26262B;color:var(--txt);border-right:0;}   /* no claro a lateral segue com a cor do escuro, para ver como fica (Renan, 01/12/2026) */   /* um tom próprio, para a lateral se ver (Renan, 01/12/2026) */
 html.deck .board{position:relative;}
 html.deck .top{padding:30px 52px 6px;align-items:flex-start;}
 html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
@@ -472,7 +473,7 @@ html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var
 html.deck .filtros{margin-top:14px;}
 html.deck .cols{padding:0 52px 70px;position:relative;}
 html.deck .cols::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
-  background:url(../assets/img/fleethub/fleet-hub-simbolo-fino.svg) no-repeat right -2% top -6% / auto 112%;}   /* o símbolo sem o contorno engrossado: linha mais fina (Renan, 01/12/2026) */
+  background:url(../assets/img/fleethub/fleet-hub-simbolo-fino.svg) no-repeat right 34px bottom 22px / auto 46%;}   /* o símbolo sem o contorno engrossado: linha mais fina (Renan, 01/12/2026) */
 html.deck body.claro .cols::after{filter:none;opacity:.06;}
 html.deck .cols>*{position:relative;z-index:1;}
 /* sem espelho nem card atrás de nada: tabelas, gráficos e KPIs direto no fundo (Renan, 01/12/2026: "SEM ESPELHOS ATRÁS… NEM ESPELHOS NEM CARDS") */
@@ -483,6 +484,12 @@ html.deck .hval,html.deck .kpi .kv,html.deck .hdel b{color:var(--dk-txt);}
 html.deck .hlbl,html.deck .kpi .kl,html.deck .hdel div{color:var(--dk-txt2);text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;}
 html.deck .kpi .km,html.deck .gsub,html.deck .tsub{color:var(--dk-txt3);}
 html.deck table.dre thead th,html.deck table.dre tr.total td,html.deck table.dre tr.ebitda-row td,html.deck table.mz tr.mz-pac td{background:var(--dk-cab);}
+/* a Visão Matricial (desenho do Gerot) com o cabeçalho e o Total iguais aos da Análise Nominal (Renan, 01/12/2026) */
+html.deck .vw.gerot table.dre thead th{background:var(--dk-cab);color:var(--dk-txt2);font-weight:700;box-shadow:none;}
+html.deck .vw.gerot table.dre tr.total td{background:var(--dk-cab)!important;color:var(--dk-txt);box-shadow:none;border-top:1px solid var(--dk-brd);}
+html.deck .vw.gerot table.dre tr.total td.cg,html.deck body.claro .vw.gerot table.dre tr.total td.cg{color:var(--verde)!important;}
+html.deck .vw.gerot table.dre tr.total td.cr,html.deck body.claro .vw.gerot table.dre tr.total td.cr{color:var(--vermelho)!important;}
+html.deck .vw.gerot table.dre td{box-shadow:none;border-bottom:1px solid var(--dk-brd);}
 html.deck .pt-nums{display:none;}   /* os deltas vão no colchete sobre a ponte */
 html.deck .deck-foot{display:block;position:absolute;left:52px;bottom:24px;height:36px;z-index:2;pointer-events:none;}
 html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-foot img.cla{display:none;} html.deck body.claro .deck-foot img.esc{display:none;} html.deck body.claro .deck-foot img.cla{display:block;}
@@ -1792,12 +1799,14 @@ function ptDados(rows, RK, dim){
     const a=-(+r[C[RK]]||0), b=-(+r[C.real]||0); if(!a&&!b) return; const k=chave(r)||'Outros';
     const x=m[k]=m[k]||{ref:0,real:0}; x.ref+=a; x.real+=b; ref+=a; real+=b; });
   let st=Object.keys(m).map(k=>({nome:k,d:m[k].real-m[k].ref})).filter(s=>Math.abs(s.d)>=0.5);
-  if(dim==='pacote') st.sort((a,b)=>PAC_ORD_MZ.indexOf(a.nome)-PAC_ORD_MZ.indexOf(b.nome));
-  else st.sort((a,b)=>b.d-a.d);
+  // primeiro quem gastou a mais (do maior para o menor), depois quem economizou (Renan, 01/12/2026: "primeiro da esquerda
+  // pra direita… positivo e negativo… negativo é bom"); vale também no Pacote, que seguia a ordem do painel
+  st.sort((a,b)=>(a.d<0)-(b.d<0) || Math.abs(b.d)-Math.abs(a.d));
   if(st.length>10){                                   // muitas barras: as 9 de maior desvio e o resto junto
     const ord=st.slice().sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)), fica=new Set(ord.slice(0,9).map(s=>s.nome));
     const resto=st.filter(s=>!fica.has(s.nome)), n=resto.length;
     st=st.filter(s=>fica.has(s.nome)); st.push({nome:'Demais ('+n+')',d:resto.reduce((a,s)=>a+s.d,0)});
+    st.sort((a,b)=>(a.d<0)-(b.d<0) || Math.abs(b.d)-Math.abs(a.d));
   }
   return {ref,real,st};
 }
@@ -1840,7 +1849,7 @@ function drawPonte(id, D, RK){
   const labels=[ptQuebra(refNome(RK))], bars=[[0,D.ref]], cores=[neutro], rot=[{txt:fmt(D.ref),hi:D.ref,tot:1}], nivel=[D.ref], niveis=[D.ref,D.real];
   let run=D.ref;
   D.st.forEach(s=>{ const a=run, b=run+s.d; bars.push([Math.min(a,b),Math.max(a,b)]); const c=s.d>0?vermelho:verde; cores.push(c);
-    rot.push({txt:fmt(Math.abs(s.d)),hi:Math.max(a,b)}); labels.push(ptQuebra(s.nome)); run=b; nivel.push(run); niveis.push(run); });
+    rot.push({txt:(s.d<0?'−':'+')+fmt(Math.abs(s.d)),hi:Math.max(a,b)}); /* com o sinal: negativo é economia (Renan, 01/12/2026) */ labels.push(ptQuebra(s.nome)); run=b; nivel.push(run); niveis.push(run); });
   labels.push(['Realizado']); bars.push([0,D.real]); cores.push(lar); rot.push({txt:fmt(D.real),hi:D.real,tot:1}); nivel.push(D.real);
   const mn=Math.min(...niveis), mx=Math.max(...niveis), span=Math.max(mx-mn, mx*0.02);
   const tickC=claro?'#4A5568':'#B2BCD2';

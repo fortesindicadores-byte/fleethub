@@ -88,13 +88,14 @@ console.log('1 · números');
     return { M, tit: document.getElementById('tit').textContent, sub: document.getElementById('pt-sub').textContent,
       nums: [...document.querySelectorAll('#pt-nums b')].map(b => b.textContent), cls: [...document.querySelectorAll('#pt-nums b')].map(b => (b.querySelector('span') || b).className),
       cards: document.querySelectorAll('#vw-ponte .gcard').length, canvas: document.querySelectorAll('#vw-ponte canvas').length,
-      pe: document.getElementById('pe-pt').textContent, barras: (window.Chart.getChart && Chart.getChart('ch-pt')) ? Chart.getChart('ch-pt').data.datasets[0].data : (window.__charts || []).slice(-1)[0].data.datasets[0].data }; }, rowsDe);
+      pe: document.getElementById('pe-pt').textContent, rot: ((window.Chart.getChart && Chart.getChart('ch-pt')) || {}).$pt ? Chart.getChart('ch-pt').$pt.rot.map(r => r.txt) : [], barras: (window.Chart.getChart && Chart.getChart('ch-pt')) ? Chart.getChart('ch-pt').data.datasets[0].data : (window.__charts || []).slice(-1)[0].data.datasets[0].data }; }, rowsDe);
   const P = await lePonte();
   ok('Ponte: uma cascata só', P.cards === 1 && P.canvas === 1, P.cards + ' · ' + P.canvas);
   ok('Ponte: título da visão', P.tit === 'Ponte do Custo', P.tit);
   ok('Ponte com out/26 no filtro: remunerado e realizado do mês', perto(P.M.ref, esp.ref) && perto(P.M.real, esp.real), `${Math.round(P.M.ref)} · ${Math.round(P.M.real)}`);
   ok('Ponte: os passos somam o realizado − remunerado', perto(P.M.st.reduce((a, s) => a + s.d, 0), esp.real - esp.ref));
-  ok('Ponte: um passo por pacote, na ordem do painel', P.M.st.map(s => s.nome).join('|') === 'Combustíveis|Manutenções|Pneus|Seguros e licenças', P.M.st.map(s => s.nome).join('|'));
+  ok('Ponte: um passo por pacote, quem gastou a mais primeiro (do maior), depois quem economizou', (() => { const st = P.M.st; let viuNeg = false, ant = Infinity; for (const s of st) { if (s.d < 0) viuNeg = true; else if (viuNeg) return false; if (Math.abs(s.d) > ant + 0.5) return false; if ((s.d < 0) === viuNeg) ant = Math.abs(s.d); } return st.length === 4; })(), P.M.st.map(s => s.nome + ' ' + Math.round(s.d)).join('|'));
+  ok('Ponte: rótulo das barras com o sinal (negativo = economia)', P.rot.slice(1, -1).every((t, i) => (P.M.st[i].d < 0 ? /^−/ : /^\+/).test(t)), P.rot.join(' · '));
   ok('Ponte: o passo de Pneus é o esperado', perto(P.M.st.find(s => s.nome === 'Pneus').d, porPac.Pneus), String(Math.round(porPac.Pneus)));
   ok('Ponte: barras = referência + passos + realizado, a última termina no realizado', P.barras.length === 6 && perto(P.barras[5][1], esp.real) && P.barras[0][0] === 0);
   ok('Ponte: cada passo começa onde o anterior terminou', (() => { let run = esp.ref; for (let i = 0; i < P.M.st.length; i++) { const d = P.M.st[i].d, b = P.barras[i + 1]; if (!perto(Math.min(run, run + d), b[0]) || !perto(Math.max(run, run + d), b[1])) return false; run += d; } return perto(run, esp.real); })());
@@ -131,7 +132,7 @@ console.log('1 · números');
   ok('Visão Matricial: pacotes do pior para o melhor pelo Total e o Total no fim', MzP.linhas.slice(0, -1).map(l => l.c[0]).join('|') === 'Pneus|Combustíveis|Manutenções|Seguros e licenças' && MzP.linhas.slice(-1)[0].c[0] === 'Total', MzP.linhas.map(l => l.c[0]).join('|'));
   ok('Visão Matricial: pacote soma as contas (Combustíveis do GRL = 10,0k + 500)', MzP.linhas[1].c[2] === '10.500', MzP.linhas[1].c.join('|'));
   ok('Visão Matricial: calor também na linha de pacote, coluna Total em cinza escuro', /235, ?0, ?0/.test(MzP.linhas[1].bg[2]) && /mzT/.test(MzP.linhas[1].k[4]), MzP.linhas[1].bg.join('|'));
-  ok('Visão Matricial: cabeçalho do Gerot e sem espelho atrás', MzP.th === 'rgb(21, 24, 29)' && /rgba\(0, 0, 0, 0\)|transparent/.test(MzP.card), MzP.th + ' ' + MzP.card);
+  ok('Visão Matricial: cabeçalho do Gerot e sem espelho atrás', (process.env.ESTILO==='deck' ? MzP.th === 'rgb(42, 42, 42)' : MzP.th === 'rgb(21, 24, 29)') && /rgba\(0, 0, 0, 0\)|transparent/.test(MzP.card), MzP.th + ' ' + MzP.card);
   await page.evaluate(() => setMzNivel('conta')); await page.waitForTimeout(100);
   const Mz = await lerMz();
   ok('Visão Matricial · Conta: só contas, sem as linhas de pacote', Mz.head[0] === 'CONTA' && !Mz.linhas.some(l => l.c[0] === 'Manutenções'), Mz.linhas.map(l => l.c[0]).join('|'));

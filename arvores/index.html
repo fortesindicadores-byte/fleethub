@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612010510">
+<meta name="build" content="202612010640">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -457,10 +457,11 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 @media(max-width:860px){ .arv-area{height:70vh;} .kpis{height:auto;} }
 /* ── ?estilo=deck · cópia no desenho do slide da consultoria (Renan, 30/11/2026: "Faça uma versão da árvore, cópia, igual isso aqui. Tudo igual, mas com menu lateral (sem espelho)… meu logo fleethub, e aquele RF grande no fundo, meu símbolo fleethub… visão clara também") ── */
 html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:#242424;--dk-brd:rgba(255,255,255,.09);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cobre:#F97316;--dk-lig:#5C5A56;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;}
-html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#FFFFFF;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cobre:#F97316;--dk-lig:#B9B6AF;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
+html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#232323;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cobre:#F97316;--dk-lig:#B9B6AF;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
 html.deck body{background:var(--dk-bg);} html.deck body::after{display:none;}
 html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app::before{display:none;}
-html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}   /* um tom próprio, para a lateral se ver (Renan, 01/12/2026) */
+html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}
+html.deck body.claro .side{--txt:#F2EFE8;--txt2:#B8B4AC;--txt3:#8C8880;--hover:rgba(255,255,255,.07);--linha:rgba(255,255,255,.08);--card-brd:rgba(255,255,255,.09);--pop:#26262B;color:var(--txt);border-right:0;}   /* no claro a lateral segue com a cor do escuro, para ver como fica (Renan, 01/12/2026) */   /* um tom próprio, para a lateral se ver (Renan, 01/12/2026) */
 html.deck .board{position:relative;}
 html.deck .top{padding:30px 52px 6px;align-items:flex-start;}
 html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
@@ -469,7 +470,7 @@ html.deck .filtros{margin-top:14px;}
 html.deck .cols{padding:0 52px 14px;}   /* a parte de baixo é da árvore; o logo fica pequeno no canto (Renan, 01/12/2026) */
 html.deck .arv-zoom{top:-38px;right:0;z-index:7;}   /* o zoom sobe para a linha do "Comparar com", fora da árvore */
 html.deck .vw-arv::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
-  background:url(../assets/img/fleethub/fleet-hub-simbolo-fino.svg) no-repeat right -2% top -6% / auto 112%;}   /* o símbolo sem o contorno engrossado: linha mais fina (Renan, 01/12/2026) */   /* o símbolo em cinza, como o RF do slide */
+  background:url(../assets/img/fleethub/fleet-hub-simbolo-fino.svg) no-repeat right 34px bottom 22px / auto 46%;}   /* o símbolo sem o contorno engrossado: linha mais fina (Renan, 01/12/2026) */   /* o símbolo em cinza, como o RF do slide */
 html.deck body.claro .vw-arv::after{filter:none;opacity:.06;}
 html.deck .vw-arv{overflow:hidden;} html.deck .vw-arv>*{position:relative;z-index:1;}
 html.deck .tn{background:var(--dk-card);border:1px solid var(--dk-brd);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-radius:0;padding:12px 16px 12px;}
