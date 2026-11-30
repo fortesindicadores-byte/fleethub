@@ -144,7 +144,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(mx && mx.cons && mx.cons.c22 && mx.cons.c22.t === '2,33' && /cg/.test(mx.cons.c22.c), 'Consumo 22/11: 700 km ÷ 300 L = 2,33, no remunerado (verde)', mx && mx.cons);
   t(mx && mx.cons && mx.cons.c23 && mx.cons.c23.t === '1,60' && /cr/.test(mx.cons.c23.c), 'Consumo 23/11: 1,60 contra 2,00 (vermelho)', mx && mx.cons);
   t(mx && mx.cons && !mx.cons.c25, 'Consumo depois do último dia completo do ERP fica vazio', mx && mx.cons);
-  t(mx && mx.cons && mx.cons.real === '2,00' && mx.cons.meta === '2,20' && mx.cons.dl === '-9,1%' && mx.cons.sem === '2,00', 'Consumo da semana: 1.100 km ÷ 550 L = 2,00 contra 2,20 de remunerado (régua de litros), Arla e CGR fora', mx && mx.cons);
+  t(mx && mx.cons && mx.cons.real === '2,00' && mx.cons.meta === '2,20' && mx.cons.dl === '-9%' && mx.cons.sem === '2,00', 'Consumo da semana: 1.100 km ÷ 550 L = 2,00 contra 2,20 de remunerado (régua de litros), Arla e CGR fora', mx && mx.cons);
 
   // cabeçalho alinhado com o conteúdo em toda tabela do deck (Renan, 29/11/2026: "cabeçalho desalinhado com o conteúdo? Isso é nosso padrão")
   const desal = await pg.evaluate(async () => { const out = []; for (let i = 0; i < DECK.length; i++) { POS = i; mostra(); await new Promise(r => setTimeout(r, 120));
@@ -174,7 +174,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(sep.n >= 2 && sep.px.every(v => v >= 1.2) && /0\.24|0\.2\)/.test(sep.cor), 'linhas do Resumo com 1,25 pixel de tela', sep);
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(200);
   const scd = await pg.evaluate(() => { const r = document.getElementById('prev').contentDocument.querySelector('table.rps-mx tr.score'); return [...r.children].slice(0, 5).map(x => [x.textContent, x.className]); });
-  t(/%$/.test(scd[3][0]) && /pts$/.test(scd[4][0]) && /c[gr]/.test(scd[3][1]), 'Score com ▲% e YTD (pts) contra a meta de 90, sem o ▲ nominal', scd);
+  t(/%$/.test(scd[3][0]) && /%$/.test(scd[4][0]) && /\bb\b/.test(scd[3][1]) && /\bb\b/.test(scd[4][1]) && !/\bb\b/.test(scd[2][1]) && /c[gr]/.test(scd[3][1]), 'Score com ▲ % e ▲ YTD % inteiros e em negrito, Real sem negrito', scd);
   // foto do slide pelo html2canvas real (o mesmo do PDF/PPT): a sombra interna das linhas não pode virar bloco
   if (process.env.H2C && SHOT) for (const it of ['resumo', 'gerot']) { await vaiItem(pg, it); await pg.waitForTimeout(300);
     const png = await pg.evaluate(async src => { const f = document.getElementById('prev'), w = f.contentWindow, d = f.contentDocument; if (!w.html2canvas) { const sc = d.createElement('script'); sc.textContent = src; d.head.appendChild(sc); } d.documentElement.classList.add('h2c'); d.querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611302200">
+<meta name="build" content="202611302240">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -948,7 +948,7 @@ function sGerot(inst){
   /* a semana fechada leva o nome dentro do cabeçalho (S45 · 01/11); a linha de cima só existe para a semana aberta, com o "fechar" (Renan, 29/11/2026: "Isso pode estar dentro do cabeçalho") */
   /* a semana aberta também: o nome dela fica no lugar do "Sem." e clicar fecha (Renan, 29/11/2026: "Aqui dentro") */
   const head1='';
-  const head2=`<tr class="h2"><th class="ind">Indicadores</th><th class="n">Meta</th><th class="n b" title="Acumulado do mês (${mesLb}) até o último dia fechado">Real</th><th class="n">▲ %</th><th class="n b" title="Acumulado de janeiro até a semana contra a meta (passe o mouse no valor para ver a fonte)">▲ YTD</th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:(c.fim?`<th class="dia sem sw ab" data-sem="${c.w}" title="Recolher os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">−</i></th>`:`<th class="dia sem sw" data-sem="${c.w}" title="Expandir os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">+</i></th>`)).join('')}</tr>`;
+  const head2=`<tr class="h2"><th class="ind">Indicadores</th><th class="n">Meta</th><th class="n" title="Acumulado do mês (${mesLb}) até o último dia fechado">Real</th><th class="n b">▲ %</th><th class="n b" title="Acumulado de janeiro até a semana contra a meta, em % (passe o mouse no valor para ver a fonte)">▲ YTD %</th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:(c.fim?`<th class="dia sem sw ab" data-sem="${c.w}" title="Recolher os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">−</i></th>`:`<th class="dia sem sw" data-sem="${c.w}" title="Expandir os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">+</i></th>`)).join('')}</tr>`;
   const cel=(k,c)=>{ const v=c.d?valDia(k,c.d):valSem(k,c.w), js=c.d&&v!=null?jusDe(k,c.d):[], cl=js.length?'j':clDe(k,v,c.d?metaDe(k,c.d):metaDe(k,null,c.w));
     return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${js.length?` title="${esc('Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '))}"`:''}${v!=null&&c.d?` data-k="${k}" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="${k}" data-w="${c.w}"`:''}>${v==null?'':fmtV(k,v)}</td>`; };
   /* ▲ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
@@ -958,14 +958,15 @@ function sGerot(inst){
     const fD=d=>d==null?'—':x.cons?(d>0?'+':'')+nf(d,2):x.qtd?(d>0?'+':'')+nf(d,0):(d>0?'+':'')+nf(d,1)+' pp';
     const tDl=fD(dl);
     const yo=ytdDe(x.k), ry=yo?yo.v:null, my=x.cons?(yo?yo.m:null):x.meta, dy=ry==null||my==null?null:ry-my, ry2=x.qtd?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
+    const dyp=ry==null||!my?null:(ry/my-1)*100, fP=v=>v==null?'—':(v>0?'+':'')+nf(v,0)+'%';   // ▲ % e ▲ YTD % inteiros, em % (Renan, 30/11/2026); contagem (meta 0) segue em unidades
     const fM=v=>v==null?'—':x.cons?nf(v,2):x.qtd?nf(v,0):nf(v,1)+'%';   // Meta e Real com 1 casa (Renan, 30/11/2026)
-    return `<tr><td class="ind"${x.dica?` title="${esc(x.dica)}"`:''}>${esc(x.t)}</td><td class="n">${fM(mt)}</td><td class="n b"${dk}>${fM(r)}</td>`+
-      `<td class="n ${cDp}"${dk} title="▲ ${esc(tDl)}">${dp==null?'—':(dp>0?'+':'')+nf(dp,1)+'%'}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))+(x.cons&&my!=null?' vs '+nf(my,2)+' rem.':'')+' · '+esc(yo.f)}">${fD(dy)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
+    return `<tr><td class="ind"${x.dica?` title="${esc(x.dica)}"`:''}>${esc(x.t)}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
+      `<td class="n b ${cDp}"${dk} title="▲ ${esc(tDl)}">${fP(dp)}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))+(x.cons&&my!=null?' vs '+nf(my,2)+' rem.':'')+' · '+esc(yo.f)}">${x.qtd?fD(dy):fP(dyp)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
   const corpo=IND.filter(x=>!x.custo).map(linha).join('')+IND.filter(x=>x.custo).map(linha).join('');
   /* todas as semanas fechadas: o Indicadores com 26% e as outras colunas repartindo o resto por igual (Renan, 29/11/2026: "Quando eu fechar as semanas, deixe melhor distribuído") */
   const fech=!cols.some(c=>c.d);
   const rs=valMes('score',mes);
-  const yso=ytdDe('score'), ys=yso?yso.v:null, score=`<tr class="score"><td class="ind">Score</td><td class="n">90,0</td><td class="n b"${rs!=null?` data-k="score" data-w="${VIG}"`:''}>${fmtV('score',rs)}</td>${(()=>{ const yt=ys==null?'<td class="n b">—</td>':`<td class="n b ${ys-90>=-0.05?'cg':'cr'}" title="YTD ${nf(ys,1)} · ${esc(yso.f)}">${(ys-90>0?'+':'')+nf(ys-90,1)} pts</td>`; if(rs==null) return '<td class="n">—</td>'+yt; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n ${c}" title="▲ ${(dl>0?'+':'')+nf(dl,1)} pts">${(dp>0?'+':'')+nf(dp,1)}%</td>`+yt; })()}${cols.map(c=>{ const v=c.d?valDia('score',c.d):valSem('score',c.w); const cl=v==null?'':clScore(v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="score" data-w="${c.w}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
+  const yso=ytdDe('score'), ys=yso?yso.v:null, score=`<tr class="score"><td class="ind">Score</td><td class="n">90,0</td><td class="n"${rs!=null?` data-k="score" data-w="${VIG}"`:''}>${fmtV('score',rs)}</td>${(()=>{ const yt=ys==null?'<td class="n b">—</td>':`<td class="n b ${ys-90>=-0.05?'cg':'cr'}" title="YTD ${nf(ys,1)} (${(ys-90>0?'+':'')+nf(ys-90,1)} pts) · ${esc(yso.f)}">${(ys-90>0?'+':'')+nf((ys/90-1)*100,0)}%</td>`; if(rs==null) return '<td class="n b">—</td>'+yt; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}" title="▲ ${(dl>0?'+':'')+nf(dl,1)} pts">${(dp>0?'+':'')+nf(dp,0)}%</td>`+yt; })()}${cols.map(c=>{ const v=c.d?valDia('score',c.d):valSem('score',c.w); const cl=v==null?'':clScore(v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="score" data-w="${c.w}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
   return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
 }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
@@ -993,7 +994,9 @@ table.rps-mx tr.h1 th{font-size:calc(8.7px*var(--k));font-weight:800;color:var(-
 table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-weight:600;color:var(--txt3)}
 table.rps-mx th.dia.fora{opacity:.75}
 table.rps-mx td.ind,table.rps-mx th.ind{text-align:left;font-weight:700}
-table.rps-mx td.n,table.rps-mx th.n{text-align:center}table.rps-mx td.b,table.rps-mx th.b{font-weight:700}   /* acumulado centralizado como as semanas; Real e ▲ YTD em negrito (Renan, 30/11/2026) */
+table.rps-mx td.n,table.rps-mx th.n{text-align:center}table.rps-mx td.b,table.rps-mx th.b{font-weight:700}
+/* o bloco do acumulado (Indicadores até ▲ YTD) num cinza claro, para separar das semanas (Renan, 30/11/2026) */
+table.rps-mx tbody tr:not(.score) td.ind,table.rps-mx tbody tr:not(.score) td.n{background-color:rgba(15,23,42,.045)!important}body.escuro table.rps-mx tbody tr:not(.score) td.ind,body.escuro table.rps-mx tbody tr:not(.score) td.n{background-color:rgba(255,255,255,.05)!important}   /* acumulado centralizado como as semanas; Real e ▲ YTD em negrito (Renan, 30/11/2026) */
 table.rps-mx td.v{font-weight:500}table.rps-mx td.v[data-k],table.rps-mx td.n[data-k]{cursor:pointer}table.rps-mx td.hl{background-image:linear-gradient(rgba(15,23,42,.16),rgba(15,23,42,.16))!important}body.escuro table.rps-mx td.hl{background-image:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12))!important}
 table.rps-mx td.sem{font-weight:500}
 /* sem negrito no corpo: Real, ▲, ▲ %, YTD e a semana da RPS em peso normal (Renan, 30/11/2026: "tire os negritos. fica meio agressivo"); só o nome do indicador e o cabeçalho ficam em negrito */
