@@ -228,7 +228,7 @@
         o ícone da esquerda do .s-top (o nome do painel na lateral) vira o hexágono laranja, que dá uma volta a cada 9 s;
         e a aba do navegador ganha o símbolo como ícone ── */
   function marcaFleet(){
-    if(!_eu) return; var base=_eu.replace(/mobile\.js.*$/,'img/fleethub/'), sim=base+'fleet-hub-simbolo.svg';
+    if(!_eu) return; var base=_eu.replace(/mobile\.js.*$/,'img/fleethub/'), sim=base+'fleet-hub-simbolo.svg?v=202612010820';
     if(!d.querySelector('link[rel~="icon"]')){ var l=d.createElement('link'); l.rel='icon'; l.type='image/svg+xml'; l.href=sim; (d.head||d.documentElement).appendChild(l); }
     var st=d.createElement('style');
     st.textContent='.fh-gira{width:20px;height:20px;flex:0 0 20px;animation:fhGira 9s cubic-bezier(.65,0,.35,1) 1.2s infinite}'+

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612010800">
+<meta name="build" content="202612010820">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -39,7 +39,7 @@
   --azul:     #2E90E8;
   --verde:    #3BB33B;
   --vermelho: #FF5252;
-  --laranja:  #FF551F;   /* o laranja do logo Fleethub (Renan, 01/12/2026: "Hub, deixe os laranjas do fleethub") */
+  --laranja:  #F97316;   /* o laranja do portal; o do logo (#FF551F) foi testado em 01/12/2026 e voltou, e o símbolo passou a usar este */
   --ambar:    #F4A100;
   --cabec:    #2B2B30;
   --pop:      #26262B;   /* menus suspensos: OPACOS, nunca translúcidos */
@@ -87,7 +87,7 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opac
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");}
 
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:999;background:var(--fundo);}
-.spinner{width:30px;height:30px;border:3px solid rgba(255,85,31,.2);border-top-color:var(--laranja);border-radius:50%;animation:spin .7s linear infinite;}
+.spinner{width:30px;height:30px;border:3px solid rgba(249,115,22,.2);border-top-color:var(--laranja);border-radius:50%;animation:spin .7s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
 
 /* ── moldura de vidro ── */
@@ -291,7 +291,7 @@ body.claro .auth-card{box-shadow:0 28px 70px rgba(15,23,42,.16), var(--luz-card)
 .form-hint{font-size:11.5px;color:var(--txt2);margin-bottom:15px;line-height:1.55;}
 .auth-btn{width:100%;background:var(--laranja);border:0;border-radius:10px;padding:12px;font-family:inherit;font-size:12px;
   font-weight:800;color:#2A1405;cursor:pointer;text-transform:uppercase;letter-spacing:.7px;margin-top:6px;
-  box-shadow:0 6px 18px rgba(255,85,31,.28);}
+  box-shadow:0 6px 18px rgba(249,115,22,.28);}
 .auth-btn:hover{filter:brightness(1.06);}
 .auth-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;}
 .auth-msg{font-size:11px;margin-top:13px;text-align:center;min-height:16px;line-height:1.4;}
@@ -617,7 +617,7 @@ table.acc-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:11p
 <div class="auth-screen" id="auth-screen">
   <div class="auth-card">
     <div class="auth-logo">
-      <span class="lg-fh lg-auth"><img class="esc" src="assets/img/fleethub/fleet-hub-branco-gira.svg" alt="Fleet Hub"><img class="clr" src="assets/img/fleethub/fleet-hub-preto-gira.svg" alt="Fleet Hub"></span>
+      <span class="lg-fh lg-auth"><img class="esc" src="assets/img/fleethub/fleet-hub-branco-gira.svg?v=202612010820" alt="Fleet Hub"><img class="clr" src="assets/img/fleethub/fleet-hub-preto-gira.svg?v=202612010820" alt="Fleet Hub"></span>
     </div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Entrar</button>
@@ -654,7 +654,7 @@ table.acc-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:11p
 <div class="pending-screen" id="pending-screen">
   <div class="auth-card pending-card">
     <div class="auth-logo">
-      <span class="lg-fh lg-auth"><img class="esc" src="assets/img/fleethub/fleet-hub-branco-gira.svg" alt="Fleet Hub"><img class="clr" src="assets/img/fleethub/fleet-hub-preto-gira.svg" alt="Fleet Hub"></span>
+      <span class="lg-fh lg-auth"><img class="esc" src="assets/img/fleethub/fleet-hub-branco-gira.svg?v=202612010820" alt="Fleet Hub"><img class="clr" src="assets/img/fleethub/fleet-hub-preto-gira.svg?v=202612010820" alt="Fleet Hub"></span>
     </div>
     <div class="pending-spinner-wrap"><div class="spinner"></div></div>
     <h3>Cadastro recebido!</h3>
@@ -667,7 +667,7 @@ table.acc-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:11p
 <div class="app" id="hub-screen" style="display:none">
   <aside class="hside">
     <div class="s-top">
-      <span class="lg-lado" title="Fleet Hub"><img class="sim" src="assets/img/fleethub/fleet-hub-simbolo.svg" alt=""><img class="nm esc" src="assets/img/fleethub/fleet-hub-nome-branco.svg" alt="Fleethub"><img class="nm clr" src="assets/img/fleethub/fleet-hub-nome-preto.svg" alt="Fleethub"></span>
+      <span class="lg-lado" title="Fleet Hub"><img class="sim" src="assets/img/fleethub/fleet-hub-simbolo.svg?v=202612010820" alt=""><img class="nm esc" src="assets/img/fleethub/fleet-hub-nome-branco.svg?v=202612010820" alt="Fleethub"><img class="nm clr" src="assets/img/fleethub/fleet-hub-nome-preto.svg?v=202612010820" alt="Fleethub"></span>
     </div>
     <div class="s-sec">Clusters</div>
     <div id="hnav"></div>
