@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fleet Hub">
-<meta name="build" content="202611272230">
+<meta name="build" content="202612010010">
 <title>Fleet Hub</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="img/icone-192.png">
@@ -66,9 +66,11 @@ button{font-family:inherit;}
 .menu.on{display:block;}
 .menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--txt);font-size:12.5px;font-weight:500;padding:10px 12px;border-radius:8px;cursor:pointer;}
 .menu button:hover{background:var(--brd);}
-.logo-sm{width:34px;height:34px;flex:0 0 auto;margin-right:2px;}
-.logo-sm svg,.logo-lg svg{width:100%;height:100%;}
-.logo-lg{width:64px;height:64px;margin-bottom:16px;}
+.logo-sm{width:30px;height:33px;flex:0 0 auto;margin-right:4px;}
+.logo-sm img,.logo-lg img{width:100%;height:100%;display:block;}
+/* o logo do Fleethub no login (o completo, que gira, como no hub) e o símbolo no topo (Renan, 01/12/2026: "Fleethub ainda com logo antigo?") */
+.logo-lg{width:min(260px,70vw);height:auto;margin-bottom:22px;}
+.logo-lg img.lg-cla{display:none;} body.claro .logo-lg img.lg-esc{display:none;} body.claro .logo-lg img.lg-cla{display:block;}
 .marca b{color:var(--acc);font-weight:700;}
 
 /* ── rótulo pequeno + número grande em fonte fina (o "saldo" do DriverPro) ── */
@@ -386,8 +388,7 @@ body.claro #tela-web iframe{background:#E1E2E5;}
 
 <!-- ══════════ LOGIN ══════════ -->
 <div id="tela-login">
-  <div class="logo-lg"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#F97316"/><path d="M38 24h-6l-3 9-6-18-3 9h-6" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="lg-t marca">Gestão em <b>Movimento</b></div>
+  <div class="logo-lg"><img class="lg-esc" src="../assets/img/fleethub/fleet-hub-branco-gira.svg" alt="Fleethub"><img class="lg-cla" src="../assets/img/fleethub/fleet-hub-preto-gira.svg" alt="Fleethub"></div>
   <div class="lg-s">Os painéis da frota no seu celular. Entre com o mesmo e-mail e senha do portal.</div>
   <div class="campo"><label>E-mail</label><input id="lgEmail" type="email" inputmode="email" autocomplete="username" placeholder="nome@conlogsa.com.br" autocapitalize="none"></div>
   <div class="campo"><label>Senha</label><input id="lgSenha" type="password" autocomplete="current-password" placeholder="••••••••"></div>
@@ -409,7 +410,7 @@ body.claro #tela-web iframe{background:#E1E2E5;}
 <!-- ══════════ APP ══════════ -->
 <div class="app" id="app" style="display:none">
   <div class="topo">
-    <div class="logo-sm"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#F97316"/><path d="M38 24h-6l-3 9-6-18-3 9h-6" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="logo-sm"><img src="../assets/img/fleethub/fleet-hub-simbolo.svg" alt="Fleethub"></div>
     <div><b id="ola">Olá!</b><span id="sub">—</span></div>
     <div class="acoes">
       <div class="tema" id="btTema" role="button" aria-label="Tema"></div>
