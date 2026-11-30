@@ -285,7 +285,7 @@ function ctNoAtivo(px,vigs,filtro,ids,ftC){
   const ra=C.real/n/A.at, rr=ref!=null?ref/n/A.at:null;
   return [
     {id:px+'|at',t:'Ativos',v:fmtN(A.at),s:'equipamentos no FT (média do mês)',rows:[['Operando',fmtN(A.op)],['Parados ou inativos',fmtN(A.par)],['Idade média',A.idade==null?'—':br(A.idade/12,1)+' anos']]},
-    ctNo({id:px+'|ra',t:'R$ por ativo',v:fmtR(ra),s:'custo do mês ÷ ativos',g:{ref:rr,real:ra,bom:false,fmt:fmtR,rot:CT_REF_ROT(),imp:rr!=null?-(ra-rr)*A.at:null},
+    ctNo({id:px+'|ra',t:'R$ por ativo',v:fmtR(ra),s:'custo do mês ÷ ativos',g:{ref:rr,real:ra,bom:false,fmt:fmtR,rot:CT_REF_ROT(),drv:true,imp:rr!=null?-(ra-rr)*A.at:null},
       abv:(vv,ff)=>{ const a=ctAtivos(vv,ff), c=ctCusto(vv,ff,ids), r=ctRef(c,ftC?ctFT(vv,ff,ftC):null); return a.at?{ref:r!=null?r/vv.length/a.at:null,real:c.real/vv.length/a.at,fmt:fmtR,bom:false}:null; }})]; }
 
 /* ═════ combustível: a lógica da Árvore de Combustível ═════ */

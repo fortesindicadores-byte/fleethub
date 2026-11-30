@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612011120">
+<meta name="build" content="202612011220">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -824,7 +824,9 @@ function gapHtml(g,y){
   if(g.ref==null) return `<div class="tn-g"><div class="ref">Sem ${esc(g.rot?g.rot.replace(/\.$/,''):CMP_NOME())} para comparar</div></div>`;
   const abs=v=>Math.abs(v);
   // o impacto em R$ ao lado do Rem, entre colchetes, com a seta pintada como a do nó (Renan, 01/12/2026: "do lado do Rem… precisa ter impacto"); só a cópia deck mostra
-  const imp=!g.pot&&g.imp!=null&&isFinite(g.imp)&&Math.abs(g.imp)>=0.5?`<span class="imp">[${gapTri(d,g.bom,g.pot)} ${esc(fmtR(abs(g.imp)))}]</span>`:'';
+  // só do Km e do R$/km para baixo (unidade que não é R$ nem %: km, R$/km, R$/L, Km/L, R$ por ativo marcado com drv); nos nós em R$ e em % o ▲ já é o impacto (Renan, 01/12/2026)
+  const drv=g.drv||(g.fmt&&g.fmt!==fmtR&&!g.pct);
+  const imp=drv&&!g.pot&&g.imp!=null&&isFinite(g.imp)&&Math.abs(g.imp)>=0.5?`<span class="imp">[${gapTri(d,g.bom,g.pot)} ${esc(fmtR(abs(g.imp)))}]</span>`:'';
   let h=`<div class="tn-g"><div class="ref"><span>${esc(g.rot||CMP_ROT())}</span><b>${esc(f(g.ref))}</b>${imp}</div>`
     +`<div class="d">${gapTri(d,g.bom,g.pot)}<b>${esc(g.pct?fmtPP(abs(d)).replace(/^\+/,''):f(abs(d)))}</b></div>`;
   if(!g.pct&&p!=null) h+=`<div class="p">${gapTri(d,g.bom,g.pot)}<b>${esc(fmtPs(abs(p)).replace(/^\+/,''))}</b></div>`;
@@ -1431,7 +1433,7 @@ initApp();
 <script src="../assets/carta-calc.js?v=202611231600"></script>
 <script src="../assets/estatistica.js?v=202611231600"></script>
 <script src="../assets/gerot-base.js?v=202611231600"></script>
-<script src="custo.js?v=202611302030"></script>
+<script src="custo.js?v=202612011220"></script>
 <script src="../assets/mobile.js?v=202611300430"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
