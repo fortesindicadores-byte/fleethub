@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612011300">
+<meta name="build" content="202612011400">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -467,7 +467,7 @@ html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app
 html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}
 html.deck body.claro .side{--hover:rgba(15,23,42,.07);border-right:1px solid var(--dk-brd);}   /* no claro a lateral é um cinza claro quente, um degrau abaixo da página (Renan, 01/12/2026: "algo claro que fique legal") */
 html.deck .board{position:relative;}
-html.deck .top{padding:24px 28px 6px;align-items:flex-start;}
+html.deck .top{padding:24px 28px 14px;align-items:flex-start;}
 html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
 html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;}
 html.deck .filtros{margin-top:14px;}
@@ -490,15 +490,17 @@ html.deck .kpi .km{margin-top:4px;font-size:11px;font-weight:500;color:var(--dk-
 /* os quatro cards do Resumo (Renan, 01/12/2026: "Receita: o valor realizado abaixo maior, abaixo bem menor os ▲s. Depois Custo nominal, Análise vertical e Ebitda") */
 html.deck #vw-resumo .fin-hero,html.deck #vw-resumo .kpis{display:none;}
 html.deck .dkc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:0 0 auto;margin:0;}   /* o vão até os gráficos é o gap:12px do .vw, igual ao dos cards; margem aqui dobrava (Renan, 01/12/2026) */
-html.deck .dkc .c{background:var(--dk-card);border:1px solid var(--dk-brd);padding:18px 20px 16px;min-width:0;min-height:160px;display:flex;flex-direction:column;}
+html.deck .dkc .c{background:var(--dk-card);border:1px solid var(--dk-brd);padding:16px 20px 14px;min-width:0;min-height:138px;display:flex;flex-direction:column;}
 html.deck .dkc .t{font-size:13px;font-weight:500;color:var(--dk-txt2);}
 html.deck .dkc .v{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-size:30px;font-weight:800;color:var(--dk-txt);line-height:1.1;padding:4px 0 3px;} html.deck .dkc .v small{font-size:13px;font-weight:600;color:var(--dk-txt3);}
 html.deck .dkc .s{font-size:11px;color:var(--dk-txt3);font-weight:500;} html.deck .dkc .s b{font-weight:500;color:var(--dk-txt3);}
 html.deck .dkc .d{margin-top:auto;padding-top:8px;font-size:12.5px;font-weight:600;color:var(--dk-txt3);white-space:nowrap;} html.deck .dkc .d span.cr{color:var(--dk-ruim);} html.deck .dkc .d span.cg{color:var(--dk-bom);}
 /* gráficos: título maior que a legenda, legenda mais fraca e com respiro (Renan, 01/12/2026) */
-html.deck .gr2{gap:12px;} html.deck .gtit{font-size:14px;font-weight:700;color:var(--dk-txt);margin-bottom:7px;} html.deck .gleg span{color:var(--dk-txt3);font-weight:500;letter-spacing:0;font-size:10.5px;}
+html.deck .gr2{gap:12px;} html.deck #vw-resumo .gr2{max-height:56vh;}   /* gráficos mais baixos e respiro entre o subtítulo e os cards (Renan, 01/12/2026) */
+html.deck #vw-resumo .dkc{margin-top:10px;} html.deck .gtit{font-size:14px;font-weight:700;color:var(--dk-txt);margin-bottom:7px;} html.deck .gleg span{color:var(--dk-txt3);font-weight:500;letter-spacing:0;font-size:10.5px;}
 /* ordem: Realizado · Δ Rem · Δ Orç · Remunerado · Orçado (e a mesma na fileira de AV) */
 html.deck .kpis .kpi:nth-child(3){order:1;} html.deck .kpis .kpi:nth-child(5){order:2;} html.deck .kpis .kpi:nth-child(4){order:3;} html.deck .kpis .kpi:nth-child(2){order:4;} html.deck .kpis .kpi:nth-child(1){order:5;}
+html.deck #vw-ponte .gcard{background:transparent;border:0;padding-left:0;padding-right:0;}   /* a Ponte sem card no fundo (Renan, 01/12/2026) */
 html.deck #vw-resumo .gcard .gsub{display:none;}   /* "Realizado × Remunerado × Orçado" não precisa (Renan, 01/12/2026) */
 html.deck .card.tsec{padding-left:0;padding-right:0;}
 html.deck .gcard{background:var(--dk-card);border:1px solid var(--dk-brd);padding:12px 16px 10px;}   /* card nos gráficos, igual ao dos números (Renan, 01/12/2026) */
