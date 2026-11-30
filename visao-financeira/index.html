@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612010510">
+<meta name="build" content="202612010540">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -483,6 +483,7 @@ html.deck .hval,html.deck .kpi .kv,html.deck .hdel b{color:var(--dk-txt);}
 html.deck .hlbl,html.deck .kpi .kl,html.deck .hdel div{color:var(--dk-txt2);text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;}
 html.deck .kpi .km,html.deck .gsub,html.deck .tsub{color:var(--dk-txt3);}
 html.deck table.dre thead th,html.deck table.dre tr.total td,html.deck table.dre tr.ebitda-row td,html.deck table.mz tr.mz-pac td{background:var(--dk-cab);}
+html.deck .pt-nums{display:none;}   /* os deltas vão no colchete sobre a ponte */
 html.deck .deck-foot{display:block;position:absolute;left:52px;bottom:24px;height:36px;z-index:2;pointer-events:none;}
 html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-foot img.cla{display:none;} html.deck body.claro .deck-foot img.esc{display:none;} html.deck body.claro .deck-foot img.cla{display:block;}
 .deck-foot{display:none;}
@@ -1812,6 +1813,24 @@ const ptDesenho={afterDatasetsDraw(chart){
     ctx.fillText(t.txt, bar.x, y.getPixelForValue(t.hi)-5); });
   ctx.restore();
 }};
+/* cópia deck (Renan, 01/12/2026: "na bridge… lá em cima tirar os cards e deixar os deltas em cima de um colchete invertido"):
+   os quatro números saem e Δ Real × Rem e Δ % ficam sobre um colchete que abraça as barras do meio, só a seta pintada */
+const ptBracket={afterDatasetsDraw(chart){
+  const b=chart.$ptBr; if(!b||!b.n) return;
+  const meta=chart.getDatasetMeta(0), claro=document.body.classList.contains('claro');
+  const first=meta.data[1], last=meta.data[b.n]; if(!first||!last) return;
+  const xL=first.x-first.width/2, xR=last.x+last.width/2, col=claro?'#161D2B':'#EEF2FA';
+  const tick=14, y=chart.chartArea.top-22, ctx=chart.ctx;
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.3;
+  ctx.beginPath(); ctx.moveTo(xL,y+tick); ctx.lineTo(xL,y); ctx.lineTo(xR,y); ctx.lineTo(xR,y+tick); ctx.stroke();
+  // "Δ Real × Rem. ▲ 396 mil · Δ % ▲ 7,6%": a seta na cor do gap, o resto na cor do texto
+  const partes=[['500 12px Montserrat,sans-serif',col,b.rot+' '],['800 15px Montserrat,sans-serif',b.cor,b.tri+' '],['800 15px Montserrat,sans-serif',col,b.v+'   '],['500 12px Montserrat,sans-serif',col,'Δ % '],['800 15px Montserrat,sans-serif',b.cor,b.tri+' '],['800 15px Montserrat,sans-serif',col,b.p]];
+  let w=0; partes.forEach(q=>{ ctx.font=q[0]; w+=ctx.measureText(q[2]).width; });
+  let x=(xL+xR)/2-w/2; ctx.textAlign='left'; ctx.textBaseline='bottom';
+  partes.forEach(q=>{ ctx.font=q[0]; ctx.fillStyle=q[1]; ctx.fillText(q[2],x,y-8); x+=ctx.measureText(q[2]).width; });
+  ctx.restore();
+}};
+const PT_DECK=()=>document.documentElement.classList.contains('deck');
 function drawPonte(id, D, RK){
   const cv=$(id); if(!cv) return; if(chPt[id]){ chPt[id].destroy(); chPt[id]=null; }
   if(!D.ref&&!D.real) return;
@@ -1827,14 +1846,16 @@ function drawPonte(id, D, RK){
   const tickC=claro?'#4A5568':'#B2BCD2';
   chPt[id]=new Chart(cv,{type:'bar',
     data:{labels,datasets:[{data:bars,backgroundColor:cores.map(c=>c===neutro?c:c+'D9'),borderColor:cores,borderWidth:1,borderRadius:0,borderSkipped:false,maxBarThickness:150}]},
-    options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:24}},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:PT_DECK()?64:24}},
       plugins:{legend:{display:false},datalabels:{display:false},
         tooltip:{callbacks:{title:it=>String(it[0].label).replace(/,/g,' '),label:c=>{ const v=c.raw; return 'R$ '+fmt(Math.abs(v[1]-v[0])); }},
           backgroundColor:claro?'#FFFFFF':'#1B1B1E',titleColor:'#F97316',bodyColor:claro?'#161D2B':'#EEF2FA',
           borderColor:claro?'#d7dce4':'#33343A',borderWidth:1,titleFont:{family:'Montserrat'},bodyFont:{family:'Montserrat'}}},
-      scales:{x:{grid:{display:false},border:{display:false},ticks:{color:tickC,autoSkip:false,maxRotation:0,font:{family:'Montserrat',size:10,weight:'600'}}},
+      scales:{x:{grid:{display:false},border:{display:false},ticks:{color:tickC,autoSkip:false,maxRotation:0,font:{family:'Montserrat',size:PT_DECK()?13:10,weight:'600'}}},
         y:{display:false,min:Math.max(0,mn-span*1.6),max:mx+span*0.25}}},
-    plugins:[ptDesenho]});
+    plugins:PT_DECK()?[ptDesenho,ptBracket]:[ptDesenho]});
+  if(PT_DECK()){ const d=D.real-D.ref, pc=D.ref?d/Math.abs(D.ref)*100:null, c=Math.abs(d)<0.5?'':d>0?'cr':'cg';
+    chPt[id].$ptBr={n:D.st.length,rot:`Δ Real × ${refAbr(RK)==='ORÇ'?'Orç.':'Rem.'}`,tri:c?(d>0?'▲':'▼'):'',cor:c==='cr'?vermelho:c==='cg'?verde:tickC,v:fmt(Math.abs(d)),p:pc==null?'—':Math.abs(pc).toFixed(1)+'%'}; }
   chPt[id].$pt={rot,nivel}; chPt[id].update();
 }
 function ptNums(id, D, RK){
