@@ -177,7 +177,7 @@ export async function main() {
   let recs = [];
   try { recs = await carregaElite(KEY, RAIZ); console.log(`Frota de Elite: ${recs.length} registros`); } catch (e) { console.log(`::warning::Frota de Elite não leu: ${e.message}`); }
   let chk = null; try { chk = await import('./checklist-dia.mjs'); } catch (e) {}
-  const hist = chk ? await lePag(KEY, 'ginfo_hist', `select=id,dia,chave,data&dia=gte.${DE}&dia=lte.${ATE}&chave=in.(checklist-t2-dia,checklist-t1-dia,checklist-wh-dia)`) : [];
+  const hist = chk ? await lePag(KEY, 'ginfo_hist', `select=dia,chave,data&dia=gte.${DE}&dia=lte.${ATE}&chave=in.(checklist-t2-dia,checklist-t1-dia,checklist-wh-dia)`, 'dia,chave') : [];
   console.log(`checklist (ginfo_hist): ${hist.length} telas-dia`);
 
   /* monta */
