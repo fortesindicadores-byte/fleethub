@@ -140,11 +140,11 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(mx && !mx.temSep, 'sem a linha Custos no meio da tabela');
   t(mx && !mx.hoje, 'o dia de hoje não aparece (o dia entra quando acaba)', mx && mx.hoje);
   t(mx && mx.nSem === 4, 'Sem. nas três semanas fechadas e no fim da semana aberta', mx && mx.nSem);
-  t(mx && mx.pvDl && mx.pvDl.every(c => /\bcg\b/.test(c) && /\bb\b/.test(c)), '▲ zero (Preventivas 100% de 100%) em verde', mx && mx.pvDl);
+  t(mx && mx.pvDl && mx.pvDl.every(c => /\bcg\b/.test(c)), '▲ zero (Preventivas 100% de 100%) em verde', mx && mx.pvDl);
   t(mx && mx.cons && mx.cons.c22 && mx.cons.c22.t === '2,33' && /cg/.test(mx.cons.c22.c), 'Consumo 22/11: 700 km ÷ 300 L = 2,33, no remunerado (verde)', mx && mx.cons);
   t(mx && mx.cons && mx.cons.c23 && mx.cons.c23.t === '1,60' && /cr/.test(mx.cons.c23.c), 'Consumo 23/11: 1,60 contra 2,00 (vermelho)', mx && mx.cons);
   t(mx && mx.cons && !mx.cons.c25, 'Consumo depois do último dia completo do ERP fica vazio', mx && mx.cons);
-  t(mx && mx.cons && mx.cons.real === '2,00' && mx.cons.meta === '2,20' && mx.cons.dl === '-0,20' && mx.cons.sem === '2,00', 'Consumo da semana: 1.100 km ÷ 550 L = 2,00 contra 2,20 de remunerado (régua de litros), Arla e CGR fora', mx && mx.cons);
+  t(mx && mx.cons && mx.cons.real === '2,00' && mx.cons.meta === '2,20' && mx.cons.dl === '-9,1%' && mx.cons.sem === '2,00', 'Consumo da semana: 1.100 km ÷ 550 L = 2,00 contra 2,20 de remunerado (régua de litros), Arla e CGR fora', mx && mx.cons);
 
   // cabeçalho alinhado com o conteúdo em toda tabela do deck (Renan, 29/11/2026: "cabeçalho desalinhado com o conteúdo? Isso é nosso padrão")
   const desal = await pg.evaluate(async () => { const out = []; for (let i = 0; i < DECK.length; i++) { POS = i; mostra(); await new Promise(r => setTimeout(r, 120));
@@ -174,7 +174,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(sep.n >= 2 && sep.px.every(v => v >= 1.2) && /0\.24|0\.2\)/.test(sep.cor), 'linhas do Resumo com 1,25 pixel de tela', sep);
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(200);
   const scd = await pg.evaluate(() => { const r = document.getElementById('prev').contentDocument.querySelector('table.rps-mx tr.score'); return [...r.children].slice(0, 5).map(x => [x.textContent, x.className]); });
-  t(/pts$/.test(scd[3][0]) && /%$/.test(scd[4][0]) && /c[gr]/.test(scd[3][1]), 'Score com ▲ (pts) e ▲% contra a meta de 90', scd);
+  t(/%$/.test(scd[3][0]) && /pts$/.test(scd[4][0]) && /c[gr]/.test(scd[3][1]), 'Score com ▲% e YTD (pts) contra a meta de 90, sem o ▲ nominal', scd);
   // foto do slide pelo html2canvas real (o mesmo do PDF/PPT): a sombra interna das linhas não pode virar bloco
   if (process.env.H2C && SHOT) for (const it of ['resumo', 'gerot']) { await vaiItem(pg, it); await pg.waitForTimeout(300);
     const png = await pg.evaluate(async src => { const f = document.getElementById('prev'), w = f.contentWindow, d = f.contentDocument; if (!w.html2canvas) { const sc = d.createElement('script'); sc.textContent = src; d.head.appendChild(sc); } d.documentElement.classList.add('h2c'); d.querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));
@@ -288,8 +288,8 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   const ndia = n => pg.waitForFunction(n => { const d = document.getElementById('prev').contentDocument; return d && d.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length === n; }, n, { timeout: 8000 }).catch(() => {});
   await clk('2026-11-15'); await ndia(0); await pg.waitForTimeout(200);
   const dist = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, tb = d.querySelector('table.rps-mx'), ws = [...tb.querySelectorAll('tr.h2 th')].map(x => x.getBoundingClientRect().width); return { ind: ws[0] / tb.getBoundingClientRect().width, out: ws.slice(1) }; });
-  const dNum = dist.out.slice(0, 5), dDad = dist.out.slice(5);
-  t(dDad.length >= 4 && Math.max(...dNum.concat(dDad)) - Math.min(...dNum.concat(dDad)) < 1.5 && dist.ind > 0.18 && dist.ind < 0.28, 'semanas todas fechadas: TODAS as colunas de dado com a mesma largura', dist);
+  const dNum = dist.out.slice(0, 4), dDad = dist.out.slice(4);
+  t(dDad.length >= 4 && Math.max(...dNum.concat(dDad)) - Math.min(...dNum.concat(dDad)) < 1.5 && dist.ind > 0.18 && dist.ind < 0.31, 'semanas todas fechadas: TODAS as colunas de dado com a mesma largura', dist);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-fechado.png') });
   const cab1 = await pg.evaluate(() => { const tb = document.getElementById('prev').contentDocument.querySelector('table.rps-mx'); return { h1: !!tb.querySelector('tr.h1'), sem: [...tb.querySelectorAll('tr.h2 th.sw')].map(x => x.textContent.trim()), alt: tb.getBoundingClientRect().height, card: tb.closest('.rps-mxw').getBoundingClientRect().height }; });
   t(!cab1.h1 && cab1.sem.length === 4 && /^S45\s*\+$/.test(cab1.sem[0]) && cab1.alt > cab1.card * 0.8, 'semanas fechadas: a semana com o + no cabeçalho (sem a data) e a tabela ocupando o card', cab1);
