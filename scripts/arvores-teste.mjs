@@ -7,7 +7,7 @@ const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const SBJS = process.env.SBJS || '', SHOT = process.env.SHOT_DIR || '';
 if (!SBJS) { console.error('SBJS = caminho do supabase-js UMD'); process.exit(2); }
 const srv = createServer((q, r) => { const f = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0]));
-  try { const b = fs.readFileSync(f.endsWith('/') ? f + 'index.html' : f); r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(b); } catch (e) { r.writeHead(404); r.end(); } });
+  try { const b = fs.readFileSync(f.endsWith('/') ? f + 'index.html' : f); r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.svg') ? 'image/svg+xml' : 'text/html' }); r.end(b); } catch (e) { r.writeHead(404); r.end(); } });
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const BASE = 'http://127.0.0.1:' + srv.address().port;
 
 // ── DRE: out/26 e set/26 (Terceiros fica fora do recorte) ──
@@ -83,7 +83,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   });
   await pg.addInitScript(t0 => { sessionStorage.setItem('gem_hub', '1'); localStorage.setItem('bi_theme', t0);
     localStorage.setItem('sb-lozwipoeacpvplgkrxkq-auth-token', JSON.stringify({ access_token: 'tok', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer', user: { id: 'u1', email: 'x@conlogsa.com.br', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} } })); }, tema);
-  await pg.goto(BASE + '/arvores/index.html', { waitUntil: 'domcontentloaded' });
+  await pg.goto(BASE + '/arvores/index.html' + (process.env.ESTILO ? '?estilo=' + process.env.ESTILO : ''), { waitUntil: 'domcontentloaded' });
   await pg.waitForFunction(() => /Freightech/.test(document.getElementById('titSub').textContent), null, { timeout: 20000 }).catch(() => {});
   const txt = id => pg.evaluate(i => document.getElementById(i).textContent.trim(), id);
   const vaza = () => pg.evaluate(() => { const v = document.querySelector('.vw.on'); return v.scrollHeight - v.clientHeight; });

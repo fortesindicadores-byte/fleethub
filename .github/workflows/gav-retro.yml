@@ -1,0 +1,35 @@
+name: GAV Retro
+# Preenchimento retroativo da foto diária (gav_diario) para os dias anteriores à 1ª foto
+# (27/11/2026): só o que tem histórico (disponibilidade, pneus do Prolog, checklist do dia
+# e o mensal do Frota de Elite). Nunca sobrescreve dia × unidade que já existe.
+on:
+  workflow_dispatch:
+    inputs:
+      de:
+        description: "Primeiro dia (AAAA-MM-DD); vazio = 2026-11-01"
+        default: ""
+      ate:
+        description: "Último dia (AAAA-MM-DD); vazio = ontem"
+        default: ""
+      seco:
+        description: "Só imprimir, sem gravar"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  retro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Preenchimento retroativo
+        run: node scripts/gav-retro.mjs
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          GAV_SECO: ${{ github.event.inputs.seco == 'true' && '1' || '' }}
+          GAV_DE: ${{ github.event.inputs.de }}
+          GAV_ATE: ${{ github.event.inputs.ate }}

@@ -26,6 +26,11 @@ dias.forEach(d => { [['MCC T1', 98, 95], ['MCC T2', 96, 91], ['CGR', 80, 70]].fo
 /* hoje: a foto do dia que ainda não acabou não aparece */
 const HOJE = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
 ['MCC T1', 'MCC T2'].forEach(u => GD.push({ dia: HOJE, unidade: u, dados: { score: 10, ind: ind(10, HOJE) } }));
+/* reconstruído (scripts/gav-retro.mjs): dois dias da semana de 01/11 com os MESMOS valores da foto (as médias do mês não mudam), f por indicador e dados.retro */
+['2026-11-03', '2026-11-04'].forEach(d => [['MCC T1', 98, 95], ['MCC T2', 96, 91]].forEach(([u, b, s]) => { const i0 = ind(b, d), i = {};
+  ['dp', 'af', 'mm', 'ca', 'ch'].forEach(k => { if (i0[k]) i[k] = Object.assign({}, i0[k], { n: 0, nf: undefined, b: [], f: 'retro' }); });
+  ['pv', 'sv', 'se', 'cf', 'conf', 'ck', 'blz'].forEach(k => { if (i0[k] && i0[k].v != null) i[k] = Object.assign({}, i0[k], { f: 'mes' }); });
+  GD.push({ dia: d, unidade: u, dados: { score: s, retro: true, ind: i } }); }));
 /* consumo: abastecimentos de diesel do ERP e o Km/L remunerado do projeto (consumo automático, dados até 24/11) */
 const ERP = [
   { ordem_servico: 1, data: '2026-11-20', placa: 'MCC1A11', projeto_os: 'EMPURRADA - MCC', hodometro: 10000, km_rodado: null, litros: 300, tipo_combustivel: 'DIESEL S10' },
@@ -320,6 +325,17 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(abt && abt.abr && abt.dias >= 30, 'semanas abertas: grade em px', abt);
   t(abt && abt.indPct <= 18, 'Indicadores sem a sobra da tela', abt);
   t(abt && abt.vaza === 0 && abt.sw <= abt.cw + 2, 'nenhum texto passa da célula nem do slide', abt);
+  // células reconstruídas (gav-retro): pontilhado discreto + dica; a foto de verdade fica sem marca (Renan, 30/11/2026: preenchimento retroativo)
+  const rt = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const tb = d.querySelector('table.rps-mx');
+    const ths = [...tb.querySelectorAll('tr.h2 th')], dn = th => th.classList.contains('dia') && !th.classList.contains('sem') ? +th.textContent.replace(/\D/g, '') : 0, c03 = ths.findIndex(th => dn(th) === 3), c20 = ths.findIndex(th => dn(th) === 20);
+    const row = n => [...tb.querySelectorAll('tbody tr')].find(tr => (tr.querySelector('td.ind') || {}).textContent === n);
+    const dp03 = row('Disponibilidade').children[c03], pv03 = row('Preventivas').children[c03], dp20 = row('Disponibilidade').children[c20], sc03 = tb.querySelector('tr.score').children[c03];
+    const cs = d.defaultView.getComputedStyle(dp03);
+    return { c03, c20, dpRt: dp03.classList.contains('rt'), dpTit: dp03.title, pvTit: pv03.title, dp20Rt: dp20.classList.contains('rt'), scRt: sc03.classList.contains('rt'), deco: cs.textDecorationLine + ' ' + cs.textDecorationStyle, leg: d.querySelector('.rps-leg span.li').textContent }; });
+  t(rt && rt.c03 > 4 && rt.dpRt && /reconstru/.test(rt.dpTit) && /dotted/.test(rt.deco), 'dia reconstruído: pontilhado e dica', rt);
+  t(rt && /mensal do Frota de Elite/.test(rt.pvTit), 'indicador mensal diz de onde veio', rt);
+  t(rt && rt.scRt && !rt.dp20Rt, 'Score do dia reconstruído marcado; a foto de verdade sem marca', rt);
+  t(rt && /pontilhado = reconstru/.test(rt.leg), 'legenda explica o pontilhado', rt);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-abertas.png') });
   await pg.evaluate(() => { ABERTAS = new Set(); monta(); }); await pg.waitForTimeout(200);
   // trocar de semana
