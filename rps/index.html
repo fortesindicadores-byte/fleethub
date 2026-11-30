@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611301800">
+<meta name="build" content="202611301830">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -954,7 +954,7 @@ function sGerot(inst){
   const fech=!cols.some(c=>c.d);
   const rs=valMes('score',mes);
   const yso=ytdDe('score'), ys=yso?yso.v:null, score=`<tr class="score"><td class="ind">Score</td><td class="n">90</td><td class="n b"${rs!=null?` data-k="score" data-w="${VIG}"`:''}>${fmtV('score',rs)}</td>${(()=>{ const yt=ys==null?'<td class="n b">—</td>':`<td class="n b ${ys-90>=-0.05?'cg':'cr'}" title="YTD ${nf(ys,1)} · ${esc(yso.f)}">${(ys-90>0?'+':'')+nf(ys-90,1)} pts</td>`; if(rs==null) return '<td class="n b">—</td><td class="n b">—</td>'+yt; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}">${(dl>0?'+':'')+nf(dl,1)} pts</td><td class="n b ${c}">${(dp>0?'+':'')+nf(dp,0)}%</td>`+yt; })()}${cols.map(c=>{ const v=c.d?valDia('score',c.d):valSem('score',c.w); const cl=v==null?'':clScore(v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="score" data-w="${c.w}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
-  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(5+cols.length)}</colgroup>`}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span><i class="cg"></i>No alvo</span><span><i class="cy"></i>Atenção</span><span><i class="cr"></i>Fora</span><span><i class="cj"></i>Justificado</span><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
+  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(5+cols.length)}</colgroup>`}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
 }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
   return {html:AS.conteudo({titulo:t.titulo||'Recado do gestor',uni:UNI(),per:PER(),corpo:`<div class="card" style="height:100%;padding:28px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px">${ls.map(l=>`<div style="display:flex;gap:14px;align-items:baseline"><span style="flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#F97316;transform:translateY(-3px)"></span><p style="font-size:calc(17px*var(--k));line-height:1.5">${esc(l)}</p></div>`).join('')||'<p>Escreva o recado.</p>'}</div>`}),sum:t.titulo||'Recado do gestor'}; }
@@ -973,10 +973,10 @@ table.rps-ac tr[data-rps]{cursor:pointer}
 .rps-mxw{height:100%;display:flex;flex-direction:column;padding:calc(6px*var(--k))!important}
 /* a tabela ocupa a altura do card e as fileiras dividem a sobra (Renan, 29/11/2026: "pode aumentar um pouco a altura da tabela para distribuir melhor") */
 .rps-mxw table.rps-mx{flex:1 1 auto}table.rps-mx tr.h1,table.rps-mx tr.h2{height:1px}table.rps-mx tr.h2 th small.dt{font-weight:600}table.rps-mx tr.h2 th.dia:not(.sem){font-weight:500}table.rps-mx tr.h2 th.dia:not(.sem) small{font-weight:500}
-table.rps-mx{width:100%;border-collapse:collapse;font-size:calc(9.7px*var(--k));table-layout:auto}
+table.rps-mx{width:100%;border-collapse:collapse;font-size:calc(8.7px*var(--k));table-layout:auto}
 table.rps-mx th,table.rps-mx td{padding:calc(4px*var(--k)) calc(4px*var(--k));text-align:center;white-space:nowrap}
-table.rps-mx tr.h2 th{background:#15181D;box-shadow:1px 0 0 #15181D;color:#fff;font-weight:800;font-size:calc(9.2px*var(--k))}
-table.rps-mx tr.h2 th small{display:block;font-weight:600;opacity:.7;font-size:calc(7.7px*var(--k))}
+table.rps-mx tr.h2 th{background:#15181D;box-shadow:1px 0 0 #15181D;color:#fff;font-weight:800;font-size:calc(8.2px*var(--k))}
+table.rps-mx tr.h2 th small{display:block;font-weight:600;opacity:.7;font-size:calc(6.9px*var(--k))}
 table.rps-mx tr.h1 th{font-size:calc(8.7px*var(--k));font-weight:800;color:var(--txt2);padding-bottom:2px}
 table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-weight:600;color:var(--txt3)}
 table.rps-mx th.dia.fora{opacity:.75}
@@ -990,7 +990,7 @@ table.rps-mx td.cg{color:#00A000;background:rgba(0,179,0,.10)}table.rps-mx td.cy
 table.rps-mx td.n.cg,table.rps-mx td.n.cr,table.rps-mx td.n.cy{background:none}
 table.rps-mx td.cj{color:#6B7280;background:rgba(142,150,166,.20);text-decoration:underline dotted;text-underline-offset:3px}
 table.rps-mx tr.score td{background:#111!important;box-shadow:1px 0 0 #111;color:#fff;font-weight:800}
-.rps-leg{display:flex;gap:16px;align-items:center;margin-top:auto;padding-top:8px;font-size:calc(9.7px*var(--k));color:inherit;font-weight:400}.rps-leg span.li{font-style:italic}
+.rps-leg{display:flex;gap:16px;align-items:center;margin-top:auto;padding-top:8px;font-size:calc(8.7px*var(--k));color:inherit;font-weight:400}.rps-leg span.li{font-style:italic}
 .rps-leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}.rps-leg span{white-space:nowrap}
 .rps-leg i.cg{background:#00B300}.rps-leg i.cy{background:#E9A400}.rps-leg i.cr{background:#FF0000}.rps-leg i.cj{background:#A3ABBA}
 body.escuro .rps-kp div{background:#2C2E34}

@@ -157,7 +157,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   // legenda do Gerot: mesma letra, peso e tom da coluna Meta; a dica em itálico (Renan, 29/11/2026)
   const lg = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, L = d.querySelector('.rps-leg span'), M = d.querySelector('table.rps-mx tbody tr td.n'), I = d.querySelector('.rps-leg span.li');
     if (!L || !M) return null; const a = getComputedStyle(L), b = getComputedStyle(M); return { cor: a.color === b.color, peso: a.fontWeight === b.fontWeight, tam: a.fontSize === b.fontSize, ita: !!I && getComputedStyle(I).fontStyle === 'italic', a: [a.color, a.fontWeight, a.fontSize], b: [b.color, b.fontWeight, b.fontSize] }; });
-  t(lg && lg.cor && lg.peso && lg.tam && lg.ita, 'legenda do Gerot com a letra, o peso e o tom da Meta, e a dica em itálico', lg);
+  t(lg && lg.cor && lg.peso && lg.tam && lg.ita, 'legenda do Gerot só com a dica, em itálico, na letra da Meta', lg);
   // mouse no Gerot: linha e coluna em cinza claro, sem contorno laranja
   const hov = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, tb = d.querySelector('table.rps-mx'), r = tb.querySelectorAll('tbody tr')[2], td = r.children[6];
     td.dispatchEvent(new d.defaultView.MouseEvent('mouseover', { bubbles: true }));
