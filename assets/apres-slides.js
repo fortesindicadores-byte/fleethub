@@ -176,18 +176,19 @@
     '.col.m{display:grid;grid-auto-flow:column;align-content:space-around;column-gap:calc(26px*var(--k));row-gap:8px}',
     '.arv.so{grid-template-columns:1fr}','.col.m .tn{background:#F3F4F6}','.arv.sem-obs{grid-template-columns:1fr}','.arv.sem-obs>.com{display:none}',
     /* nó no desenho do slide da árvore do ROIC (Renan, 30/11/2026: "Olhe essa árvore como ficou bonita, clean, objetiva. Quero nessa mesma linha"): rótulo em caixa normal, número grande com a seta e o Δ% ao lado, a referência embaixo numa linha só, sem grade e sem borda colorida */
-    '.tn{width:calc(232px*var(--k));background:#F3F4F6;border:1px solid #D9DDE3;border-radius:5px;overflow:hidden;position:relative;z-index:1;padding:calc(11px*var(--k)) 14px calc(10px*var(--k))}',
+    '.tn{width:calc(240px*var(--k));background:var(--card);border:1px solid var(--card-brd);border-radius:5px;box-shadow:0 2px 12px rgba(15,23,42,.08);overflow:hidden;position:relative;z-index:1;padding:calc(11px*var(--k)) 14px calc(10px*var(--k))}',
     '.tn.l{width:calc(276px*var(--k))}','.tn.l .tn-g{grid-template-columns:minmax(0,1fr) minmax(0,.92fr) minmax(0,1.3fr)}',
     '.tn-t{font-size:calc(12px*var(--k));font-weight:500;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.tn-v{font-size:calc(21px*var(--k));font-weight:800;padding:calc(2px*var(--k)) 0 calc(2px*var(--k));letter-spacing:-.3px;white-space:nowrap;display:flex;align-items:baseline;gap:8px}',
-    '.tn-d{font-size:calc(11.5px*var(--k));font-weight:700;letter-spacing:0}.tn-d.cr{color:var(--vermelho)}.tn-d.cg{color:var(--verde)}',
-    '.tn-r{font-size:calc(10.5px*var(--k));font-weight:500;color:var(--txt3);line-height:1.45}',
-    '.tn-r b{color:var(--txt2);font-weight:700}',
+    /* os ▲ nominal e % menores, ao lado do número, sem negrito e só a seta pintada (Renan, 30/11/2026) */
+    '.tn-d{font-size:calc(10.5px*var(--k));font-weight:500;letter-spacing:0;color:var(--txt2)}.tn-d i{font-style:normal;margin:0 2px 0 6px}.tn-d i:first-child{margin-left:0}.tn-d i.cr{color:var(--vermelho)}.tn-d i.cg{color:var(--verde)}',
+    '.tn-r{font-size:calc(9.5px*var(--k));font-weight:400;color:var(--txt3);line-height:1.45}',
+    '.tn-r b{color:var(--txt3);font-weight:500}',
     '.tn-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--linha);margin:calc(6px*var(--k)) -14px calc(-10px*var(--k))}',
     '.tn-g>div{padding:calc(6px*var(--k)) 9px calc(7px*var(--k));min-width:0}.tn-g>div+div{border-left:1px solid var(--linha)}',
     '.tn-g span{display:block;margin-bottom:2px;font-size:calc(8px*var(--k));font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt3)}',
     '.tn-g b{display:block;font-size:calc(11px*var(--k));font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}',
-    '.tn.gap,.tn.ok{border-color:#D9DDE3}',
+    '.tn.gap,.tn.ok{border-color:var(--card-brd)}',
     '.tn.info{width:calc(250px*var(--k))}','.tn.info .tn-t{padding-bottom:calc(4px*var(--k))}','.tn.info .tn-r{white-space:normal;line-height:1.3}',
     '.tn-ls{border-top:1px solid var(--linha);margin-top:calc(6px*var(--k));padding-top:calc(6px*var(--k))}',
     '.tn-ls>div{display:flex;justify-content:space-between;gap:8px;font-size:calc(10.5px*var(--k));line-height:1.55;white-space:nowrap}',
@@ -307,8 +308,8 @@
     'body.escuro .card{background:linear-gradient(180deg,rgba(255,255,255,.035) 0%,rgba(255,255,255,0) 46%),rgba(40,42,48,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 12px rgba(0,0,0,.30)}',
     'body.escuro .cr{color:#FF5252!important}body.escuro .cg{color:#3BB33B!important}',
     'body.escuro table.dre th{background:#F97316;color:#111}body.escuro table.rel thead th{background:#F97316!important;color:#111!important}body.escuro table.dre tr.tot td{background:#2A2C32}',
-    'body.escuro .tn{background:rgba(38,40,45,.96)}body.escuro .col.m .tn{background:#26282D}',
-    'body.escuro .tn,body.escuro .tn.gap,body.escuro .tn.ok{border-color:rgba(255,255,255,.12);box-shadow:none}',
+    'body.escuro .tn{background:rgba(44,46,52,.78);box-shadow:0 2px 12px rgba(0,0,0,.3)}body.escuro .col.m .tn{background:#2C2E34}',
+    'body.escuro .tn,body.escuro .tn.gap,body.escuro .tn.ok{border-color:rgba(255,255,255,.12)}',
     'body.escuro .com .caixa{border-color:rgba(255,255,255,.18)}',
     'body.escuro .st.and{background:rgba(90,169,240,.16);color:#7DBBF5}body.escuro .st.ok{background:rgba(59,179,59,.16);color:#3BB33B}body.escuro .st.ven{background:rgba(255,82,82,.16);color:#FF5252}',
     'body.escuro table.fca .tri-r,body.escuro table.fca td.prz.venc{color:#FF5252}body.escuro table.fca .tri-g{color:#3BB33B}body.escuro table.fca tr.dt td.ln{border-top-color:rgba(255,255,255,.16)}',
@@ -386,12 +387,12 @@
     var dv = n.real - n.rem, p = n.rem ? dv / Math.abs(n.rem) * 100 : null, ruim = n.inv ? dv < 0 : dv > 0;
     var cls = p == null ? '' : Math.abs(p) >= 1 ? (ruim ? 'gap' : 'ok') : '';
     var fv = n.fmt || f.brl, fd = n.fmtD || (n.fmt ? function (v) { return nf(Math.abs(v)); } : function (v) { return f.brlc(Math.abs(v)); });
-    var ult = n.imp !== undefined ? ['Impacto', n.imp == null ? '<b class="nt">—</b>' : f.seta(n.imp, f.brlc(Math.abs(n.imp)))]
-      : ['YoY', n.ant ? f.seta(n.real / n.ant - 1, f.pct(Math.abs((n.real / n.ant - 1) * 100))) : '<b class="nt">—</b>'];
-    var dcls = p == null || Math.abs(dv) < 1e-9 ? '' : (ruim ? 'cr' : 'cg'), dtri = dv > 0 ? '▲' : dv < 0 ? '▼' : '';
+    var dcls = Math.abs(dv) < 1e-9 ? '' : (ruim ? 'cr' : 'cg'), dtri = dv > 0 ? '▲' : dv < 0 ? '▼' : '', tri = '<i class="' + dcls + '">' + dtri + '</i>';
+    /* sem YoY (Renan, 30/11/2026: "Ninguém usa pra nada"); o Impacto, quando o nó tem, fica na linha do Rem */
+    var imp = n.imp !== undefined && n.imp != null ? ' · Impacto ' + f.seta(n.imp, f.brlc(Math.abs(n.imp))) : '';
     return '<div class="tn ' + cls + (n.larga ? ' l' : '') + '" data-no="' + esc(n.id) + '"' + (n.pai ? ' data-pai="' + esc(n.pai) + '"' : '') + '>' +
-      '<div class="tn-t">' + esc(n.t) + '</div><div class="tn-v">' + fv(n.real) + (p == null ? '' : '<span class="tn-d ' + dcls + '">' + dtri + ' ' + f.pct(Math.abs(p)) + '</span>') + '</div>' +
-      '<div class="tn-r">Rem <b>' + fv(n.rem) + '</b> · ' + f.seta(dv, fd(dv), !n.inv) + ' · ' + ult[0] + ' ' + ult[1] + '</div></div>';
+      '<div class="tn-t">' + esc(n.t) + '</div><div class="tn-v">' + fv(n.real) + '<span class="tn-d">' + tri + fd(dv) + (p == null ? '' : tri + f.pct(Math.abs(p))) + '</span></div>' +
+      '<div class="tn-r">Rem <b>' + fv(n.rem) + '</b>' + imp + '</div></div>';
   }
   /* árvore em colunas: niveis = [[nós da coluna 1], [coluna 2], …]; cada nó leva pai */
   /* árvore em colunas: um nível com mais de 7 nós vira sub-colunas (tudo aparece, nada é cortado);
@@ -536,7 +537,7 @@
       var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), r = (mx - mn) || Math.abs(mx) || 1;
       var lo = mn - r * folgaB, hi = mx + r * folgaC; if (mn >= 0 && lo < 0) lo = 0; return { min: lo, max: hi }; }
     var ESC = document.body.classList.contains('escuro'), VERM = ESC ? '#FF5252' : '#FF0000', VERDE = ESC ? '#3BB33B' : '#00B300';
-    var C_TICK = ESC ? '#C9D0DD' : '#4A5568', C_LBL = ESC ? '#EEF2FA' : '#333333', C_INK = ESC ? '#EEF2FA' : '#161D2B', C_FRACO = ESC ? '#A3ABBA' : '#737D91', C_LIG = ESC ? 'rgba(255,255,255,.26)' : 'rgba(15,23,42,.22)';
+    var C_TICK = ESC ? '#C9D0DD' : '#4A5568', C_LBL = ESC ? '#EEF2FA' : '#333333', C_INK = ESC ? '#EEF2FA' : '#161D2B', C_FRACO = ESC ? '#A3ABBA' : '#737D91', C_LIG = ESC ? 'rgba(255,255,255,.55)' : 'rgba(15,23,42,.5)';
     var ECH = document.body.classList.contains('est-echarts') && window.echarts;
     function desenha(cv) {
       /* barras verticais (ano, bridge, meta, faixa) no desenho do ECharts em TODAS as versões (Renan, 26/11/2026: "Na verdade mantenha esse estilo de gráfico, apenas ajuste as linhas"); o resto no ECharts só na versão echarts */
@@ -667,9 +668,13 @@
     }
     /* linhas da árvore: do lado direito do pai ao lado esquerdo do filho */
     function liga(area) { var sl = area.closest('.slide'), d0 = sl ? sl.style.display : ''; if (sl) sl.style.display = ''; var sv = area.querySelector('svg.lig'), r0 = area.getBoundingClientRect(), h = '';
-      area.querySelectorAll('[data-pai]').forEach(function (n) { var p = area.querySelector('[data-no="' + n.getAttribute('data-pai') + '"]'); if (!p) return;
-        var a = p.getBoundingClientRect(), b = n.getBoundingClientRect(), x1 = a.right - r0.left, y1 = a.top + a.height / 2 - r0.top, x2 = b.left - r0.left, y2 = b.top + b.height / 2 - r0.top, mx = (x1 + x2) / 2;
-        h += '<path d="M' + x1 + ',' + y1 + ' H' + mx + ' V' + y2 + ' H' + x2 + '" fill="none" stroke="' + C_LIG + '" stroke-width="1.2"/>'; });   /* cotovelo, como no slide da árvore do ROIC (30/11/2026) */
+      /* cotovelo (30/11/2026): tronco do pai até o meio UMA vez, uma espinha vertical e um braço por filho; sem segmentos sobrepostos, senão o trecho comum sai mais escuro que os galhos (Renan: "quero a cor dele pra todos") */
+      var pais = {}; area.querySelectorAll('[data-pai]').forEach(function (n) { var k = n.getAttribute('data-pai'); (pais[k] = pais[k] || []).push(n); });
+      Object.keys(pais).forEach(function (k) { var p = area.querySelector('[data-no="' + k + '"]'); if (!p) return; var a = p.getBoundingClientRect(), x1 = a.right - r0.left, y1 = a.top + a.height / 2 - r0.top;
+        var fs = pais[k].map(function (n) { var b = n.getBoundingClientRect(); return { x: b.left - r0.left, y: b.top + b.height / 2 - r0.top }; }), mx = (x1 + Math.min.apply(null, fs.map(function (f) { return f.x; }))) / 2;
+        var ys = fs.map(function (f) { return f.y; }).concat([y1]), d = 'M' + x1 + ',' + y1 + ' H' + mx + ' M' + mx + ',' + Math.min.apply(null, ys) + ' V' + Math.max.apply(null, ys);
+        fs.forEach(function (f) { d += ' M' + mx + ',' + f.y + ' H' + f.x; });
+        h += '<path d="' + d + '" fill="none" stroke="' + C_LIG + '" stroke-width="1.2"/>'; });
       sv.innerHTML = h; if (sl) sl.style.display = d0; }
     /* --k: o maior em que o miolo cabe (0,72 a 1,25); --v: respiro das linhas da tabela até ocupar a altura */
     function cabe(s, duro) { var m = s.querySelector('.miolo'); if (!m) return true;
