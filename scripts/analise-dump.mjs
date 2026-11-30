@@ -64,7 +64,7 @@ if (SO === 'bm') {
     (await tudo('ft_linha', 'linha', f)).forEach(r => partes.push({ c: l.canal, t: r.tabela, v: r.vigencia, u: r.unidade, p: r.placa, d: r.dados }));
   });
   grava('ft-cad', partes);
-  for (const [t, o, f] of [['erp_abastecimentos', 'data,ordem_servico', '&data=gte.2026-09-01'], ['abast_api', 'dia', '&dia=gte.2026-09-01']]) {
+  for (const [t, o, f] of [['erp_abastecimentos', 'data,ordem_servico', '&data=gte.2026-01-01'], ['abast_api', 'dia', '&dia=gte.2026-01-01']]) {
     try { grava(`tb-${t}`, await tudo(t, o, f)); } catch (e) { console.log(`${t}: falhou (${e.message})`); }
   }
   try { const [gs] = await rest('ginfo_snapshot?chave=eq.ativos&select=data,updated_at'); grava('tb-ginfo-ativos', [{ _updated_at: gs.updated_at }, ...gs.data]); } catch (e) { console.log(`ativos: falhou (${e.message})`); }
