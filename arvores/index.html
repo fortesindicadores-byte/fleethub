@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612010320">
+<meta name="build" content="202612010430">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -457,7 +457,7 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 @media(max-width:860px){ .arv-area{height:70vh;} .kpis{height:auto;} }
 /* ── ?estilo=deck · cópia no desenho do slide da consultoria (Renan, 30/11/2026: "Faça uma versão da árvore, cópia, igual isso aqui. Tudo igual, mas com menu lateral (sem espelho)… meu logo fleethub, e aquele RF grande no fundo, meu símbolo fleethub… visão clara também") ── */
 html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:#242424;--dk-brd:rgba(255,255,255,.09);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cobre:#F97316;--dk-lig:#5C5A56;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;}
-html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#E9E8E2;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cobre:#F97316;--dk-lig:#B9B6AF;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
+html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#FFFFFF;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cobre:#F97316;--dk-lig:#B9B6AF;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
 html.deck body{background:var(--dk-bg);} html.deck body::after{display:none;}
 html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app::before{display:none;}
 html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}   /* um tom próprio, para a lateral se ver (Renan, 01/12/2026) */
@@ -466,15 +466,16 @@ html.deck .top{padding:30px 52px 6px;align-items:flex-start;}
 html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
 html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--dk-cobre);margin-top:12px;}
 html.deck .filtros{margin-top:14px;}
-html.deck .cols{padding:0 52px 70px;}
+html.deck .cols{padding:0 52px 14px;}   /* a parte de baixo é da árvore; o logo fica pequeno no canto (Renan, 01/12/2026) */
+html.deck .arv-zoom{top:-38px;right:0;z-index:7;}   /* o zoom sobe para a linha do "Comparar com", fora da árvore */
 html.deck .vw-arv::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
-  background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right -2% top -6% / auto 112%;}   /* o símbolo em cinza, como o RF do slide */
+  background:url(../assets/img/fleethub/fleet-hub-simbolo-fino.svg) no-repeat right -2% top -6% / auto 112%;}   /* o símbolo sem o contorno engrossado: linha mais fina (Renan, 01/12/2026) */   /* o símbolo em cinza, como o RF do slide */
 html.deck body.claro .vw-arv::after{filter:none;opacity:.06;}
 html.deck .vw-arv{overflow:hidden;} html.deck .vw-arv>*{position:relative;z-index:1;}
 html.deck .tn{background:var(--dk-card);border:1px solid var(--dk-brd);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-radius:0;padding:12px 16px 12px;}
 html.deck .tn.raiz,html.deck .tn.ab:hover{border-color:var(--dk-brd);}
 html.deck .tn-t{font-size:13px;font-weight:500;color:var(--dk-txt2);}
-html.deck .tn-v{font-size:24px;font-weight:800;color:var(--dk-txt);display:flex;align-items:baseline;gap:9px;padding:3px 0 4px;}
+html.deck .tn-v{font-size:24px;font-weight:800;color:var(--dk-txt);display:flex;align-items:baseline;gap:9px;padding:3px 0 4px;flex-wrap:wrap;white-space:normal;}   /* o Δ desce de linha se não couber: nunca cortado */
 html.deck .tn-v .dk{display:inline;font-size:12.5px;font-weight:600;color:var(--dk-txt3);margin:0;white-space:nowrap;} html.deck .tn-v .dk::before{content:none;}
 html.deck .tn-v .dk b{font-weight:600;color:inherit;} html.deck .tn-v .dk i{margin-right:3px;}
 html.deck .tn-v .dk:has(i.cr){color:var(--dk-ruim);} html.deck .tn-v .dk:has(i.cg){color:var(--dk-bom);} html.deck .tn-v .dk:has(i.ca){color:var(--ambar);}
@@ -483,7 +484,7 @@ html.deck .tn-g>div.ref{font-size:11px;color:var(--dk-txt3);} html.deck .tn-g>di
 html.deck .tn-g>div.d,html.deck .tn-g>div.y,html.deck .tn-g>div.p{display:none;}
 html.deck .tn-s{color:var(--dk-txt3);} html.deck .tn td{color:var(--dk-txt2);border-top-color:var(--dk-brd);} html.deck .tn td.n{color:var(--dk-txt);}
 html.deck .tsvg path{stroke:var(--dk-lig);opacity:1;stroke-width:1.2;}
-html.deck .deck-foot{display:block;position:absolute;left:52px;bottom:24px;height:36px;z-index:2;pointer-events:none;}
+html.deck .deck-foot{display:block;position:absolute;left:52px;bottom:10px;height:26px;z-index:2;pointer-events:none;opacity:.9;}
 html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-foot img.cla{display:none;} html.deck body.claro .deck-foot img.esc{display:none;} html.deck body.claro .deck-foot img.cla{display:block;}
 .deck-foot{display:none;}
 </style>
@@ -856,7 +857,7 @@ function arvore(area,raiz,clica,opt){
       +(semG&&n.rows&&n.rows.length?`<table>${n.rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`:'');
     // o que saiu do nó com gap (subtítulo, impacto, linhas) fica na dica
     const dica=[n.g&&n.s?n.s:'',gapDica(n.g),...(n.g&&n.rows?n.rows.map(r=>r[0]+': '+r[1]):[])].filter(Boolean);
-    if(DECK){ const gg=el.querySelector('.tn-g'), mv=gg&&(gg.querySelector('div.p')||gg.querySelector('div.d')); if(mv){ mv.classList.add('dk'); el.querySelector('.tn-v').appendChild(mv); } }   // no deck o Δ% fica ao lado do número, como no slide
+    if(DECK){ const gg=el.querySelector('.tn-g'), mv=gg&&(gg.querySelector('div.p')||gg.querySelector('div.d')); if(mv){ mv.classList.add('dk'); const bb=mv.querySelector('b'); if(bb) bb.textContent=bb.textContent.replace(/^R\$\s*/,'').replace(/(\d+),(\d)\d+(\s|$)/,'$1,$2$3'); el.querySelector('.tn-v').appendChild(mv); } }   // no deck o Δ fica ao lado do número, sem R$ e com uma casa (Renan, 01/12/2026: "não precisa ter R$ no delta, diminua casa da vírgula. Faça caber")
     if(clica&&n.ab) dica.push('Clique para abrir por unidade, projeto e mês'); if(n.dica) dica.push(n.dica); if(dica.length) el.title=dica.join('\n'); el.dataset.imp=gapDica(n.g); tw.appendChild(el); n.el=el; n.h=el.offsetHeight; });
   // altura: cada folha com a própria altura; o pai no meio dos filhos, sem invadir o vizinho.
   // Um nó com "grade" tem só folhas como filhos e elas podem quebrar em k colunas (a árvore
