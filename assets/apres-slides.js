@@ -175,20 +175,21 @@
     '.col{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:0}',
     '.col.m{display:grid;grid-auto-flow:column;align-content:space-around;column-gap:calc(26px*var(--k));row-gap:8px}',
     '.arv.so{grid-template-columns:1fr}','.col.m .tn{background:#F3F4F6}','.arv.sem-obs{grid-template-columns:1fr}','.arv.sem-obs>.com{display:none}',
-    '.tn{width:calc(232px*var(--k));background:#F3F4F6;border:1px solid #D9DDE3;border-radius:5px;box-shadow:0 2px 8px rgba(15,23,42,.06);overflow:hidden;position:relative;z-index:1}',
+    /* nó no desenho do slide da árvore do ROIC (Renan, 30/11/2026: "Olhe essa árvore como ficou bonita, clean, objetiva. Quero nessa mesma linha"): rótulo em caixa normal, número grande com a seta e o Δ% ao lado, a referência embaixo numa linha só, sem grade e sem borda colorida */
+    '.tn{width:calc(232px*var(--k));background:#F3F4F6;border:1px solid #D9DDE3;border-radius:5px;overflow:hidden;position:relative;z-index:1;padding:calc(11px*var(--k)) 14px calc(10px*var(--k))}',
     '.tn.l{width:calc(276px*var(--k))}','.tn.l .tn-g{grid-template-columns:minmax(0,1fr) minmax(0,.92fr) minmax(0,1.3fr)}',
-    '.tn-t{font-size:calc(9.5px*var(--k));font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--txt2);padding:calc(10px*var(--k)) 12px calc(2px*var(--k));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.tn-v{font-size:calc(18px*var(--k));font-weight:800;padding:2px 12px 1px;letter-spacing:-.3px;white-space:nowrap}',
-    '.tn-r{font-size:calc(10.5px*var(--k));font-weight:600;color:var(--txt3);padding:0 12px calc(8px*var(--k));white-space:nowrap}',
+    '.tn-t{font-size:calc(12px*var(--k));font-weight:500;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.tn-v{font-size:calc(21px*var(--k));font-weight:800;padding:calc(2px*var(--k)) 0 calc(2px*var(--k));letter-spacing:-.3px;white-space:nowrap;display:flex;align-items:baseline;gap:8px}',
+    '.tn-d{font-size:calc(11.5px*var(--k));font-weight:700;letter-spacing:0}.tn-d.cr{color:var(--vermelho)}.tn-d.cg{color:var(--verde)}',
+    '.tn-r{font-size:calc(10.5px*var(--k));font-weight:500;color:var(--txt3);line-height:1.45}',
     '.tn-r b{color:var(--txt2);font-weight:700}',
-    '.tn-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--linha)}',
+    '.tn-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--linha);margin:calc(6px*var(--k)) -14px calc(-10px*var(--k))}',
     '.tn-g>div{padding:calc(6px*var(--k)) 9px calc(7px*var(--k));min-width:0}.tn-g>div+div{border-left:1px solid var(--linha)}',
     '.tn-g span{display:block;margin-bottom:2px;font-size:calc(8px*var(--k));font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt3)}',
     '.tn-g b{display:block;font-size:calc(11px*var(--k));font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}',
-    '.tn.gap{border-color:rgba(255,0,0,.55);box-shadow:0 0 0 1px rgba(255,0,0,.18),0 4px 14px rgba(0,0,0,.08)}',
-    '.tn.ok{border-color:rgba(0,179,0,.45)}',
-    '.tn.info{width:calc(250px*var(--k))}','.tn.info .tn-t{padding-bottom:calc(8px*var(--k))}','.tn.info .tn-r{white-space:normal;line-height:1.3}',
-    '.tn-ls{border-top:1px solid var(--linha);padding:calc(7px*var(--k)) 12px calc(9px*var(--k))}',
+    '.tn.gap,.tn.ok{border-color:#D9DDE3}',
+    '.tn.info{width:calc(250px*var(--k))}','.tn.info .tn-t{padding-bottom:calc(4px*var(--k))}','.tn.info .tn-r{white-space:normal;line-height:1.3}',
+    '.tn-ls{border-top:1px solid var(--linha);margin-top:calc(6px*var(--k));padding-top:calc(6px*var(--k))}',
     '.tn-ls>div{display:flex;justify-content:space-between;gap:8px;font-size:calc(10.5px*var(--k));line-height:1.55;white-space:nowrap}',
     '.tn-ls span{color:var(--txt2);font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0}.tn-ls b{font-weight:800;flex:0 0 auto}',
     'svg.lig{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}',
@@ -306,8 +307,8 @@
     'body.escuro .card{background:linear-gradient(180deg,rgba(255,255,255,.035) 0%,rgba(255,255,255,0) 46%),rgba(40,42,48,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 12px rgba(0,0,0,.30)}',
     'body.escuro .cr{color:#FF5252!important}body.escuro .cg{color:#3BB33B!important}',
     'body.escuro table.dre th{background:#F97316;color:#111}body.escuro table.rel thead th{background:#F97316!important;color:#111!important}body.escuro table.dre tr.tot td{background:#2A2C32}',
-    'body.escuro .tn{background:rgba(44,46,52,.95);box-shadow:0 2px 10px rgba(0,0,0,.3)}body.escuro .col.m .tn{background:#2C2E34}',
-    'body.escuro .tn.gap{border-color:rgba(255,82,82,.6);box-shadow:0 0 0 1px rgba(255,82,82,.2),0 4px 14px rgba(0,0,0,.3)}body.escuro .tn.ok{border-color:rgba(59,179,59,.5)}',
+    'body.escuro .tn{background:rgba(38,40,45,.96)}body.escuro .col.m .tn{background:#26282D}',
+    'body.escuro .tn,body.escuro .tn.gap,body.escuro .tn.ok{border-color:rgba(255,255,255,.12);box-shadow:none}',
     'body.escuro .com .caixa{border-color:rgba(255,255,255,.18)}',
     'body.escuro .st.and{background:rgba(90,169,240,.16);color:#7DBBF5}body.escuro .st.ok{background:rgba(59,179,59,.16);color:#3BB33B}body.escuro .st.ven{background:rgba(255,82,82,.16);color:#FF5252}',
     'body.escuro table.fca .tri-r,body.escuro table.fca td.prz.venc{color:#FF5252}body.escuro table.fca .tri-g{color:#3BB33B}body.escuro table.fca tr.dt td.ln{border-top-color:rgba(255,255,255,.16)}',
@@ -387,9 +388,10 @@
     var fv = n.fmt || f.brl, fd = n.fmtD || (n.fmt ? function (v) { return nf(Math.abs(v)); } : function (v) { return f.brlc(Math.abs(v)); });
     var ult = n.imp !== undefined ? ['Impacto', n.imp == null ? '<b class="nt">—</b>' : f.seta(n.imp, f.brlc(Math.abs(n.imp)))]
       : ['YoY', n.ant ? f.seta(n.real / n.ant - 1, f.pct(Math.abs((n.real / n.ant - 1) * 100))) : '<b class="nt">—</b>'];
+    var dcls = p == null || Math.abs(dv) < 1e-9 ? '' : (ruim ? 'cr' : 'cg'), dtri = dv > 0 ? '▲' : dv < 0 ? '▼' : '';
     return '<div class="tn ' + cls + (n.larga ? ' l' : '') + '" data-no="' + esc(n.id) + '"' + (n.pai ? ' data-pai="' + esc(n.pai) + '"' : '') + '>' +
-      '<div class="tn-t">' + esc(n.t) + '</div><div class="tn-v">' + fv(n.real) + '</div><div class="tn-r">Rem <b>' + fv(n.rem) + '</b></div>' +
-      '<div class="tn-g"><div><span>▲</span>' + f.seta(dv, fd(dv), !n.inv) + '</div><div><span>▲ %</span>' + (p == null ? '<b class="nt">—</b>' : f.seta(dv, f.pct(Math.abs(p)), !n.inv)) + '</div><div><span>' + ult[0] + '</span>' + ult[1] + '</div></div></div>';
+      '<div class="tn-t">' + esc(n.t) + '</div><div class="tn-v">' + fv(n.real) + (p == null ? '' : '<span class="tn-d ' + dcls + '">' + dtri + ' ' + f.pct(Math.abs(p)) + '</span>') + '</div>' +
+      '<div class="tn-r">Rem <b>' + fv(n.rem) + '</b> · ' + f.seta(dv, fd(dv), !n.inv) + ' · ' + ult[0] + ' ' + ult[1] + '</div></div>';
   }
   /* árvore em colunas: niveis = [[nós da coluna 1], [coluna 2], …]; cada nó leva pai */
   /* árvore em colunas: um nível com mais de 7 nós vira sub-colunas (tudo aparece, nada é cortado);
@@ -667,7 +669,7 @@
     function liga(area) { var sl = area.closest('.slide'), d0 = sl ? sl.style.display : ''; if (sl) sl.style.display = ''; var sv = area.querySelector('svg.lig'), r0 = area.getBoundingClientRect(), h = '';
       area.querySelectorAll('[data-pai]').forEach(function (n) { var p = area.querySelector('[data-no="' + n.getAttribute('data-pai') + '"]'); if (!p) return;
         var a = p.getBoundingClientRect(), b = n.getBoundingClientRect(), x1 = a.right - r0.left, y1 = a.top + a.height / 2 - r0.top, x2 = b.left - r0.left, y2 = b.top + b.height / 2 - r0.top, mx = (x1 + x2) / 2;
-        h += '<path d="M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2 + '" fill="none" stroke="' + C_LIG + '" stroke-width="1.5"/>'; });
+        h += '<path d="M' + x1 + ',' + y1 + ' H' + mx + ' V' + y2 + ' H' + x2 + '" fill="none" stroke="' + C_LIG + '" stroke-width="1.2"/>'; });   /* cotovelo, como no slide da árvore do ROIC (30/11/2026) */
       sv.innerHTML = h; if (sl) sl.style.display = d0; }
     /* --k: o maior em que o miolo cabe (0,72 a 1,25); --v: respiro das linhas da tabela até ocupar a altura */
     function cabe(s, duro) { var m = s.querySelector('.miolo'); if (!m) return true;
