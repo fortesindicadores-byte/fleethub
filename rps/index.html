@@ -2,17 +2,17 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611301530">
+<meta name="build" content="202611301600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
 <script src="../assets/carta-calc.js"></script>
-<script src="../assets/gerot-base.js?v=202611301530"></script>
+<script src="../assets/gerot-base.js?v=202611301600"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
-<script src="../assets/apres-slides.js?v=202611301530"></script>
+<script src="../assets/apres-slides.js?v=202611301600"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
 <script src="../assets/fca-tabela.js?v=202611252050"></script>
@@ -937,7 +937,7 @@ function sGerot(inst){
   /* a semana fechada leva o nome dentro do cabeçalho (S45 · 01/11); a linha de cima só existe para a semana aberta, com o "fechar" (Renan, 29/11/2026: "Isso pode estar dentro do cabeçalho") */
   /* a semana aberta também: o nome dela fica no lugar do "Sem." e clicar fecha (Renan, 29/11/2026: "Aqui dentro") */
   const head1='';
-  const head2=`<tr class="h2"><th class="ind">Indicadores</th><th class="n">Meta</th><th class="n" title="Acumulado do mês (${mesLb}) até o último dia fechado">Real</th><th class="n">▲</th><th class="n">▲ %</th><th class="n" title="Acumulado de janeiro até a semana contra a meta (passe o mouse no valor para ver a fonte)">▲ YTD</th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:(c.fim?`<th class="dia sem sw ab" data-sem="${c.w}" title="Fechar a semana">S${semN(c.w)}<small class="dt">${ddmm(c.w)}</small></th>`:`<th class="dia sem sw" data-sem="${c.w}" title="Abrir a semana">S${semN(c.w)}<small class="dt">${ddmm(c.w)}</small></th>`)).join('')}</tr>`;
+  const head2=`<tr class="h2"><th class="ind">Indicadores</th><th class="n">Meta</th><th class="n" title="Acumulado do mês (${mesLb}) até o último dia fechado">Real</th><th class="n">▲</th><th class="n">▲ %</th><th class="n" title="Acumulado de janeiro até a semana contra a meta (passe o mouse no valor para ver a fonte)">▲ YTD</th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:(c.fim?`<th class="dia sem sw ab" data-sem="${c.w}" title="Recolher os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">−</i></th>`:`<th class="dia sem sw" data-sem="${c.w}" title="Expandir os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">+</i></th>`)).join('')}</tr>`;
   const cel=(k,c)=>{ const v=c.d?valDia(k,c.d):valSem(k,c.w), js=c.d&&v!=null?jusDe(k,c.d):[], cl=js.length?'j':clDe(k,v,c.d?metaDe(k,c.d):metaDe(k,null,c.w));
     return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${js.length?` title="${esc('Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '))}"`:''}${v!=null&&c.d?` data-k="${k}" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="${k}" data-w="${c.w}"`:''}>${v==null?'':fmtV(k,v)}</td>`; };
   /* ▲ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
@@ -954,7 +954,7 @@ function sGerot(inst){
   const fech=!cols.some(c=>c.d);
   const rs=valMes('score',mes);
   const yso=ytdDe('score'), ys=yso?yso.v:null, score=`<tr class="score"><td class="ind">Score</td><td class="n">90</td><td class="n b"${rs!=null?` data-k="score" data-w="${VIG}"`:''}>${fmtV('score',rs)}</td>${(()=>{ const yt=ys==null?'<td class="n b">—</td>':`<td class="n b ${ys-90>=-0.05?'cg':'cr'}" title="YTD ${nf(ys,1)} · ${esc(yso.f)}">${(ys-90>0?'+':'')+nf(ys-90,1)} pts</td>`; if(rs==null) return '<td class="n b">—</td><td class="n b">—</td>'+yt; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}">${(dl>0?'+':'')+nf(dl,1)} pts</td><td class="n b ${c}">${(dp>0?'+':'')+nf(dp,0)}%</td>`+yt; })()}${cols.map(c=>{ const v=c.d?valDia('score',c.d):valSem('score',c.w); const cl=v==null?'':clScore(v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="score" data-w="${c.w}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
-  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx${fech?' fech':''}">${fech?`<colgroup><col class="ci">${'<col>'.repeat(5+cols.length)}</colgroup>`:''}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span><i class="cg"></i>No alvo</span><span><i class="cy"></i>Atenção</span><span><i class="cr"></i>Fora</span><span><i class="cj"></i>Justificado</span><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
+  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx fech">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(5)}${`<col style="width:${(50/cols.length).toFixed(2)}%">`.repeat(cols.length)}</colgroup>`}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span><i class="cg"></i>No alvo</span><span><i class="cy"></i>Atenção</span><span><i class="cr"></i>Fora</span><span><i class="cj"></i>Justificado</span><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
 }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
   return {html:AS.conteudo({titulo:t.titulo||'Recado do gestor',uni:UNI(),per:PER(),corpo:`<div class="card" style="height:100%;padding:28px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px">${ls.map(l=>`<div style="display:flex;gap:14px;align-items:baseline"><span style="flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#F97316;transform:translateY(-3px)"></span><p style="font-size:calc(17px*var(--k));line-height:1.5">${esc(l)}</p></div>`).join('')||'<p>Escreva o recado.</p>'}</div>`}),sum:t.titulo||'Recado do gestor'}; }
@@ -1011,7 +1011,9 @@ body.escuro table.rps-mx td.n.cg,body.escuro table.rps-mx td.n.cr,body.escuro ta
 /* Score: só a fonte na cor da faixa; dias e Sem. com a mesma largura (Renan, 29/11/2026: "os dias tem que ter a mesma largura… proporcional") */
 table.rps-mx tr.score td.n.cg{color:#3BD13B!important}table.rps-mx tr.score td.n.cr{color:#FF6B6B!important}table.rps-mx tr.score td.v.cg{color:#3BD13B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.v.cr{color:#FF6B6B!important}
 table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(50px*var(--k));max-width:calc(50px*var(--k))}
-table.rps-mx.fech{table-layout:fixed}table.rps-mx.fech col.ci{width:26%}table.rps-mx.fech th.dia,table.rps-mx.fech td.v{width:auto;min-width:0;max-width:none}
+/* colunas repartidas: Indicadores 22%, Meta/Real/▲/▲%/YTD 5,6% cada, e as colunas de dados (semanas, dias e resultado) dividindo o resto por igual (Renan, 30/11/2026: "não parece distribuído igual os espaços das colunas com dados") */
+table.rps-mx.fech{table-layout:fixed}table.rps-mx.fech col.ci{width:22%}table.rps-mx.fech col.ca{width:5.6%}table.rps-mx.fech th.dia,table.rps-mx.fech td.v{width:auto;min-width:0;max-width:none}
+table.rps-mx th.sw i.pm{font-style:normal;font-weight:400;opacity:.75;margin-left:2px}
 `;
 
 /* ── detalhe do indicador num dia (clique na célula do Gerot) e "Gerar ação" → Plano de Ação (origem RPS) ── */
@@ -1568,6 +1570,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611300430"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611301530"></script>
+<script src="../assets/build-check.js?v=202611301600"></script>
 </body>
 </html>
