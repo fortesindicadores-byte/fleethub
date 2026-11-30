@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611301200">
+<meta name="build" content="202612010300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -459,7 +459,34 @@ body.claro .vw.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
 #vw-resumo.rps .gcard+.gcard{border-left:1px solid var(--linha);padding:0 0 0 20px;}
 #vw-resumo.rps .gtit{font-size:14px;font-weight:800;}
 }
+/* ── ?estilo=deck · cópia no desenho do slide da consultoria, a mesma do Árvores (Renan, 01/12/2026: "FAÇA O VISÃO FINANCEIRA NESSA LÓGICA DE LAYOUT PRA VER. CÓPIA") ── */
+html.deck{--dk-bg:#1B1B1B;--dk-card:#242424;--dk-brd:rgba(255,255,255,.09);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cab:#2A2A2A;}
+html.deck body.claro{--dk-bg:#F3F2EE;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cab:#E9E8E3;}
+html.deck body{background:var(--dk-bg);} html.deck body::after{display:none;}
+html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app::before{display:none;}
+html.deck .side{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}
+html.deck .board{position:relative;}
+html.deck .top{padding:30px 52px 6px;align-items:flex-start;}
+html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
+html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;}
+html.deck .filtros{margin-top:14px;}
+html.deck .cols{padding:0 52px 70px;position:relative;}
+html.deck .cols::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
+  background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right -2% top -6% / auto 112%;}
+html.deck body.claro .cols::after{filter:none;opacity:.06;}
+html.deck .cols>*{position:relative;z-index:1;}
+html.deck .card,html.deck .kpi,html.deck .twrap{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
+html.deck .card .twrap{border-color:var(--dk-brd);}
+html.deck .hval,html.deck .kpi .kv,html.deck .hdel b{color:var(--dk-txt);}
+html.deck .hlbl,html.deck .kpi .kl,html.deck .hdel div{color:var(--dk-txt2);text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;}
+html.deck .kpi .km,html.deck .gsub,html.deck .tsub{color:var(--dk-txt3);}
+html.deck table.dre thead th,html.deck table.dre tr.total td,html.deck table.dre tr.ebitda-row td,html.deck table.mz tr.mz-pac td{background:var(--dk-cab);}
+html.deck .deck-foot{display:block;position:absolute;left:52px;bottom:24px;height:36px;z-index:2;pointer-events:none;}
+html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-foot img.cla{display:none;} html.deck body.claro .deck-foot img.esc{display:none;} html.deck body.claro .deck-foot img.cla{display:block;}
+.deck-foot{display:none;}
 </style>
+<script>try{ if(new URLSearchParams(location.search).get('estilo')==='deck') document.documentElement.classList.add('deck'); }catch(e){}</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
 <script src="../assets/balanco-massa.js?v=202611232100"></script>
@@ -872,6 +899,7 @@ body.claro .vw.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
       </section>
 
     </div>
+    <div class="deck-foot"><img class="esc" src="../assets/img/fleethub/fleet-hub-branco.svg" alt="Fleethub"><img class="cla" src="../assets/img/fleethub/fleet-hub-preto.svg" alt="Fleethub"></div>
   </main>
 </div>
 

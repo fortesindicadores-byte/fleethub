@@ -29,7 +29,7 @@ for (const ano of [2025, 2026]) for (let m = 1; m <= 12; m++) {
 const doBanco = aba => LINHAS[aba].map((l, i) => ({ linha: i, vigencia_orig: l.vig, d_orc_brl: 0, d_rem_brl: 0, unidade: l.uni, nivel_3: l.n3, conta_gerencial: l.cta, mes: l.mes, ano: l.ano, orcado: l.orc, remunerado: l.rem, realizado: l.real }));
 const TAB = { Frota: 'sh_dre_frota', EBITDA: 'sh_dre_ebitda', 'Receita Líquida': 'sh_dre_receita' };
 
-const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.json': 'application/json', '.css': 'text/css', '.jpg': 'image/jpeg' };
+const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.json': 'application/json', '.css': 'text/css', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 const srv = http.createServer((req, res) => {
   const f = path.join(RAIZ, decodeURIComponent(req.url.split('?')[0]));
   fs.readFile(f, (e, b) => { if (e) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); res.end(b); });
@@ -63,7 +63,7 @@ async function abre(w, h, tema) {
     if (/chart\.umd/.test(u)) return r.fulfill({ status: 200, contentType: 'application/javascript', body: CHART_JS ? fs.readFileSync(CHART_JS, 'utf8') : SHIM });
     r.fulfill({ status: 200, contentType: 'application/javascript', body: u.includes('datalabels') ? 'window.ChartDataLabels={id:"datalabels"};' : '/*stub*/' }); });
   await page.route('**/fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
-  await page.goto('http://localhost:8791/visao-financeira/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:8791/visao-financeira/index.html' + (process.env.ESTILO ? '?estilo=' + process.env.ESTILO : ''), { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof allRows !== 'undefined' && allRows.length > 0 && typeof lastF !== 'undefined' && lastF, { timeout: 20000 });
   await page.waitForTimeout(400);
   return { ctx, page, errs };
@@ -175,7 +175,7 @@ for (const [w, h] of [[1366, 768], [1600, 900], [1920, 1080]]) for (const tema o
   if (CHART_JS) { const g = await page.evaluate(async () => { Chart.getChart('ch-receita')?.destroy(); Chart.getChart('ch-av')?.destroy(); setVw('ponte'); setVw('resumorps'); await new Promise(r => setTimeout(r, 300));
       return [!!Chart.getChart('ch-receita'), !!Chart.getChart('ch-av')]; });
     ok(`Resumo Gerencial · RPS ${w}×${h} ${tema}: os dois gráficos desenhados`, g[0] && g[1], JSON.stringify(g)); }
-  for (const v of ['ponte', 'matriz', 'resumorps']) {
+  for (const v of ['resumo', 'ponte', 'matriz', 'resumorps']) {
     await page.evaluate(v => setVw(v), v); await page.waitForTimeout(350);
     const r = await semRolagem(page);
     ok(`${v} ${w}×${h} ${tema}: sem rolagem de página nem barra lateral`, r.pagina && r.visao && r.lateral, JSON.stringify(r));
