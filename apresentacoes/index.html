@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611301930">
+<meta name="build" content="202612010200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -12,6 +12,7 @@
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
 <script src="../assets/apres-slides.js?v=202611302030"></script>
+<script src="../assets/reuniao-salva.js?v=202612010200"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
 <script src="../assets/fca-tabela.js?v=202611252050"></script>
 <script src="../assets/fca-caixa.js?v=202610170015"></script>
@@ -393,6 +394,7 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .bt:hover{background:var(--hover);}
 .bt.pri{background:var(--laranja);border-color:transparent;color:#2A1405;}
 .bt.pri:hover{filter:brightness(1.06);}
+.bt.salva::after{content:'';width:6px;height:6px;border-radius:50%;background:#1B5E20;flex:0 0 auto;}   /* esta reunião já está salva no portal */
 .bt[disabled]{opacity:.5;cursor:default;}
 .palco{display:flex;flex-direction:column;min-height:0;min-width:0;padding:14px 16px 12px;}
 .palco-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:0 0 auto;margin-bottom:8px;}
@@ -502,6 +504,7 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
               <button class="bt ico" onclick="restaurar()" title="Restaurar o padrão: a sequência padrão, com todos os blocos ligados"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button class="bt ico" onclick="carregar(true)" title="Atualizar dados"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></button><button class="bt" onclick="apresentar()"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg> Apresentar</button>
               <button class="bt pri" id="btPdf2" onclick="gerarPdf()">Gerar PDF</button>
               <button class="bt pri" id="btPpt2" onclick="gerarPpt()">Gerar PPT</button>
+              <button class="bt pri" id="btSalvar" onclick="salvarReuniao()" title="Salvar a reunião no portal (Reuniões salvas)">Salvar</button>
                     <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
             </div>
             <div class="tela" id="tela"><div class="tela-q" id="telaQ"><iframe id="prev" title="Prévia do slide"></iframe></div><div class="tela-msg" id="telaMsg">Montando os slides…</div></div>
@@ -1225,7 +1228,7 @@ const FAZ={prometido:sPrometido,sc:sSC,fin:sFin,ahav:sAHAV,km:sKM,arv:sArv,term:
 /* a tabela do FCA mora em assets/fca-tabela.js; se o navegador não carregou, carrega e monta de novo */
 let _ftCarregando=false, _ftTentou=false;
 function monta(){
-  if(!COD||!MOD) return;
+  if(!COD||!MOD) return; atualizaSalva();
   const atual0=DECK[POS]&&DECK[POS].item;   /* o slide à vista ANTES de refazer o deck: quando um painel termina de ler e o deck cresce, a prévia fica no mesmo slide (Renan, 27/11/2026: clicava no Encerramento e caía no 18) */
   if(!window.FcaTabela&&!_ftTentou){ if(!_ftCarregando){ _ftCarregando=true; const sc=document.createElement('script'); sc.src='../assets/fca-tabela.js?v='+Date.now(); sc.onload=sc.onerror=()=>{ _ftCarregando=false; _ftTentou=true; monta(); }; document.head.appendChild(sc); } return; }
   const conhec=CAT.map(c=>c.id).concat(MOD.textos.map(t=>t.id));
@@ -1434,6 +1437,23 @@ async function gerar(fmt){
   finally{ setTimeout(()=>{ lab.textContent=rot; b2.textContent=rot; b2.disabled=false; delete document.body.dataset.gerando; },2500); }
 }
 const gerarPdf=()=>gerar('pdf'), gerarPpt=()=>gerar('ppt');
+/* ── Salvar reunião: o PDF do deck vai ao portal (assets/reuniao-salva.js; Renan, 01/12/2026) ── */
+let _salvaKey='';
+async function salvarReuniao(){
+  if(!DECK.length||!sb||!VIG) return; const b=$('btSalvar'); if(document.body.dataset.gerando) return; document.body.dataset.gerando='1'; b.disabled=true;
+  const rot='Salvar', av=t=>{ b.textContent=t.replace(/^Montando o \S+ · /,'').replace('…',''); };
+  try{ try{ await Promise.all(['700 44px "Libre Baskerville"','300 14px Montserrat','800 20px Montserrat'].map(f=>document.fonts.load(f))); }catch(_){}
+    const r=await ReuniaoSalva.salvar({sb,tipo:'RPM',sigla:COD,unidade:CODS[0]||COD,periodo:VIG,titulo:MOD.titulo||'',doc:docAtual(true),aviso:av,nome:`RPM_${COD}_${VIG}.pdf`});
+    _salvaKey=''; av(`Salva · ${r.paginas} slides`); atualizaSalva(); }
+  catch(e){ console.error(e); alert('Não consegui salvar a reunião: '+((e&&e.message)||e)); }
+  finally{ setTimeout(()=>{ b.textContent=rot; b.disabled=false; delete document.body.dataset.gerando; },3000); }
+}
+// a dica e a bolinha do botão dizem se esta reunião (unidade × mês) já está salva
+async function atualizaSalva(){ const b=$('btSalvar'); if(!b||!sb||!COD||!VIG||!window.ReuniaoSalva) return; const k=COD+'|'+VIG; if(_salvaKey===k) return; _salvaKey=k;
+  try{ const r=await ReuniaoSalva.existente({sb,tipo:'RPM',sigla:COD,periodo:VIG}); if(_salvaKey!==k) return;
+    b.title=r?`Salva em ${new Date(r.updated_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${r.updated_nome?' por '+r.updated_nome:''} · salvar de novo substitui`:'Salvar a reunião no portal (Reuniões salvas)'; b.classList.toggle('salva',!!r); }
+  catch(e){ _salvaKey=''; } }
+
 
 /* ── recado do gestor ── */
 let _rec=null;

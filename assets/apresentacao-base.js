@@ -477,10 +477,12 @@ window.__ajusta=aj;aj();if(document.fonts&&document.fonts.ready)document.fonts.r
       return sl.length;
     } finally { ifr.remove(); }
   }
-  async function pdf(doc, nome, aviso) {
+  // opt.blob = true devolve {n, blob} em vez de baixar (o Salvar reunião manda o PDF ao banco; 01/12/2026)
+  async function pdf(doc, nome, aviso, opt) {
     await carrega('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js', () => !!window.jspdf);
     const pdfDoc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'px', format: [1280, 720], hotfixes: ['px_scaling'], compress: true });
     const n = await fotos(doc, aviso, 'PDF', (img, i) => { if (i) pdfDoc.addPage([1280, 720], 'landscape'); pdfDoc.addImage(img, 'JPEG', 0, 0, 1280, 720); });
+    if (opt && opt.blob) return { n, blob: pdfDoc.output('blob') };
     pdfDoc.save(nome);
     return n;
   }
