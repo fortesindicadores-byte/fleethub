@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612011120">
+<meta name="build" content="202612011140">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -471,7 +471,7 @@ html.deck .top{padding:30px 52px 6px;align-items:flex-start;}
 html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
 html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;}
 html.deck .filtros{margin-top:14px;}
-html.deck .cols{padding:0 52px 70px;position:relative;}
+html.deck .cols{padding:0 52px 16px;position:relative;}
 html.deck .cols::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
   background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}   /* o símbolo como no Árvores (Renan, 01/12/2026) */
 html.deck body.claro .cols::after{filter:none;opacity:.06;}
@@ -489,12 +489,14 @@ html.deck .kpi.dk-d .km b{font-weight:600;}
 html.deck .kpi .km{margin-top:4px;font-size:11px;font-weight:500;color:var(--dk-txt3);} html.deck .kpi .km b{font-weight:600;color:var(--dk-txt3);} html.deck .kpi .km .dk-ref{color:var(--dk-txt3);font-weight:500;}
 /* os quatro cards do Resumo (Renan, 01/12/2026: "Receita: o valor realizado abaixo maior, abaixo bem menor os ▲s. Depois Custo nominal, Análise vertical e Ebitda") */
 html.deck #vw-resumo .fin-hero,html.deck #vw-resumo .kpis{display:none;}
-html.deck .dkc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:0 0 auto;margin-bottom:14px;}
-html.deck .dkc .c{background:var(--dk-card);border:1px solid var(--dk-brd);padding:12px 16px 12px;min-width:0;}
+html.deck .dkc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:0 0 auto;margin-bottom:12px;}
+html.deck .dkc .c{background:var(--dk-card);border:1px solid var(--dk-brd);padding:16px 18px 14px;min-width:0;min-height:128px;display:flex;flex-direction:column;}
 html.deck .dkc .t{font-size:13px;font-weight:500;color:var(--dk-txt2);}
-html.deck .dkc .v{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-size:24px;font-weight:800;color:var(--dk-txt);line-height:1.1;padding:3px 0 4px;} html.deck .dkc .v small{font-size:13px;font-weight:600;color:var(--dk-txt3);}
-html.deck .dkc .v .d{font-size:12.5px;font-weight:600;color:var(--dk-txt3);white-space:nowrap;} html.deck .dkc .v .d.cr{color:var(--dk-ruim);} html.deck .dkc .v .d.cg{color:var(--dk-bom);}
+html.deck .dkc .v{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-size:26px;font-weight:800;color:var(--dk-txt);line-height:1.1;padding:4px 0 3px;} html.deck .dkc .v small{font-size:13px;font-weight:600;color:var(--dk-txt3);}
 html.deck .dkc .s{font-size:11px;color:var(--dk-txt3);font-weight:500;} html.deck .dkc .s b{font-weight:500;color:var(--dk-txt3);}
+html.deck .dkc .d{margin-top:auto;padding-top:8px;font-size:12.5px;font-weight:600;color:var(--dk-txt3);white-space:nowrap;} html.deck .dkc .d span.cr{color:var(--dk-ruim);} html.deck .dkc .d span.cg{color:var(--dk-bom);}
+/* gráficos: título maior que a legenda, legenda mais fraca e com respiro (Renan, 01/12/2026) */
+html.deck .gr2{gap:12px;} html.deck .gtit{font-size:14px;font-weight:700;color:var(--dk-txt);margin-bottom:7px;} html.deck .gleg span{color:var(--dk-txt3);font-weight:500;letter-spacing:0;font-size:10.5px;}
 /* ordem: Realizado · Δ Rem · Δ Orç · Remunerado · Orçado (e a mesma na fileira de AV) */
 html.deck .kpis .kpi:nth-child(3){order:1;} html.deck .kpis .kpi:nth-child(5){order:2;} html.deck .kpis .kpi:nth-child(4){order:3;} html.deck .kpis .kpi:nth-child(2){order:4;} html.deck .kpis .kpi:nth-child(1){order:5;}
 html.deck #vw-resumo .gcard .gsub{display:none;}   /* "Realizado × Remunerado × Orçado" não precisa (Renan, 01/12/2026) */
@@ -512,7 +514,7 @@ html.deck .vw.gerot table.dre tr.total td.cg,html.deck body.claro .vw.gerot tabl
 html.deck .vw.gerot table.dre tr.total td.cr,html.deck body.claro .vw.gerot table.dre tr.total td.cr{color:var(--vermelho)!important;}
 html.deck .vw.gerot table.dre td{box-shadow:none;border-bottom:1px solid var(--dk-brd);}
 html.deck .pt-nums{display:none;}   /* os deltas vão no colchete sobre a ponte */
-html.deck .deck-foot{display:block;position:absolute;left:52px;bottom:24px;height:36px;z-index:2;pointer-events:none;}
+html.deck .deck-foot{display:none;position:absolute;left:52px;bottom:24px;height:36px;z-index:2;pointer-events:none;}
 html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-foot img.cla{display:none;} html.deck body.claro .deck-foot img.esc{display:none;} html.deck body.claro .deck-foot img.cla{display:block;}
 .deck-foot{display:none;}
 </style>
@@ -2773,21 +2775,21 @@ function gerarApresentacao(){
 }
 </script>
 <script>
-/* cópia deck: os quatro cards do Resumo no desenho do nó do slide (Renan, 01/12/2026): rótulo, o realizado grande com UM ▲ ao lado
-   (o da referência do toggle vs REM / vs ORÇ) e a referência embaixo. Espelham o que o render já escreve nos ids: nada é recalculado */
+/* cópia deck: os quatro cards do Resumo (Renan, 01/12/2026): rótulo, o realizado grande, "Rem. X" (ou orçado, pelo toggle vs REM / vs ORÇ)
+   e, embaixo, "▲ 396.00k · ▲ 7.6%". Espelham o que o render já escreve nos ids: nada é recalculado */
 (function(){
   if(!document.documentElement.classList.contains('deck')) return;
   const $=id=>document.getElementById(id);
   const OBS=[];
   const liga=(id,dst,cor)=>{ const src=$(id); if(!src){ dst.textContent='—'; return; }
-    const f=()=>{ dst.textContent=src.textContent; if(cor){ const sc=src.style.color||'', cl=src.className||''; dst.className='d '+((/vermelho/.test(sc)||/\bcr\b/.test(cl))?'cr':(/verde/.test(sc)||/\bcg\b/.test(cl))?'cg':''); } };
+    const f=()=>{ dst.textContent=cor?src.textContent.replace(/^\+\s*/,'▲ ').replace(/^[-−]\s*/,'▼ '):src.textContent; if(cor){ const sc=src.style.color||'', cl=src.className||''; dst.className=(/vermelho/.test(sc)||/\bcr\b/.test(cl))?'cr':(/verde/.test(sc)||/\bcg\b/.test(cl))?'cg':''; } };
     const o=new MutationObserver(f); o.observe(src,{childList:true,characterData:true,subtree:true,attributes:true}); OBS.push(o); f(); };
-  // cada card: título, id do valor, id do extra (margem), e por referência {d: id do ▲, s: [rótulo, id] embaixo}
+  // cada card: título, id do valor, extra (margem) e, por referência, {s:[rótulo, id] em cima, d:[ids dos ▲] embaixo}
   const CARDS=[
-    {t:'Receita líquida',v:'h-real',rem:{d:'h-drem',s:['YoY','h-yoy']},orc:{d:'h-dorc',s:['YoY','h-yoy']}},
-    {t:'Custo nominal',v:'c-real',rem:{d:'c-drem-p',s:['rem.','c-rem']},orc:{d:'c-dorc-p',s:['orçado','c-orc']}},
-    {t:'Análise vertical',v:'c-avreal',rem:{d:'c-davr-v',s:['rem.','c-avr']},orc:{d:'c-davo-v',s:['orçado','c-avo']}},
-    {t:'EBITDA',v:'h-ebitda',x:'h-ebmg',rem:{d:'he-drem',s:['YoY','he-yoy']},orc:{d:'he-dorc',s:['YoY','he-yoy']}}];
+    {t:'Receita líquida',v:'h-real',rem:{s:['YoY','h-yoy'],d:['h-drem']},orc:{s:['YoY','h-yoy'],d:['h-dorc']}},
+    {t:'Custo nominal',v:'c-real',rem:{s:['Rem.','c-rem'],d:['c-drem-v','c-drem-p']},orc:{s:['Orç.','c-orc'],d:['c-dorc-v','c-dorc-p']}},
+    {t:'Análise vertical',v:'c-avreal',rem:{s:['Rem.','c-avr'],d:['c-davr-v','c-davr-imp']},orc:{s:['Orç.','c-avo'],d:['c-davo-v','c-davo-imp']}},
+    {t:'EBITDA',v:'h-ebitda',x:'h-ebmg',rem:{s:['YoY','he-yoy'],d:['he-drem','he-prem']},orc:{s:['YoY','he-yoy'],d:['he-dorc','he-porc']}}];
   const g=document.createElement('div'); g.className='dkc';
   const monta=()=>{ OBS.splice(0).forEach(o=>o.disconnect()); g.innerHTML='';
     const ref=(typeof REF_BRL!=='undefined'&&REF_BRL==='orc')?'orc':'rem';
@@ -2795,14 +2797,13 @@ function gerarApresentacao(){
       const el=document.createElement('div'); el.className='c';
       const t=document.createElement('div'); t.className='t'; t.textContent=c.t; el.appendChild(t);
       const v=document.createElement('div'); v.className='v'; const vs=document.createElement('span'); v.appendChild(vs); liga(c.v,vs,false);
-      if(c.x){ const sm=document.createElement('small'); v.appendChild(sm); liga(c.x,sm,false); }
-      const d=document.createElement('span'); d.className='d'; v.appendChild(d); liga(r.d,d,true); el.appendChild(v);
+      if(c.x){ const sm=document.createElement('small'); v.appendChild(sm); liga(c.x,sm,false); } el.appendChild(v);
       const sd=document.createElement('div'); sd.className='s'; sd.append(r.s[0]+' '); const b=document.createElement('b'); sd.appendChild(b); liga(r.s[1],b,false); el.appendChild(sd);
+      const d=document.createElement('div'); d.className='d'; r.d.forEach((id,k)=>{ if(k) d.append(' · '); const sp=document.createElement('span'); d.appendChild(sp); liga(id,sp,true); }); el.appendChild(d);
       g.appendChild(el); }); };
   monta();
   const hero=document.querySelector('#vw-resumo .fin-hero'); if(hero) hero.before(g);
-  // o toggle vs REM / vs ORÇ do gráfico troca a referência dos cards junto
-  const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});
+  const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
 <script src="../assets/build-check.js?v=202611301200"></script>
