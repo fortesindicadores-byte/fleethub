@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611271351">
+<meta name="build" content="202611301700">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Assistente · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -659,7 +659,8 @@ async function initApp(){
       'Quais FCAs de Custos estão vencidos e sem ação concluída?'],
     contexto:()=>ctxPainel()||'Página Assistente do portal (sem painel aberto).',
   });
-  IA.abre();
+  /* na gaveta do assistente flutuante abre sempre em conversa NOVA (Renan, 30/11/2026: "eu quero que abra um chat novo"); as anteriores seguem na lista da página /assistente/ */
+  if(EMBED) IA.nova(); else IA.abre();
 }
 
 /* ── lateral recolhida + dicas ── */
