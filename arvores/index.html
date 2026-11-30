@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611302250">
+<meta name="build" content="202611302340">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -454,9 +454,6 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 .nota{flex:0 0 auto;font-size:10px;color:var(--txt3);line-height:1.5;}
 .nota b{color:var(--txt2);}
 .vazio{color:var(--txt3);text-align:center;padding:40px 10px;font-size:12.5px;}
-#t-res table.dre th:first-child,#t-res table.dre td:first-child{text-align:left;}
-#t-res table.dre th{text-align:right;white-space:normal;line-height:1.25;vertical-align:bottom;padding:8px 7px;}
-#t-res table.dre td{padding:9px 7px;white-space:nowrap;}
 @media(max-width:860px){ .arv-area{height:70vh;} .kpis{height:auto;} }
 </style>
 </head>
@@ -471,8 +468,7 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
       </button>
     </div>
     <div class="s-sec">Visões</div>
-    <button class="s-item on" data-vw="resumo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Resumo Gerencial</button>
-    <button class="s-item" data-vw="roic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg> Árvore do ROIC</button>
+    <button class="s-item on" data-vw="roic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg> Árvore do ROIC</button>
     <button class="s-item" data-vw="custo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h3v12h3M12 6h3"/></svg> Árvore do Custo</button>
     <button class="s-item" data-vw="km"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Árvore de Km</button>
     <div class="s-sec">Atalhos</div>
@@ -498,7 +494,7 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
   <main class="board">
     <div class="top">
       <div class="tit-wrap">
-        <h1 id="tit">Resumo Gerencial</h1>
+        <h1 id="tit">Árvore do ROIC</h1>
         <div class="tit-sub" id="titSub">Carregando…</div>
       </div>
       <div class="filtros">
@@ -513,40 +509,8 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
     </div>
 
     <div class="cols" id="cols">
-      <!-- ══ 1 · RESUMO GERENCIAL ══ -->
-      <section class="vw on" id="vw-resumo">
-        <div class="fin-hero">
-          <div>
-            <div class="hlbl">ROIC anualizado</div>
-            <div class="hval" id="h-roic">—</div>
-            <div class="hdel">
-              <div>Antes do IR/CS<b id="h-pre">—</b></div>
-              <div>Margem NOPAT<b id="h-mar">—</b></div>
-              <div>Giro do capital<b id="h-giro">—</b></div>
-              <div>Acima do IPCA 12m<b id="h-ipca">—</b></div>
-            </div>
-          </div>
-          <div class="heb">
-            <div class="hlbl">Capital líquido da frota</div>
-            <div class="hval" id="h-cap">—</div>
-            <div class="hdel"><div>Valor de compra<b id="h-bru">—</b></div><div>Equipamentos<b id="h-qtd">—</b></div></div>
-          </div>
-        </div>
-        <div class="kpis">
-          <div class="kpi"><div class="kl">Receita líquida</div><div class="kv" id="k-rec">—</div><div class="km" id="k-rec-m">—</div></div>
-          <div class="kpi"><div class="kl">EBITDA ajustado</div><div class="kv" id="k-ebd">—</div><div class="km" id="k-ebd-m">—</div></div>
-          <div class="kpi"><div class="kl">EBIT</div><div class="kv" id="k-ebit">—</div><div class="km" id="k-ebit-m">—</div></div>
-          <div class="kpi"><div class="kl">NOPAT anualizado</div><div class="kv" id="k-nop">—</div><div class="km" id="k-nop-m">—</div></div>
-          <div class="kpi"><div class="kl">Capital parado</div><div class="kv" id="k-par">—</div><div class="km" id="k-par-m">—</div></div>
-        </div>
-        <div class="card tsec">
-          <div class="twrap" id="t-res"></div>
-          <div class="tsub tpe" id="sub-res">—</div>
-        </div>
-      </section>
-
       <!-- ══ 2 · ÁRVORE DO ROIC ══ -->
-      <section class="vw vw-arv" id="vw-roic">
+      <section class="vw vw-arv on" id="vw-roic">
         <div class="arv-modo" id="modo-roic"><span class="rot">Comparar com</span><button class="dimb" type="button" data-cmp="rem">Remunerado</button><button class="dimb" type="button" data-cmp="orc">Orçado</button><span class="rot" style="margin-left:12px">ROIC contra IPCA 12m</span><input id="ipca-in" class="ipca-in" type="text" inputmode="decimal" autocomplete="off" aria-label="IPCA de 12 meses em %"><span class="rot">%</span></div>
         <div class="arv-area" id="arv-roic"></div>
       </section>
@@ -995,31 +959,9 @@ async function renderROIC(){
   const yv=ytdVigsDe(vigs), Ry=yv.length>1?roicDe(yv,(op,uni)=>passa(op,uni)):null, y=id=>Ry?gapDe(id,Ry):null;   // YTD % nos nós do DRE (30/11/2026)
   const est=R.mesesEst.length;
   set('titSub',`${per} · DRE do ERP e Freightech · ${est?(est===vigs.length?'depreciação estimada pelo FT':'depreciação estimada pelo FT em '+R.mesesEst.map(vigTxt).join(', ')):'depreciação do DRE do ERP'}`);
-  // hero + cards
-  const h=$('h-roic'); h.textContent=fmtP(R.roic); h.className='hval '+(R.roic==null?'':R.roic>=0?'':'ruim');
-  set('h-pre',fmtP(R.roicPre)); set('h-mar',fmtP(R.margem)); set('h-giro',R.giro==null?'—':br(R.giro,2)+'×');
-  set('h-cap',fmtR(R.cap)); set('h-bru',fmtR(R.bru)); set('h-qtd',fmtN(R.qtd)+' · '+fmtN(R.qtdAt)+' operando');
-  const n=R.n, sufM=n>1?' por mês':'';
-  set('k-rec',fmtR(R.rec/n)); set('k-rec-m',`orçado ${fmtR(R.recOrc/n)} · ${fmtPs(R.recOrc?R.rec/R.recOrc-1:null)}`);
-  set('k-ebd',fmtR(R.ebd/n)); set('k-ebd-m',`margem ${fmtP(R.rec?R.ebd/R.rec:null)} · orçado ${fmtR(R.ebdOrc/n)}`);
-  set('k-ebit',fmtR(R.ebit/n)); set('k-ebit-m',`depreciação ${fmtR(-R.dep/n)}${est?' (estimada)':''}`);
-  set('k-nop',fmtR(R.nopatAno)); set('k-nop-m',`EBIT × (1 − ${br(IR*100,0)}%)`);
-  const np=Math.round(R.qtd-R.qtdAt);
-  set('k-par',fmtR(R.par)); set('k-par-m',`${fmtP(R.cap?R.par/R.cap:null)} do capital · ${fmtN(np)} ${np===1?'parado':'parados'}`);
-  // tabela por operação × unidade
-  const linhas=[];
-  OP_ROIC.forEach(op=>UNIS_ROIC.forEach(uni=>{ if(!passa(op,uni)) return; const r=roicDe(vigs,(o,u)=>o===op&&u===uni); if(!r.rec&&!r.cap&&!r.ebd) return; linhas.push({op,uni,r}); }));
-  linhas.sort((a,b)=>(b.r.roic??-1e9)-(a.r.roic??-1e9));
-  const td=(v,c)=>`<td class="num ${c||''}">${v}</td>`;
-  const V=v=>fmtR(v).replace('R$ ','');
-  const lin=(nome1,nome2,r,cls)=>`<tr class="${cls||''}"><td class="conta">${esc(nome1)}</td><td class="conta">${esc(nome2)}</td>`+td(V(r.rec/r.n))+td(V(r.ebd/r.n))+td(fmtP(r.rec?r.ebd/r.rec:null))+td(V(r.dep/r.n))+td(V(r.ebit/r.n),corV(r.ebit,true))
-    +td(V(r.nopatAno))+td(V(r.cap))+td(fmtP(r.cap?r.par/r.cap:null))+td(fmtP(r.margem))+td(r.giro==null?'—':br(r.giro,2)+'×')+td(fmtP(r.roic),corV(r.roic,true))+'</tr>';
-  $('t-res').innerHTML=linhas.length?`<table class="dre" id="tbl-res"><thead><tr><th>Unidade</th><th>Projeto</th><th>Receita líquida R$</th><th>EBITDA R$</th><th>Margem EBITDA</th><th title="Depreciação">Deprec. R$</th><th>EBIT R$</th><th>NOPAT anual R$</th><th>Capital líquido R$</th><th>% parado</th><th>Margem NOPAT</th><th>Giro</th><th>ROIC</th></tr></thead><tbody>`
-    +linhas.map(l=>lin(l.uni,OPS[l.op],l.r)).join('')+`</tbody><tfoot>${lin('Total','',R,'total')}</tfoot></table>`:'<div class="vazio">Sem DRE nem capital no recorte.</div>';
-  set('sub-res',`Receita, EBITDA, depreciação e EBIT por mês${sufM}; NOPAT anualizado (× 12 ÷ ${n} ${n>1?'meses':'mês'}); capital = valor líquido do FT ${n>1?'médio dos meses':'do mês'}, só equipamento próprio${R.locQtd?` (${fmtN(R.locQtd)} locados ficam fora; a Van, toda locada, conta com a Rota)`:''}. ROIC = NOPAT anual ÷ capital = margem NOPAT × giro.`);
+  const n=R.n;
   // árvore: a raiz contra a inflação (IPCA de 12 meses); receita, custos e depreciação contra o remunerado ou o orçado
   const ip=await ipcaDe(vigs[vigs.length-1]);
-  const hi=$('h-ipca'); if(hi){ const d=ip.v!=null&&R.roic!=null?R.roic-ip.v:null; hi.textContent=fmtPP(d); hi.className=d==null?'':d>=0?'cg':'cr'; hi.title=ip.rot; }
   const RL=CMP_ROT(), outro=CMP==='orc'?['Remunerado',R.recRem]:['Orçado',R.recOrc], g=id=>gapDe(id,R);
   const gDep=g('dep'); if(est===vigs.length||R.depSem){ gDep.ref=null; gDep.imp=null; gDep.pp=null; }
   const gNop={real:R.nopat/n,ref:R.nopatRef/n,bom:true,imp:(R.nopat-R.nopatRef)/n}; gNop.pp=R.cap?gNop.imp*12/R.cap:null;
@@ -1409,8 +1351,8 @@ function recarregar(){ if(window.ctLimpa) ctLimpa(); Object.keys(CAP_P).forEach(
   set('titSub','Carregando…'); carregaDRE().then(render).catch(e=>set('titSub','Erro ao recarregar: '+((e&&e.message)||e))); }
 
 /* ── navegação ── */
-const TIT={resumo:'Resumo Gerencial',roic:'Árvore do ROIC',custo:'Árvore do Custo',km:'Árvore de Km'};
-let VW='resumo';
+const TIT={roic:'Árvore do ROIC',custo:'Árvore do Custo',km:'Árvore de Km'};
+let VW='roic';
 function setVw(v){ VW=v;
   document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
   document.querySelectorAll('.vw').forEach(x=>x.classList.toggle('on',x.id==='vw-'+v)); set('tit',TIT[v]||'');

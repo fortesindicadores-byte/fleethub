@@ -91,24 +91,12 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   // out/26: rec 4,4 mi · EBITDA 1,07 mi · dep 194 mil (DRE) · EBIT 876 mil · NOPAT anual 6,94 mi · capital 3,8 + 0,75 + 0,88 + 2,0 = 7,43 mi
   af('vigência abre em out/26', /OUT\/26/.test(await txt('titSub')), await txt('titSub'));
   af('depreciação do DRE', /depreciação do DRE do ERP/.test(await txt('titSub')));
-  af('receita 4,4 mi', await txt('k-rec') === 'R$ 4,40 mi', await txt('k-rec'));
-  af('EBIT 876 mil', await txt('k-ebit') === 'R$ 876 mil', await txt('k-ebit'));
-  af('NOPAT anual 6,94 mi', await txt('k-nop') === 'R$ 6,94 mi', await txt('k-nop'));
-  af('capital 7,43 mi', await txt('h-cap') === 'R$ 7,43 mi', await txt('h-cap'));
-  af('ROIC 93,4%', await txt('h-roic') === '93,4%', await txt('h-roic'));
-  af('capital parado 750 mil (o caminhão inativo de 2016, 25%)', await txt('k-par') === 'R$ 750 mil', await txt('k-par'));
-  af('empilhadeira ativoParado=true opera', /4 · 3 operando/.test(await txt('h-qtd')), await txt('h-qtd'));
-  { const lc = await pg.evaluate(() => ({ q: ROIC_CTX.R.locQtd, b: ROIC_CTX.R.locBru, van: roicDe(ROIC_CTX.vigs, op => op === 'VAN').cap, proj: OP_ROIC.includes('VAN') }));
+  // sem a visão Resumo Gerencial (Renan, 30/11/2026): o painel abre na Árvore do ROIC
+  af('abre na Árvore do ROIC, sem Resumo Gerencial', await pg.evaluate(() => VW === 'roic' && !document.getElementById('vw-resumo') && !document.querySelector('.s-item[data-vw="resumo"]') && document.getElementById('tit').textContent === 'Árvore do ROIC'));
+  { const lc = await pg.evaluate(() => ({ q: ROIC_CTX.R.locQtd, b: ROIC_CTX.R.locBru, van: roicDe(ROIC_CTX.vigs, op => op === 'VAN').cap, proj: OP_ROIC.includes('VAN'), cap: ROIC_CTX.R.cap, par: ROIC_CTX.R.par, qtd: ROIC_CTX.R.qtd, at: ROIC_CTX.R.qtdAt }));
+    af('capital 7,43 mi · parado 750 mil (o caminhão inativo de 2016) · 4 equipamentos, 3 operando', Math.abs(lc.cap - 7430000) < 5000 && Math.abs(lc.par - 750000) < 1 && lc.qtd === 4 && lc.at === 3, JSON.stringify(lc));
     af('locados fora do capital (caminhão e van da Vamos: 2 equipamentos, R$ 1,02 mi de compra)', lc.q === 2 && Math.abs(lc.b - 1020000) < 1, JSON.stringify(lc));
     af('Van não tem linha de ROIC (conta com a Rota)', lc.van === 0 && lc.proj === false, JSON.stringify(lc)); }
-  const linhas = await pg.evaluate(() => [...document.querySelectorAll('#tbl-res tbody tr')].map(tr => [...tr.cells].map(c => c.textContent.trim())));
-  if (um) console.log(JSON.stringify(linhas));
-  af('3 linhas (Terceiros fora)', linhas.length === 3, linhas.length);
-  af('AS GNA sem depreciação do FT de mês novo', linhas.some(l => (l[0] === 'GNA' || l[0] === 'GOI') && l[1] === 'Auto Serviço' && l[5] === '-10 mil'), JSON.stringify(linhas));
-  af('Resumo sem rolagem', await vaza() <= 1, await vaza());
-  const tb = await pg.evaluate(() => { const w = document.getElementById('t-res'), t = w.querySelector('table'); return { hs: w.scrollWidth - w.clientWidth, alt: Math.max(...[...t.tBodies[0].rows].map(r => r.offsetHeight)) }; });
-  af('tabela sem barra lateral', tb.hs <= 1, tb.hs); af('linha da tabela sem quebra', tb.alt <= 40, tb.alt);
-  if (SHOT) await pg.screenshot({ path: path.join(SHOT, `res-${w}-${tema}.png`) });
   // árvore do ROIC
   await pg.evaluate(() => setVw('roic')); await pg.waitForTimeout(800);
   const nos = await pg.evaluate(() => [...document.querySelectorAll('#arv-roic .tn')].map(n => n.querySelector('.tn-t').textContent + '=' + n.querySelector('.tn-v>span').textContent));
@@ -127,7 +115,6 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   nr = await noR('Manutenções'); af('manutenção abaixo do remunerado fica verde', nr && /gap-ok/.test(nr.cls), JSON.stringify(nr));
   nr = await noR('Depreciação'); af('depreciação sem referência no DRE', nr && !nr.g.length && /Sem remunerado para comparar/.test(nr.i), JSON.stringify(nr));
   nr = await noR('ROIC anualizado'); af('raiz contra o IPCA 12m', nr && nr.g[0] === '4,5%' && nr.g[1] === '88,9 pp', JSON.stringify(nr));
-  af('hero: acima do IPCA', await txt('h-ipca') === '+88,9 pp', await txt('h-ipca'));
   af('sem a faixa de maiores gaps e nota embaixo da árvore', await pg.evaluate(() => !document.querySelector('#vw-roic .gaps, #vw-roic .nota, #vw-km .gaps, #vw-km .nota')));
   // abertura de um nó do ROIC
   const cR = await pg.evaluate(() => { const n = [...document.querySelectorAll('#arv-roic .tn.ab')].find(x => x.querySelector('.tn-t').textContent === 'Receita líquida'); const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 10 }; });
@@ -148,7 +135,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   await pg.evaluate(() => { const w = document.getElementById('ms-vig'); w._sel = new Set(['2026-09', '2026-10']); w._render(''); render(); });
   await pg.waitForFunction(() => /SET\/26 a OUT\/26/.test(document.getElementById('titSub').textContent) && /Freightech/.test(document.getElementById('titSub').textContent), null, { timeout: 10000 }).catch(() => {});
   af('set estimada', /estimada pelo FT em set\/26/.test(await txt('titSub')), await txt('titSub'));
-  af('ROIC set+out 100,5%', await txt('h-roic') === '100,5%', await txt('h-roic'));
+  af('ROIC set+out 100,5%', await pg.evaluate(() => document.querySelector('#arv-roic .tn .tn-v>span').textContent) === '100,5%', await pg.evaluate(() => document.querySelector('#arv-roic .tn .tn-v>span').textContent));
   af('nó depreciação marcado', await pg.evaluate(() => [...document.querySelectorAll('#arv-roic .tn')].some(s => /DRE do ERP \+ FT/.test(s.title))));
   // árvore de km (out/26): teto 25 mil · 50 mapas não rodados (5 mil km) · revisão +500 km · dispersão +1.300 (+6,3%)
   await pg.evaluate(() => { const w = document.getElementById('ms-vig'); w._sel = new Set(['2026-10']); w._render(''); const o = document.getElementById('ms-op'); o._sel = new Set(['ROTA']); o._render(''); setVw('km'); });
