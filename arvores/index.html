@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612010240">
+<meta name="build" content="202612010320">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -456,11 +456,11 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 .vazio{color:var(--txt3);text-align:center;padding:40px 10px;font-size:12.5px;}
 @media(max-width:860px){ .arv-area{height:70vh;} .kpis{height:auto;} }
 /* ── ?estilo=deck · cópia no desenho do slide da consultoria (Renan, 30/11/2026: "Faça uma versão da árvore, cópia, igual isso aqui. Tudo igual, mas com menu lateral (sem espelho)… meu logo fleethub, e aquele RF grande no fundo, meu símbolo fleethub… visão clara também") ── */
-html.deck{--dk-bg:#1B1B1B;--dk-card:#242424;--dk-brd:rgba(255,255,255,.09);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cobre:#F97316;--dk-lig:#5C5A56;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;}
-html.deck body.claro{--dk-bg:#F3F2EE;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cobre:#F97316;--dk-lig:#B9B6AF;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
+html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:#242424;--dk-brd:rgba(255,255,255,.09);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cobre:#F97316;--dk-lig:#5C5A56;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;}
+html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#E9E8E2;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cobre:#F97316;--dk-lig:#B9B6AF;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
 html.deck body{background:var(--dk-bg);} html.deck body::after{display:none;}
 html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app::before{display:none;}
-html.deck .side{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}
+html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}   /* um tom próprio, para a lateral se ver (Renan, 01/12/2026) */
 html.deck .board{position:relative;}
 html.deck .top{padding:30px 52px 6px;align-items:flex-start;}
 html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
