@@ -303,13 +303,25 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(fx.fio > 1, 'o filete compensa a escala da prévia', fx);
   t(fx.realCor === false, 'Real sem a fonte pintada', fx);
   const lw = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument;
-    const ws = [...d.querySelectorAll('table.rps-mx tr.h2 th.dia')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
+    const ws = [...d.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
     const sc = [...d.querySelectorAll('table.rps-mx tr.score td.v')].filter(td => td.textContent.trim()), cs = d.defaultView.getComputedStyle.bind(d.defaultView);
     return { ws, min: Math.min(...ws), max: Math.max(...ws), scCor: sc.length && sc.every(td => /\bc[gyr]\b/.test(td.className) && cs(td).color !== 'rgb(255, 255, 255)'), thSh: cs(d.querySelector('table.rps-mx tr.h2 th')).boxShadow }; });
-  t(lw.max - lw.min < 1, 'dias e Sem. com a mesma largura', lw.ws);
+  t(lw.max - lw.min < 1, 'dias com a mesma largura (a Sem. é um pouco mais larga)', lw.ws);
   t(lw.scCor, 'Score com a fonte na cor da faixa', lw);
   t(lw.thSh && lw.thSh !== 'none', 'cabeçalho cobre a fresta entre as células', lw);
 
+  // todas as semanas abertas: os dias têm largura, nenhum texto passa da célula e a coluna Indicadores não toma a tela (Renan, 30/11/2026: "olha o espaço que tem pro lado dos indicadores")
+  await pg.evaluate(() => { ABERTAS = new Set(['2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22', '2026-11-29']); VIG_FECHADA = false; monta(); }); await pg.waitForTimeout(400);
+  await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
+  const abt = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const tb = d.querySelector('table.rps-mx'); if (!tb) return null;
+    const tw = tb.getBoundingClientRect().width, ind = tb.querySelector('tbody td.ind').getBoundingClientRect().width;
+    const vaza = [...tb.querySelectorAll('td,th')].filter(c => c.scrollWidth > c.clientWidth + 1).length, dias = tb.querySelectorAll('tr.h2 th.dia').length;
+    const mi = tb.closest('.miolo'); return { abr: tb.classList.contains('abr'), dias, indPct: Math.round(ind / tw * 100), vaza, sw: mi.scrollWidth, cw: mi.clientWidth }; });
+  t(abt && abt.abr && abt.dias >= 30, 'semanas abertas: grade em px', abt);
+  t(abt && abt.indPct <= 16, 'Indicadores sem a sobra da tela', abt);
+  t(abt && abt.vaza === 0 && abt.sw <= abt.cw + 2, 'nenhum texto passa da célula nem do slide', abt);
+  if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-abertas.png') });
+  await pg.evaluate(() => { ABERTAS = new Set(); monta(); }); await pg.waitForTimeout(200);
   // trocar de semana
   await pg.evaluate(() => { VIG = '2026-11-15'; ABERTAS = new Set(); filtros(); monta(); }); await pg.waitForTimeout(300);
   const fw2 = await slideTxt(pg, 'follow');
