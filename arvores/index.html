@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612010910">
+<meta name="build" content="202612011120">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -456,8 +456,8 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 .vazio{color:var(--txt3);text-align:center;padding:40px 10px;font-size:12.5px;}
 @media(max-width:860px){ .arv-area{height:70vh;} .kpis{height:auto;} }
 /* ── ?estilo=deck · cópia no desenho do slide da consultoria (Renan, 30/11/2026: "Faça uma versão da árvore, cópia, igual isso aqui. Tudo igual, mas com menu lateral (sem espelho)… meu logo fleethub, e aquele RF grande no fundo, meu símbolo fleethub… visão clara também") ── */
-html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:#242424;--dk-brd:rgba(255,255,255,.09);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cobre:#F97316;--dk-lig:#5C5A56;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;}
-html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#E8E7E1;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cobre:#F97316;--dk-lig:#B9B6AF;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
+html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:rgba(255,255,255,.045);--dk-brd:rgba(255,255,255,.10);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cobre:#F97316;--dk-lig:#5C5A56;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;}
+html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#E8E7E1;--dk-card:rgba(255,255,255,.55);--dk-brd:rgba(15,23,42,.12);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cobre:#F97316;--dk-lig:#B9B6AF;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
 html.deck body{background:var(--dk-bg);} html.deck body::after{display:none;}
 html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app::before{display:none;}
 html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}
@@ -468,11 +468,11 @@ html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(
 html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--dk-cobre);margin-top:12px;}
 html.deck .filtros{margin-top:14px;}
 html.deck .cols{padding:0 52px 14px;}   /* a parte de baixo é da árvore; o logo fica pequeno no canto (Renan, 01/12/2026) */
-html.deck .arv-zoom{top:-38px;right:0;z-index:7;}   /* o zoom sobe para a linha do "Comparar com", fora da árvore */
+html.deck .arv-zoom{top:0;right:0;z-index:7;}   /* no alto da área, à direita: fora dela (top negativo) o overflow da área o cortava (Renan, 01/12/2026: "Cadê o botão do zoom") */
 html.deck .vw-arv::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
   background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}   /* a linha grossa de volta (Renan, 01/12/2026: "volte o símbolo com linhas mais grossas") */   /* o símbolo em cinza, como o RF do slide */
 html.deck body.claro .vw-arv::after{filter:none;opacity:.06;}
-html.deck .vw-arv{overflow:hidden;} html.deck .vw-arv>*{position:relative;z-index:1;}
+html.deck .vw-arv>*{position:relative;z-index:1;}   /* sem overflow:hidden: o zoom mora 38 px acima da área e ficava cortado (Renan, 01/12/2026: "Cadê o botão do zoom") */
 html.deck .tn{background:var(--dk-card);border:1px solid var(--dk-brd);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-radius:0;padding:12px 16px 12px;}
 html.deck .tn.raiz,html.deck .tn.ab:hover{border-color:var(--dk-brd);}
 html.deck .tn-t{font-size:13px;font-weight:500;color:var(--dk-txt2);}
@@ -482,6 +482,8 @@ html.deck .tn-v .dk b{font-weight:600;color:inherit;} html.deck .tn-v .dk i{marg
 html.deck .tn-v .dk:has(i.cr){color:var(--dk-ruim);} html.deck .tn-v .dk:has(i.cg){color:var(--dk-bom);} html.deck .tn-v .dk:has(i.ca){color:var(--ambar);}
 html.deck .tn-g i.cr{color:var(--dk-ruim);} html.deck .tn-g i.cg{color:var(--dk-bom);}
 html.deck .tn-g>div.ref{font-size:11px;color:var(--dk-txt3);} html.deck .tn-g>div.ref b{color:var(--dk-txt3);}
+.tn-g>div.ref .imp{display:none;} html.deck .tn-g>div.ref .imp{display:inline;margin-left:7px;font-weight:600;color:var(--dk-txt3);}   /* [▲ R$ 192 mil] = o impacto, no tamanho do Rem */
+html.deck .tn-g>div.ref .imp i{font-style:normal;} html.deck .tn-g>div.ref .imp i.cr{color:var(--dk-ruim);} html.deck .tn-g>div.ref .imp i.cg{color:var(--dk-bom);}
 html.deck .tn-g>div.d,html.deck .tn-g>div.y,html.deck .tn-g>div.p{display:none;}
 html.deck .tn-s{color:var(--dk-txt3);} html.deck .tn td{color:var(--dk-txt2);border-top-color:var(--dk-brd);} html.deck .tn td.n{color:var(--dk-txt);}
 html.deck .tsvg path{stroke:var(--dk-lig);opacity:1;stroke-width:1.2;}
@@ -821,7 +823,9 @@ function gapHtml(g,y){
   const f=g.fmt||fmtR, d=gapD(g), p=gapP(g);
   if(g.ref==null) return `<div class="tn-g"><div class="ref">Sem ${esc(g.rot?g.rot.replace(/\.$/,''):CMP_NOME())} para comparar</div></div>`;
   const abs=v=>Math.abs(v);
-  let h=`<div class="tn-g"><div class="ref"><span>${esc(g.rot||CMP_ROT())}</span><b>${esc(f(g.ref))}</b></div>`
+  // o impacto em R$ ao lado do Rem, entre colchetes, com a seta pintada como a do nó (Renan, 01/12/2026: "do lado do Rem… precisa ter impacto"); só a cópia deck mostra
+  const imp=!g.pot&&g.imp!=null&&isFinite(g.imp)&&Math.abs(g.imp)>=0.5?`<span class="imp">[${gapTri(d,g.bom,g.pot)} ${esc(fmtR(abs(g.imp)))}]</span>`:'';
+  let h=`<div class="tn-g"><div class="ref"><span>${esc(g.rot||CMP_ROT())}</span><b>${esc(f(g.ref))}</b>${imp}</div>`
     +`<div class="d">${gapTri(d,g.bom,g.pot)}<b>${esc(g.pct?fmtPP(abs(d)).replace(/^\+/,''):f(abs(d)))}</b></div>`;
   if(!g.pct&&p!=null) h+=`<div class="p">${gapTri(d,g.bom,g.pot)}<b>${esc(fmtPs(abs(p)).replace(/^\+/,''))}</b></div>`;
   if(y&&y.ref!=null&&y.real!=null&&isFinite(y.ref)&&isFinite(y.real)){ const dy=y.real-y.ref, py=y.ref?dy/Math.abs(y.ref):null;
