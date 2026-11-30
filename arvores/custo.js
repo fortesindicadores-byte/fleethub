@@ -32,7 +32,7 @@ try{ localStorage.removeItem('arvores_ct_abertos'); }catch(e){}
 const ctGuardaAb=()=>{};
 const CT={cons:null,rsl:null,ft:null,ger:null,carta:null,anom:null,ce:null,bm:null,api:{}};
 const CT_P={}, CT_ERR={};
-let CT_BM={}, CT_BM_INI=null, CT_CTX=null, _ctRedes=null;
+let CT_BM={}, CT_BM_INI=null, CT_CTX=null, _ctRedes=null, CT_YTD=null;   // CT_YTD = {vigs do ano até o mês, filtro}: a linha YTD % de cada nó com abertura (30/11/2026)
 const CT_REF_ROT=()=>CT_CMP==='orc'?'Orç.':CT_CMP==='ft'?'FT':'Rem.';
 const CT_REF_NOME=()=>CT_CMP==='orc'?'orçado':CT_CMP==='ft'?'pago do FT':'remunerado';
 
@@ -240,6 +240,7 @@ function ctGapCusto(ref,real,n,R){ if(ref==null) return {ref:null,real:real/n,bo
 /* ── nó: id único, clique abre/recolhe; o ícone de tabela abre por unidade, projeto e mês ── */
 function ctNo(o,kidsFn){
   o.ab=o.ab||(kidsFn||o.abv?'x':null); o.kl=((o.kl||'')+' ctx').trim();
+  if(o.abv&&o.g&&CT_YTD&&CT_YTD.vigs.length>1){ try{ const yy=o.abv(CT_YTD.vigs,CT_YTD.filtro); if(yy&&yy.ref!=null&&yy.real!=null) o.ytd={ref:yy.ref,real:yy.real}; }catch(e){} }
   const tab=o.abv?`<span class="tn-tab" title="Abrir por unidade, projeto e mês">⊞</span>`:'';
   if(kidsFn){ if(CT_TUDO) CT_AB.add(o.id); const on=CT_AB.has(o.id); o.temKids=true; o.tag=`<span class="tn-x">${on?'−':'+'}</span>`+tab; if(on){ o.kids=kidsFn().filter(Boolean); if(!o.kids.length) delete o.kids; } }
   else o.tag=tab;
@@ -501,7 +502,7 @@ async function renderCusto(){
   // até o ROIC a Seara fica fora (sem capital no FT o ROIC dela não existe, e a conta não fecharia)
   const filtro=(op,uni)=>passa(op,uni)&&!(CT_ROIC&&op==='SEA');
   { const sea=ctSea(), temSea=sea&&filtro('SEA','ANG')&&Object.keys(sea.ft).some(k=>vigs.includes(k.split('|')[0])); CT_PAGO=!temSea?'FT':ctSoSea(filtro)?'Seara':'FT e Seara'; }
-  CT_CTX={vigs,per,rev,filtro};
+  CT_CTX={vigs,per,rev,filtro}; CT_YTD={vigs:ytdVigsDe(vigs),filtro};
   const cm=CMP; if(CT_CMP!=='ft') CMP=CT_CMP; const R=roicDe(vigs,filtro); CMP=cm;
   const raiz=ctRaiz(vigs,filtro,R);
   const bc=$('ct-bc'); if(bc){ const C=ctCusto(vigs,filtro,null), n=R.n;

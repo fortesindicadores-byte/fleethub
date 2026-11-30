@@ -115,7 +115,8 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   const espera = () => pg.waitForFunction(() => !/carregando/.test(document.getElementById('titSub').textContent) && document.querySelectorAll('#arv-custo .tn').length > 2, null, { timeout: 15000 }).catch(() => {});
   await pg.evaluate(() => { CT_AB.clear(); CT_AB.add('tot'); setVw('custo'); }); await espera(); await pg.waitForTimeout(500);
   const nos = () => pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-custo .tn')].map(n => [n._no.id || n._no.t, { t: n._no.t, v: n.querySelector('.tn-v>span').textContent, cls: n.className,
-    g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: (n.querySelector('.tn-i') || {}).textContent || '', rows: [...n.querySelectorAll('td')].map(t => t.textContent).join('|'), s: (n.querySelector('.tn-s') || {}).textContent || '' }])));
+    // nó com gap (30/11/2026): impacto em data-imp e subtítulo/linhas na dica (title, "rótulo: valor" por linha); nó sem gap segue com .tn-s e a tabela
+    g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: n.dataset.imp || '', rows: [...n.querySelectorAll('td')].map(t => t.textContent).join('|') || (n.title || '').split('\n').filter(l => /: /.test(l)).map(l => l.replace(/: /, '|')).join('|'), s: (n.querySelector('.tn-s') || {}).textContent || (n.title || '').split('\n')[0] || '' }])));
   let N = await nos(); if (um) console.log(JSON.stringify(Object.keys(N)));
   if (sea) {
     // Anhanguera: entra no custo e no km, fica fora do ROIC
@@ -149,7 +150,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
     await ctx.close(); continue;
   }
   af('abre no custo total com os 4 pacotes', N.tot && N['p:C'] && N['p:M'] && N['p:P'] && N['p:O'] && Object.keys(N).length === 5, JSON.stringify(Object.keys(N)));
-  af('custo total R$ 46 mil contra o remunerado R$ 44 mil (▲ +2.600)', N.tot && N.tot.v === 'R$ 46 mil' && N.tot.g[0] === 'R$ 44 mil' && N.tot.g[1] === '+R$ 2.600' && /gap\b/.test(N.tot.cls), JSON.stringify(N.tot));
+  af('custo total R$ 46 mil contra o remunerado R$ 44 mil (▲ +2.600)', N.tot && N.tot.v === 'R$ 46 mil' && N.tot.g[0] === 'R$ 44 mil' && N.tot.g[1] === 'R$ 2.600' && /gap\b/.test(N.tot.cls), JSON.stringify(N.tot));
   const ftTot = await pg.evaluate(() => ctFT(['2026-10'], () => true, ['comb', 'manut', 'carroc', 'pneu', 'lavagem_var', 'lavagem', 'seguro', 'ipva'])); if (um) console.log('FT', ftTot);
   af('FT ao lado do custo total: R$ 33.440', N.tot && /Pago FT \(reconstr\.\)\|R\$ 33 mil\|Real − FT\|\+R\$ 13 mil/.test(N.tot.rows) && Math.abs(await pg.evaluate(() => ctFT(['2026-10'], () => true, ['comb', 'manut', 'carroc', 'pneu', 'lavagem_var', 'lavagem', 'seguro', 'ipva'])) - 33440.4) < 0.5, N.tot && N.tot.rows);
   af('subtítulo diz a referência', /referência: remunerado, com o FT ao lado/.test(await pg.evaluate(() => document.getElementById('titSub').textContent)), await pg.evaluate(() => document.getElementById('titSub').textContent));
@@ -157,7 +158,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   const clica = async (id, sel) => { const c = await pg.evaluate(([i, s]) => { const n = [...document.querySelectorAll('#arv-custo .tn')].find(x => x._no.id === i); const e = s ? n.querySelector(s) : n; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(10, r.height / 2) }; }, [id, sel]); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(250); };
   await clica('p:C'); await pg.waitForTimeout(300); N = await nos();
   af('clique no pacote abre as contas', N['c:COMB'] && N['c:COMB'].v === 'R$ 33 mil', JSON.stringify(Object.keys(N)));
-  af('conta diesel: rem R$ 30.000 · ▲ +R$ 3.000 · FT R$ 23.184', N['c:COMB'] && N['c:COMB'].g.join('|') === 'R$ 30 mil|+R$ 3.000|+10,0%' && /Pago FT \(reconstr\.\)\|R\$ 23 mil\|Real com o Arla − FT\|\+R\$ 9.816/.test(N['c:COMB'].rows), JSON.stringify(N['c:COMB']));
+  af('conta diesel: rem R$ 30.000 · ▲ +R$ 3.000 · FT R$ 23.184', N['c:COMB'] && N['c:COMB'].g.slice(0, 3).join('|') === 'R$ 30 mil|R$ 3.000|10,0%' && /Pago FT \(reconstr\.\)\|R\$ 23 mil\|Real com o Arla − FT\|\+R\$ 9.816/.test(N['c:COMB'].rows), JSON.stringify(N['c:COMB']));
   await clica('p:C'); await pg.waitForTimeout(300); N = await nos(); af('clique de novo recolhe', !N['c:COMB'], JSON.stringify(Object.keys(N)));
   // com zoom, abrir e recolher mantém a escala e o nó clicado no mesmo lugar
   const vista = () => pg.evaluate(() => { const tw = document.querySelector('#arv-custo .tw'), m = /scale\(([\d.]+)\)/.exec(tw.style.transform);
@@ -227,7 +228,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('seguro é fixo: ativos e R$ por ativo, FT R$ 900', seg && N[seg + '|at'] && N[seg + '|ra'] && /Pago FT \(reconstr\.\)\|R\$ 900\|Real − FT\|\+R\$ 100/.test(N[seg].rows), JSON.stringify([seg, N[seg]]));
   // comparar com o FT
   await pg.click('#modo-custo [data-ccmp="ft"]'); await pg.waitForTimeout(400); N = await nos();
-  af('contra o FT o custo total fica +R$ 13 mil', N.tot && N.tot.g[0] === 'R$ 33 mil' && N.tot.g[1] === '+R$ 13 mil', JSON.stringify(N.tot));
+  af('contra o FT o custo total fica +R$ 13 mil', N.tot && N.tot.g[0] === 'R$ 33 mil' && N.tot.g[1] === 'R$ 13 mil', JSON.stringify(N.tot));
   await pg.click('#modo-custo [data-ccmp="rem"]'); await pg.waitForTimeout(300);
   // expandir até o ROIC
   await pg.click('#ct-roic'); await pg.waitForTimeout(400);

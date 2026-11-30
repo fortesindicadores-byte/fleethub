@@ -120,13 +120,13 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   af('pacotes abrem em Km rodado e R$/km', pk.every(x => x && x.kids.join('|') === 'Km rodado|R$/km'), JSON.stringify(pk));
   af('volume + R$/km = ▲ do pacote', pk.every(x => x && (x.fora || Math.abs(x.soma - x.imp) < 0.01)), JSON.stringify(pk));
   const noR = t0 => pg.evaluate(t1 => { const n = [...document.querySelectorAll('#arv-roic .tn')].find(x => x.querySelector('.tn-t').textContent.replace(/ · estimada$/, '') === t1);
-    return n ? { cls: n.className, g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: (n.querySelector('.tn-i') || {}).textContent || '' } : null; }, t0);
+    return n ? { cls: n.className, g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: (n.dataset.imp || '') + ' ' + ((n.querySelector('.tn-g .ref') || {}).textContent || '') } : null; }, t0);
   let nr = await noR('Receita líquida'); if (um) console.log(JSON.stringify(nr));
-  af('receita contra o remunerado: −100 mil', nr && nr.g[0] === 'R$ 4,50 mi' && nr.g[1] === '-R$ 100 mil' && /gap\b/.test(nr.cls) && /-R\$ 100 mil\/mês/.test(nr.i), JSON.stringify(nr));
-  nr = await noR('Combustíveis'); af('combustíveis +3.000 acima do remunerado', nr && nr.g[1] === '+R$ 3.000' && nr.g[2] === '+10,0%' && /gap\b/.test(nr.cls), JSON.stringify(nr));
+  af('receita contra o remunerado: −100 mil', nr && nr.g[0] === 'R$ 4,50 mi' && nr.g[1] === 'R$ 100 mil' && /gap\b/.test(nr.cls) && /-R\$ 100 mil\/mês/.test(nr.i), JSON.stringify(nr));
+  nr = await noR('Combustíveis'); af('combustíveis +3.000 acima do remunerado', nr && nr.g[1] === 'R$ 3.000' && nr.g[2] === '10,0%' && /gap\b/.test(nr.cls), JSON.stringify(nr));
   nr = await noR('Manutenções'); af('manutenção abaixo do remunerado fica verde', nr && /gap-ok/.test(nr.cls), JSON.stringify(nr));
   nr = await noR('Depreciação'); af('depreciação sem referência no DRE', nr && !nr.g.length && /Sem remunerado para comparar/.test(nr.i), JSON.stringify(nr));
-  nr = await noR('ROIC anualizado'); af('raiz contra o IPCA 12m', nr && nr.g[0] === '4,5%' && nr.g[1] === '+88,9 pp', JSON.stringify(nr));
+  nr = await noR('ROIC anualizado'); af('raiz contra o IPCA 12m', nr && nr.g[0] === '4,5%' && nr.g[1] === '88,9 pp', JSON.stringify(nr));
   af('hero: acima do IPCA', await txt('h-ipca') === '+88,9 pp', await txt('h-ipca'));
   af('sem a faixa de maiores gaps e nota embaixo da árvore', await pg.evaluate(() => !document.querySelector('#vw-roic .gaps, #vw-roic .nota, #vw-km .gaps, #vw-km .nota')));
   // abertura de um nó do ROIC
@@ -137,7 +137,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   await pg.keyboard.press('Escape');
   // comparar com o orçado
   await pg.click('#modo-roic [data-cmp="orc"]'); await pg.waitForTimeout(400);
-  nr = await noR('Receita líquida'); af('contra o orçado a receita fica +100 mil', nr && nr.g[0] === 'R$ 4,30 mi' && nr.g[1] === '+R$ 100 mil' && /gap-ok/.test(nr.cls), JSON.stringify(nr));
+  nr = await noR('Receita líquida'); af('contra o orçado a receita fica +100 mil', nr && nr.g[0] === 'R$ 4,30 mi' && nr.g[1] === 'R$ 100 mil' && /gap-ok/.test(nr.cls), JSON.stringify(nr));
   await pg.click('#modo-roic [data-cmp="rem"]'); await pg.waitForTimeout(300);
   af('nó raiz ROIC', nos[0] === 'ROIC anualizado=93,4%', nos[0]);
   const caixa = await pg.evaluate(() => { const a = document.getElementById('arv-roic').getBoundingClientRect(); return [...document.querySelectorAll('#arv-roic .tn')].every(n => { const r = n.getBoundingClientRect(); return r.left >= a.left - 1 && r.right <= a.right + 1 && r.top >= a.top - 1 && r.bottom <= a.bottom + 1; }); });
@@ -149,17 +149,17 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   await pg.waitForFunction(() => /SET\/26 a OUT\/26/.test(document.getElementById('titSub').textContent) && /Freightech/.test(document.getElementById('titSub').textContent), null, { timeout: 10000 }).catch(() => {});
   af('set estimada', /estimada pelo FT em set\/26/.test(await txt('titSub')), await txt('titSub'));
   af('ROIC set+out 100,5%', await txt('h-roic') === '100,5%', await txt('h-roic'));
-  af('nó depreciação marcado', await pg.evaluate(() => [...document.querySelectorAll('#arv-roic .tn-s')].some(s => /DRE do ERP \+ FT/.test(s.textContent))));
+  af('nó depreciação marcado', await pg.evaluate(() => [...document.querySelectorAll('#arv-roic .tn')].some(s => /DRE do ERP \+ FT/.test(s.title))));
   // árvore de km (out/26): teto 25 mil · 50 mapas não rodados (5 mil km) · revisão +500 km · dispersão +1.300 (+6,3%)
   await pg.evaluate(() => { const w = document.getElementById('ms-vig'); w._sel = new Set(['2026-10']); w._render(''); const o = document.getElementById('ms-op'); o._sel = new Set(['ROTA']); o._render(''); setVw('km'); });
   await pg.waitForFunction(() => document.querySelectorAll('#arv-km .tn').length > 3, null, { timeout: 10000 }).catch(() => {});
   af('árvore de km abre na composição', await pg.evaluate(() => document.querySelector('#modo-km .on')?.dataset.km === 'comp' && [...document.querySelectorAll('#arv-km .tn-t')].some(t => /1ª viagem/i.test(t.textContent))));
   await pg.click('#modo-km [data-km="gap"]'); await pg.waitForTimeout(200);
   // modo gaps: projeto e unidade, com o impacto ao R$/km remunerado (42 mil ÷ 20.700 km)
-  const kg = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-km .tn')].map(n => [n.querySelector('.tn-t').textContent, { v: n.querySelector('.tn-v>span').textContent, cls: n.className, g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: (n.querySelector('.tn-i') || {}).textContent || '' }])));
+  const kg = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-km .tn')].map(n => [n.querySelector('.tn-t').textContent, { v: n.querySelector('.tn-v>span').textContent, cls: n.className, g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: n.dataset.imp || '' }])));
   if (um) console.log(JSON.stringify(kg));
   af('gaps: raiz e unidade, sem o nível de projeto', kg['Dispersão de km'] && !kg['Rota'] && kg['CGR · Rota'] && kg['CGR · Rota'].v === '+1.300 km', JSON.stringify(Object.keys(kg)));
-  af('gaps: rem · real · ▲% e impacto', kg['CGR · Rota'] && kg['CGR · Rota'].g.join('|') === '20.700|22.000|+6,3%' && /-R\$ 2.405\/mês/.test(kg['CGR · Rota'].i) && /gap\b/.test(kg['CGR · Rota'].cls), JSON.stringify(kg['CGR · Rota']));
+  af('gaps: rem · real · ▲% e impacto', kg['CGR · Rota'] && kg['CGR · Rota'].g.join('|') === '20.700|1.300|6,3%' && /-R\$ 2.405\/mês/.test(kg['CGR · Rota'].i) && /gap\b/.test(kg['CGR · Rota'].cls), JSON.stringify(kg['CGR · Rota']));
   await pg.keyboard.press('Escape');
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, `kmgap-${w}-${tema}.png`) });
   await pg.click('#modo-km [data-km="comp"]');

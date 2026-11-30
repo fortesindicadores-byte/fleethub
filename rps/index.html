@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611301830">
+<meta name="build" content="202611302040">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 <script src="../assets/gerot-base.js?v=202611301600"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
-<script src="../assets/apres-slides.js?v=202611301930"></script>
+<script src="../assets/apres-slides.js?v=202611302030"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
 <script src="../assets/fca-tabela.js?v=202611252050"></script>
@@ -1014,7 +1014,7 @@ table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(5
 table.rps-mx.fech{table-layout:fixed}table.rps-mx.fech col.ci{width:22%}table.rps-mx.fech col.ca{width:5.6%}table.rps-mx.fech th.dia,table.rps-mx.fech td.v{width:auto;min-width:0;max-width:none}
 /* TODA coluna de dado (Meta, Real, ▲, ▲ %, ▲ YTD, dias e semanas) com a MESMA largura, abertas ou fechadas (Renan, 30/11/2026: "Porque ainda não estão distribuídas iguais as larguras das colunas quando abro e fecho as semanas?"): Indicadores 150 px e cada coluna 46 px numa grade fixa de 100%; sobrando largura, o Chrome reparte a sobra na proporção; faltando (as 5 semanas abertas), a tabela cresce e o --k encolhe */
 table.rps-mx.abr{table-layout:fixed}table.rps-mx.abr col.ci{width:calc(150px*var(--k))}table.rps-mx.abr col.ca{width:calc(46px*var(--k))}table.rps-mx.abr th.dia,table.rps-mx.abr td.v{width:auto;min-width:0;max-width:none;padding-left:2px;padding-right:2px}table.rps-mx.abr td.ind{overflow:hidden;text-overflow:ellipsis}
-table.rps-mx th.sw i.pm{font-style:normal;font-weight:400;opacity:.75;margin-left:2px}
+table.rps-mx th.sw i.pm{font-style:normal;font-weight:700;color:#F97316;margin-left:3px}
 `;
 
 /* ── detalhe do indicador num dia (clique na célula do Gerot) e "Gerar ação" → Plano de Ação (origem RPS) ── */

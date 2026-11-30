@@ -181,7 +181,7 @@
     '.tn-t{font-size:calc(12px*var(--k));font-weight:500;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.tn-v{font-size:calc(21px*var(--k));font-weight:800;padding:calc(2px*var(--k)) 0 calc(2px*var(--k));letter-spacing:-.3px;white-space:nowrap;display:flex;align-items:baseline;gap:8px}',
     /* os ▲ nominal e % menores, ao lado do número, sem negrito e só a seta pintada (Renan, 30/11/2026) */
-    '.tn-d{font-size:calc(10.5px*var(--k));font-weight:500;letter-spacing:0;color:var(--txt2)}.tn-d i{font-style:normal;margin:0 2px 0 6px}.tn-d i:first-child{margin-left:0}.tn-d i.cr{color:var(--vermelho)}.tn-d i.cg{color:var(--verde)}',
+    '.tn-d{font-size:calc(10.5px*var(--k));font-weight:500;letter-spacing:0;color:var(--txt2)}.tn-d i{font-style:normal;margin:0 2px 0 0}.tn-d u{text-decoration:none;color:var(--txt3);margin:0 5px}.tn-d i.cr{color:var(--vermelho)}.tn-d i.cg{color:var(--verde)}',
     '.tn-r{font-size:calc(9.5px*var(--k));font-weight:400;color:var(--txt3);line-height:1.45}',
     '.tn-r b{color:var(--txt3);font-weight:500}',
     '.tn-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--linha);margin:calc(6px*var(--k)) -14px calc(-10px*var(--k))}',
@@ -391,7 +391,7 @@
     /* sem YoY (Renan, 30/11/2026: "Ninguém usa pra nada"); o Impacto, quando o nó tem, fica na linha do Rem */
     var imp = n.imp !== undefined && n.imp != null ? ' · Impacto ' + f.seta(n.imp, f.brlc(Math.abs(n.imp))) : '';
     return '<div class="tn ' + cls + (n.larga ? ' l' : '') + '" data-no="' + esc(n.id) + '"' + (n.pai ? ' data-pai="' + esc(n.pai) + '"' : '') + '>' +
-      '<div class="tn-t">' + esc(n.t) + '</div><div class="tn-v">' + fv(n.real) + '<span class="tn-d">' + tri + fd(dv) + (p == null ? '' : tri + f.pct(Math.abs(p))) + '</span></div>' +
+      '<div class="tn-t">' + esc(n.t) + '</div><div class="tn-v">' + fv(n.real) + '<span class="tn-d">' + tri + fd(dv) + (p == null ? '' : '<u>·</u>' + tri + f.pct(Math.abs(p))) + '</span></div>' +
       '<div class="tn-r">Rem <b>' + fv(n.rem) + '</b>' + imp + '</div></div>';
   }
   /* árvore em colunas: niveis = [[nós da coluna 1], [coluna 2], …]; cada nó leva pai */
