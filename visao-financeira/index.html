@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612011400">
+<meta name="build" content="202612011500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -461,7 +461,7 @@ body.claro .vw.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
 }
 /* ── ?estilo=deck · cópia no desenho do slide da consultoria, a mesma do Árvores (Renan, 01/12/2026: "FAÇA O VISÃO FINANCEIRA NESSA LÓGICA DE LAYOUT PRA VER. CÓPIA") ── */
 html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:rgba(255,255,255,.045);--dk-brd:rgba(255,255,255,.10);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cab:#2A2A2A;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;}
-html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#E8E7E1;--dk-card:rgba(255,255,255,.55);--dk-brd:rgba(15,23,42,.12);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cab:#E9E8E3;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
+html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#E8E7E1;--dk-card:rgba(255,255,255,.10);--dk-brd:rgba(15,23,42,.12);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cab:#E9E8E3;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
 html.deck body{background:var(--dk-bg);} html.deck body::after{display:none;}
 html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app::before{display:none;}
 html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}
@@ -471,7 +471,7 @@ html.deck .top{padding:24px 28px 14px;align-items:flex-start;}
 html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
 html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;}
 html.deck .filtros{margin-top:14px;}
-html.deck .cols{padding:0 28px 16px;position:relative;}   /* margens menores dos lados (Renan, 01/12/2026) */
+html.deck .cols{padding:0 28px 28px;position:relative;}   /* margens menores dos lados (Renan, 01/12/2026) */
 html.deck .cols::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
   background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}   /* o símbolo como no Árvores (Renan, 01/12/2026) */
 html.deck body.claro .cols::after{filter:none;opacity:.06;}
@@ -496,13 +496,14 @@ html.deck .dkc .v{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-
 html.deck .dkc .s{font-size:11px;color:var(--dk-txt3);font-weight:500;} html.deck .dkc .s b{font-weight:500;color:var(--dk-txt3);}
 html.deck .dkc .d{margin-top:auto;padding-top:8px;font-size:12.5px;font-weight:600;color:var(--dk-txt3);white-space:nowrap;} html.deck .dkc .d span.cr{color:var(--dk-ruim);} html.deck .dkc .d span.cg{color:var(--dk-bom);}
 /* gráficos: título maior que a legenda, legenda mais fraca e com respiro (Renan, 01/12/2026) */
-html.deck .gr2{gap:12px;} html.deck #vw-resumo .gr2{max-height:56vh;}   /* gráficos mais baixos e respiro entre o subtítulo e os cards (Renan, 01/12/2026) */
+html.deck .gr2{gap:12px;} html.deck #vw-resumo .gr2{max-height:none;}   /* gráficos mais baixos e respiro entre o subtítulo e os cards (Renan, 01/12/2026) */
 html.deck #vw-resumo .dkc{margin-top:10px;} html.deck .gtit{font-size:14px;font-weight:700;color:var(--dk-txt);margin-bottom:7px;} html.deck .gleg span{color:var(--dk-txt3);font-weight:500;letter-spacing:0;font-size:10.5px;}
 /* ordem: Realizado · Δ Rem · Δ Orç · Remunerado · Orçado (e a mesma na fileira de AV) */
 html.deck .kpis .kpi:nth-child(3){order:1;} html.deck .kpis .kpi:nth-child(5){order:2;} html.deck .kpis .kpi:nth-child(4){order:3;} html.deck .kpis .kpi:nth-child(2){order:4;} html.deck .kpis .kpi:nth-child(1){order:5;}
 html.deck #vw-ponte .gcard{background:transparent;border:0;padding-left:0;padding-right:0;}   /* a Ponte sem card no fundo (Renan, 01/12/2026) */
 html.deck #vw-resumo .gcard .gsub{display:none;}   /* "Realizado × Remunerado × Orçado" não precisa (Renan, 01/12/2026) */
 html.deck .card.tsec{padding-left:0;padding-right:0;}
+html.deck .thead-row{margin-bottom:12px;}   /* os botões não ficam colados na tabela (Renan, 01/12/2026) */
 html.deck .gcard{background:var(--dk-card);border:1px solid var(--dk-brd);padding:12px 16px 10px;}   /* card nos gráficos, igual ao dos números (Renan, 01/12/2026) */
 html.deck table.dre td{border-bottom:1px solid var(--dk-brd);}
 html.deck .hval,html.deck .kpi .kv,html.deck .hdel b{color:var(--dk-txt);}

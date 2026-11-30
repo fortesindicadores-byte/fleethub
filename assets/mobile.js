@@ -243,7 +243,7 @@
   /* ── 6) Assistente flutuante no canto direito (Renan, 27/11/2026): assets/assistente-flutuante.js decide quem vê ── */
   function carregaAssistente(){
     if(window.__assistenteFlut||!_eu) return; try{ if(window.top!==window) return; }catch(e){ return; }
-    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'assistente-flutuante.js?v=202611300430'); (d.head||d.documentElement).appendChild(s);
+    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'assistente-flutuante.js?v=202612011500'); (d.head||d.documentElement).appendChild(s);
   }
   function start(){
     carregaSiglas();
