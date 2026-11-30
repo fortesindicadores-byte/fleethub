@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611302030">
+<meta name="build" content="202611302110">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -404,8 +404,9 @@ body.claro .tn{box-shadow:var(--luz-card);}
 .tn.ab:hover .tn-t::before{border-color:var(--laranja);}
 /* embaixo do número: Rem · ▲ · ▲ % · YTD %, uma por linha, só a seta pintada (Renan, 30/11/2026: "Quero mais direto… Restante tire tudo") */
 .tn-g{font-size:11px;font-weight:500;color:var(--txt2);line-height:1.6;}
-.tn-g>div{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.tn-g>div.ref{font-size:10px;color:var(--txt3);} .tn-g span{display:inline;font-size:inherit;font-weight:inherit;color:inherit;margin-right:4px;}
+.tn-g>div{display:inline;white-space:nowrap;}
+.tn-g>div.ref{display:block;font-size:10px;color:var(--txt3);overflow:hidden;text-overflow:ellipsis;}
+.tn-g>div.p::before,.tn-g>div.y::before{content:' · ';color:var(--txt3);margin:0 2px;}   /* ▲ · ▲ % · YTD lado a lado (Renan, 30/11/2026) */ .tn-g span{display:inline;font-size:inherit;font-weight:inherit;color:inherit;margin-right:4px;}
 .tn-g i{font-style:normal;margin-right:4px;} .tn-g i.cr{color:var(--vermelho);} .tn-g i.cg{color:var(--verde);} .tn-g i.ca{color:var(--ambar);}
 .tn-g b{display:inline;font-size:inherit;font-weight:500;color:var(--txt2);}
 .tn-i{display:none;}
