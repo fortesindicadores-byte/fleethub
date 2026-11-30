@@ -33,12 +33,12 @@
   var CSS =
     /* ícone de assistente (balão com brilho), pequeno e NO VÃO entre o card e a borda da página, no canto de baixo
        à direita: em cima do card parecia estar dentro dele (Renan, 01/12/2026) */
-    '.afl-bt{position:fixed;right:3px;bottom:2px;z-index:9000;width:26px;height:26px;border-radius:50%;border:0;cursor:pointer;padding:0;' +
+    '.afl-bt{position:fixed;right:4px;bottom:4px;z-index:9000;width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;padding:0;' +
       'background:transparent;color:#F97316;display:flex;align-items:center;justify-content:center;' +
       'box-shadow:none;transition:transform .15s ease,opacity .2s}' +
     '.afl-bt:hover{transform:scale(1.12)}' +
-    '.afl-bt .afl-sim{width:21px;height:21px;display:block}' +
-    '.afl-bt .afl-dica{position:absolute;right:32px;top:50%;transform:translateY(-50%);background:#26262B;color:#EEF2FA;font:600 11.5px Montserrat,sans-serif;' +
+    '.afl-bt .afl-sim{width:34px;height:34px;display:block}' +
+    '.afl-bt .afl-dica{position:absolute;right:44px;top:50%;transform:translateY(-50%);background:#26262B;color:#EEF2FA;font:600 11.5px Montserrat,sans-serif;' +
       'padding:6px 10px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;box-shadow:0 8px 22px rgba(0,0,0,.35)}' +
     '.afl-bt:hover .afl-dica{opacity:1}' +
     '.afl-aberto .afl-bt{opacity:0;pointer-events:none}' +
@@ -59,8 +59,9 @@
     '.afl-gv iframe{flex:1;width:100%;border:0;background:transparent}' +
     'body.modo-tv .afl-bt,body.modo-tv .afl-gv{display:none}' +
     '@media print{.afl-bt,.afl-gv{display:none!important}}' +
-    '@media(max-width:860px){.afl-bt{right:12px;bottom:12px;width:40px;height:40px}.afl-bt .afl-sim{width:28px;height:28px}.afl-gv{top:0;right:0;bottom:0;width:100vw;border-radius:0}}';
-  var ICO_BT = '<svg class="afl-sim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.7 8.7 0 0 1-3.9-.9L3 20.5l1.7-5A8.2 8.2 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3.2 8.4 8.4 0 0 1 21 11.5z"/><path d="M12.5 7.6l1.05 2.6 2.6 1.05-2.6 1.05-1.05 2.6-1.05-2.6-2.6-1.05 2.6-1.05z" fill="currentColor" stroke-width="1"/></svg>';
+    '@media(max-width:860px){.afl-bt{right:10px;bottom:10px;width:42px;height:42px}.afl-bt .afl-sim{width:36px;height:36px}.afl-gv{top:0;right:0;bottom:0;width:100vw;border-radius:0}}';
+  /* brilhos CHEIOS, um grande e dois pequenos, no laranja do portal (Renan, 01/12/2026, com o print do Bússola: "quero igual o da direita, mas nas nossas cores") */
+  var ICO_BT = '<svg class="afl-sim" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10 5Q11.7 12.3 19 14Q11.7 15.7 10 23Q8.3 15.7 1 14Q8.3 12.3 10 5Z"/><path d="M19 1.2Q19.8 4.7 23.3 5.5Q19.8 6.3 19 9.8Q18.2 6.3 14.7 5.5Q18.2 4.7 19 1.2Z"/><path d="M20.2 17.6Q20.7 19.8 22.9 20.3Q20.7 20.8 20.2 23Q19.7 20.8 17.5 20.3Q19.7 19.8 20.2 17.6Z"/></svg>';
   var ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/><path d="M5 16l.6 1.4 1.4.6-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/></svg>';
 
   var gv, ifr, bt;
