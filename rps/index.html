@@ -2,16 +2,17 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611301115">
+<meta name="build" content="202611301200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
 <script src="../assets/carta-calc.js"></script>
+<script src="../assets/gerot-base.js?v=202611301200"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
-<script src="../assets/apres-slides.js?v=202611301115"></script>
+<script src="../assets/apres-slides.js?v=202611301200"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
 <script src="../assets/fca-tabela.js?v=202611252050"></script>
@@ -722,11 +723,63 @@ function ultimaFoto(dia){ const mes=dia.slice(0,7); const ds=[...new Set(GD.filt
 function valSem(k,w){ if(k==='cons'){ const a=consAgg(semDias(w)); return a?a.v:null; }
   const ds=[0,1,2,3,4,5,6].map(i=>somaD(w,i)); const v=ds.map(d=>valDia(k,d)).filter(v=>v!=null); if(!v.length) return null;
   const it=indDe(k); if(k==='qg') return v.reduce((a,b)=>a+b,0); if(it&&it.qtd) return v[v.length-1]; return v.reduce((a,b)=>a+b,0)/v.length; }
-/* acumulado do ano: jan até o fim da semana da RPS (Renan, 30/11/2026: "dentro do acumulado do mês, adicione mais uma coluna com ▲ YTD") */
+/* ── ▲ YTD: o acumulado DE VERDADE, ponderado, de janeiro até a semana (Renan, 30/11/2026: "no Ginfo tem acumulado… quero o
+   acumulado de verdade, ponderado, de todos"). Cada indicador sai da base que tem o ano inteiro: Frota de Elite (o escopo
+   'ano' que o robô lê do Ginfo, jan→mês, pelo GerotBase.acumFor), Termômetro (blitz), tabela fca (aderência), consumo
+   automático (Km/L). O que só existe na foto diária (OS no prazo, alinhamento, milimetragem, calibragem, documentos, quebras)
+   acumula os dias da foto, e a dica diz desde quando. ── */
+let YTD={}, YTD_ERR='', YTD_OK=false;
 function ytdDias(){ const fim=somaD(VIG,6), ini=fim.slice(0,4)+'-01-01', ds=[]; for(let d=ini;d<=fim;d=somaD(d,1)) ds.push(d); return ds; }
-function valYtd(k){ const ds=ytdDias(); if(k==='cons'){ const a=consAgg(ds); return a?a.v:null; }
+function valPer(k,ds){ if(k==='cons'){ const a=consAgg(ds); return a?a.v:null; }
   const v=ds.map(d=>valDia(k,d)).filter(v=>v!=null); if(!v.length) return null;
   const it=indDe(k); if(k==='qg') return v.reduce((a,b)=>a+b,0); if(it&&it.qtd) return v[v.length-1]; return v.reduce((a,b)=>a+b,0)/v.length; }
+const valYtd=k=>valPer(k,ytdDias());
+/* o mês do Gerot é o do último dia que já acabou na semana (hoje às 30/11 olha novembro, não dezembro); numa semana passada, o do fim dela (Renan, 30/11/2026: "é semana a semana, mas é mês que olhamos no final de tudo. quero ver o mês hoje") */
+function mesDe(w){ const ont=dISO(new Date(Date.now()-864e5)), f=somaD(w,6), d=f<ont?f:ont; return (d<w?w:d).slice(0,7); }
+/* acumulado do mês: do dia 1 até o fim da semana da RPS (só os dias que já acabaram entram, como em tudo) */
+function mesDias(m){ const fim=somaD(VIG,6), ds=[]; for(let d=m+'-01';d.slice(0,7)===m&&d<=fim;d=somaD(d,1)) ds.push(d); return ds; }
+const valMes=(k,m)=>valPer(k,mesDias(m));
+const FOTO_INI='27/11/2026';
+function ytdDe(k){
+  if(YTD[k]) return YTD[k];
+  if(k==='score'){ const vs=SCORE_K.map(x=>ytdDe(x)).filter(o=>o&&o.v!=null); if(!vs.length) return null; return {v:vs.reduce((a,o)=>a+o.v,0)/vs.length,m:90,f:'média dos indicadores do Score no acumulado do ano'}; }
+  const v=valYtd(k); if(v==null) return null;
+  const m=k==='cons'?(()=>{ const a=consAgg(ytdDias()); return a?a.m:null; })():null;
+  return {v,m,f:'foto diária do Gestão à Vista desde '+FOTO_INI}; }
+async function leYtd(){
+  YTD={}; YTD_ERR=''; YTD_OK=false;
+  const fim=somaD(VIG,6).slice(0,7), ano=fim.slice(0,4);
+  const units=CODS.map(c=>window.GerotBase&&GerotBase.COD2UNIT[c]).filter(Boolean);
+  const med=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const F_EL='Frota de Elite · acumulado do Ginfo, jan a '+FS.MES[+fim.slice(5,7)-1]+'/'+ano.slice(2);
+  /* 1 · Frota de Elite (Ginfo) */
+  if(window.GerotBase&&units.length){ try{
+    const recs=await GerotBase.load();
+    const vigs=[...new Set(recs.map(r=>r.vig))].filter(v=>v.slice(0,4)===ano&&v<=fim).sort();
+    if(vigs.length){
+      const ac=GerotBase.acumFor(vigs), de=(src,f)=>src.filter(r=>r.field===f&&units.includes(r.unit)&&r.real!=null);
+      const MAP={dp:'disp',pv:'prev',af:'pneus',conf:'conf',sv:'stVeic',se:'stEmp',cf:'civf'};
+      Object.entries(MAP).forEach(([k,f])=>{ const v=med(de(ac,f).map(r=>r.real)); if(v!=null) YTD[k]={v,f:F_EL+(de(ac,f).some(r=>r.approx)?' (média dos meses)':'')}; });
+      const ch=de(ac,'checkT').concat(de(ac,'checkWH')).map(r=>r.real); if(ch.length) YTD.ch={v:med(ch),f:F_EL};
+      const ck=recs.filter(r=>r.field==='osCritica'&&units.includes(r.unit)&&vigs.includes(r.vig)); if(ck.length){ const n=ck.reduce((a,r)=>a+(+r.real||0),0); YTD.ck={v:n?0:100,f:`Frota de Elite · ${n} saída(s) com OS crítica no ano`}; }
+      const bz=recs.filter(r=>r.field==='blitz'&&units.includes(r.unit)&&vigs.includes(r.vig)&&r.real!=null); if(bz.length) YTD.blz={v:med(bz.map(r=>r.real)),f:'Termômetro · média das quinzenas do ano'};
+    }
+  }catch(e){ YTD_ERR='Frota de Elite: '+((e&&e.message)||e); console.warn('YTD Elite',e); } }
+  /* 2 · aderência ao FCA no ano (tabela fca, a régua do Gestão à Vista) */
+  try{ const rs=await pagina(()=>sb.from('fca').select('id,unidade,vigencia,acao,status').in('unidade',CODS).order('id'));
+    const MM={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+    const no=rs.filter(r=>{ const m=String(r.vigencia||'').toLowerCase().match(/^([a-z]{3})\/(\d{2})$/); if(!m||!MM[m[1]]) return false; const ym='20'+m[2]+'-'+String(MM[m[1]]).padStart(2,'0'); return ym.slice(0,4)===ano&&ym<=fim&&String(r.acao||'').trim(); });
+    if(no.length){ const c=no.filter(r=>/conclu/i.test(r.status||'')).length, a=no.filter(r=>/andamento/i.test(r.status||'')).length; YTD.fca={v:(c*100+a*50)/no.length,f:`FCA · ${no.length} ações do ano (${c} concluídas, ${a} em andamento)`}; }
+  }catch(e){ console.warn('YTD FCA',e); }
+  /* 3 · Km/L do ano: Σkm ÷ Σlitros do consumo automático, meta pela régua de litros esperados */
+  try{ const suf=[...new Set(CODS.map(BASE))].flatMap(b=>b==='GNA'?['GNA','GOI']:[b]);
+    let tab='sh_consumo_km_litro'; try{ const t=(window.GvizCache&&GvizCache.tabelaConsumo)?await GvizCache.tabelaConsumo('consumo_km_litro'):null; if(t) tab=t; }catch(_){}
+    const rs=await pagina(()=>sb.from(tab).select('vigencia_orig,projeto,km_rodado_horas_trabalhadas,qtd_total_de_litros,km_l_rem_medio').gte('vigencia_orig',ano+'-01-01').lte('vigencia_orig',fim+'-31').or(suf.map(x=>`projeto.ilike.*- ${x}*`).join(',')).order('linha'));
+    let km=0,lit=0,esp=0; rs.forEach(r=>{ const c=codDoProj(r.projeto); if(!c||!CODS.includes(c)) return; const k=+r.km_rodado_horas_trabalhadas||0, l=+r.qtd_total_de_litros||0, m=+r.km_l_rem_medio; km+=k; lit+=l; if(m>0) esp+=k/m; });
+    if(lit>0) YTD.cons={v:km/lit,m:esp>0?km/esp:null,f:'consumo automático · abastecimentos de diesel do ano'};
+  }catch(e){ console.warn('YTD consumo',e); }
+  YTD_OK=true;
+}
 const fmtV=(k,v)=>v==null?'—':(k==='cons'?nf(v,2):k==='score'?nf(v,1):(indDe(k)||{}).qtd?nf(v,0):Math.round(v)+'%');
 const clDe=(k,v,m)=>v==null?'':k==='cons'?(m?(v/m>=1?'g':v/m>=0.95?'y':'r'):''):k==='score'?clScore(v):(indDe(k)||{cl:()=>''}).cl(v);
 /* meta e cor num dia ou numa semana (o consumo tem a meta do próprio recorte: o Km/L remunerado dos projetos que abasteceram) */
@@ -874,34 +927,34 @@ function sAcoes(inst){
 let ABERTAS=new Set(), VIG_FECHADA=false;
 function sGerot(inst){
   const e=GD_ERR||Object.keys(CONS).length?(GD_ERR?semDados():''):semDados(); if(e) return vazioSl('Gerot',inst,e);
-  const mes=dDe(VIG).getMonth()===dDe(somaD(VIG,6)).getMonth()?VIG.slice(0,7):somaD(VIG,6).slice(0,7);
+  const mes=mesDe(VIG), mesLb=FS.MES[+mes.slice(5,7)-1].slice(0,3).toLowerCase()+'/'+mes.slice(2,4);
   const w0=domDe(mes+'-01'); const ws=[]; for(let w=w0;w<=VIG;w=somaD(w,7)) ws.push(w);
   const abre=w=>w===VIG?!VIG_FECHADA:ABERTAS.has(w);
   /* semana aberta: os 7 dias e, no fim, o resultado da semana (Renan, 27/11/2026) */
   const cols=[]; ws.forEach(w=>{ if(abre(w)){ for(let i=0;i<7;i++){ const d=somaD(w,i); cols.push({d,w,fora:d.slice(0,7)!==mes}); } cols.push({w,fim:1}); } else cols.push({w}); });
-  /* linha vertical só entre blocos: antes da Meta, antes de cada semana, entre os dias de fora do mês e os do mês e antes do resultado da semana aberta (Renan, 30/11/2026) */
-  cols.forEach((c,i)=>{ const p=cols[i-1]; c.vl=!p||!c.d||!p.d||p.w!==c.w||!!p.fora!==!!c.fora; });
+  /* linha vertical só entre blocos: antes da Meta, antes de cada semana e antes do resultado da semana aberta (Renan, 30/11/2026). Dia de outro mês na semana da RPS mostra o valor: o D-1 tem de aparecer (Renan, 30/11/2026: "não consigo ver o D-1 na segunda?") */
+  cols.forEach((c,i)=>{ const p=cols[i-1]; c.vl=!p||!c.d||!p.d||p.w!==c.w; });
   /* sl = começa um bloco (cada semana fechada, o 1º dia da semana aberta e o resultado dela): linha vertical antes (Renan, 29/11/2026: "umas linhas assim separando acumulado e semanas") */
   /* a semana fechada leva o nome dentro do cabeçalho (S45 · 01/11); a linha de cima só existe para a semana aberta, com o "fechar" (Renan, 29/11/2026: "Isso pode estar dentro do cabeçalho") */
   /* a semana aberta também: o nome dela fica no lugar do "Sem." e clicar fecha (Renan, 29/11/2026: "Aqui dentro") */
   const head1='';
-  const head2=`<tr class="h2"><th class="ind">Indicadores</th><th class="n vl">Meta</th><th class="n">Real</th><th class="n">▲</th><th class="n">▲ %</th><th class="n" title="Real acumulado de janeiro até a semana contra a meta">▲ YTD</th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}${c.vl?' vl':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:(c.fim?`<th class="dia sem sw ab vl" data-sem="${c.w}" title="Fechar a semana">S${semN(c.w)}<small class="dt">${ddmm(c.w)}</small></th>`:`<th class="dia sem sw vl" data-sem="${c.w}" title="Abrir a semana">S${semN(c.w)}<small class="dt">${ddmm(c.w)}</small></th>`)).join('')}</tr>`;
-  const cel=(k,c)=>{ const v=c.d?(c.fora?null:valDia(k,c.d)):valSem(k,c.w), js=c.d&&v!=null?jusDe(k,c.d):[], cl=js.length?'j':clDe(k,v,c.d?metaDe(k,c.d):metaDe(k,null,c.w));
+  const head2=`<tr class="h2"><th class="ind">Indicadores</th><th class="n vl">Meta</th><th class="n" title="Acumulado do mês até o último dia fechado">Real<small>${mesLb}</small></th><th class="n">▲<small>${mesLb}</small></th><th class="n">▲ %<small>${mesLb}</small></th><th class="n" title="Acumulado de janeiro até a semana contra a meta (passe o mouse no valor para ver a fonte)">▲ YTD<small>${YTD_OK?'ano':'lendo…'}</small></th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}${c.vl?' vl':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:(c.fim?`<th class="dia sem sw ab vl" data-sem="${c.w}" title="Fechar a semana">S${semN(c.w)}<small class="dt">${ddmm(c.w)}</small></th>`:`<th class="dia sem sw vl" data-sem="${c.w}" title="Abrir a semana">S${semN(c.w)}<small class="dt">${ddmm(c.w)}</small></th>`)).join('')}</tr>`;
+  const cel=(k,c)=>{ const v=c.d?valDia(k,c.d):valSem(k,c.w), js=c.d&&v!=null?jusDe(k,c.d):[], cl=js.length?'j':clDe(k,v,c.d?metaDe(k,c.d):metaDe(k,null,c.w));
     return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${c.vl?' vl':''}"${js.length?` title="${esc('Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '))}"`:''}${v!=null&&c.d?` data-k="${k}" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="${k}" data-w="${c.w}"`:''}>${v==null?'':fmtV(k,v)}</td>`; };
   /* ▲ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
-  const linha=x=>{ const r=valSem(x.k,VIG), mt=x.cons?metaDe(x.k,null,VIG):x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, ruim=x.qtd?dl>0:dl<0, tol=x.cons?0.005:0.05;
+  const linha=x=>{ const r=valMes(x.k,mes), mt=x.cons?(()=>{ const a=consAgg(mesDias(mes)); return a?a.m:null; })():x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, ruim=x.qtd?dl>0:dl<0, tol=x.cons?0.005:0.05;
     const cDl=dl==null?'':Math.abs(dl)<tol||!ruim?'cg':'cr', cDp=dp==null?'':Math.abs(dp)<0.05||!ruim?'cg':'cr';
     const dk=r!=null?` data-k="${x.k}" data-w="${VIG}"`:'';
     const fD=d=>d==null?'—':x.cons?(d>0?'+':'')+nf(d,2):x.qtd?(d>0?'+':'')+nf(d,0):(d>0?'+':'')+nf(d,1)+' pp';
     const tDl=fD(dl);
-    const ry=valYtd(x.k), my=x.cons?(()=>{ const a=consAgg(ytdDias()); return a?a.m:null; })():x.meta, dy=ry==null||my==null?null:ry-my, ry2=x.qtd?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
+    const yo=ytdDe(x.k), ry=yo?yo.v:null, my=x.cons?(yo?yo.m:null):x.meta, dy=ry==null||my==null?null:ry-my, ry2=x.qtd?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
     return `<tr><td class="ind"${x.dica?` title="${esc(x.dica)}"`:''}>${esc(x.t)}</td><td class="n vl">${x.cons?(mt==null?'—':nf(mt,2)):x.qtd?x.meta:x.meta+'%'}</td><td class="n b"${dk}>${fmtV(x.k,r)}</td>`+
-      `<td class="n b ${cDl}"${dk}>${tDl}</td><td class="n b ${cDp}"${dk}>${dp==null?'—':(dp>0?'+':'')+nf(dp,0)+'%'}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))}">${fD(dy)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
+      `<td class="n b ${cDl}"${dk}>${tDl}</td><td class="n b ${cDp}"${dk}>${dp==null?'—':(dp>0?'+':'')+nf(dp,0)+'%'}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))+(x.cons&&my!=null?' vs '+nf(my,2)+' rem.':'')+' · '+esc(yo.f)}">${fD(dy)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
   const corpo=IND.filter(x=>!x.custo).map(linha).join('')+IND.filter(x=>x.custo).map(linha).join('');
   /* todas as semanas fechadas: o Indicadores com 26% e as outras colunas repartindo o resto por igual (Renan, 29/11/2026: "Quando eu fechar as semanas, deixe melhor distribuído") */
   const fech=!cols.some(c=>c.d);
-  const rs=valSem('score',VIG);
-  const ys=valYtd('score'), score=`<tr class="score"><td class="ind">Score</td><td class="n vl">90</td><td class="n b"${rs!=null?` data-k="score" data-w="${VIG}"`:''}>${fmtV('score',rs)}</td>${(()=>{ const yt=ys==null?'<td class="n b">—</td>':`<td class="n b ${ys-90>=-0.05?'cg':'cr'}" title="YTD ${nf(ys,1)}">${(ys-90>0?'+':'')+nf(ys-90,1)} pts</td>`; if(rs==null) return '<td class="n b">—</td><td class="n b">—</td>'+yt; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}">${(dl>0?'+':'')+nf(dl,1)} pts</td><td class="n b ${c}">${(dp>0?'+':'')+nf(dp,0)}%</td>`+yt; })()}${cols.map(c=>{ const v=c.d?(c.fora?null:valDia('score',c.d)):valSem('score',c.w); const cl=v==null?'':clScore(v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${c.vl?' vl':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="score" data-w="${c.w}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
+  const rs=valMes('score',mes);
+  const yso=ytdDe('score'), ys=yso?yso.v:null, score=`<tr class="score"><td class="ind">Score</td><td class="n vl">90</td><td class="n b"${rs!=null?` data-k="score" data-w="${VIG}"`:''}>${fmtV('score',rs)}</td>${(()=>{ const yt=ys==null?'<td class="n b">—</td>':`<td class="n b ${ys-90>=-0.05?'cg':'cr'}" title="YTD ${nf(ys,1)} · ${esc(yso.f)}">${(ys-90>0?'+':'')+nf(ys-90,1)} pts</td>`; if(rs==null) return '<td class="n b">—</td><td class="n b">—</td>'+yt; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}">${(dl>0?'+':'')+nf(dl,1)} pts</td><td class="n b ${c}">${(dp>0?'+':'')+nf(dp,0)}%</td>`+yt; })()}${cols.map(c=>{ const v=c.d?valDia('score',c.d):valSem('score',c.w); const cl=v==null?'':clScore(v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${c.vl?' vl':''}"${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="score" data-w="${c.w}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
   return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx${fech?' fech':''}">${fech?`<colgroup><col class="ci">${'<col>'.repeat(5+cols.length)}</colgroup>`:''}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span><i class="cg"></i>No alvo</span><span><i class="cy"></i>Atenção</span><span><i class="cr"></i>Fora</span><span><i class="cj"></i>Justificado</span><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}</span></div></div>`},inst,'Gerot')];
 }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
@@ -927,7 +980,7 @@ table.rps-mx tr.h2 th{background:#15181D;box-shadow:1px 0 0 #15181D;color:#fff;f
 table.rps-mx tr.h2 th small{display:block;font-weight:600;opacity:.7;font-size:calc(7.7px*var(--k))}
 table.rps-mx tr.h1 th{font-size:calc(8.7px*var(--k));font-weight:800;color:var(--txt2);padding-bottom:2px}
 table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-weight:600;color:var(--txt3)}
-table.rps-mx th.dia.fora{opacity:.45}
+table.rps-mx th.dia.fora{opacity:.75}
 table.rps-mx td.ind,table.rps-mx th.ind{text-align:left;font-weight:700}
 table.rps-mx td.n,table.rps-mx th.n{text-align:right}table.rps-mx td.b{font-weight:800}
 table.rps-mx td.v{font-weight:500}table.rps-mx td.v[data-k],table.rps-mx td.n[data-k]{cursor:pointer}table.rps-mx td.hl{background-image:linear-gradient(rgba(15,23,42,.16),rgba(15,23,42,.16))!important}body.escuro table.rps-mx td.hl{background-image:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12))!important}
@@ -1449,7 +1502,7 @@ function montaUn(id,ops,val,rot,fn){ const w=$(id); w.querySelector('.un-r').tex
 function filtros(){
   $('un-uni').style.display=SIGS.length>1?'':'none';
   montaUn('un-uni',SIGS.map(c=>({v:c,t:c})),SEL,SEL,v=>{ if(v===SEL){ filtros(); return; } escolhe(v); try{ localStorage.setItem('rps_uni',v); }catch(e){} VIG=''; POS=0; carregar(); });
-  montaUn('un-mes',MESES.map(v=>({v,t:semLb(v)})),VIG,VIG?semLb(VIG):'Semana',v=>{ if(v===VIG){ filtros(); return; } VIG=v; ABERTAS=new Set(); VIG_FECHADA=false; filtros(); monta(); });
+  montaUn('un-mes',MESES.map(v=>({v,t:semLb(v)})),VIG,VIG?semLb(VIG):'Semana',v=>{ if(v===VIG){ filtros(); return; } VIG=v; ABERTAS=new Set(); VIG_FECHADA=false; filtros(); monta(); leYtd().then(()=>monta()).catch(()=>{}); });
   $('un-mes').style.display=MESES.length?'':'none';
 }
 
@@ -1463,7 +1516,10 @@ async function carregar(){
   MESES=[...new Set(ds.concat(Object.keys(CONS)).map(domDe).concat([domDe(hoje)]))].sort().reverse();
   if(!VIG||!MESES.includes(VIG)) VIG=ds.length?domDe(ds[ds.length-1]):domDe(hoje);
   MOD=await leModelo(); $('inTit').value=MOD.titulo;
-  filtros(); monta(); window.__apresPronto=true;
+  filtros(); monta();
+  /* o acumulado do ano chega por trás e redesenha o Gerot (lê o Frota de Elite inteiro) */
+  leYtd().then(()=>monta()).catch(e=>console.warn('YTD',e));
+  window.__apresPronto=true;
 }
 
 function gate(t,s){ $('gate').innerHTML=`<div class="gate"><h2>${t}</h2><p>${s||''}</p></div>`; $('vw-montar').style.display='none'; set('titSub','—'); }
@@ -1514,6 +1570,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611300430"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611301115"></script>
+<script src="../assets/build-check.js?v=202611301200"></script>
 </body>
 </html>
