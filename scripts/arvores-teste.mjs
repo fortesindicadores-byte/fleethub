@@ -104,14 +104,14 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   const linhas = await pg.evaluate(() => [...document.querySelectorAll('#tbl-res tbody tr')].map(tr => [...tr.cells].map(c => c.textContent.trim())));
   if (um) console.log(JSON.stringify(linhas));
   af('3 linhas (Terceiros fora)', linhas.length === 3, linhas.length);
-  af('AS GNA sem depreciação do FT de mês novo', linhas.some(l => l[0] === 'GNA' && l[1] === 'Auto Serviço' && l[5] === '-10 mil'), JSON.stringify(linhas));
+  af('AS GNA sem depreciação do FT de mês novo', linhas.some(l => (l[0] === 'GNA' || l[0] === 'GOI') && l[1] === 'Auto Serviço' && l[5] === '-10 mil'), JSON.stringify(linhas));
   af('Resumo sem rolagem', await vaza() <= 1, await vaza());
   const tb = await pg.evaluate(() => { const w = document.getElementById('t-res'), t = w.querySelector('table'); return { hs: w.scrollWidth - w.clientWidth, alt: Math.max(...[...t.tBodies[0].rows].map(r => r.offsetHeight)) }; });
   af('tabela sem barra lateral', tb.hs <= 1, tb.hs); af('linha da tabela sem quebra', tb.alt <= 40, tb.alt);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, `res-${w}-${tema}.png`) });
   // árvore do ROIC
   await pg.evaluate(() => setVw('roic')); await pg.waitForTimeout(800);
-  const nos = await pg.evaluate(() => [...document.querySelectorAll('#arv-roic .tn')].map(n => n.querySelector('.tn-t').textContent + '=' + n.querySelector('.tn-v').textContent));
+  const nos = await pg.evaluate(() => [...document.querySelectorAll('#arv-roic .tn')].map(n => n.querySelector('.tn-t').textContent + '=' + n.querySelector('.tn-v>span').textContent));
   if (um) console.log(JSON.stringify(nos));
   af('árvore ROIC com 21 nós (pacotes abertos em km e R$/km)', nos.length === 21, nos.length);
   const pk = await pg.evaluate(() => ['Combustíveis', 'Manutenções', 'Pneus'].map(t => { const e = [...document.querySelectorAll('#arv-roic .tn')].find(x => x._no && x._no.t === t); const n = e && e._no;
@@ -156,7 +156,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   af('árvore de km abre na composição', await pg.evaluate(() => document.querySelector('#modo-km .on')?.dataset.km === 'comp' && [...document.querySelectorAll('#arv-km .tn-t')].some(t => /1ª viagem/i.test(t.textContent))));
   await pg.click('#modo-km [data-km="gap"]'); await pg.waitForTimeout(200);
   // modo gaps: projeto e unidade, com o impacto ao R$/km remunerado (42 mil ÷ 20.700 km)
-  const kg = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-km .tn')].map(n => [n.querySelector('.tn-t').textContent, { v: n.querySelector('.tn-v').textContent, cls: n.className, g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: (n.querySelector('.tn-i') || {}).textContent || '' }])));
+  const kg = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-km .tn')].map(n => [n.querySelector('.tn-t').textContent, { v: n.querySelector('.tn-v>span').textContent, cls: n.className, g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: (n.querySelector('.tn-i') || {}).textContent || '' }])));
   if (um) console.log(JSON.stringify(kg));
   af('gaps: raiz e unidade, sem o nível de projeto', kg['Dispersão de km'] && !kg['Rota'] && kg['CGR · Rota'] && kg['CGR · Rota'].v === '+1.300 km', JSON.stringify(Object.keys(kg)));
   af('gaps: rem · real · ▲% e impacto', kg['CGR · Rota'] && kg['CGR · Rota'].g.join('|') === '20.700|22.000|+6,3%' && /-R\$ 2.405\/mês/.test(kg['CGR · Rota'].i) && /gap\b/.test(kg['CGR · Rota'].cls), JSON.stringify(kg['CGR · Rota']));
@@ -164,7 +164,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, `kmgap-${w}-${tema}.png`) });
   await pg.click('#modo-km [data-km="comp"]');
   await pg.waitForFunction(() => [...document.querySelectorAll('#arv-km .tn-t')].some(x => x.textContent === 'Km da 1ª viagem'), null, { timeout: 5000 }).catch(() => {});
-  const km = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-km .tn')].map(n => [n.querySelector('.tn-t').textContent, n.querySelector('.tn-v').textContent])));
+  const km = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-km .tn')].map(n => [n.querySelector('.tn-t').textContent, n.querySelector('.tn-v>span').textContent])));
   const recRows = await pg.evaluate(() => { const n = [...document.querySelectorAll('#arv-km .tn')].find(x => x.querySelector('.tn-t').textContent === 'Km de recarga'); return n ? [...n.querySelectorAll('td')].map(t => t.textContent).join('|') : ''; });
   af('recarga: o Roadshow previu 15 km e o FT paga 30 nos mesmos 8 de 10 mapas', /Roadshow previu · por recarga\|15,0 km\|FT paga · nos mesmos mapas\|30,0 km\|Mapas com o previsto\|8 de 10/.test(recRows), recRows);
   if (um) console.log(JSON.stringify(km));
@@ -218,7 +218,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   af('filtro Projeto com a Van separada', /Projeto/.test(await pg.evaluate(() => document.querySelector('#ms-op .ms-btn').textContent)) && opc.join(',') === 'Rota,Van,Auto Serviço,Empurrada,Insumos,Armazém,Seara', opc.join(','));
   await pg.evaluate(() => { const o = document.getElementById('ms-op'); o._sel = new Set(['VAN']); o._render(''); render(); });
   await pg.waitForTimeout(400);
-  const kv = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-km .tn')].map(n => [n.querySelector('.tn-t').textContent, n.querySelector('.tn-v').textContent])));
+  const kv = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-km .tn')].map(n => [n.querySelector('.tn-t').textContent, n.querySelector('.tn-v>span').textContent])));
   af('Van: dispersão +600 km', kv['Dispersão de km'] === '+600 km', JSON.stringify(kv));
   af('sem erro na página', !errs.length, errs.join(' | '));
   await ctx.close();

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611271500">
+<meta name="build" content="202611301900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -384,36 +384,37 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tw{position:absolute;top:0;left:0;transform-origin:0 0;}
 .tsvg{position:absolute;top:0;left:0;overflow:visible;pointer-events:none;}
 .tsvg path{fill:none;stroke:var(--txt4);stroke-width:1.4;opacity:.7;}
-.tn{position:absolute;width:256px;transform:translateY(-50%);border-radius:11px;overflow:hidden;
+/* nó no desenho do slide da árvore do ROIC (Renan, 30/11/2026: "Olhe essa árvore como ficou bonita, clean, objetiva. Quero nessa mesma linha… na árvore do roic"):
+   rótulo em caixa normal, número grande com a seta e o Δ% ao lado, a referência e o ▲ embaixo numa linha, sem a grade de três células e sem borda colorida */
+.tn{position:absolute;width:256px;transform:translateY(-50%);border-radius:8px;overflow:hidden;padding:11px 14px 10px;
   background:var(--brilho), var(--side);border:1px solid var(--card-brd);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--luz-card), 0 6px 16px rgba(0,0,0,.28);}
-body.claro .tn{box-shadow:var(--luz-card), 0 6px 16px rgba(15,23,42,.10);}
-.tn.raiz{border-color:color-mix(in srgb,var(--laranja) 55%,transparent);box-shadow:var(--luz-card), 0 0 20px rgba(249,115,22,.15);}
-.tn-t{font-size:9.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--txt2);padding:9px 12px 0;}
-.tn-v{font-size:21px;font-weight:800;color:var(--txt);padding:3px 12px 6px;line-height:1.1;}
-.tn-s{font-size:9.5px;font-weight:600;color:var(--txt3);padding:0 12px 6px;margin-top:-3px;}
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--luz-card);}
+body.claro .tn{box-shadow:var(--luz-card);}
+.tn.raiz{border-color:color-mix(in srgb,var(--laranja) 55%,transparent);}
+.tn-t{font-size:12px;font-weight:500;color:var(--txt2);padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tn-v{font-size:22px;font-weight:800;color:var(--txt);padding:2px 0 2px;line-height:1.15;display:flex;align-items:baseline;gap:8px;white-space:nowrap;}
+.tn-d{font-size:11.5px;font-weight:700;letter-spacing:0;} .tn-d.cr{color:var(--vermelho);} .tn-d.cg{color:var(--verde);} .tn-d.ca{color:var(--ambar);}
+.tn-s{font-size:9.5px;font-weight:500;color:var(--txt3);padding:0 0 4px;margin-top:-2px;}
 .tn table{width:100%;border-collapse:collapse;}
-.tn td{font-size:10.5px;padding:4px 12px;border-top:1px solid var(--linha);color:var(--txt2);white-space:nowrap;}
+.tn table{margin-top:5px;} .tn td{font-size:10.5px;padding:4px 0;border-top:1px solid var(--linha);color:var(--txt2);white-space:nowrap;}
 .tn td.n{text-align:right;color:var(--txt);font-weight:700;}
 .tn td.cr{color:var(--vermelho)!important;font-weight:800;} .tn td.cg{color:var(--verde)!important;font-weight:800;}
 .tn-v.cr{color:var(--vermelho);} .tn-v.cg{color:var(--verde);}
 .tn.ab{cursor:pointer;transition:border-color .15s;} .tn.ab:hover{border-color:color-mix(in srgb,var(--laranja) 70%,transparent);}
 .tn.ab .tn-t::before{content:'';float:right;width:7px;height:7px;margin:2px 0 0 6px;border-right:2px solid var(--txt3);border-top:2px solid var(--txt3);transform:rotate(45deg);}
 .tn.ab:hover .tn-t::before{border-color:var(--laranja);}
-.tn-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--linha);}
-.tn-g>div{padding:5px 9px 6px;min-width:0;} .tn-g>div+div{border-left:1px solid var(--linha);}
-.tn-g span{display:block;font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt3);}
-.tn-g b{display:block;font-size:11.5px;font-weight:800;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
-.tn-i{font-size:10px;font-weight:600;padding:5px 12px;border-top:1px solid var(--linha);color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.tn-i b{font-weight:800;color:var(--txt);}
+.tn-g{font-size:10.5px;font-weight:500;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tn-g>div{display:inline;} .tn-g>div+div::before{content:' · ';color:var(--txt3);}
+.tn-g span{display:inline;font-size:10.5px;font-weight:500;color:var(--txt3);margin-right:4px;} .tn-g>div.p{display:none;}
+.tn-g b{display:inline;font-size:10.5px;font-weight:700;color:var(--txt2);}
+.tn-i{font-size:10px;font-weight:500;padding:3px 0 0;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tn-i b{font-weight:700;color:var(--txt2);}
 .tn-g b.cr,.tn-i b.cr{color:var(--vermelho);} .tn-g b.cg,.tn-i b.cg{color:var(--verde);} .tn-g b.ca,.tn-i b.ca,.ca{color:var(--ambar)!important;}
-.tn.gap{border-color:color-mix(in srgb,var(--vermelho) 62%,transparent);box-shadow:var(--luz-card), 0 0 0 1px color-mix(in srgb,var(--vermelho) 30%,transparent), 0 6px 16px rgba(0,0,0,.28);}
-.tn.gap-ok{border-color:color-mix(in srgb,var(--verde) 45%,transparent);}
-.tn.gap-pot{border-color:color-mix(in srgb,var(--ambar) 55%,transparent);}
+/* o gap fica só na seta e no Δ% ao lado do número; a borda do nó não muda de cor (30/11/2026) */
 .vw-arv{position:relative;}
 /* Árvore do Custo: abre e recolhe no clique; ⊞ abre a tabela; indicador é sinal (tracejado) */
 .tn.ctx .tn-t::before{display:none;}
-.tn-x{float:right;width:16px;height:16px;margin:-2px -4px 0 6px;border-radius:5px;border:1px solid var(--card-brd);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--laranja);letter-spacing:0;}
+.tn-x{float:right;width:16px;height:16px;margin:-1px 0 0 6px;border-radius:5px;border:1px solid var(--card-brd);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--laranja);letter-spacing:0;}
 .tn-tab{float:right;margin:-2px 2px 0 6px;font-size:12px;line-height:16px;color:var(--txt3);letter-spacing:0;cursor:pointer;}
 .tn-tab:hover{color:var(--laranja);}
 .tn.sinal{border-style:dashed;}
@@ -812,13 +813,17 @@ function gapCls(g){ const l=gapLado(g), p=gapP(g), rel=g.pct?Math.abs(gapD(g)||0
   if(!rel||!l) return ''; if(g.pot) return 'gap-pot'; return l<0?'gap':'gap-ok'; }
 const fmtPP=v=>v==null||!isFinite(v)?'—':(v>0?'+':'')+br(v*100,1)+' pp';
 function fmtSig(f,v){ if(v==null||!isFinite(v)) return '—'; const t=f(v); return v>0&&!/^[+-]/.test(t)?'+'+t:t; }
+/* a seta e o Δ ao lado do número grande: Δ% (ou pp, quando o valor já é %); a cor é a do gap */
+function gapDelta(g){ const d=gapD(g), p=gapP(g), l=gapLado(g); if(d==null||g.ref==null) return '';
+  const c=l<0?(g.pot?'ca':'cr'):l>0?'cg':'', tri=d>0?'▲':d<0?'▼':'', txt=g.pct?fmtPP(Math.abs(d)).replace(/^\+/,''):p==null?'':fmtPs(Math.abs(p)).replace(/^\+/,'');
+  return txt?`<span class="tn-d ${c}">${tri} ${esc(txt)}</span>`:''; }
 function gapHtml(g){
   const f=g.fmt||fmtR, d=gapD(g), p=gapP(g), l=gapLado(g), c=l<0?(g.pot?'ca':'cr'):l>0?'cg':'';
   const cel={ref:[g.rot||CMP_ROT(),g.ref==null?'—':f(g.ref),''],real:[g.rotReal||'Real',g.real==null?'—':f(g.real),''],
     d:['▲',g.pct?fmtPP(d):fmtSig(f,d),c],p:['▲%',g.pct?'—':fmtPs(p),c]};
   if(g.ref==null) return `<div class="tn-i">Sem ${esc(g.rot?g.rot.replace(/\.$/,''):CMP_NOME())} para comparar</div>`;
   const cols=(g.cols||(g.pct?['ref','d']:['ref','d','p'])).map(k=>cel[k]);
-  let h=`<div class="tn-g" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map(x=>`<div><span>${x[0]}</span><b class="${x[2]}">${esc(x[1])}</b></div>`).join('')}</div>`;
+  let h=`<div class="tn-g">${cols.map((x,i)=>`<div class="${x===cel.p?'p':''}"><span>${x[0]}</span><b class="${x[2]}">${esc(x[1])}</b></div>`).join('')}</div>`;
   const temI=g.imp!=null&&isFinite(g.imp), temP=g.pp!=null&&!g.pct&&isFinite(g.pp);
   if(temI||temP){
     const sg=temI?g.imp:g.pot?-g.pp:g.pp, ci=Math.abs(sg)<1e-9?'':g.pot?'ca':sg<0?'cr':'cg';
@@ -845,7 +850,7 @@ function arvore(area,raiz,clica,opt){
     +(opt&&opt.extra?opt.extra.map(([k,r,d])=>`<span class="arv-zsep"></span><button type="button" data-x="${k}" title="${esc(d||r)}">${esc(r)}</button>`).join(''):'')+'</div>';
   const tw=area.querySelector('.tw'), svg=tw.querySelector('svg'), zp=area.querySelector('.arv-zp');
   nos.forEach(n=>{ const el=document.createElement('div'); el.className='tn'+(n.raiz?' raiz':'')+(n.est?' est':'')+(clica&&n.ab?' ab':'')+(n.g?' '+gapCls(n.g):'')+(n.kl?' '+n.kl:''); el._no=n;
-    el.innerHTML=`<div class="tn-t">${esc(n.t)}${n.tag||''}</div><div class="tn-v ${n.cls||''}">${esc(n.v==null?'—':n.v)}</div>`+(n.s?`<div class="tn-s">${esc(n.s)}</div>`:'')
+    el.innerHTML=`<div class="tn-t">${esc(n.t)}${n.tag||''}</div><div class="tn-v ${n.cls||''}"><span>${esc(n.v==null?'—':n.v)}</span>${n.g?gapDelta(n.g):''}</div>`+(n.s?`<div class="tn-s">${esc(n.s)}</div>`:'')
       +(n.g?gapHtml(n.g):'')
       +(n.rows&&n.rows.length?`<table>${n.rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`:'');
     if(clica&&n.ab) el.title='Clique para abrir por unidade, projeto e mês'; if(n.dica) el.title=n.dica; tw.appendChild(el); n.el=el; n.h=el.offsetHeight; });
@@ -888,7 +893,7 @@ function arvore(area,raiz,clica,opt){
         for(let c=0;c<K;c++){ const ks=n.kids.filter(k=>k.c===c); if(!ks.length) continue; const ly=ks[ks.length-1].y;
           p+=`M${sx(c)},${ry} L${sx(c)},${ly} `; ks.forEach(k=>{ p+=`M${sx(c)},${k.y} L${k.x},${k.y} `; }); }
         return; }
-      n.kids.forEach(k=>{ const x1=n.x+W, x2=k.x, xm=(x1+x2)/2; p+=`M${x1},${n.y} C${xm},${n.y} ${xm},${k.y} ${x2},${k.y} `; }); });
+      n.kids.forEach(k=>{ const x1=n.x+W, x2=k.x, xm=(x1+x2)/2; p+=`M${x1},${n.y} H${xm} V${k.y} H${x2} `; }); });   // cotovelo, como no slide (30/11/2026)
     svg.innerHTML=`<path d="${p}"/>`; };
   const TOP=area._top||0;
   const ajusta=()=>{ const aw=area.clientWidth, ah=area.clientHeight-TOP; if(!aw||!ah) return;

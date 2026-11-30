@@ -114,7 +114,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   const abre = ids => pg.evaluate(ids0 => { ids0.forEach(i => CT_AB.add(i)); setVw('custo'); }, ids);
   const espera = () => pg.waitForFunction(() => !/carregando/.test(document.getElementById('titSub').textContent) && document.querySelectorAll('#arv-custo .tn').length > 2, null, { timeout: 15000 }).catch(() => {});
   await pg.evaluate(() => { CT_AB.clear(); CT_AB.add('tot'); setVw('custo'); }); await espera(); await pg.waitForTimeout(500);
-  const nos = () => pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-custo .tn')].map(n => [n._no.id || n._no.t, { t: n._no.t, v: n.querySelector('.tn-v').textContent, cls: n.className,
+  const nos = () => pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-custo .tn')].map(n => [n._no.id || n._no.t, { t: n._no.t, v: n.querySelector('.tn-v>span').textContent, cls: n.className,
     g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: (n.querySelector('.tn-i') || {}).textContent || '', rows: [...n.querySelectorAll('td')].map(t => t.textContent).join('|'), s: (n.querySelector('.tn-s') || {}).textContent || '' }])));
   let N = await nos(); if (um) console.log(JSON.stringify(Object.keys(N)));
   if (sea) {
@@ -142,7 +142,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
     await pg.click('#ct-roic'); await pg.waitForTimeout(300);
     // árvore de km: a Seara entra com os CT-es
     await pg.evaluate(() => setVw('km')); await pg.waitForFunction(() => document.querySelectorAll('#arv-km .tn').length > 3, null, { timeout: 15000 }).catch(() => {});
-    const km = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-km .tn')].map(n => [n._no.t, n.querySelector('.tn-v').textContent])));
+    const km = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-km .tn')].map(n => [n._no.t, n.querySelector('.tn-v>span').textContent])));
     af('Seara na Árvore de Km: 5.000 km dos CT-es e a dispersão soma a Anhanguera', km['Seara · km dos CT-es'] === '5.000 km' && /2\.400|\+2\.400/.test(km['Dispersão de km']), JSON.stringify(km));
     af('Seara: sem erro na página', !errs.length, errs.join(' | '));
     if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'custo-seara.png') });
