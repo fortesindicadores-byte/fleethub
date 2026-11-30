@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612010910">
+<meta name="build" content="202612010940">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -460,8 +460,8 @@ body.claro .vw.gerot table.dre tr.total td.cr{color:#FF6B6B!important;}
 #vw-resumo.rps .gtit{font-size:14px;font-weight:800;}
 }
 /* ── ?estilo=deck · cópia no desenho do slide da consultoria, a mesma do Árvores (Renan, 01/12/2026: "FAÇA O VISÃO FINANCEIRA NESSA LÓGICA DE LAYOUT PRA VER. CÓPIA") ── */
-html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:#1B1B1B;--dk-brd:rgba(255,255,255,.09);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cab:#2A2A2A;}
-html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#E8E7E1;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cab:#E9E8E3;}
+html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:#1B1B1B;--dk-brd:rgba(255,255,255,.09);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cab:#2A2A2A;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;}
+html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#E8E7E1;--dk-card:#FFFFFF;--dk-brd:rgba(15,23,42,.11);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cab:#E9E8E3;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
 html.deck body{background:var(--dk-bg);} html.deck body::after{display:none;}
 html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app::before{display:none;}
 html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}
@@ -472,16 +472,21 @@ html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(
 html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;}
 html.deck .filtros{margin-top:14px;}
 html.deck .cols{padding:0 52px 70px;position:relative;}
-/* sem o símbolo de fundo aqui (Renan, 01/12/2026: "Tire o símbolo de trás desse"); ele fica no Árvores */
+html.deck .cols::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
+  background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}   /* o símbolo como no Árvores (Renan, 01/12/2026) */
+html.deck body.claro .cols::after{filter:none;opacity:.06;}
 html.deck .cols>*{position:relative;z-index:1;}
 /* sem espelho nem card atrás de nada: tabelas, gráficos e KPIs direto no fundo (Renan, 01/12/2026: "SEM ESPELHOS ATRÁS… NEM ESPELHOS NEM CARDS") */
 html.deck .card,html.deck .kpi,html.deck .twrap{background:transparent;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
-/* cards do Resumo no desenho do nó do deck: caixa com filete, número grande com o ▲ ao lado e a referência embaixo (Renan, 01/12/2026) */
-html.deck .kpi{padding:11px 14px 10px;background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:8px;} html.deck .kpis{gap:10px;}
-html.deck .kpi .kv{display:inline-block;font-size:22px;vertical-align:baseline;}
-html.deck .kpi .dk-ao,html.deck .kpi.dk-d .km{display:inline-block;vertical-align:baseline;margin:0 0 0 9px;font-size:12.5px;font-weight:800;}
-html.deck .kpi .km{margin-top:5px;font-size:11px;} html.deck .kpi .km .dk-ref{color:var(--dk-txt2);font-weight:600;}
-html.deck .kpi.dk-d .km b{font-weight:800;}
+/* cards do Resumo no MESMO desenho do nó da Árvore do deck (Renan, 01/12/2026: "no padrão do ppt os cards"): caixa quadrada com filete,
+   rótulo 13 px, número 24 px na cor do texto (nunca vermelho), o ▲ Δ% pequeno ao lado, e a referência embaixo em cinza */
+html.deck .kpi{padding:12px 16px 12px;background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;} html.deck .kpis{gap:12px;}
+html.deck .kpi .kl{font-size:13px;font-weight:500;color:var(--dk-txt2);text-transform:none;letter-spacing:0;}
+html.deck .kpi .kv{display:inline-block;font-size:24px;font-weight:800;color:var(--dk-txt)!important;margin-top:3px;vertical-align:baseline;}
+html.deck .kpi .dk-ao,html.deck .kpi.dk-d .km{display:inline-block;vertical-align:baseline;margin:0 0 0 9px;font-size:12.5px;font-weight:600;color:var(--dk-txt3);white-space:nowrap;}
+html.deck .kpi .dk-ao.cr,html.deck .kpi .km b[style*=vermelho]{color:var(--dk-ruim)!important;} html.deck .kpi .dk-ao.cg,html.deck .kpi .km b[style*=verde]{color:var(--dk-bom)!important;}
+html.deck .kpi.dk-d .km b{font-weight:600;}
+html.deck .kpi .km{margin-top:4px;font-size:11px;font-weight:500;color:var(--dk-txt3);} html.deck .kpi .km b{font-weight:600;color:var(--dk-txt3);} html.deck .kpi .km .dk-ref{color:var(--dk-txt3);font-weight:500;}
 /* ordem: Realizado · Δ Rem · Δ Orç · Remunerado · Orçado (e a mesma na fileira de AV) */
 html.deck .kpis .kpi:nth-child(3){order:1;} html.deck .kpis .kpi:nth-child(5){order:2;} html.deck .kpis .kpi:nth-child(4){order:3;} html.deck .kpis .kpi:nth-child(2){order:4;} html.deck .kpis .kpi:nth-child(1){order:5;}
 html.deck #vw-resumo .gcard .gsub{display:none;}   /* "Realizado × Remunerado × Orçado" não precisa (Renan, 01/12/2026) */
@@ -2764,7 +2769,7 @@ function gerarApresentacao(){
   if(!document.documentElement.classList.contains('deck')) return;
   const $=id=>document.getElementById(id);
   // o render reescreve o textContent dos ids, então os espelhos ficam FORA deles (irmãos do .kv), e só a cor (cr/cg) é copiada
-  const espelha=(src,dst,cor)=>{ const f=()=>{ dst.textContent=src.textContent; if(cor){ dst.className=dst.dataset.cls+' '+(src.className.match(/\b(cr|cg|ca)\b/g)||[]).join(' '); dst.style.color=src.style.color||''; } };
+  const espelha=(src,dst,cor)=>{ const f=()=>{ dst.textContent=src.textContent; if(cor){ const sc=src.style.color||''; dst.className=dst.dataset.cls+(/vermelho/.test(sc)?' cr':/verde/.test(sc)?' cg':''); } };
     new MutationObserver(f).observe(src,{childList:true,characterData:true,subtree:true,attributes:true}); f(); };
   const lado=(idV,idSrc)=>{ const kv=$(idV); if(!kv||!$(idSrc)) return; const sp=document.createElement('span'); sp.dataset.cls='dk-ao'; sp.className='dk-ao'; kv.after(sp); espelha($(idSrc),sp,true); };
   const baixo=(idV,idRef,rot)=>{ const kv=$(idV); if(!kv||!$(idRef)) return; const km=kv.parentNode.querySelector('.km'); if(!km) return;
