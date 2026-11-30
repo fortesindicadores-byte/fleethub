@@ -52,6 +52,25 @@ if (SO === 'ginfo') {
   process.exit(0);
 }
 
+// DUMP_SO=bm: o hodômetro atual por chassi, para o balanço de massa do contrato Mercedes (Renan, 30/11/2026):
+// o cadastro de caminhão e cavalo do FT de out/26 em diante (chassi × placa), os abastecimentos do ERP e das
+// APIs desde set/26 (hodômetro por placa e dia) e os Ativos do Ginfo
+if (SO === 'bm') {
+  const lay = await tudo('ft_layout', 'canal,tabela,vigencia', '&ano=eq.2026&mes=gte.10&tabela=in.(Cavalo,Caminhao,CaminhaoAS,Van,Carreta)');
+  grava('ft-layout', lay.map(({ canal, tabela, vigencia, ano, mes, quinzena, colunas, linhas }) => ({ canal, tabela, vigencia, ano, mes, quinzena, colunas, linhas })));
+  const partes = [];
+  await emParalelo(lay, 6, async l => {
+    const f = `&canal=eq.${encodeURIComponent(l.canal)}&tabela=eq.${encodeURIComponent(l.tabela)}&vigencia=eq.${encodeURIComponent(l.vigencia)}`;
+    (await tudo('ft_linha', 'linha', f)).forEach(r => partes.push({ c: l.canal, t: r.tabela, v: r.vigencia, u: r.unidade, p: r.placa, d: r.dados }));
+  });
+  grava('ft-cad', partes);
+  for (const [t, o, f] of [['erp_abastecimentos', 'data,ordem_servico', '&data=gte.2026-09-01'], ['abast_api', 'dia', '&dia=gte.2026-09-01']]) {
+    try { grava(`tb-${t}`, await tudo(t, o, f)); } catch (e) { console.log(`${t}: falhou (${e.message})`); }
+  }
+  try { const [gs] = await rest('ginfo_snapshot?chave=eq.ativos&select=data,updated_at'); grava('tb-ginfo-ativos', [{ _updated_at: gs.updated_at }, ...gs.data]); } catch (e) { console.log(`ativos: falhou (${e.message})`); }
+  process.exit(0);
+}
+
 // DUMP_SO=erp: os abastecimentos do ERP inteiros (todas as colunas, encerradas ou não) desde
 // 2025, para a memória de cálculo do crédito de PIS/COFINS do diesel × reforma tributária
 if (SO === 'erp') {
