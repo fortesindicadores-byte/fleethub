@@ -56,7 +56,7 @@ if (SO === 'ginfo') {
 // o cadastro de caminhão e cavalo do FT de out/26 em diante (chassi × placa), os abastecimentos do ERP e das
 // APIs desde set/26 (hodômetro por placa e dia) e os Ativos do Ginfo
 if (SO === 'bm') {
-  const lay = await tudo('ft_layout', 'canal,tabela,vigencia', '&ano=eq.2026&mes=gte.10&tabela=in.(Cavalo,Caminhao,CaminhaoAS,Van,Carreta)');
+  const lay = await tudo('ft_layout', 'canal,tabela,vigencia', '&ano=eq.2026&mes=gte.10&tabela=in.(CavaloEmpurrada,CavaloInsumos,Caminhao,CaminhaoAS,Van)');
   grava('ft-layout', lay.map(({ canal, tabela, vigencia, ano, mes, quinzena, colunas, linhas }) => ({ canal, tabela, vigencia, ano, mes, quinzena, colunas, linhas })));
   const partes = [];
   await emParalelo(lay, 6, async l => {
