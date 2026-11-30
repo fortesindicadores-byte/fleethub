@@ -135,10 +135,10 @@ export async function carregaElite(KEY, raiz) {
   return ctx.window.GerotBase.load();
 }
 
-async function lePag(KEY, tab, qs) {
+async function lePag(KEY, tab, qs, ord = 'id') {
   const out = [];
   for (let off = 0; off < 500000; off += 1000) {
-    const r = await fetch(`${SB}/rest/v1/${tab}?${qs}&order=${tab === 'disp_snapshot' ? 'id' : 'id'}&offset=${off}&limit=1000`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+    const r = await fetch(`${SB}/rest/v1/${tab}?${qs}&order=${ord}&offset=${off}&limit=1000`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
     if (!r.ok) throw new Error(`${tab}: ${r.status} ${(await r.text()).slice(0, 160)}`);
     const j = await r.json(); out.push(...j); if (j.length < 1000) break;
   }
@@ -160,7 +160,7 @@ export async function main() {
   console.log(`retro ${DE} → ${ATE} (${dias.length} dias)${SECO ? ' · SECO' : ''}`);
 
   /* o que já existe não é tocado */
-  const ja = new Set((await lePag(KEY, 'gav_diario', `select=dia,unidade&dia=gte.${DE}&dia=lte.${ATE}`)).map(r => `${diaDe(r.dia)}|${r.unidade}`));
+  const ja = new Set((await lePag(KEY, 'gav_diario', `select=dia,unidade&dia=gte.${DE}&dia=lte.${ATE}`, 'dia,unidade')).map(r => `${diaDe(r.dia)}|${r.unidade}`));
   console.log(`já na gav_diario no período: ${ja.size} dia × unidade`);
 
   /* fontes */

@@ -468,9 +468,9 @@ html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(
 html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--dk-cobre);margin-top:12px;}
 html.deck .filtros{margin-top:14px;}
 html.deck .cols{padding:0 52px 70px;}
-html.deck .vw-arv::after{content:'';position:absolute;right:-2%;top:-8%;width:52%;height:116%;pointer-events:none;z-index:0;opacity:.07;
-  background:url(../assets/img/fleethub/fleet-hub-simbolo.svg) no-repeat right top/contain;}
-html.deck body.claro .vw-arv::after{background-image:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg);opacity:.06;}
+html.deck .vw-arv::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
+  background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right -2% top -6% / auto 112%;}   /* o símbolo em cinza, como o RF do slide */
+html.deck body.claro .vw-arv::after{filter:none;opacity:.06;}
 html.deck .vw-arv{overflow:hidden;} html.deck .vw-arv>*{position:relative;z-index:1;}
 html.deck .tn{background:var(--dk-card);border:1px solid var(--dk-brd);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-radius:0;padding:12px 16px 12px;}
 html.deck .tn.raiz,html.deck .tn.ab:hover{border-color:var(--dk-brd);}
