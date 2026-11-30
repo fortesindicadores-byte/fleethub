@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612010200">
+<meta name="build" content="202612011420">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <script src="../assets/carta-calc.js"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
-<script src="../assets/apres-slides.js?v=202611302030"></script>
+<script src="../assets/apres-slides.js?v=202612011420"></script>
 <script src="../assets/reuniao-salva.js?v=202612010200"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
 <script src="../assets/fca-tabela.js?v=202611252050"></script>
@@ -1259,7 +1259,7 @@ function monta(){
 let _foco=null;
 const ESTILO=(()=>{ try{ const e=new URLSearchParams(location.search).get('estilo'); return e==='limpo'||e==='echarts'?e:e==='original'?'':'branco'; }catch(e){ return 'branco'; } })();   /* visão final = branco (Renan, 26/11/2026); a de cards fica em ?estilo=original */
 /* linhas de separação da RPM como eram em 27/11: o cinza claro --linha, 1 px (Renan, 30/11/2026: "Ficaram horríveis as linhas assim. Volte como era na sexta 27/11… em todos slides da reunião mensal"); a régua de 1,25 px de tela e o tom --fil ficam só na RPS */
-const RPM_CSS=':root,body.escuro{--fil:var(--linha)}';
+const RPM_CSS='html:root,html body,html body.escuro{--fil:var(--linha)}';
 const docAtual=final=>AS.doc({estilo:ESTILO==='branco'?'limpo branco':ESTILO,base:new URL('../assets/',location.href).href,titulo:`${MOD.titulo} · ${UNI()}`,slides:DECK.map(d=>d.html),final,escuro:!document.body.classList.contains('claro'),css:((document.getElementById('fca-tabela-css')||{}).textContent||'')+RPM_CSS});
 const OLHO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const OLHO_X='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a20.3 20.3 0 0 1 5.1-5.9M9.9 5.2A10.4 10.4 0 0 1 12 5c7 0 11 7 11 7a20.6 20.6 0 0 1-2.2 3.2M1 1l22 22"/></svg>';

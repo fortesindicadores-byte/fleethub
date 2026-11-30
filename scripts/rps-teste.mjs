@@ -176,7 +176,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   await vaiItem(pg, 'resumo'); await pg.waitForTimeout(300);
   const sep = await pg.evaluate(() => { const f = document.getElementById('prev'), d = f.contentDocument, sc = f.getBoundingClientRect().width / 1280; const ls = [...d.querySelectorAll('.sep-l')].filter(x => x.offsetParent);
     return { n: ls.length, px: ls.map(x => +(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height) * sc).toFixed(2)), cor: ls[0] ? getComputedStyle(ls[0]).backgroundColor : '' }; });
-  t(sep.n >= 2 && sep.px.every(v => v >= 1.2) && /0\.24|0\.2\)/.test(sep.cor), 'linhas do Resumo com 1,25 pixel de tela', sep);
+  t(sep.n >= 2 && sep.px.every(v => v >= 0.9 && v <= 1.1) && /0\.08|0\.1\)/.test(sep.cor), 'linhas do Resumo como na RPM: 1 px no cinza claro (--linha)', sep);
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(200);
   const scd = await pg.evaluate(() => { const r = document.getElementById('prev').contentDocument.querySelector('table.rps-mx tr.score'); return [...r.children].slice(0, 5).map(x => [x.textContent, x.className]); });
   t(/%$/.test(scd[3][0]) && /%$/.test(scd[4][0]) && /\bb\b/.test(scd[3][1]) && /\bb\b/.test(scd[4][1]) && !/\bb\b/.test(scd[2][1]) && /c[gr]/.test(scd[3][1]), 'Score com ▲ % e ▲ YTD % inteiros e em negrito, Real sem negrito', scd);

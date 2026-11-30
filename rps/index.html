@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612010200">
+<meta name="build" content="202612011420">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 <script src="../assets/gerot-base.js?v=202611301600"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
-<script src="../assets/apres-slides.js?v=202611302030"></script>
+<script src="../assets/apres-slides.js?v=202612011420"></script>
 <script src="../assets/reuniao-salva.js?v=202612010200"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
@@ -982,6 +982,8 @@ function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).f
   return {html:AS.conteudo({titulo:t.titulo||'Recado do gestor',uni:UNI(),per:PER(),corpo:`<div class="card" style="height:100%;padding:28px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px">${ls.map(l=>`<div style="display:flex;gap:14px;align-items:baseline"><span style="flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#F97316;transform:translateY(-3px)"></span><p style="font-size:calc(17px*var(--k));line-height:1.5">${esc(l)}</p></div>`).join('')||'<p>Escreva o recado.</p>'}</div>`}),sum:t.titulo||'Recado do gestor'}; }
 const FAZ={resumo:sResumo,follow:sFollow,gerot:sGerot,acoes:sAcoes};
 const RPS_CSS=`
+/* as linhas do Resumo como na RPM (Renan, 01/12/2026: "linhas aqui também ajuste, que nem ajustou na reunião mensal"): o cinza claro --linha, 1 px; o Gerot segue com a régua própria */
+html:root,html body,html body.escuro{--fil:var(--linha)} .miolo:has(.hero){--fio:1px}
 .rps-col{display:flex;flex-direction:column;gap:calc(14px*var(--k));height:100%}
 .rps-kp{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(12px*var(--k))}
 .rps-kp div{background:#fff;border:1px solid var(--brd);padding:calc(12px*var(--k)) calc(16px*var(--k))}
