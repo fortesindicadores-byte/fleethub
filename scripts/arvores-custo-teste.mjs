@@ -134,7 +134,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
     const B = await pg.evaluate(() => ctCombAgg(['2026-10'], (op, u) => op === 'SEA'));
     af('Seara: Km/L 3,93 contra 4,00 e R$/L 6,93 contra 7,00', B && Math.abs(B.kmLReal - 5500 / 1400) < 1e-6 && Math.abs(B.kmLRem - 4) < 1e-6 && Math.abs(B.rsLRem - 7) < 1e-6 && Math.abs(B.rsLReal - 9700 / 1400) < 1e-6, JSON.stringify(B));
     af('Seara: preço −100 e eficiência +173 (25 L a R$ 6,93)', B && Math.abs(B.preco + 100) < 0.01 && Math.abs(B.efic - 25 * 9700 / 1400) < 0.01, JSON.stringify(B));
-    af('Seara: manutenção com o R$/km da tabela (0,420)', N['c:MANV|rk|ftp'] && /tabela da Seara/.test(N['c:MANV|rk|ftp'].t) && N['c:MANV|rk|ftp'].v === 'R$ 0,420', JSON.stringify(N['c:MANV|rk|ftp']));
+    af('Seara: manutenção com o R$/km da tabela (0,42)', N['c:MANV|rk|ftp'] && /tabela da Seara/.test(N['c:MANV|rk|ftp'].t) && N['c:MANV|rk|ftp'].v === 'R$ 0,42', JSON.stringify(N['c:MANV|rk|ftp']));
     af('Seara: pneus com o pago da tabela (R$ 750)', N['p:P'] && /Pago Seara \(tabela\)\|R\$ 750/.test(N['p:P'].rows), JSON.stringify(N['p:P']));
     // até o ROIC a Seara sai
     await pg.evaluate(() => { const w = document.getElementById('ms-op'); w._sel.clear(); w._render(''); render(); }); await espera();
@@ -207,7 +207,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   if (um) console.log(JSON.stringify(Object.fromEntries(Object.entries(N).filter(([k]) => /^c:MANV/.test(k)).map(([k, x]) => [k, [x.v, x.g.join(' '), x.s]]))));
   af('manutenção abaixo do remunerado fica verde', N['c:MANV'] && /gap-ok/.test(N['c:MANV'].cls), N['c:MANV'] && N['c:MANV'].cls);
   af('FT da manutenção com o contrato: +R$ 1.134', N['c:MANV'] && /Real com o contrato − FT\|\+R\$ 1\.134/.test(N['c:MANV'].rows), N['c:MANV'] && N['c:MANV'].rows);
-  af('pago FT por placa: R$ 0,400 e 1 placa recebendo', N['c:MANV|rk|ftp'] && N['c:MANV|rk|ftp'].v === 'R$ 0,400' && /Placas recebendo\|1/.test(N['c:MANV|rk|ftp'].rows), JSON.stringify(N['c:MANV|rk|ftp']));
+  af('pago FT por placa: R$ 0,40 e 1 placa recebendo', N['c:MANV|rk|ftp'] && N['c:MANV|rk|ftp'].v === 'R$ 0,40' && /Placas recebendo\|1/.test(N['c:MANV|rk|ftp'].rows), JSON.stringify(N['c:MANV|rk|ftp']));
   af('Carta por grupo: Motor R$ 3.500 (78%)', N['c:MANV|rk|gas|grp'] && /Motor\|R\$ 3\.500 \(78%\)/.test(N['c:MANV|rk|gas|grp'].rows), JSON.stringify(N['c:MANV|rk|gas|grp']));
   af('SLA 60% contra a meta de 75%', N['c:MANV|rk|ind|resp|sla'] && N['c:MANV|rk|ind|resp|sla'].v === '60,0%' && /sinal/.test(N['c:MANV|rk|ind|resp|sla'].cls) && /gap\b/.test(N['c:MANV|rk|ind|resp|sla'].cls), JSON.stringify(N['c:MANV|rk|ind|resp|sla']));
   af('MTTR em horas (10,0 h)', N['c:MANV|rk|ind|resp|mttr'] && N['c:MANV|rk|ind|resp|mttr'].v === '10,0 h', JSON.stringify(N['c:MANV|rk|ind|resp|mttr']));
