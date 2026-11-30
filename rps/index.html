@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612011420">
+<meta name="build" content="202612011600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 <script src="../assets/gerot-base.js?v=202611301600"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
-<script src="../assets/apres-slides.js?v=202612011420"></script>
+<script src="../assets/apres-slides.js?v=202612011600"></script>
 <script src="../assets/reuniao-salva.js?v=202612010200"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
@@ -484,6 +484,28 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .side .seq-l{display:none;}
   .tela{height:56vw;min-height:190px;}
 }
+
+/* ── os filtros moram no cabeçalho do slide (Renan, 01/12/2026: "eu quero que a porra do filtro seja ali, dentro do
+   cabeçalho. quero ganhar espaço"): a barra de cima do palco some; clicar na unidade, no período ou no projeto do
+   cabeçalho abre o menu ali mesmo. As ações e o tema foram para a linha de baixo, ao lado do contador. ── */
+.palco-top{height:0!important;min-height:0;margin:0!important;padding:0;overflow:visible;gap:0;}
+.palco-top>.esp,.palco-top .ms-btn{display:none!important;}
+.palco-top .ms-wrap{position:static;}
+.palco-top .ms-panel{position:fixed;left:0;top:0;right:auto;z-index:60;}
+.palco-pe{min-height:30px;justify-content:flex-start;}
+.palco-pe::before{content:'';flex:1 1 0;min-width:0;}
+.palco-pe .pe-dir{flex:1 1 0;min-width:max-content;display:flex;align-items:center;justify-content:flex-end;gap:6px;}
+.palco-pe .pe-dir .bt{padding:5px 10px;font-size:11px;} .palco-pe .pe-dir .bt.ico{padding:5px 7px;}
+
+/* ── layout novo do portal na casca (Renan, 01/12/2026): fundo liso, sem moldura nem grão, lateral sólida sem espelho ── */
+:root{--nv-bg:#1B1B1B;--nv-side:#232323;--nv-brd:rgba(255,255,255,.10);}
+body.claro{--nv-bg:#F3F2EE;--nv-side:#E8E7E1;--nv-brd:rgba(15,23,42,.12);}
+body{background:var(--nv-bg)!important;} body::after{display:none!important;}
+.app::before{display:none!important;}
+.side{background:var(--nv-side)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-right:1px solid var(--nv-brd);}
+body.claro .side{--hover:rgba(15,23,42,.07);}
+.card.palco{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+@media(min-width:861px){ .app{inset:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;} }
 </style>
 </head>
 <body>
@@ -559,13 +581,14 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
                 <span class="un-r" id="fltPerRot">Mês</span></button>
                 <div class="ms-panel"><div class="ms-list" id="fltPerList"></div></div></div>
               <span class="esp"></span>
-                    <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
+                    
             </div>
             <div class="tela" id="tela"><div class="tela-q" id="telaQ"><iframe id="prev" title="Prévia do slide"></iframe></div><div class="tela-msg" id="telaMsg">Montando os slides…</div></div>
             <div class="palco-pe">
               <button class="nav" onclick="vai(-1)" title="Slide anterior"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
               <span id="cont">—</span>
               <button class="nav" onclick="vai(1)" title="Próximo slide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+              <div class="pe-dir"><button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button></div>
             </div>
             <div class="av-linha" id="avisos" style="display:none"></div>
           </div>
@@ -1316,7 +1339,7 @@ function monta(){
   set('titSub',`${UNI()}${VIG?' · '+semLb(VIG):''} · ${DECK.length} slides`);
 }
 let _foco=null;
-const ESTILO=(()=>{ try{ const e=new URLSearchParams(location.search).get('estilo'); return e==='limpo'||e==='echarts'?e:e==='original'?'':'branco'; }catch(e){ return 'branco'; } })();   /* visão final = branco (Renan, 26/11/2026); a de cards fica em ?estilo=original */
+const ESTILO=(()=>{ try{ const e=new URLSearchParams(location.search).get('estilo'); return e==='limpo'||e==='echarts'||e==='branco'?e:e==='original'?'':'deck'; }catch(e){ return 'deck'; } })();   /* 01/12/2026: o layout novo (deck) é o padrão; o branco fica em ?estilo=branco */   /* visão final = branco (Renan, 26/11/2026); a de cards fica em ?estilo=original */
 const docAtual=final=>AS.doc({estilo:ESTILO==='branco'?'limpo branco':ESTILO,base:new URL('../assets/',location.href).href,titulo:`${MOD.titulo} · ${UNI()}`,slides:DECK.map(d=>d.html),final,escuro:!document.body.classList.contains('claro'),css:RPS_CSS});
 const OLHO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const OLHO_X='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a20.3 20.3 0 0 1 5.1-5.9M9.9 5.2A10.4 10.4 0 0 1 12 5c7 0 11 7 11 7a20.6 20.6 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
@@ -1383,13 +1406,41 @@ function ligaPrev(){
     const i=td.cellIndex, tb=td.closest('table'); [...tr.children].forEach(x=>x.classList.add('hl'));
     if(i>0) tb.querySelectorAll('tbody tr:not(.score)').forEach(r=>{ const c=r.children[i]; if(c) c.classList.add('hl'); }); });
   d.addEventListener('mouseleave',limpa);
-  d.addEventListener('click',e=>{ const td=e.target.closest('td[data-k]'); if(td){ abreDrill(td.dataset.k,td.dataset.d||null,td.dataset.w||null); return; }
+  d.addEventListener('click',e=>{ const fb=e.target.closest('.fbt[data-f]'); if(fb){ abreNoCab(fb.dataset.f,fb); return; } fechaUn(); const td=e.target.closest('td[data-k]'); if(td){ abreDrill(td.dataset.k,td.dataset.d||null,td.dataset.w||null); return; }
     const th=e.target.closest('th.sw[data-sem]'); if(th){ const w=th.dataset.sem; if(w===VIG) VIG_FECHADA=!VIG_FECHADA; else if(ABERTAS.has(w)) ABERTAS.delete(w); else ABERTAS.add(w); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
     const tr=e.target.closest('tr[data-rps]'); if(tr) abreAc(tr.dataset.rps); });
 }
+/* ── filtros no cabeçalho do slide (01/12/2026): as partes clicáveis do .cab e o menu aberto no lugar do clique ── */
+const CAB_CSS='.cab .fbt{cursor:pointer;border-radius:5px;padding:4px 7px;transition:background .12s}.cab .per .fbt{margin:0 -3px}.cab .fbt:hover{background:rgba(255,255,255,.16)}body.escuro .cab .fbt:hover{background:rgba(0,0,0,.13)}'+
+  '.cab .fbt::after{content:"";display:inline-block;margin-left:6px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;vertical-align:middle;opacity:.75}.cab .un.fbt{padding:4px 7px 4px 12px}.cab .per .sp{opacity:.5;margin:0 1px}';
+function cabFiltros(){
+  const d=$('prev').contentDocument; if(!d||!d.body) return;
+  if(!d.getElementById('cabF')){ const st=d.createElement('style'); st.id='cabF'; st.textContent=CAB_CSS; (d.head||d.body).appendChild(st); }
+  const s=d.querySelectorAll('.slide')[POS]; if(!s||!s.classList.contains('cont')) return;
+  const cab=s.querySelector('.cab'); if(!cab||cab._f) return; cab._f=1;
+  const un=cab.querySelector('.un'); if(un&&SIGS.length>1){ un.classList.add('fbt'); un.dataset.f='un-uni'; un.title='Trocar a unidade'; }
+  const per=cab.querySelector('.per'); if(!per) return;
+  const tn=[...per.childNodes].filter(n=>n.nodeType===3).pop(), txt=tn?tn.textContent:'';
+  const temP=$('flt').style.display!=='none', temM=$('fltPer').style.display!=='none', it=DECK[POS]&&DECK[POS].item;
+  const chip=(t,f,dica)=>`<span class="fbt" data-f="${f}" title="${dica}">${esc(t)}</span>`, sp='<span class="sp">·</span>';
+  let h='';
+  if(temP||temM){ h=MESES.length?chip(PER(),'un-mes','Trocar o período'):esc(PER());
+    if(temM) h+=sp+chip($('fltPerRot').textContent,'fltPer','Mês ou acumulado, só neste slide');
+    if(temP) h+=sp+chip($('fltRot').textContent,'flt','Projetos, só neste slide'); }
+  else h=MESES.length?chip(txt,'un-mes','Trocar o período'):esc(txt);
+  const w=d.createElement('span'); w.style.cssText='display:inline-flex;align-items:center;gap:6px'; w.innerHTML=h; if(tn) tn.replaceWith(w); else per.appendChild(w);
+}
+function abreNoCab(id,el){
+  const w=$(id); if(!w||w.style.display==='none') return; const p=w.querySelector('.ms-panel'); if(!p) return;
+  const jaAberto=p.classList.contains('open'); if(w.querySelector('.ms-search')) abreUn2(id); else abreUn(id); if(jaAberto) return;
+  const fr=$('prev').getBoundingClientRect(), sc=fr.width/1280, r=el.getBoundingClientRect();
+  p.style.left='0px'; p.style.top='0px'; const p0=p.getBoundingClientRect();
+  let x=fr.left+r.left*sc, y=fr.top+r.bottom*sc+4; x=Math.max(8,Math.min(x,innerWidth-p0.width-8)); y=Math.min(y,innerHeight-p0.height-8);
+  p.style.left=(x-p0.left)+'px'; p.style.top=(y-p0.top)+'px';
+}
 function mostra(){
   const d=$('prev').contentDocument; if(d) d.querySelectorAll('.slide').forEach((s,i)=>{ s.style.display=i===POS?'':'none'; });
-  set('cont',`${POS+1} de ${DECK.length}`); barraFiltro();
+  set('cont',`${POS+1} de ${DECK.length}`); barraFiltro(); cabFiltros();
 }
 function vai(d){ const n=Math.max(0,Math.min(DECK.length-1,POS+d)); if(n===POS) return; POS=n; mostra(); desenhaSeq(); const el=document.querySelector('.sq.on'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'}); }
 function ajusta(){ const t=$('tela'), q=$('telaQ'); const w=Math.floor(Math.max(120,Math.min(t.clientWidth,t.clientHeight*16/9))); q.style.width=w+'px'; const ww=q.offsetWidth||w; q.style.height=Math.floor(ww*9/16)+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); }); }

@@ -174,9 +174,10 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   const xl = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, td = d.querySelector('table.rps-mx tbody td.ind'); td.dispatchEvent(new d.defaultView.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 50 })); const m = d.getElementById('xl-menu'); return m ? m.innerText.replace(/\s+/g, ' ') : null; });
   t(xl && /Exportar Excel/.test(xl) && /Exportar imagem/.test(xl), 'botão direito na tabela do slide: Exportar Excel e imagem', xl);
   await vaiItem(pg, 'resumo'); await pg.waitForTimeout(300);
-  const sep = await pg.evaluate(() => { const f = document.getElementById('prev'), d = f.contentDocument, sc = f.getBoundingClientRect().width / 1280; const ls = [...d.querySelectorAll('.sep-l')].filter(x => x.offsetParent);
-    return { n: ls.length, px: ls.map(x => +(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height) * sc).toFixed(2)), cor: ls[0] ? getComputedStyle(ls[0]).backgroundColor : '' }; });
-  t(sep.n >= 2 && sep.px.every(v => v >= 0.9 && v <= 1.1) && /0\.08|0\.1\)/.test(sep.cor), 'linhas do Resumo como na RPM: 1 px no cinza claro (--linha)', sep);
+  // layout novo (01/12/2026): o Resumo tem cards quadrados com filete de 1 px e fundo translúcido, sem as linhas soltas da versão branca
+  const sep = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), cs = [...s.querySelectorAll('.card')].filter(x => x.offsetParent);
+    const g = cs[0] ? getComputedStyle(cs[0]) : null; return { n: cs.length, deck: d.body.classList.contains('est-deck'), brd: g ? g.borderTopWidth : '', raio: g ? g.borderTopLeftRadius : '', sombra: g ? g.boxShadow : '', linhas: d.querySelectorAll('.sep-l').length }; });
+  t(sep.deck && sep.n >= 2 && sep.brd === '1px' && sep.raio === '0px' && sep.sombra === 'none' && sep.linhas === 0, 'Resumo no layout novo: cards quadrados com filete de 1 px, sem sombra', sep);
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(200);
   const scd = await pg.evaluate(() => { const r = document.getElementById('prev').contentDocument.querySelector('table.rps-mx tr.score'); return [...r.children].slice(0, 5).map(x => [x.textContent, x.className]); });
   t(/%$/.test(scd[3][0]) && /%$/.test(scd[4][0]) && /\bb\b/.test(scd[3][1]) && /\bb\b/.test(scd[4][1]) && !/\bb\b/.test(scd[2][1]) && /c[gr]/.test(scd[3][1]), 'Score com ▲ % e ▲ YTD % inteiros e em negrito, Real sem negrito', scd);
@@ -296,6 +297,18 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   const dNum = dist.out.slice(0, 4), dDad = dist.out.slice(4);
   t(dDad.length >= 4 && Math.max(...dNum.concat(dDad)) - Math.min(...dNum.concat(dDad)) < 1.5 && dist.ind > 0.18 && dist.ind < 0.31, 'semanas todas fechadas: TODAS as colunas de dado com a mesma largura', dist);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-fechado.png') });
+  // filtros no cabeçalho do slide (Renan, 01/12/2026): a barra de cima some e o período do cabeçalho abre o menu no lugar
+  { const cf = await pg.evaluate(async () => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none');
+      const chip = s.querySelector('.cab .per .fbt[data-f="un-mes"]'), un = s.querySelector('.cab .un'), top = document.querySelector('.palco-top').getBoundingClientRect();
+      if (!chip) return { chip: false };
+      chip.click(); await new Promise(r => setTimeout(r, 80));
+      const p = document.querySelector('#un-mes .ms-panel'), pr = p.getBoundingClientRect(), fr = document.getElementById('prev').getBoundingClientRect(), sc = fr.width / 1280, cr = chip.getBoundingClientRect();
+      const o = { chip: true, un: un && un.classList.contains('fbt'), topo: top.height, aberto: p.classList.contains('open'), ops: p.querySelectorAll('.ms-opt').length,
+        perto: Math.abs(pr.top - (fr.top + cr.bottom * sc + 4)) < 6 && pr.left >= 0 && pr.right <= innerWidth + 1 && pr.bottom <= innerHeight + 1, tema: !!document.querySelector('.palco-pe #btTema') };
+      return o; });
+    t(cf.chip && cf.un && cf.topo < 2 && cf.aberto && cf.ops > 1 && cf.perto && cf.tema, 'filtro no cabeçalho do slide: o período abre o menu de semanas logo abaixo dele, e a barra de cima não ocupa altura', JSON.stringify(cf)); // ok('filtro no cabeçalho do slide: o período abre o menu de semanas logo abaixo dele, e a barra de cima não ocupa altura', cf.chip && cf.un && cf.topo < 2 && cf.aberto && cf.ops > 1 && cf.perto && cf.tema, JSON.stringify(cf));
+    if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-filtro-cab.png') });
+    await pg.evaluate(() => fechaUn()); }
   const cab1 = await pg.evaluate(() => { const tb = document.getElementById('prev').contentDocument.querySelector('table.rps-mx'); return { h1: !!tb.querySelector('tr.h1'), sem: [...tb.querySelectorAll('tr.h2 th.sw')].map(x => x.textContent.trim()), alt: tb.getBoundingClientRect().height, card: tb.closest('.rps-mxw').getBoundingClientRect().height }; });
   t(!cab1.h1 && cab1.sem.length === 4 && /^S45\s*\+$/.test(cab1.sem[0]) && cab1.alt > cab1.card * 0.8, 'semanas fechadas: a semana com o + no cabeçalho (sem a data) e a tabela ocupando o card', cab1);
   await clk('2026-11-15'); await ndia(7);
