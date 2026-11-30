@@ -83,7 +83,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   });
   await pg.addInitScript(t0 => { sessionStorage.setItem('gem_hub', '1'); localStorage.setItem('bi_theme', t0);
     localStorage.setItem('sb-lozwipoeacpvplgkrxkq-auth-token', JSON.stringify({ access_token: 'tok', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer', user: { id: 'u1', email: 'x@conlogsa.com.br', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} } })); }, tema);
-  await pg.goto(BASE + '/arvores/index.html' + (process.env.ESTILO ? '?estilo=' + process.env.ESTILO : ''), { waitUntil: 'domcontentloaded' });
+  await pg.goto(BASE + '/arvores/index.html' + '?estilo=' + (process.env.ESTILO || 'classico'), { waitUntil: 'domcontentloaded' });
   await pg.waitForFunction(() => /Freightech/.test(document.getElementById('titSub').textContent), null, { timeout: 20000 }).catch(() => {});
   const txt = id => pg.evaluate(i => document.getElementById(i).textContent.trim(), id);
   const vaza = () => pg.evaluate(() => { const v = document.querySelector('.vw.on'); return v.scrollHeight - v.clientHeight; });
