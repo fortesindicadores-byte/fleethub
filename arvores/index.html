@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611302220">
+<meta name="build" content="202611302250">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -388,8 +388,8 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
    rótulo em caixa normal, número grande com a seta e o Δ% ao lado, a referência e o ▲ embaixo numa linha, sem a grade de três células e sem borda colorida */
 .tn{position:absolute;width:256px;transform:translateY(-50%);border-radius:0;overflow:hidden;padding:11px 14px 10px;
   background:var(--brilho), var(--side);border:1px solid var(--card-brd);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--luz-card);}
-body.claro .tn{box-shadow:var(--luz-card);}
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--luz-card), 0 2px 12px rgba(0,0,0,.3);}   /* a mesma sombra do nó da RPM (Renan, 30/11/2026) */
+body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 .tn.raiz{border-color:color-mix(in srgb,var(--laranja) 55%,transparent);}
 .tn-t{font-size:12px;font-weight:500;color:var(--txt2);padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tn-v{font-size:22px;font-weight:800;color:var(--txt);padding:2px 0 3px;line-height:1.15;white-space:nowrap;}
