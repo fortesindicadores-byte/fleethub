@@ -2,7 +2,7 @@
 // sintéticos — disponibilidade pela foto do dia e pela reserva (ativos + eventos abertos), pneus com
 // as réguas do pneusStats (aferição 30 dias, milimetragem, calibragem só com pressão, empilhadeira fora),
 // mensal do Frota de Elite (de-para de unidade, OS crítica binária) e a linha montada (score, f, retro).
-import { dispDia, pneusDia, mensalDe, montaDia, somaD } from './gav-retro.mjs';
+import { dispDia, pneusDia, mensalDe, montaDia, mesclaDia, somaD } from './gav-retro.mjs';
 let ok = 0, falha = 0;
 const t = (nome, cond, info) => { if (cond) ok++; else { falha++; console.log('FALHA', nome, info ?? ''); } };
 const perto = (a, b) => a != null && Math.abs(a - b) < 0.05;
@@ -77,6 +77,17 @@ t('unidade sem nada não vira linha', montaDia('2026-11-10', 'GNA', { disp: {}, 
 const a = montaDia('2026-11-10', 'ANG', { disp: {}, pneus: { ANG: { af: 80, mm: null, ca: 90 } }, mensal: {}, ch: null });
 t('ANG só pneus, sem score', a && a.dados.score === null && a.dados.ind.af && !a.dados.ind.mm && a.dados.ind.ca);
 t('somaD atravessa o mês', somaD('2026-10-31', 1) === '2026-11-01' && somaD('2026-11-01', -1) === '2026-10-31');
+
+/* ── mescla com a linha que já existe ── */
+const parcial = { dia: '2026-11-10', unidade: 'CGR', dados: { ind: { ch: { v: 97, cls: 'cg', n: 0, b: [] } } } };
+const mx = mesclaDia(parcial, l);
+t('linha parcial (só checklist): entram os que faltam, o checklist gravado fica', mx && mx.dados.ind.ch.v === 97 && !mx.dados.ind.ch.f && mx.dados.ind.dp && mx.dados.ind.pv && mx.dados.retro === true, mx && Object.keys(mx.dados.ind));
+t('score da parcial calculado com o que entrou', perto(mx.dados.score, l.dados.score), mx.dados.score);
+const cheia = { dia: '2026-11-28', unidade: 'CGR', dados: { score: 88, ind: Object.fromEntries(['dp', 'pv', 'af', 'mm', 'ca', 'al', 'sv', 'se', 'cf', 'os', 'ck', 'conf', 'blz', 'fca', 'docs', 'qg', 'ch'].map(k => [k, { v: 50, cls: 'cr', n: 0, b: [] }])) } };
+t('a foto de verdade não é tocada', mesclaDia(cheia, l) === null);
+const semV = { dia: '2026-11-10', unidade: 'CGR', dados: { score: 70, ind: { dp: { v: null, cls: 'mut', n: 0, b: [] }, pv: { v: 60, cls: 'cr', n: 0, b: [] } } } };
+const mv = mesclaDia(semV, l);
+t('indicador gravado com valor fica; o vazio é preenchido; o score gravado fica', mv.dados.ind.pv.v === 60 && mv.dados.ind.dp.v === l.dados.ind.dp.v && mv.dados.score === 70);
 
 console.log(`${ok} ok · ${falha} falha(s)`);
 process.exit(falha ? 1 : 0);

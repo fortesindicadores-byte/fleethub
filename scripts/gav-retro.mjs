@@ -14,7 +14,8 @@
 // no prazo e Documentos (o Ginfo só tem a foto de hoje) e a Aderência ao FCA (a tabela
 // fca guarda o status de hoje, não o de cada dia). Quebras Grandes a RPS já lê da
 // Carta pelo dia do lançamento. O Score é a média dos indicadores do Ranking que existem.
-// NUNCA sobrescreve dia × unidade que já existe. Sem placa nem valor no log: só contagens.
+// NUNCA sobrescreve indicador já gravado: na linha que existe (a foto, ou a parcial que o robô do Elite deixa só com o
+// checklist do dia) entram só os indicadores que faltam, e o score só se estava vazio. Sem placa nem valor no log: só contagens.
 // GAV_DE / GAV_ATE (AAAA-MM-DD) · GAV_SECO=1 só imprime.
 // ============================================================================
 import fs from 'node:fs';
@@ -118,6 +119,18 @@ export function montaDia(dia, cod, { disp, pneus, mensal, ch }) {
   return { dia, unidade: cod, dados: { score: r1(score), ind, retro: true } };
 }
 
+/* ── linha que JÁ existe (a foto de verdade, ou a parcial que o robô do Elite grava só com o checklist do dia):
+   nenhum indicador gravado é tocado; entram só os que faltam, e o score só se estava vazio ── */
+export function mesclaDia(ex, novo) {
+  if (!novo) return null;
+  const d = ex && ex.dados ? ex.dados : null; if (!d) return novo;
+  const ind = d.ind || {}; const add = Object.entries(novo.dados.ind).filter(([k]) => !ind[k] || ind[k].v == null && !ind[k].b?.length);
+  if (!add.length) return null;
+  const ind2 = { ...ind }; add.forEach(([k, o]) => { ind2[k] = o; });
+  const score = d.score != null ? d.score : r1(avgA(['sv', 'se', 'cf', 'pv', 'al', 'os', 'dp', 'af', 'mm', 'ca'].map(k => ind2[k] ? ind2[k].v : null)));
+  return { dia: novo.dia, unidade: novo.unidade, dados: { ...d, score: novo.unidade === 'ANG' ? (d.score ?? null) : score, ind: ind2, retro: true }, mesclada: add.length };
+}
+
 /* ── o gerot-base de verdade, num vm (o desenho do scorecard-ics-check) ── */
 export async function carregaElite(KEY, raiz) {
   const ctx = vm.createContext({ console, fetch, setTimeout, clearTimeout });
@@ -160,8 +173,9 @@ export async function main() {
   console.log(`retro ${DE} → ${ATE} (${dias.length} dias)${SECO ? ' · SECO' : ''}`);
 
   /* o que já existe não é tocado */
-  const ja = new Set((await lePag(KEY, 'gav_diario', `select=dia,unidade&dia=gte.${DE}&dia=lte.${ATE}`, 'dia,unidade')).map(r => `${diaDe(r.dia)}|${r.unidade}`));
-  console.log(`já na gav_diario no período: ${ja.size} dia × unidade`);
+  const JA = {}; (await lePag(KEY, 'gav_diario', `select=dia,unidade,dados&dia=gte.${DE}&dia=lte.${ATE}`, 'dia,unidade')).forEach(r => { JA[`${diaDe(r.dia)}|${r.unidade}`] = r; });
+  const jaKeys = {}; Object.values(JA).forEach(r => { const k = Object.keys((r.dados && r.dados.ind) || {}).sort().join(','); jaKeys[k] = (jaKeys[k] || 0) + 1; });
+  console.log(`já na gav_diario no período: ${Object.keys(JA).length} dia × unidade` + Object.entries(jaKeys).map(([k, n]) => `\n  ${n} linha(s) com: ${k || '(sem indicador)'}`).join(''));
 
   /* fontes */
   const snap = await lePag(KEY, 'disp_snapshot', `select=id,data,unidade,ativos,indisponiveis&data=gte.${somaD(DE, -45)}&data=lte.${ATE}`);
@@ -181,20 +195,24 @@ export async function main() {
   console.log(`checklist (ginfo_hist): ${hist.length} telas-dia`);
 
   /* monta */
-  const linhas = [], cont = { retro: {}, mes: {} }, mensalPorMes = {};
+  const linhas = [], cont = { retro: {}, mes: {} }, mensalPorMes = {}; let novas = 0, mescladas = 0, intactas = 0;
   for (const dia of dias) {
     const mes = dia.slice(0, 7);
     const mensal = mensalPorMes[mes] || (mensalPorMes[mes] = mensalDe(recs, mes));
     const disp = dispDia(dia, snap, eventos), pneus = pneusDia(dia, M);
     let ch = null; if (chk) { const hs = hist.filter(h => diaDe(h.dia) === dia); if (hs.length) ch = chk.chkPorUnidade(Object.fromEntries(hs.map(h => [h.chave.replace(/-dia$/, ''), h.data]))); }
     for (const cod of [...UNIDADES, 'ANG']) {
-      if (ja.has(`${dia}|${cod}`)) continue;
-      const l = montaDia(dia, cod, { disp, pneus, mensal, ch }); if (!l) continue;
-      Object.entries(l.dados.ind).forEach(([k, o]) => { cont[o.f][k] = (cont[o.f][k] || 0) + 1; });
+      const n0 = montaDia(dia, cod, { disp, pneus, mensal, ch }); if (!n0) continue;
+      const ex = JA[`${dia}|${cod}`]; const l = ex ? mesclaDia(ex, n0) : n0;
+      if (!l) { intactas++; continue; }
+      if (ex) mescladas++; else novas++;
+      const antes = ex && ex.dados && ex.dados.ind ? ex.dados.ind : {};
+      Object.entries(l.dados.ind).forEach(([k, o]) => { if (!antes[k] && o.f) cont[o.f][k] = (cont[o.f][k] || 0) + 1; });
+      delete l.mesclada;
       l.updated_at = new Date().toISOString(); linhas.push(l);
     }
   }
-  console.log(`linhas a gravar: ${linhas.length} (dia × unidade) em ${new Set(linhas.map(l => l.dia)).size} dias`);
+  console.log(`linhas a gravar: ${linhas.length} (dia × unidade) em ${new Set(linhas.map(l => l.dia)).size} dias · ${novas} novas · ${mescladas} completadas (só os indicadores que faltavam) · ${intactas} já completas, intactas`);
   console.log('  por dia (retro): ' + Object.entries(cont.retro).map(([k, n]) => `${k} ${n}`).join(' · '));
   console.log('  mensal (Frota de Elite): ' + Object.entries(cont.mes).map(([k, n]) => `${k} ${n}`).join(' · '));
   const semScore = linhas.filter(l => l.unidade !== 'ANG' && l.dados.score == null).length; if (semScore) console.log(`  sem score: ${semScore}`);
@@ -202,7 +220,7 @@ export async function main() {
   let grav = 0;
   for (let i = 0; i < linhas.length; i += 200) {
     const lote = linhas.slice(i, i + 200);
-    const res = await fetch(`${SB}/rest/v1/gav_diario?on_conflict=dia,unidade`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify(lote) });
+    const res = await fetch(`${SB}/rest/v1/gav_diario?on_conflict=dia,unidade`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(lote) });
     if (!res.ok) { console.log(`::error::gav_diario não gravou: ${res.status} ${(await res.text()).slice(0, 200)}`); process.exit(1); }
     grav += lote.length;
   }
