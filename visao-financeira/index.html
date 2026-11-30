@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612010940">
+<meta name="build" content="202612011000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -487,6 +487,16 @@ html.deck .kpi .dk-ao,html.deck .kpi.dk-d .km{display:inline-block;vertical-alig
 html.deck .kpi .dk-ao.cr,html.deck .kpi .km b[style*=vermelho]{color:var(--dk-ruim)!important;} html.deck .kpi .dk-ao.cg,html.deck .kpi .km b[style*=verde]{color:var(--dk-bom)!important;}
 html.deck .kpi.dk-d .km b{font-weight:600;}
 html.deck .kpi .km{margin-top:4px;font-size:11px;font-weight:500;color:var(--dk-txt3);} html.deck .kpi .km b{font-weight:600;color:var(--dk-txt3);} html.deck .kpi .km .dk-ref{color:var(--dk-txt3);font-weight:500;}
+/* os quatro cards do Resumo (Renan, 01/12/2026: "Receita: o valor realizado abaixo maior, abaixo bem menor os ▲s. Depois Custo nominal, Análise vertical e Ebitda") */
+html.deck #vw-resumo .fin-hero,html.deck #vw-resumo .kpis{display:none;}
+html.deck .dkc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:0 0 auto;margin-bottom:14px;}
+html.deck .dkc .c{background:var(--dk-card);border:1px solid var(--dk-brd);padding:14px 18px 13px;min-width:0;display:flex;flex-direction:column;}
+html.deck .dkc .t{font-size:13px;font-weight:500;color:var(--dk-txt2);}
+html.deck .dkc .v{font-size:30px;font-weight:800;color:var(--dk-txt);line-height:1.1;margin:5px 0 9px;white-space:nowrap;} html.deck .dkc .v small{font-size:13px;font-weight:600;color:var(--dk-txt3);margin-left:7px;}
+html.deck .dkc .s{font-size:11px;color:var(--dk-txt3);font-weight:500;margin-bottom:9px;}
+html.deck .dkc .d{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:auto;padding-top:8px;border-top:1px solid var(--dk-brd);}
+html.deck .dkc .d>span{font-size:11px;color:var(--dk-txt3);font-weight:500;white-space:nowrap;} html.deck .dkc .d b{font-weight:600;color:var(--dk-txt3);margin-left:4px;}
+html.deck .dkc .d b.cr{color:var(--dk-ruim);} html.deck .dkc .d b.cg{color:var(--dk-bom);}
 /* ordem: Realizado · Δ Rem · Δ Orç · Remunerado · Orçado (e a mesma na fileira de AV) */
 html.deck .kpis .kpi:nth-child(3){order:1;} html.deck .kpis .kpi:nth-child(5){order:2;} html.deck .kpis .kpi:nth-child(4){order:3;} html.deck .kpis .kpi:nth-child(2){order:4;} html.deck .kpis .kpi:nth-child(1){order:5;}
 html.deck #vw-resumo .gcard .gsub{display:none;}   /* "Realizado × Remunerado × Orçado" não precisa (Renan, 01/12/2026) */
@@ -2764,19 +2774,29 @@ function gerarApresentacao(){
 }
 </script>
 <script>
-/* cópia deck: os cards do Resumo no desenho do nó (Renan, 01/12/2026). Só espelha o que o render já escreve nos ids: nada é recalculado */
+/* cópia deck: os quatro cards do Resumo (Renan, 01/12/2026). Espelham o que o render já escreve nos ids: nada é recalculado */
 (function(){
   if(!document.documentElement.classList.contains('deck')) return;
   const $=id=>document.getElementById(id);
-  // o render reescreve o textContent dos ids, então os espelhos ficam FORA deles (irmãos do .kv), e só a cor (cr/cg) é copiada
-  const espelha=(src,dst,cor)=>{ const f=()=>{ dst.textContent=src.textContent; if(cor){ const sc=src.style.color||''; dst.className=dst.dataset.cls+(/vermelho/.test(sc)?' cr':/verde/.test(sc)?' cg':''); } };
+  const esp=(id,dst,cor)=>{ const src=$(id); if(!src){ dst.textContent='—'; return; }
+    const f=()=>{ dst.textContent=src.textContent; if(cor){ const sc=src.style.color||'', cl=src.className||''; dst.className=(/vermelho/.test(sc)||/\bcr\b/.test(cl))?'cr':(/verde/.test(sc)||/\bcg\b/.test(cl))?'cg':''; } };
     new MutationObserver(f).observe(src,{childList:true,characterData:true,subtree:true,attributes:true}); f(); };
-  const lado=(idV,idSrc)=>{ const kv=$(idV); if(!kv||!$(idSrc)) return; const sp=document.createElement('span'); sp.dataset.cls='dk-ao'; sp.className='dk-ao'; kv.after(sp); espelha($(idSrc),sp,true); };
-  const baixo=(idV,idRef,rot)=>{ const kv=$(idV); if(!kv||!$(idRef)) return; const km=kv.parentNode.querySelector('.km'); if(!km) return;
-    const s=document.createElement('span'); s.className='dk-ref'; const b=document.createElement('b'); s.append(rot+' ',b,' · '); km.prepend(s); espelha($(idRef),b,false); };
-  lado('c-real','c-drem-p');  baixo('c-real','c-rem','Rem.');      // Realizado: ▲ Δ Rem % ao lado, Rem. embaixo
-  lado('c-avreal','c-davr-v'); baixo('c-avreal','c-avr','Rem.');   // AV Real: Δ AVR pp ao lado, AV Rem. embaixo
-  ['c-drem-v','c-dorc-v','c-davr-v','c-davo-v'].forEach(id=>{ const e=$(id); if(e) e.parentNode.classList.add('dk-d'); });   // os cards de Δ: o % ao lado do número
+  const card=(tit,val,sub,deltas)=>{
+    const c=document.createElement('div'); c.className='c';
+    const t=document.createElement('div'); t.className='t'; t.textContent=tit; c.appendChild(t);
+    const v=document.createElement('div'); v.className='v'; const vs=document.createElement('span'); v.appendChild(vs); esp(val,vs,false);
+    if(sub&&sub.extra){ const sm=document.createElement('small'); v.appendChild(sm); esp(sub.extra,sm,false); } c.appendChild(v);
+    if(sub&&sub.refs){ const sd=document.createElement('div'); sd.className='s'; sub.refs.forEach((r,k)=>{ if(k) sd.append(' · '); sd.append(r[0]+' '); const b=document.createElement('b'); sd.appendChild(b); esp(r[1],b,false); }); c.appendChild(sd); }
+    const d=document.createElement('div'); d.className='d';
+    deltas.forEach(x=>{ const sp=document.createElement('span'); sp.textContent=x[0]; x.slice(1).forEach(id=>{ const b=document.createElement('b'); sp.appendChild(b); esp(id,b,true); }); d.appendChild(sp); });
+    c.appendChild(d); return c; };
+  const g=document.createElement('div'); g.className='dkc';
+  g.append(
+    card('Receita líquida','h-real',null,[['Δ Orç.','h-dorc'],['Δ Rem.','h-drem'],['YoY','h-yoy']]),
+    card('Custo nominal','c-real',{refs:[['orçado','c-orc'],['rem.','c-rem']]},[['Δ Orç.','c-dorc-v','c-dorc-p'],['Δ Rem.','c-drem-v','c-drem-p'],['YoY','c-real-yoy']]),
+    card('Análise vertical','c-avreal',{refs:[['orçado','c-avo'],['rem.','c-avr']]},[['Δ AVO','c-davo-v','c-davo-imp'],['Δ AVR','c-davr-v','c-davr-imp'],['YoY','c-avreal-yoy']]),
+    card('EBITDA','h-ebitda',{extra:'h-ebmg'},[['Δ Orç.','he-dorc','he-porc'],['Δ Rem.','he-drem','he-prem'],['YoY','he-yoy']]));
+  const hero=document.querySelector('#vw-resumo .fin-hero'); if(hero) hero.before(g);
 })();
 </script>
 <script src="../assets/build-check.js?v=202611301200"></script>
