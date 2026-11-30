@@ -2,17 +2,17 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611301500">
+<meta name="build" content="202611301530">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
 <script src="../assets/carta-calc.js"></script>
-<script src="../assets/gerot-base.js?v=202611301500"></script>
+<script src="../assets/gerot-base.js?v=202611301530"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
-<script src="../assets/apres-slides.js?v=202611301500"></script>
+<script src="../assets/apres-slides.js?v=202611301530"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
 <script src="../assets/fca-tabela.js?v=202611252050"></script>
@@ -981,11 +981,11 @@ table.rps-mx tr.h1 th{font-size:calc(8.7px*var(--k));font-weight:800;color:var(-
 table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-weight:600;color:var(--txt3)}
 table.rps-mx th.dia.fora{opacity:.75}
 table.rps-mx td.ind,table.rps-mx th.ind{text-align:left;font-weight:700}
-table.rps-mx td.n,table.rps-mx th.n{text-align:right}table.rps-mx td.b{font-weight:800}
+table.rps-mx td.n,table.rps-mx th.n{text-align:right}table.rps-mx td.b{font-weight:500}
 table.rps-mx td.v{font-weight:500}table.rps-mx td.v[data-k],table.rps-mx td.n[data-k]{cursor:pointer}table.rps-mx td.hl{background-image:linear-gradient(rgba(15,23,42,.16),rgba(15,23,42,.16))!important}body.escuro table.rps-mx td.hl{background-image:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12))!important}
 table.rps-mx td.sem{font-weight:500}
-/* negrito só em Real, ▲, ▲ % e no Sem. da semana da RPS; dias e semanas anteriores sem negrito (Renan, 28/11/2026) */
-table.rps-mx td.sem.atual,table.rps-mx tr.score td.v.atual{font-weight:800}table.rps-mx tr.score td.v{font-weight:500}
+/* sem negrito no corpo: Real, ▲, ▲ %, YTD e a semana da RPS em peso normal (Renan, 30/11/2026: "tire os negritos. fica meio agressivo"); só o nome do indicador e o cabeçalho ficam em negrito */
+table.rps-mx td.sem.atual,table.rps-mx tr.score td.v.atual{font-weight:500}table.rps-mx tr.score td.v{font-weight:500}
 table.rps-mx td.cg{color:#00A000;background:rgba(0,179,0,.10)}table.rps-mx td.cy{color:#B07C00;background:rgba(233,164,0,.14)}table.rps-mx td.cr{color:#E00000;background:rgba(255,0,0,.10)}
 table.rps-mx td.n.cg,table.rps-mx td.n.cr,table.rps-mx td.n.cy{background:none}
 table.rps-mx td.cj{color:#6B7280;background:rgba(142,150,166,.20);text-decoration:underline dotted;text-underline-offset:3px}
@@ -1568,6 +1568,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611300430"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611301500"></script>
+<script src="../assets/build-check.js?v=202611301530"></script>
 </body>
 </html>
