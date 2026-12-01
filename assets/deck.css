@@ -20,7 +20,7 @@ html.deck .board{position:relative;}
 
 /* topo */
 html.deck .top{padding:24px 28px 14px;align-items:flex-start;}
-html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
+html.deck .top h1{font-size:35px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
 html.deck .tit-sub{font-size:11.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;}
 html.deck .filtros{margin-top:14px;}
 
