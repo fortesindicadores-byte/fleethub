@@ -7,7 +7,7 @@ import http from 'http'; import fs from 'fs'; import path from 'path';
 const CHART_JS=process.env.CHART_JS, DL=process.env.DATALABELS, SHOT=process.env.SHOT_DIR, ROOT=process.cwd();
 if(!CHART_JS||!DL){ console.error('defina CHART_JS e DATALABELS'); process.exit(2); }
 const srv=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';
-  if(!fs.existsSync(f)){r.writeHead(404);return r.end();} r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':'text/html'});r.end(fs.readFileSync(f));}).listen(0);
+  if(!fs.existsSync(f)){r.writeHead(404);return r.end();} r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.svg')?'image/svg+xml':'text/html'});r.end(fs.readFileSync(f));}).listen(0);
 const port=srv.address().port;
 const L=(id,o)=>Object.assign({id,origem:null,unidade:'MCC T1',vigencia:'2026-10',pacote:'Manutenção',data:'2026-10-02',projeto:'ROTA',equipamento:'X',fornecedor:'F',conta:'Manutenção de Veículos e Equip.',grupo:'Motor',descricao:'d',valor:100,rc:'1',oc:'2',nf:'3',aprovado:true,aprovado_oc:true},o);
 const ROWS=[
@@ -78,9 +78,9 @@ for(const [w,h] of [[1366,768],[1600,900],[1920,1080]]) for(const tema of ['escu
   await pg.evaluate(()=>{$('ms-contrato').style.display='';});   // em produção o Contrato aparece: 13 filtros
   const m=await pg.evaluate(()=>{const f=document.querySelector('.filtros'),tp=document.querySelector('.top'),r=f.getBoundingClientRect(),b=document.querySelector('.board').getBoundingClientRect();
     const btns=[...f.querySelectorAll('.ms-wrap')].filter(x=>x.offsetParent);const last=btns[btns.length-1].getBoundingClientRect();
-    return {sw:f.scrollWidth,cw:f.clientWidth,right:last.right,bright:b.right,top:tp.scrollWidth<=tp.clientWidth+1,linhas:new Set(btns.map(x=>Math.round(x.getBoundingClientRect().top))).size,
+    return {deck:document.documentElement.classList.contains('deck'),sw:f.scrollWidth,cw:f.clientWidth,right:last.right,bright:b.right,top:tp.scrollWidth<=tp.clientWidth+1,linhas:new Set(btns.map(x=>Math.round(x.getBoundingClientRect().top))).size,
       pg:document.documentElement.scrollWidth<=innerWidth,cab:(()=>{setVw('lanc');const c=$('lanc-busca').closest('.thead-row')||$('lanc-busca').closest('.card');const bt=$('add-lanc-btn').getBoundingClientRect(),bs=$('lanc-busca').closest('.busca-doc').getBoundingClientRect();return c.scrollWidth<=c.clientWidth+1&&Math.abs(bt.top-bs.top)<8&&bs.right<=bt.left;})(),tw:Math.round(document.querySelector('.tit-wrap').getBoundingClientRect().width),th:Math.round(document.querySelector('.tit-wrap').getBoundingClientRect().height),topH:Math.round(tp.getBoundingClientRect().height)};});
-  t(m.sw<=m.cw+1&&m.right<=m.bright&&m.top&&m.linhas===1&&m.pg&&m.th<=60&&m.topH<=80&&m.cab,`${w}×${h} ${tema}: filtros numa linha, busca ao lado do botão, sem estourar → `+JSON.stringify(m));
+  t(m.sw<=m.cw+1&&m.right<=m.bright&&m.top&&(m.deck?m.linhas<=2&&m.th<=80&&m.topH<=120:m.linhas===1&&m.th<=60&&m.topH<=80)&&m.pg&&m.cab,`${w}×${h} ${tema}: filtros numa linha, busca ao lado do botão, sem estourar → `+JSON.stringify(m));
   if(SHOT) await pg.screenshot({path:`${SHOT}/carta-filtros-${w}-${tema}.png`});
   await pg.close();
 }

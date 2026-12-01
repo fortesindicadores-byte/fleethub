@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612020100">
+<meta name="build" content="202612011800">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -469,7 +469,7 @@ html.deck body.claro .side{--hover:rgba(15,23,42,.07);border-right:1px solid var
 html.deck .board{position:relative;}
 html.deck .top{padding:24px 28px 14px;align-items:flex-start;}
 html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
-html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;}
+html.deck .tit-sub{font-size:11.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;}
 html.deck .filtros{margin-top:14px;}
 html.deck .cols{padding:0 28px 28px;position:relative;}   /* margens menores dos lados (Renan, 01/12/2026) */
 html.deck .cols::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
@@ -490,7 +490,7 @@ html.deck .kpi .km{margin-top:4px;font-size:11px;font-weight:500;color:var(--dk-
 /* os quatro cards do Resumo (Renan, 01/12/2026: "Receita: o valor realizado abaixo maior, abaixo bem menor os ▲s. Depois Custo nominal, Análise vertical e Ebitda") */
 html.deck #vw-resumo .fin-hero,html.deck #vw-resumo .kpis{display:none;}
 html.deck .dkc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:0 0 auto;margin:0;}   /* o vão até os gráficos é o gap:12px do .vw, igual ao dos cards; margem aqui dobrava (Renan, 01/12/2026) */
-html.deck .dkc .c{background:var(--dk-card);border:1px solid var(--dk-brd);padding:16px 20px 14px;min-width:0;min-height:138px;display:flex;flex-direction:column;}
+html.deck .dkc .c{background:var(--dk-card);border:1px solid var(--dk-brd);padding:16px 20px 14px;min-width:0;height:clamp(150px,19.5vh,200px);display:flex;flex-direction:column;}
 html.deck .dkc .t{font-size:13px;font-weight:500;color:var(--dk-txt2);}
 html.deck .dkc .v{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-size:30px;font-weight:800;color:var(--dk-txt);line-height:1.1;padding:4px 0 3px;} html.deck .dkc .v small{font-size:13px;font-weight:600;color:var(--dk-txt3);}
 html.deck .dkc .s{font-size:11px;color:var(--dk-txt3);font-weight:500;} html.deck .dkc .s b{font-weight:500;color:var(--dk-txt3);}
@@ -2817,6 +2817,6 @@ function gerarApresentacao(){
   const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
-<script src="../assets/build-check.js?v=202612020100"></script>
+<script src="../assets/build-check.js?v=202612011800"></script>
 </body>
 </html>

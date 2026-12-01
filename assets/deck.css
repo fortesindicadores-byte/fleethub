@@ -1,0 +1,89 @@
+/* ── Layout novo do portal ("deck"), o mesmo da Visão Financeira e do Árvores, para os painéis do cluster Financeiro
+   (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo. Cuidado com todos os detalhes que ajustamos").
+   Liga com a classe html.deck (script no <head> de cada painel; ?estilo=classico devolve o antigo).
+   O que vale, em todos:
+   - fundo liso, sem a moldura .app, sem grão, lateral sólida sem vidro, só com o filete;
+   - título 40 px e o subtítulo no laranja do Fleethub, com letras espaçadas, 11,5 px (Renan: "1px menor. Lembre-se desse padrão");
+   - cards quadrados translúcidos com filete de 1 px e sem sombra; número na cor do texto, Δ colorido;
+   - fileira de cards MAIS ALTA, para o gráfico não ficar tão alto (Renan: "Cards mais altos pros gráficos não ficarem tão altos. lembre-se desse padrão");
+   - gráficos em card igual ao dos números; tabelas sem espelho atrás, cabeçalho e total no mesmo cinza;
+   - toggles quadrados, translúcidos, do MESMO tamanho no grupo, ativo laranja por dentro do filete, sem anel de foco;
+   - o símbolo Fleethub como marca d'água à direita. */
+html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:rgba(255,255,255,.045);--dk-brd:rgba(255,255,255,.10);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cab:#2A2A2A;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;
+  --dk-card-h:clamp(150px,19.5vh,200px);}
+html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#E8E7E1;--dk-card:rgba(28,27,25,.045);--dk-brd:rgba(15,23,42,.12);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cab:#E9E8E3;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
+html.deck body{background:var(--dk-bg);} html.deck body::after{display:none;}
+html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app::before{display:none;}
+html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}
+html.deck body.claro .side{--hover:rgba(15,23,42,.07);border-right:1px solid var(--dk-brd);}
+html.deck .board{position:relative;}
+
+/* topo */
+html.deck .top{padding:24px 28px 14px;align-items:flex-start;}
+html.deck .top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
+html.deck .tit-sub{font-size:11.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;}
+html.deck .filtros{margin-top:14px;}
+
+/* miolo + marca d'água */
+html.deck .cols{padding:0 28px 28px;position:relative;}
+html.deck .cols::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
+  background:url(img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}
+html.deck body.claro .cols::after{filter:none;opacity:.06;}
+html.deck .cols>*{position:relative;z-index:1;}
+
+/* sem espelho nem card de vidro atrás de nada */
+html.deck .card,html.deck .kpi,html.deck .twrap{background:transparent;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
+
+/* número principal (fora de card), no desenho do deck */
+html.deck .hlbl{color:var(--dk-txt2);text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;}
+html.deck .hval{color:var(--dk-txt);}
+html.deck .hrem{color:var(--dk-txt2);font-weight:600;} html.deck .hrem b{color:var(--dk-txt);}
+html.deck .hdel div{color:var(--dk-txt3);text-transform:none;letter-spacing:0;font-size:11px;font-weight:500;}
+html.deck .hdel b{color:var(--dk-txt);}
+
+/* cards: quadrados, translúcidos, filete de 1 px, mais altos */
+html.deck .kpis{gap:12px;}
+html.deck .kpi{padding:16px 20px 14px;background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;}
+html.deck .kpis.k4{height:var(--dk-card-h);min-height:0;max-height:none;}
+html.deck .kpis.k4 .kpi{padding:16px 20px 14px;}
+html.deck .kpi .kl{font-size:13px;font-weight:500;color:var(--dk-txt2);text-transform:none;letter-spacing:0;}
+html.deck .kpi .kv{color:var(--dk-txt);}
+html.deck .kpis.k4 .kpi .kv{font-size:30px;font-weight:800;line-height:1.1;margin-top:6px;}
+html.deck .kpi .km{font-size:11px;font-weight:500;color:var(--dk-txt3);}
+html.deck .kpi .km b{font-weight:600;}
+@media(max-width:860px){ html.deck .kpis.k4{height:auto;} }
+
+/* gráficos em card, igual ao dos números */
+html.deck .gr2,html.deck .gr3{gap:12px;}
+html.deck .gcard{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;padding:12px 16px 10px;}
+html.deck .gtit{font-size:14px;font-weight:700;color:var(--dk-txt);margin-bottom:7px;}
+html.deck .gleg span,html.deck .chart-leg span{color:var(--dk-txt3);font-weight:500;letter-spacing:0;font-size:10.5px;}
+html.deck .gsub,html.deck .tsub{color:var(--dk-txt3);}
+
+/* tabelas */
+html.deck .card.tsec{padding-left:0;padding-right:0;}
+html.deck .thead-row{margin-bottom:12px;}
+html.deck .ttit{color:var(--dk-txt);}
+html.deck table.dre td{border-bottom:1px solid var(--dk-brd);}
+html.deck table.dre thead th,html.deck table.dre tr.total td,html.deck table.dre tfoot td,html.deck table.dre tr.ebitda-row td{background:var(--dk-cab);}
+
+/* toggles no padrão de card: quadrados, translúcidos, filete de 1 px, todos do mesmo tamanho; ativo laranja por dentro do filete */
+html.deck .dimb,html.deck .dim-btn,html.deck .drill-tab,html.deck .chip,html.deck .rt{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;color:var(--dk-txt2);padding:5px 11px;}
+html.deck .dimb:hover,html.deck .dim-btn:hover,html.deck .drill-tab:hover,html.deck .chip:hover,html.deck .rt:hover{background:var(--hover);color:var(--dk-txt);}
+html.deck .dimb.on,html.deck .dimb.on:hover,html.deck .dim-btn.active,html.deck .dim-btn.active:hover,html.deck .drill-tab.active,html.deck .drill-tab.active:hover,html.deck .chip.on,html.deck .chip.on:hover{background:var(--laranja);background-clip:padding-box;border-color:var(--dk-brd);color:#161616;}
+html.deck .dims,html.deck .dim-toggle,html.deck .drill-tabs,html.deck .chips{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;flex-wrap:nowrap;}
+html.deck .dims>*,html.deck .dim-toggle>*,html.deck .drill-tabs>*,html.deck .chips>*{white-space:nowrap;text-align:center;margin:0;}
+@media(max-width:860px){ html.deck .dims,html.deck .dim-toggle,html.deck .drill-tabs,html.deck .chips{display:flex;flex-wrap:wrap;} }
+html.deck .dimb:focus,html.deck .dim-btn:focus,html.deck .drill-tab:focus,html.deck .chip:focus,html.deck .rt:focus{outline:none;}
+html.deck .dimb:focus-visible,html.deck .dim-btn:focus-visible,html.deck .drill-tab:focus-visible,html.deck .chip:focus-visible,html.deck .rt:focus-visible{border-color:var(--laranja);}
+
+/* ▲ e ▼ dos números e dos cards no tom do deck (o mesmo dos cards da Visão Financeira); nas tabelas ficam o verde e o vermelho do portal */
+html.deck .hdel .cr,html.deck .hdel b[style*=vermelho],html.deck .kpi .cr,html.deck .kpi b[style*=vermelho]{color:var(--dk-ruim)!important;}
+html.deck .hdel .cg,html.deck .hdel b[style*=verde],html.deck .kpi .cg,html.deck .kpi b[style*=verde]{color:var(--dk-bom)!important;}
+
+/* título e subtítulo nunca quebram; com muitos filtros (Carta tem 13), os filtros é que passam para a 2ª linha, alinhados à direita */
+@media(min-width:861px){
+  html.deck .top h1,html.deck .tit-sub{white-space:nowrap;}
+  html.deck .tit-wrap{flex:0 0 auto;}
+  html.deck .top .filtros{flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:6px;}
+}
