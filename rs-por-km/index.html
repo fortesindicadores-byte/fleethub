@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612011900">
+<meta name="build" content="202612012000">
 <title>R$/KM — Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -289,7 +289,7 @@ body{--red:var(--vermelho);--green:var(--verde);--text3:var(--txt3);}
 .kvn .kn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
 .kvn .kdel{flex:0 0 auto;}
 /* gráficos do Resumo: ficam com a sobra, mas com teto */
-#vw-resumo .gr2{flex:2 1 0;max-height:56vh;grid-template-rows:minmax(0,1fr);}
+#vw-resumo .gr2{flex:2 1 0;max-height:none;grid-template-rows:minmax(0,1fr);}   /* Renan, 01/12/2026: "Porque não distribuiu igual km?" — sem teto, os gráficos ficam com toda a sobra, como no Painel KM */
 
 /* legenda do gráfico R$/KM: barra condicional (vermelho/verde) tem legenda NEUTRA */
 .chart-leg{display:flex;gap:12px;flex-wrap:wrap;margin:2px 0 6px;}
@@ -1312,6 +1312,6 @@ DeckCards.monta('vw-resumo',[
   {t:'Impacto', v:'h-imp', s:['YTD','h-ytd-imp'], dpre:'YTD', d:['h-ytd-v','h-ytd-p']},
   {kpi:'k-custo'}, {kpi:'k-km'}, {kpi:'k-mel'}, {kpi:'k-pio'}]);
 </script>
-<script src="../assets/build-check.js?v=202612011900"></script>
+<script src="../assets/build-check.js?v=202612012000"></script>
 </body>
 </html>
