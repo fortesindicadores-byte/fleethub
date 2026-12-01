@@ -1,0 +1,51 @@
+name: Hodometro Telemetria (Geotab -> Supabase)
+
+# Hodômetro do rastreador por placa e dia (tabela telemetria_hodometro), a coluna
+# "Telemetria" da visão Hodômetro da Integração Abastecimentos.
+# Todo dia grava os 3 últimos dias fechados (a leitura de ontem e a correção dos anteriores).
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "sonda (não grava, só contagens) · gravar"
+        type: choice
+        options: [sonda, gravar]
+        default: sonda
+      dias:
+        description: "quantos dias fechados para trás (padrão 3)"
+        default: "3"
+      de:
+        description: "ou o período: de (AAAA-MM-DD)"
+        default: ""
+      ate:
+        description: "até (AAAA-MM-DD)"
+        default: ""
+  schedule:
+    - cron: '40 8 * * *'    # 05:40 BRT
+
+concurrency:
+  group: hodometro-telemetria
+  cancel-in-progress: false
+
+jobs:
+  hodometro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hodômetro do Geotab
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          GEOTAB_USER:   ${{ secrets.GEOTAB_USER }}
+          GEOTAB_PASS:   ${{ secrets.GEOTAB_PASS }}
+          GEOTAB_DB:     ${{ secrets.GEOTAB_DB }}
+          GEOTAB_SERVER: ${{ secrets.GEOTAB_SERVER }}
+          # no agendamento não existe inputs: grava os 3 últimos dias
+          HODO_MODO: ${{ github.event_name == 'schedule' && 'gravar' || inputs.modo }}
+          HODO_DIAS: ${{ inputs.dias || '3' }}
+          HODO_DE:   ${{ inputs.de }}
+          HODO_ATE:  ${{ inputs.ate }}
+        run: node scripts/hodometro-telemetria.mjs
