@@ -349,6 +349,8 @@ function janelaDoDia(est, hoje) {
     return { tipo: 'recente', de: ini, ate: fim };
   };
   if (!est.ok_ate || !est.ok_de) return recente();
+  // histórico recusado (HTTP 400) e deixado de lado: só o recente, todo dia (Renan, 01/12/2026: "Gasola deixe sem, sem problemas")
+  if (est.hist_fim) return recente();
   if (est.ok_ate <= somaDias(hoje, -7) || est.ok_de <= GAS_DESDE) return recente();
   const fim = somaDias(est.ok_de, -1);
   const ini = somaDias(fim, -29) < GAS_DESDE ? GAS_DESDE : somaDias(fim, -29);
@@ -375,16 +377,26 @@ async function gasola() {
       await dorme(prox - Date.now());
     }
     const hoje = iso(hojeBR());
-    const jan = MODO === 'sonda' ? { tipo: 'sonda', de: somaDias(hoje, -9), ate: hoje } : janelaDoDia(est, hoje);
+    let jan = MODO === 'sonda' ? { tipo: 'sonda', de: somaDias(hoje, -9), ate: hoje } : janelaDoDia(est, hoje);
     let auth = ct.tok, n = 0, lista = null, ult = '';
-    const q = new URLSearchParams({ startDate: jan.de + 'T00:00:00-03:00', endDate: jan.ate + 'T23:59:59-03:00' });
-    try {
-      let r = await fetch(`${GASOLA_URL}/v1/integration/report/supply?${q}`, { headers: { Authorization: auth, 'Content-Type': 'application/json' } });
-      if (r.status === 401 && !/^Bearer /i.test(auth)) { auth = 'Bearer ' + ct.tok; r = await fetch(`${GASOLA_URL}/v1/integration/report/supply?${q}`, { headers: { Authorization: auth, 'Content-Type': 'application/json' } }); }
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const j = await r.json();
-      lista = Array.isArray(j) ? j : (j.data || j.itens || j.items || []);
-    } catch (e) { ult = e.message; }
+    const pede = async () => { lista = null; ult = '';
+      const q = new URLSearchParams({ startDate: jan.de + 'T00:00:00-03:00', endDate: jan.ate + 'T23:59:59-03:00' });
+      try {
+        let r = await fetch(`${GASOLA_URL}/v1/integration/report/supply?${q}`, { headers: { Authorization: auth, 'Content-Type': 'application/json' } });
+        if (r.status === 401 && !/^Bearer /i.test(auth)) { auth = 'Bearer ' + ct.tok; r = await fetch(`${GASOLA_URL}/v1/integration/report/supply?${q}`, { headers: { Authorization: auth, 'Content-Type': 'application/json' } }); }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        lista = Array.isArray(j) ? j : (j.data || j.itens || j.items || []);
+      } catch (e) { ult = e.message; } };
+    await pede();
+    /* O Gasola recusa (HTTP 400) o histórico anterior a 06/03/2026 em todas as contas desde 12/11/2026, e o robô
+       insistia nele todo dia: o recente só entrava uma vez por semana. A recusa 400 não gasta a cota, então o
+       histórico é deixado de lado (hist_fim) e o recente é pedido na mesma rodada, e todo dia dali em diante.
+       Para tentar o histórico de novo: apagar hist_fim do resumo da conta em abast_api_base. */
+    if (!lista && /HTTP 400/.test(ult) && jan.tipo === 'histórico') {
+      log(`   ${ct.nome}: histórico ${jan.de}→${jan.ate} recusado (HTTP 400) — fica sem o histórico; pedindo o recente`);
+      est.hist_fim = hoje; jan = janelaDoDia(est, hoje); await pede();
+    }
     // consulta respondida: o dia está gasto para esta conta. Recusada (429, limite ainda do dia
     // anterior): não marca, para a rodada seguinte do mesmo dia (05:00) tentar de novo.
     // recusa por pedido inválido (400) não gasta a cota (medido em 01/11/2026: Itajaí recusada às 00:08 pediu de novo às 10:19)
@@ -444,7 +456,7 @@ async function gasola() {
 async function gasEncadeia(contas) {
   const EST = await gasEstado();
   // devem: contas cujo histórico ainda não chegou em GASOLA_DESDE (conta com erro fixo, como token recusado, fica fora)
-  const devem = contas.filter(ct => { const e = EST.get(ct.nome) || {}; return !(e.ok_de && e.ok_de <= GAS_DESDE) && !(e.ultimo_erro && !/HTTP 400/.test(e.ultimo_erro)); });
+  const devem = contas.filter(ct => { const e = EST.get(ct.nome) || {}; return !(e.ok_de && e.ok_de <= GAS_DESDE) && !e.hist_fim && !(e.ultimo_erro && !/HTTP 400/.test(e.ultimo_erro)); });
   if (!devem.length) { log('   Gasola: histórico completo em todas as contas — sem próxima rodada (segue a das 05:00)'); return; }
   let prox = Math.min(...devem.map(ct => gasProx(EST.get(ct.nome) || {}) || Date.now()));
   if (prox < Date.now() + 5 * 60e3) prox = Date.now() + 60 * 60e3;          // nada de rodada atrás de rodada
