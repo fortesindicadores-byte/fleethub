@@ -1,4 +1,4 @@
-// Gera os ícones do app do celular (app/img/icone-192.png e icone-512.png) sem
+// Gera os ícones do app do celular (app/img/fleethub-192.png e fleethub-512.png) sem
 // biblioteca nenhuma: o quadrado laranja do Fleet Hub com a linha de
 // tendência do hub (a mesma do logo) em branco. "any maskable": o fundo ocupa o
 // quadrado inteiro e o desenho fica na zona segura do centro.
@@ -60,7 +60,7 @@ function desenha(S) {
 }
 fs.mkdirSync(path.join(RAIZ, 'app/img'), { recursive: true });
 for (const S of [192, 512]) {
-  const f = path.join(RAIZ, 'app/img/icone-' + S + '.png');
+  const f = path.join(RAIZ, 'app/img/fleethub-' + S + '.png');
   fs.writeFileSync(f, desenha(S));
   console.log(f, fs.statSync(f).size + ' bytes');
 }

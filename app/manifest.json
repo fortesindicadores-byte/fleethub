@@ -10,8 +10,8 @@
   "theme_color": "#17181B",
   "lang": "pt-BR",
   "icons": [
-    { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "img/fleethub-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/fleethub-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "launch_handler": { "client_mode": "focus-existing" }
 }
