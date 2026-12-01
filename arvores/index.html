@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612011900">
+<meta name="build" content="202612012000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -471,7 +471,7 @@ html.deck .cols{padding:0 28px 14px;}   /* a parte de baixo é da árvore; o log
 html.deck .arv-zoom{top:0;right:0;z-index:7;}   /* no alto da área, à direita: fora dela (top negativo) o overflow da área o cortava (Renan, 01/12/2026: "Cadê o botão do zoom") */
 html.deck .dimb,html.deck .ipca-in{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;color:var(--dk-txt2);}   /* toggles no padrão de card: quadrados, translúcidos, filete de 1 px; o ativo em laranja, não azul (Renan, 01/12/2026) */
 html.deck .dimb{padding:5px 11px;} html.deck .dimb:hover{background:var(--hover);color:var(--dk-txt);}
-html.deck .dimb.on,html.deck .dimb.on:hover{background:var(--laranja);border-color:var(--laranja);color:#161616;}
+html.deck .dimb.on,html.deck .dimb.on:hover{background:var(--laranja);background-clip:padding-box;color:#161616;}   /* o ativo mantém o MESMO filete do vizinho e o laranja fica por dentro dele: com o laranja cobrindo a borda, o botão ativo parecia maior (Renan, 01/12/2026) */
 html.deck .dimb:focus,html.deck .dimb:focus-visible{outline:none;} html.deck .dimb:focus-visible{border-color:var(--laranja);}   /* sem o anel de foco do navegador: ele ficava por fora do botão e o toggle em foco parecia maior que o vizinho (Renan, 01/12/2026) */
 html.deck .vw-arv::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
   background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}   /* a linha grossa de volta (Renan, 01/12/2026: "volte o símbolo com linhas mais grossas") */   /* o símbolo em cinza, como o RF do slide */
@@ -550,13 +550,13 @@ html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-
     <div class="cols" id="cols">
       <!-- ══ 2 · ÁRVORE DO ROIC ══ -->
       <section class="vw vw-arv on" id="vw-roic">
-        <div class="arv-modo" id="modo-roic"><span class="rot">Comparar com</span><button class="dimb" type="button" data-cmp="rem">Remunerado</button><button class="dimb" type="button" data-cmp="orc">Orçado</button><span class="rot" style="margin-left:12px">ROIC contra IPCA 12m</span><input id="ipca-in" class="ipca-in" type="text" inputmode="decimal" autocomplete="off" aria-label="IPCA de 12 meses em %"><span class="rot">%</span></div>
+        <div class="arv-modo" id="modo-roic"><button class="dimb" type="button" data-cmp="rem">Remunerado</button><button class="dimb" type="button" data-cmp="orc">Orçado</button><span class="rot" style="margin-left:12px">ROIC contra IPCA 12m</span><input id="ipca-in" class="ipca-in" type="text" inputmode="decimal" autocomplete="off" aria-label="IPCA de 12 meses em %"><span class="rot">%</span></div>
         <div class="arv-area" id="arv-roic"></div>
       </section>
 
       <!-- ══ 3 · ÁRVORE DO CUSTO (arvores/custo.js) ══ -->
       <section class="vw vw-arv" id="vw-custo">
-        <div class="arv-modo" id="modo-custo"><span class="rot">Comparar com</span><button class="dimb" type="button" data-ccmp="rem">Remunerado</button><button class="dimb" type="button" data-ccmp="orc">Orçado</button><button class="dimb" type="button" data-ccmp="ft">Freightech</button><span class="ct-bc" id="ct-bc"></span></div>
+        <div class="arv-modo" id="modo-custo"><button class="dimb" type="button" data-ccmp="rem">Remunerado</button><button class="dimb" type="button" data-ccmp="orc">Orçado</button><button class="dimb" type="button" data-ccmp="ft">Freightech</button><span class="ct-bc" id="ct-bc"></span></div>
         <div class="arv-area" id="arv-custo"></div>
       </section>
 
@@ -1454,6 +1454,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612011900"></script>
+<script src="../assets/build-check.js?v=202612012000"></script>
 </body>
 </html>
