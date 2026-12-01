@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612011600">
+<meta name="build" content="202612011800">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -504,6 +504,9 @@ html.deck #vw-ponte .gcard{background:transparent;border:0;padding-left:0;paddin
 html.deck #vw-resumo .gcard .gsub{display:none;}   /* "Realizado × Remunerado × Orçado" não precisa (Renan, 01/12/2026) */
 html.deck .card.tsec{padding-left:0;padding-right:0;}
 html.deck .thead-row{margin-bottom:12px;}   /* os botões não ficam colados na tabela (Renan, 01/12/2026) */
+html.deck .dimb{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;color:var(--dk-txt2);}   /* toggles no padrão de card: quadrados, translúcidos, filete de 1 px; o ativo em laranja, não azul (Renan, 01/12/2026) */
+html.deck .dimb{padding:5px 11px;} html.deck .dimb:hover{background:var(--hover);color:var(--dk-txt);}
+html.deck .dimb.on,html.deck .dimb.on:hover{background:var(--laranja);border-color:var(--laranja);color:#161616;}
 html.deck .gcard{background:var(--dk-card);border:1px solid var(--dk-brd);padding:12px 16px 10px;}   /* card nos gráficos, igual ao dos números (Renan, 01/12/2026) */
 html.deck table.dre td{border-bottom:1px solid var(--dk-brd);}
 html.deck .hval,html.deck .kpi .kv,html.deck .hdel b{color:var(--dk-txt);}

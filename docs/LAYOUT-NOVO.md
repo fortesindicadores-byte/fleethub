@@ -177,7 +177,7 @@ Regras:
 
 - Filtros no topo, à direita do título: **botões-texto fantasma** (ícone + rótulo, sem caixa), que abrem um menu com busca e opção "Todos". Quantos estão marcados aparece numa pílula pequena na cor da marca.
 - Menu suspenso: fundo `--pop` **opaco**, filete, sombra discreta. É o único lugar com sombra.
-- Botões de troca (toggle): pequenos, quadrados, só contorno; o ativo preenchido.
+- Botões de troca (toggle): pequenos e no padrão de card (quadrados, fundo `--card` translúcido, filete de 1 px); o ativo preenchido com a cor da marca (`--acc`) e texto escuro, nunca outra cor.
 - Botão de tema (sol/lua) no fim da fileira de filtros.
 
 ---
