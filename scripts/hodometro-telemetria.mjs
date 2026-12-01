@@ -44,9 +44,16 @@ const iso = d => d.toISOString().slice(0, 10);
 const soma = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return iso(x); };
 const hojeBR = () => iso(new Date(Date.now() - 3 * 3600e3));
 
+// tabela vazia = primeira carga: traz o histórico desde HODO_DESDE; tabela ausente = avisa e sai sem erro
+let DESDE = '';
+async function estadoTabela() {
+  const r = await fetch(`${SB_URL}/rest/v1/telemetria_hodometro?select=dia&limit=1`, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+  if (!r.ok) { const t = (await r.text()).slice(0, 200); return /PGRST205|does not exist|schema cache/.test(t) ? 'ausente' : 'erro: ' + r.status + ' ' + t; }
+  return (await r.json()).length ? 'com dados' : 'vazia';
+}
 function dias() {
   const ontem = soma(hojeBR(), -1);
-  let de = process.env.HODO_DE || '', ate = process.env.HODO_ATE || '';
+  let de = process.env.HODO_DE || DESDE, ate = process.env.HODO_ATE || '';
   if (!de) { const n = Math.max(1, +(process.env.HODO_DIAS || 3)); ate = ate || ontem; de = soma(ate, -(n - 1)); }
   if (!ate) ate = ontem;
   if (ate > ontem) ate = ontem;                      // só dia fechado
@@ -69,6 +76,10 @@ async function grava(linhas) {
 (async () => {
   if (!GT_USER || !GT_PASS) { console.log('::error::GEOTAB_USER / GEOTAB_PASS não configurados'); process.exit(1); }
   if (MODO === 'gravar' && !SB_KEY) { console.log('::error::GEM_SUPABASE_SERVICE_KEY não configurado'); process.exit(1); }
+  if (MODO === 'gravar') { const e = await estadoTabela();
+    if (e === 'ausente') { console.log('::warning::a tabela telemetria_hodometro ainda não existe (rodar scripts/telemetria-hodometro.sql): nada gravado'); return; }
+    if (e === 'vazia' && !process.env.HODO_DE) { DESDE = process.env.HODO_DESDE || '2026-01-01'; log(`tabela vazia: primeira carga desde ${DESDE}`); }
+    else log('tabela: ' + e); }
   const au = await rpc('Authenticate', { userName: GT_USER, password: GT_PASS, database: GT_DB });
   const cred = { ...au.credentials, path: au.path };
   const devs = await rpc('Get', { typeName: 'Device' }, cred);

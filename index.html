@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612011600">
+<meta name="build" content="202612012300">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -272,6 +272,21 @@ body.claro .auth-card{box-shadow:0 28px 70px rgba(15,23,42,.16), var(--luz-card)
 .field input{width:100%;border-radius:10px;padding:11px 13px;font-family:inherit;font-size:13px;color:var(--txt);outline:none;
   background:var(--side);border:1px solid var(--card-brd);}
 .field input:focus{border-color:color-mix(in srgb,var(--laranja) 50%,transparent);}
+/* cadastro: unidade e perfil pedidos pela própria pessoa (Renan, 01/12/2026) */
+.field select{width:100%;border-radius:10px;padding:11px 13px;font-family:inherit;font-size:13px;color:var(--txt);outline:none;background:var(--side);border:1px solid var(--card-brd);appearance:none;-webkit-appearance:none;cursor:pointer;}
+.field select:focus{border-color:color-mix(in srgb,var(--laranja) 50%,transparent);} .field select option{background:var(--pop,#26262B);color:var(--txt);}
+.field label i{font-style:normal;font-weight:600;text-transform:none;letter-spacing:0;color:var(--txt4);margin-left:5px;}
+.reg-uni{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
+.reg-ch{font-family:inherit;font-size:10.5px;font-weight:700;color:var(--txt2);background:var(--side);border:1px solid var(--card-brd);border-radius:8px;padding:6px 0;cursor:pointer;min-width:0;text-align:center;}
+.reg-ch[data-u="CORPORATIVO"]{grid-column:span 2;}
+/* o cadastro tem mais campos que o login: mais justo, para caber em 1366×650 sem rolar */
+#form-register .field{margin-bottom:9px;} #form-register .field input,#form-register .field select{padding:9px 12px;}
+.reg-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
+.auth-screen:has(#form-register:not([style*="none"])) .auth-logo{margin-bottom:16px;}
+.auth-screen:has(#form-register:not([style*="none"])) .auth-card{padding-top:28px;padding-bottom:28px;}
+/* card mais alto que a janela: centra quando cabe e rola desde o topo quando não cabe (com align-items:center o topo ficava cortado) */
+.auth-screen,.pending-screen{align-items:flex-start;} .auth-screen>.auth-card,.pending-screen>.auth-card{margin:auto;}
+.reg-ch:hover{color:var(--txt);} .reg-ch.on{background:var(--laranja);border-color:var(--laranja);color:#161616;}
 .field input::placeholder{color:var(--txt4);}
 .pass-wrap{position:relative;} .pass-wrap input{padding-right:40px;}
 /* e-mail da empresa: só a 1ª parte é digitada, o domínio vem pronto */
@@ -671,8 +686,12 @@ body::after{display:none;}
     <div id="form-register" style="display:none;">
       <div class="field"><label>Nome completo</label><input type="text" id="reg-name" placeholder="Seu nome completo" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"></div>
       <div class="field"><label>E-mail da empresa</label><div class="mail-wrap"><input type="text" id="reg-email" placeholder="nome.sobrenome" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="limpaCampo(this, localLimpo)"><span class="mail-dom">@conlogsa.com.br</span></div></div>
-      <div class="field"><label>Celular (WhatsApp)</label><input type="tel" id="reg-phone" placeholder="(51) 99999-9999"></div>
-      <div class="field"><label>Senha</label><div class="pass-wrap"><input type="password" id="reg-pass" placeholder="mínimo 6 caracteres" autocomplete="new-password"><button type="button" class="eye-btn" onclick="togglePass('reg-pass',this)" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="field"><label>Informe sua unidade<i>pode marcar mais de uma</i></label><div class="reg-uni" id="reg-uni"></div></div>
+      <div class="field"><label>Informe seu perfil</label><select id="reg-perfil"><option value="">Selecione…</option></select></div>
+      <div class="reg-2">
+        <div class="field"><label>Celular (WhatsApp)</label><input type="tel" id="reg-phone" placeholder="(51) 99999-9999"></div>
+  <div class="field"><label>Senha</label><div class="pass-wrap"><input type="password" id="reg-pass" placeholder="mín. 6 caracteres" autocomplete="new-password"><button type="button" class="eye-btn" onclick="togglePass('reg-pass',this)" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      </div>
       <button class="auth-btn" id="btn-register" onclick="doRegister()">Criar conta</button>
     </div>
     <div class="auth-msg" id="auth-msg"></div>
@@ -966,6 +985,34 @@ let allApprovals   = [];
 // Acesso FCA por usuário (perfil): uma ou mais unidades (lista com vírgula) ou admin.
 // CBA e MCC são separadas por projeto/tier (unidades independentes).
 const FCA_UNITS = ['CGR','BLC','CBA T1','CBA T1 WH','CBA T2','FLP','GRL','NFR','PLT','RON','MCC T1','MCC T2','PIR','GNA'];   // GNA = Goiânia (23/09/2026)
+/* CADASTRO COM UNIDADE E PERFIL (Renan, 01/12/2026: "Quando usuários forem se cadastrar, deve ter pra ele um 'Informe sua
+   unidade' e 'Informe seu perfil'. Aí já vem pré pronto pra direcionar se será gestor, admin, e unidades que vai acessar").
+   A pessoa só PEDE: fica em user_approvals.unidade_pedida / perfil_pedido e nada é liberado sozinho. Na caixa do usuário
+   pendente o pedido já vem marcado (perfil e unidades) para o admin conferir e salvar. */
+const CAD_UNIS = [['BLC','Balneário Camboriú'],['CBA','Cuiabá'],['CGR','Rio de Janeiro'],['FLP','Florianópolis'],['GNA','Goiânia'],['GRL','Guarulhos'],['MCC','Macacu'],['NFR','Nova Friburgo'],['PIR','Piraí'],['PLT','Pelotas'],['RON','Rondonópolis'],['ANG','Anhanguera (Seara)'],['CORPORATIVO','Todas as unidades (corporativo)']];
+const CAD_PERFIS = [['gestor','Gestor de Frota'],['unidade','Gestor de Unidade'],['area','Gestor de Área'],['regional','Gestor Regional'],['gest','Gestor'],['frota','Time Frota'],['admin','Administrador (corporativo)']];
+const pfNomeCad = k => (CAD_PERFIS.find(x => x[0] === k) || ['', ''])[1];
+(function () {
+  const u = document.getElementById('reg-uni'), p = document.getElementById('reg-perfil'); if (!u || !p) return;
+  u.innerHTML = CAD_UNIS.map(([k, n]) => `<button type="button" class="reg-ch" data-u="${k}" title="${n}">${k === 'CORPORATIVO' ? 'Corporativo' : k}</button>`).join('');
+  u.addEventListener('click', e => { const b = e.target.closest('.reg-ch'); if (!b) return;
+    // Corporativo é sozinho: marcar um desmarca o outro lado
+    if (b.dataset.u === 'CORPORATIVO') u.querySelectorAll('.reg-ch').forEach(x => { if (x !== b) x.classList.remove('on'); });
+    else u.querySelector('[data-u="CORPORATIVO"]').classList.remove('on');
+    b.classList.toggle('on'); });
+  p.innerHTML = '<option value="">Selecione…</option>' + CAD_PERFIS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+})();
+// o pedido do cadastro em texto e já traduzido para a caixa do usuário (perfil e códigos de unidade com tier)
+function cadPedido(ap) {
+  if (!ap || !(ap.unidade_pedida || ap.perfil_pedido)) return null;
+  const sg = String(ap.unidade_pedida || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean), corp = sg.includes('CORPORATIVO');
+  const todas = typeof ucUnidades === 'function' ? ucUnidades() : FCA_UNITS, cods = new Set();
+  if (corp) todas.forEach(u => cods.add(u));
+  else sg.forEach(s => { const c = todas.filter(u => u === s || u.startsWith(s + ' ')); (c.length ? c : [s]).forEach(u => cods.add(u)); });
+  const nome = String(ap.perfil_pedido || ''), adm = /^Administrador/i.test(nome);
+  const pf = adm ? 'admin' : ((UC_PERFIS.find(x => x[1] === nome) || [])[0] || 'gestor');
+  return { pf, adm, cods: [...cods], txt: [corp ? 'Corporativo (todas)' : sg.join(', '), nome].filter(Boolean).join(' · ') };
+}
 const FCA_ALL   = [...FCA_UNITS, 'ANG'];   // ANG só tem Custos (sem Gerot) — entra no acesso FCA
 let _fcaProf = {};   // user_id -> { unidade, is_admin }
 
@@ -1416,13 +1463,18 @@ async function doRegister() {
   const email = local ? local + MAIL_DOM : '';
   const phone = document.getElementById('reg-phone').value.trim();
   const pass  = document.getElementById('reg-pass').value;
+  const unis  = [...document.querySelectorAll('#reg-uni .reg-ch.on')].map(b => b.dataset.u);
+  const perfil = document.getElementById('reg-perfil').value;
   if (!name || !email || !phone || !pass) { setMsg('Preencha todos os campos.', 'error'); return; }
+  if (!unis.length) { setMsg('Informe a sua unidade.', 'error'); return; }
+  if (!perfil) { setMsg('Informe o seu perfil.', 'error'); return; }
+  const unidade_pedida = unis.join(','), perfil_pedido = pfNomeCad(perfil);
   if (!localValido(local)) { setMsg('E-mail inválido. Digite só a primeira parte (ex.: nome.sobrenome).', 'error'); return; }
   if (pass.length < 6) { setMsg('Senha deve ter pelo menos 6 caracteres.', 'error'); return; }
   const btn = document.getElementById('btn-register');
   btn.disabled = true; btn.textContent = 'Criando conta…';
   isRegistering = true;
-  const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { name, phone } } });
+  const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { name, phone, unidade_pedida, perfil_pedido } } });
   if (error) {
     isRegistering = false;
     btn.disabled = false; btn.textContent = 'Criar conta';
@@ -1431,11 +1483,11 @@ async function doRegister() {
   }
   const token = generateToken();
   if (data.user) {
-    await sb.from('user_approvals').upsert(
-      { user_id: data.user.id, email, name, phone, status: 'pending', approval_token: token },
-      { onConflict: 'user_id' }
-    );
-    fnCall('notify-admin', { name, email, phone, token }).catch(() => {});
+    // unidade e perfil pedidos vão junto; se o banco ainda não tem as colunas (scripts/portal-cadastro-pedido.sql), grava sem elas
+    const base = { user_id: data.user.id, email, name, phone, status: 'pending', approval_token: token };
+    const r1 = await sb.from('user_approvals').upsert({ ...base, unidade_pedida, perfil_pedido }, { onConflict: 'user_id' });
+    if (r1.error && /unidade_pedida|perfil_pedido|PGRST204|schema cache/.test((r1.error.code || '') + ' ' + (r1.error.message || ''))) await sb.from('user_approvals').upsert(base, { onConflict: 'user_id' });
+    fnCall('notify-admin', { name, email, phone, token, unidade: unidade_pedida, perfil: perfil_pedido }).catch(() => {});
   }
   isRegistering = false;
   btn.disabled = false; btn.textContent = 'Criar conta';
@@ -1781,6 +1833,7 @@ function accObs(r) {
   if (r.semAprov) c.push('Sem aprovação');
   if (m && !m.confirmado) c.push('E-mail não confirmado');
   if (m && m.troca_senha) c.push('Senha provisória');
+  const ped = r.status === 'pending' ? cadPedido(accAp(r.id)) : null; if (ped) c.push('Pediu: ' + ped.txt);
   return c.join(' · ');
 }
 function accAcoes(r) {
@@ -1938,6 +1991,8 @@ async function removeUser(idx) { const u = allApprovals[idx]; if (u) await accRe
 const accAp = id => allApprovals.find(a => a.user_id === id);
 async function accAprovar(id) {
   const a = accAp(id);
+  // cadastro com unidade e perfil pedidos e ainda sem acesso definido: abre a caixa com o pedido já marcado, para conferir e salvar
+  if (a && cadPedido(a) && !fcaUnitsOf(_fcaProf[id] || {}).length && !(_fcaProf[id] || {}).is_admin) { abreUsuario(id, { aprovar: true }); return; }
   if (!a) {                                      // travou fora da aprovação: só o Master libera
     const { error } = await sb.rpc('master_liberar', { p_user: id });
     if (error) { alert(traduzirErro(error.message)); return; }
@@ -1995,7 +2050,7 @@ function ucUnidades() {
   Object.values(_fcaProf).forEach(p => { fcaUnitsOf(p).forEach(u => s.add(u)); String(p.farol_unidades || '').split(',').forEach(u => { u = u.trim().toUpperCase(); if (u && u !== 'TODAS') s.add(u); }); });
   return [...s];
 }
-function abreUsuario(id) {
+function abreUsuario(id, opt) {
   const ap = id ? accAp(id) : null, m = id ? _mu[id] : null, p = id ? (_fcaProf[id] || {}) : {};
   if (id && !ap && !m) return;
   if (!id && !_master) return;
@@ -2006,6 +2061,9 @@ function abreUsuario(id) {
     fca: new Set(fcaUnitsOf(p)), far: new Set(far === 'TODAS' ? ucUnidades() : far.split(',').map(x => x.trim().toUpperCase()).filter(Boolean)),
     o: { nome: String((ap && ap.name) || (m && m.nome) || '').toUpperCase(), email: String((ap && ap.email) || (m && m.email) || '').toLowerCase(), tel: (ap && ap.phone) || (m && m.telefone) || '',
       st: ap ? ap.status : (m ? (m.status || '') : ''), fca: fcaUnitsOf(p).join(','), far, adm: !!p.is_admin, mst: !!(m && m.master), cargo: cargoDe(p) } };
+  // pedido do cadastro: usuário pendente e ainda sem acesso definido já abre com o perfil e as unidades que pediu
+  const ped = id && UC.pode && UC.o.st === 'pending' && !UC.o.fca && !UC.o.adm ? cadPedido(ap) : null;
+  if (ped) { UC.ped = ped; UC.fca = new Set(ped.cods); if (!ped.adm) UC.pf = ped.pf; else if (_master) UC.pf = 'admin'; if (opt && opt.aprovar) UC.st = 'approved'; }
   const v = (k, x) => { document.getElementById(k).value = x == null ? '' : x; };
   v('uc-nome', UC.o.nome); v('uc-email', UC.o.email); v('uc-tel', UC.o.tel); v('uc-pass', '');
   document.getElementById('uc-tit').textContent = UC.novo ? 'Novo usuário' : (UC.o.nome || UC.o.email);
@@ -2016,6 +2074,7 @@ function abreUsuario(id) {
   if (m && !m.confirmado) chips.push('e-mail não confirmado');
   if (m && m.troca_senha) chips.push('senha provisória');
   if (m && m.sessoes) chips.push(m.sessoes + ' sessão(ões) aberta(s)');
+  if (ped) chips.unshift('pediu no cadastro: ' + ped.txt + (ped.adm && !_master ? ' (Admin só o Master dá)' : '') + ' · já marcado, confira' + (UC.st === 'approved' ? ' e salve para aprovar' : ', marque Ativo e salve'));
   document.getElementById('uc-ch-sub').textContent = UC.novo ? 'preencha e escolha as unidades ao lado' : (chips.join(' · ') || (UC.pode ? 'altere e salve' : 'somente leitura'));
   ucPinta();
   document.getElementById('uc-senha').style.display = 'none';
@@ -2218,6 +2277,6 @@ init();
 <script src="assets/mobile.js?v=202611300430"></script>
 <script src="assets/modo-tv.js?v=202611261200"></script>
 <script src="assets/ctrlk.js"></script>
-<script src="assets/build-check.js?v=202611300110"></script>
+<script src="assets/build-check.js?v=202612012300"></script>
 </body>
 </html>

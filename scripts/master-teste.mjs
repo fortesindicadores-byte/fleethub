@@ -187,6 +187,44 @@ for (const [W, H, tema] of [[1366, 768, 'escuro'], [1920, 1080, 'claro']]) {
   ck(!r.sx && r.cards === 3, `celular: cards, sem rolagem lateral (${r.cards})`);
   await pg.close(); }
 
+// cadastro com unidade e perfil pedidos (Renan, 01/12/2026): a pessoa pede, o admin recebe já marcado
+{ const pg = await abre(false);
+  await pg.evaluate(() => { allApprovals.push({ id: 9, user_id: 'p9', name: 'PEDIU ACESSO', email: 'pediu@conlogsa.com.br', phone: '', status: 'pending', created_at: '2026-12-01T12:00:00Z', unidade_pedida: 'MCC,PIR', perfil_pedido: 'Time Frota' }); switchAdminTab('pending'); });
+  const lin = await pg.evaluate(() => [...document.querySelectorAll('#admin-users-list tbody tr')].map(r => r.innerText.replace(/\s+/g, ' ')).find(x => /PEDIU ACESSO/.test(x)) || '');
+  ck(/Pediu: MCC, PIR · Time Frota/.test(lin), 'pedido do cadastro aparece na Observação da lista (' + lin.slice(0, 120) + ')');
+  await linha(pg, 'PEDIU ACESSO').locator('button', { hasText: 'Aprovar' }).click(); await pg.waitForTimeout(150);
+  const cx = await pg.evaluate(() => ({ aberta: getComputedStyle(document.getElementById('mdl-usr')).display !== 'none', fca: [...document.querySelectorAll('#uc-fca .uc-it.on')].map(b => b.textContent.trim()).sort().join(','),
+    pf: (document.querySelector('#uc-pf button.on') || {}).textContent, st: (document.querySelector('#uc-st button.on') || {}).textContent, sub: document.getElementById('uc-ch-sub').textContent }));
+  ck(cx.aberta && cx.fca === 'MCC T1,MCC T2,PIR' && cx.pf === 'Time Frota' && cx.st === 'Ativo' && /pediu no cadastro: MCC, PIR · Time Frota/.test(cx.sub), 'Aprovar abre a caixa com o pedido já marcado: ' + JSON.stringify(cx));
+  ck(!(await ops(pg)).some(o => o[1] === 'user_approvals' && o[0] === 'update' && o[3] && o[3][1] === 'p9'), 'nada é gravado antes de o admin salvar');
+  await pg.click('#uc-salvar'); await pg.waitForTimeout(200);
+  const O = await ops(pg);
+  ck(O.some(o => o[0] === 'update' && o[1] === 'user_approvals' && o[2].status === 'approved' && o[3][1] === 'p9') && O.some(o => o[0] === 'upsert' && o[1] === 'fca_profiles' && o[2].user_id === 'p9' && o[2].unidade === 'MCC T1,MCC T2,PIR' && o[2].is_admin === false)
+    && O.some(o => o[0] === 'upsert' && o[1] === 'fca_profiles' && o[2].time_frota === true), 'Salvar aprova e grava as unidades e o perfil pedidos');
+  // pedido de Administrador: quem não é Master não consegue dar; as unidades do Corporativo vêm todas marcadas
+  await pg.evaluate(() => { fechaUsuario(); allApprovals.push({ id: 10, user_id: 'p10', name: 'QUER ADMIN', email: 'qa@conlogsa.com.br', phone: '', status: 'pending', created_at: '2026-12-01T12:00:00Z', unidade_pedida: 'CORPORATIVO', perfil_pedido: 'Administrador (corporativo)' }); abreUsuario('p10'); });
+  const ad = await pg.evaluate(() => ({ pf: (document.querySelector('#uc-pf button.on') || {}).textContent, n: document.querySelectorAll('#uc-fca .uc-it.on').length, tot: document.querySelectorAll('#uc-fca .uc-it').length, st: (document.querySelector('#uc-st button.on') || {}).textContent, sub: document.getElementById('uc-ch-sub').textContent }));
+  ck(ad.pf === 'Gestor de Frota' && ad.n === ad.tot && ad.st === 'Pendente' && /Admin só o Master dá/.test(ad.sub), 'pedido de Admin para o admin comum: perfil fica gestor, todas as unidades, continua Pendente: ' + JSON.stringify(ad));
+  await pg.close(); }
+// a tela de cadastro: unidade e perfil obrigatórios e gravados como pedido
+{ const pg = await abre(false);
+  const r = await pg.evaluate(async () => {
+    document.getElementById('form-register').style.display = '';
+    const u = document.getElementById('reg-uni'), cl = k => u.querySelector(`[data-u="${k}"]`).click(), on = () => [...u.querySelectorAll('.reg-ch.on')].map(b => b.dataset.u).join(',');
+    const chips = u.querySelectorAll('.reg-ch').length, perfis = [...document.getElementById('reg-perfil').options].map(o => o.textContent).join('|');
+    cl('MCC'); cl('PIR'); const a = on(); cl('CORPORATIVO'); const b2 = on(); cl('CGR'); cl('MCC'); const c = on();
+    document.getElementById('reg-name').value = 'FULANO DE TAL'; document.getElementById('reg-email').value = 'fulano.tal'; document.getElementById('reg-phone').value = '(21) 99999-0000'; document.getElementById('reg-pass').value = 'abc12345';
+    sb.auth.signUp = async x => { window.__su = x; return { data: { user: { id: 'n9', email: x.email } }, error: null }; };
+    await doRegister(); const m1 = document.getElementById('auth-msg').textContent, su1 = !!window.__su;
+    document.getElementById('reg-perfil').value = 'gestor'; await doRegister();
+    return { chips, perfis, a, b2, c, m1, su1, su: window.__su && window.__su.options.data };
+  });
+  ck(r.chips === 13 && /^Selecione…\|Gestor de Frota\|.*Time Frota\|Administrador \(corporativo\)$/.test(r.perfis), 'cadastro: 12 unidades + Corporativo e os perfis (' + r.chips + ')');
+  ck(r.a === 'MCC,PIR' && r.b2 === 'CORPORATIVO' && r.c === 'CGR,MCC', 'cadastro: mais de uma unidade; Corporativo é sozinho (' + [r.a, r.b2, r.c].join(' / ') + ')');
+  ck(/Informe o seu perfil/.test(r.m1) && !r.su1, 'cadastro: sem o perfil não cria a conta (' + r.m1 + ')');
+  ck(r.su && r.su.unidade_pedida === 'CGR,MCC' && r.su.perfil_pedido === 'Gestor de Frota' && (await ops(pg)).some(o => o[0] === 'upsert' && o[1] === 'user_approvals' && o[2].unidade_pedida === 'CGR,MCC' && o[2].perfil_pedido === 'Gestor de Frota' && o[2].status === 'pending'), 'cadastro: o pedido vai para user_approvals como pendente');
+  await pg.close(); }
+
 await b.close();
 console.log(`\n${ok} ok · ${falha} falha(s)`);
 process.exit(falha ? 1 : 0);
