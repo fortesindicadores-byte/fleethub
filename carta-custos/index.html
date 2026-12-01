@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612011800">
+<meta name="build" content="202612011900">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -368,6 +368,7 @@ table.dre thead th.num{text-align:right;}
    e tabela, lado a lado (mesma regra do Resumo da Aderência às Aferições) */
 .ad-kpis{grid-template-columns:repeat(4,minmax(0,1fr));}
 .ad-kpis .kpi{height:clamp(112px,16.5vh,170px);display:flex;flex-direction:column;justify-content:center;}
+html.deck .ad-kpis.dk5{grid-template-columns:repeat(5,minmax(0,1fr));} html.deck .ad-kpis .kpi{height:var(--dk-card-h);justify-content:flex-start;} html.deck .ad-kpis .kpi .kv{font-size:30px;font-weight:800;margin-top:6px;} html.deck .ad-kpis .kpi .km{margin-top:auto;} html.deck .ad-kpis .kpi .km2{margin-top:2px;}
 #vw-ader .ad-tab{flex:1 1 0;min-height:220px;}
 #tbl-ader td.ok{color:var(--txt);font-weight:700;}
 table.dre td.ca,.ca{color:var(--ambar)!important;font-weight:700;}
@@ -529,7 +530,7 @@ body.claro input[type=date]{color-scheme:light;}
   .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
 }
 </style>
-<link rel="stylesheet" href="../assets/deck.css?v=202612011800">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612011900">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro') document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
 <script src="../assets/carta-calc.js?v=202610132000"></script>
@@ -1631,7 +1632,14 @@ function renderAderencia(rows){
     `<div>Valor com NF<b>${fmt(t.valNf)}</b></div>`;
   const kpi=(l,a,txt)=>`<div class="kpi"><div class="kl">${l}</div><div class="kv">${pct(adPct(a,t.n))}</div>`+
     `<div class="km">${a.toLocaleString('pt-BR')} de ${t.n.toLocaleString('pt-BR')} · ${txt}</div></div>`;
-  $('ad-kpis').innerHTML=
+  // layout novo: nada fora de card (Renan, 01/12/2026: "sem cards fora. deve estar em card com os deltas"); a aderência
+  // total vira o 1º card da fileira, com lançamentos e valores embaixo, e o número solto some
+  const DK=document.documentElement.classList.contains('deck');
+  const hero=document.querySelector('#vw-ader .fin-hero'); if(hero) hero.classList.toggle('dk-fora',DK);
+  $('ad-kpis').classList.toggle('dk5',DK);
+  $('ad-kpis').innerHTML=(DK?`<div class="kpi"><div class="kl">Aderência ao processo</div><div class="kv">${pct(adMedia(t))}</div>`+
+    `<div class="km">${t.n.toLocaleString('pt-BR')} lançamentos · ${t.nf.toLocaleString('pt-BR')} concluídos</div>`+
+    `<div class="km km2">${fmt(t.val)} lançado · ${fmt(t.valNf)} com NF</div></div>`:'')+
     kpi('RC aprovada',t.rcAp,(t.n-t.rcAp)+' aguardando')+
     kpi('OC lançada',t.ocLan,(t.n-t.ocLan)+' sem OC')+
     kpi('OC aprovada',t.ocAp,(t.n-t.ocAp)+' aguardando')+
@@ -2059,6 +2067,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612011800"></script>
+<script src="../assets/build-check.js?v=202612011900"></script>
 </body>
 </html>

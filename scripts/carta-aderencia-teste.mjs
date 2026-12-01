@@ -44,7 +44,7 @@ for(const [w,h] of [[1366,768],[1600,900],[1920,1080]]){
   const r=await pg.evaluate(()=>{
     const q=s=>document.querySelector(s);
     const vw=q('#vw-ader'); const tw=q('#vw-ader .twrap');
-    const cards=[...document.querySelectorAll('#ad-kpis .kpi')].map(k=>[k.querySelector('.kl').textContent,k.querySelector('.kv').textContent,k.querySelector('.km').textContent]);
+    const cards=[...document.querySelectorAll('#ad-kpis .kpi')].filter(k=>k.querySelector('.kl').textContent!=='Aderência ao processo').map(k=>[k.querySelector('.kl').textContent,k.querySelector('.kv').textContent,k.querySelector('.km').textContent]);
     const rows=[...document.querySelectorAll('#tbl-ader tbody tr')].map(tr=>[...tr.cells].map(c=>c.textContent));
     const tot=[...document.querySelectorAll('#tbl-ader tfoot td')].map(c=>c.textContent);
     return {tit:q('#tit').textContent,hval:q('#ad-hval').textContent,hdel:q('#ad-hdel').textContent,cards,rows,tot,

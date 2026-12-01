@@ -303,7 +303,7 @@ console.log('4) Painel KM · antigo × novo com os mesmos dados');
     await pg.goto(BASE + html, { waitUntil: 'domcontentloaded' });
     await pg.waitForFunction(() => { try { return ALL.length > 0; } catch (e) { return false; } }, { timeout: 20000 }).catch(() => {});
     await pg.waitForTimeout(800);
-    const kh = await pg.evaluate(() => { const k = document.querySelector('#vw-resumo .kpis.k4'); return k ? Math.round(k.getBoundingClientRect().height) : 0; });
+    const kh = await pg.evaluate(() => { const k = document.querySelector('#vw-resumo .dkc') || document.querySelector('#vw-resumo .kpis.k4'); return k ? Math.round(k.getBoundingClientRect().height) : 0; });
     if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'painel-km-' + (ligado ? 'com' : 'sem') + '-set.png') });
     const out = await pg.evaluate(() => ({ kh: 0, all: ALL.map(r => ({ vig: r.vig, und: r.und, proj: r.proj, rem: r.rem, rem0: r.rem0, recomp: r.recomp || 0, real: r.real, viagens: r.viagens, kmFrota: r.kmFrota, rsKm: r.rsKm, imp: r.imp })),
       placas: PLACAS.map(p => ({ vig: p.vig, und: p.und, proj: p.proj, placa: p.placa, rem: p.rem, real: p.real })) }));
@@ -368,7 +368,7 @@ console.log('4) Painel KM · antigo × novo com os mesmos dados');
   af('Sem BM: km remunerado bruto em todas as linhas, impacto refeito com o mesmo R$/km, e o topo diz "Sem BM"', X.sem.sel.join() === 'Sem BM' && X.sem.igual0 && X.sem.imp0 && X.sem.rem !== X.com.rem && /Sem BM/.test(X.sem.sub) && /^fora/.test(X.sem.bm), JSON.stringify(X.sem));
   af('voltar a BM devolve o mesmo km remunerado', X.volta.sel.join() === 'BM' && X.volta.rem === X.com.rem && !/Sem BM/.test(X.volta.sub), JSON.stringify(X.volta));
   af('desligado: set/26 fora e jan a ago iguais', !D.all.some(r => r.vig === '09/2026') && !D.placas.some(p => p.vig === '09/2026') && ate(D.all) === ate(A.all), D.all.length);
-  af('cards do Resumo com a altura do padrão (≤ 170px)', N.kh > 0 && N.kh <= 170 && D.kh <= 170, N.kh + ' · ' + D.kh);
+  af('cards do Resumo com a altura do padrão do layout novo (≤ 200px)', N.kh > 0 && N.kh <= 200 && D.kh <= 200, N.kh + ' · ' + D.kh);
   af('sem erro de página nos dois', !A.errs.length && !N.errs.length, [...A.errs, ...N.errs].join(' | '));
 }
 

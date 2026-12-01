@@ -53,6 +53,23 @@ html.deck .kpi .km{font-size:11px;font-weight:500;color:var(--dk-txt3);}
 html.deck .kpi .km b{font-weight:600;}
 @media(max-width:860px){ html.deck .kpis.k4{height:auto;} }
 
+/* nenhum número fora de card (assets/deck-cards.js): o .fin-hero e a fileira .kpis viram UMA fileira de cards,
+   título · valor · linha pequena · ▲ embaixo (Renan, 01/12/2026: "sem cards fora. deve estar em card com os deltas, de forma objetiva") */
+html.deck .dk-fora{display:none!important;}
+html.deck .dkc{display:grid;gap:12px;flex:0 0 auto;margin:0;}
+html.deck .dkc .c{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;padding:16px 20px 14px;min-width:0;height:var(--dk-card-h);display:flex;flex-direction:column;overflow:hidden;}
+html.deck .dkc .t,html.deck .dkc .kpi .kl{font-size:13px;font-weight:500;color:var(--dk-txt2);text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.deck .dkc .v,html.deck .dkc .kpi .kv{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-size:30px;font-weight:800;color:var(--dk-txt);line-height:1.1;padding:4px 0 3px;margin:0;white-space:nowrap;}
+html.deck .dkc .kpi .kv.kvn{display:block;overflow:hidden;text-overflow:ellipsis;}
+html.deck .dkc .s,html.deck .dkc .kpi .km{font-size:11px;color:var(--dk-txt3);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.deck .dkc .kpi .km{margin-top:auto;padding-top:8px;}
+html.deck .dkc .s b{font-weight:600;color:var(--dk-txt2);}
+html.deck .dkc .d{margin-top:auto;padding-top:8px;font-size:12.5px;font-weight:600;color:var(--dk-txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.deck .dkc .d i{font-style:normal;font-weight:500;}
+html.deck .dkc .d span.cr,html.deck .dkc .d.cr{color:var(--dk-ruim);} html.deck .dkc .d span.cg{color:var(--dk-bom);}
+@media(max-width:1500px) and (min-width:861px){ html.deck .dkc .c{padding:14px 14px 12px;} html.deck .dkc .v,html.deck .dkc .kpi .kv{font-size:26px;} html.deck .dkc .d{font-size:11.5px;} }
+@media(max-width:860px){ html.deck .dkc{grid-template-columns:repeat(2,minmax(0,1fr))!important;} html.deck .dkc .c{height:auto;min-height:120px;} }
+
 /* gráficos em card, igual ao dos números */
 html.deck .gr2,html.deck .gr3{gap:12px;}
 html.deck .gcard{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;padding:12px 16px 10px;}
