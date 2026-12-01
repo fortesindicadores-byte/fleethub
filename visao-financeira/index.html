@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612012000">
+<meta name="build" content="202612012100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -507,6 +507,10 @@ html.deck .thead-row{margin-bottom:12px;}   /* os botões não ficam colados na 
 html.deck .dimb{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;color:var(--dk-txt2);}   /* toggles no padrão de card: quadrados, translúcidos, filete de 1 px; o ativo em laranja, não azul (Renan, 01/12/2026) */
 html.deck .dimb{padding:5px 11px;} html.deck .dimb:hover{background:var(--hover);color:var(--dk-txt);}
 html.deck .dimb.on,html.deck .dimb.on:hover{background:var(--laranja);background-clip:padding-box;color:#161616;}   /* o ativo mantém o MESMO filete do vizinho e o laranja fica por dentro dele: com o laranja cobrindo a borda, o botão ativo parecia maior (Renan, 01/12/2026) */
+/* TODO grupo de toggles tem os botões do MESMO tamanho: a largura do maior rótulo, em todos (Renan, 01/12/2026: "Botões precisa ter mesmo tamanho. Esse deve ser padrão") */
+html.deck .dims{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;flex-wrap:nowrap;}
+html.deck .dims .dimb{white-space:nowrap;text-align:center;margin:0;}
+@media(max-width:860px){ html.deck .dims{display:flex;flex-wrap:wrap;} }
 html.deck .dimb:focus,html.deck .dimb:focus-visible{outline:none;} html.deck .dimb:focus-visible{border-color:var(--laranja);}   /* sem o anel de foco do navegador: ele ficava por fora do botão e o toggle em foco parecia maior que o vizinho (Renan, 01/12/2026) */
 html.deck .gcard{background:var(--dk-card);border:1px solid var(--dk-brd);padding:12px 16px 10px;}   /* card nos gráficos, igual ao dos números (Renan, 01/12/2026) */
 html.deck table.dre td{border-bottom:1px solid var(--dk-brd);}
@@ -2813,6 +2817,6 @@ function gerarApresentacao(){
   const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
-<script src="../assets/build-check.js?v=202612012000"></script>
+<script src="../assets/build-check.js?v=202612012100"></script>
 </body>
 </html>

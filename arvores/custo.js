@@ -134,8 +134,8 @@ const ctLeCarta=()=>ctCarga('carta',async()=>{
       valor:+l.valor||0,nf:!!String(l.nf||'').trim(),rc:!!String(l.rc||'').trim(),oc:!!String(l.oc||'').trim(),robo:!!l.origem}; }); });
 /* anomalias de combustível (placa × mês) */
 const ctLeAnom=()=>ctCarga('anom',async()=>{
-  const rows=await todas(sb.from('comb_anomalia').select('ym,unidade,projeto,situacao,impacto_rs,impacto_l'));
-  return rows.map(r=>{ const sea=nu(r.projeto)==='SEARA', ou=sea?{op:'SEA',uni:'ANG'}:opUni(r.projeto); let u=ou?ou.uni:nu(r.unidade); return {vig:r.ym,op:ou?ou.op:null,uni:u,sit:r.situacao||'erro',rs:+r.impacto_rs||0,l:+r.impacto_l||0}; }); });
+  const rows=await todas(sb.from('comb_anomalia').select('ym,unidade,projeto,situacao,impacto_rs,impacto_l,placa,placa_origem,modelo,km,litros,kml,ref_kml'));
+  return rows.map(r=>{ const sea=nu(r.projeto)==='SEARA', ou=sea?{op:'SEA',uni:'ANG'}:opUni(r.projeto); let u=ou?ou.uni:nu(r.unidade); return {vig:r.ym,op:ou?ou.op:null,uni:u,sit:r.situacao||'erro',rs:+r.impacto_rs||0,l:+r.impacto_l||0,placa:String(r.placa_origem||r.placa||'').toUpperCase(),modelo:r.modelo||'',km:+r.km||0,lit:+r.litros||0,kml:r.kml==null?null:+r.kml,ref:r.ref_kml==null?null:+r.ref_kml}; }); });
 /* DriverPro: nota mensal por motorista (só onde há telemetria com motorista) */
 const CT_CE_UNI={PIRAI:'PIR',MACACU:'MCC',CUIABA:'CBA'};
 const ctLeCe=()=>ctCarga('ce',async()=>{
@@ -145,7 +145,7 @@ const ctLeCe=()=>ctCarga('ce',async()=>{
 /* abastecimentos das APIs (Pró-Frotas, Gasola, SUMA) do mês */
 function ctLeApi(vig){ const k='api:'+vig; if(CT_P[k]) return CT_P[k];
   const [a,m]=vig.split('-').map(Number), fim=m===12?(a+1)+'-01-01':a+'-'+String(m+1).padStart(2,'0')+'-01';
-  CT_P[k]=todas(sb.from('abast_api').select('sistema,unidade,produto,litros,valor').eq('valido',true).gte('dia',vig+'-01').lt('dia',fim))
+  CT_P[k]=todas(sb.from('abast_api').select('sistema,unidade,produto,litros,valor,placa,placa_origem').eq('valido',true).gte('dia',vig+'-01').lt('dia',fim))
     .then(rows=>{ CT.api[vig]=rows.filter(r=>/^DIESEL/.test(nu(r.produto))); ctRedesenha(); return CT.api[vig]; })
     .catch(e=>{ console.warn('abast_api indisponível:',e); CT_ERR.api=(e&&e.message)||String(e); CT.api[vig]=null; return null; });
   return CT_P[k]; }
@@ -239,9 +239,9 @@ function ctGapCusto(ref,real,n,R){ if(ref==null) return {ref:null,real:real/n,bo
 
 /* ── nó: id único, clique abre/recolhe; o ícone de tabela abre por unidade, projeto e mês ── */
 function ctNo(o,kidsFn){
-  o.ab=o.ab||(kidsFn||o.abv?'x':null); o.kl=((o.kl||'')+' ctx').trim();
+  o.ab=o.ab||(kidsFn||o.abv||o.abp?'x':null); o.kl=((o.kl||'')+' ctx').trim();
   if(o.abv&&o.g&&CT_YTD&&CT_YTD.vigs.length>1){ try{ const yy=o.abv(CT_YTD.vigs,CT_YTD.filtro); if(yy&&yy.ref!=null&&yy.real!=null) o.ytd={ref:yy.ref,real:yy.real}; }catch(e){} }
-  const tab=o.abv?`<span class="tn-tab" title="Abrir por unidade, projeto e mês">⊞</span>`:'';
+  const tab=o.abv||o.abp?`<span class="tn-tab" title="${o.abv?'Abrir por unidade, projeto e mês'+(o.abp?', e por placa':''):'Abrir por placa'}">⊞</span>`:'';
   if(kidsFn){ if(CT_TUDO) CT_AB.add(o.id); const on=CT_AB.has(o.id); o.temKids=true; o.tag=`<span class="tn-x">${on?'−':'+'}</span>`+tab; if(on){ o.kids=kidsFn().filter(Boolean); if(!o.kids.length) delete o.kids; } }
   else o.tag=tab;
   return o; }
@@ -250,34 +250,34 @@ function ctNo(o,kidsFn){
 function ctKmKids(px,vigs,filtro,K){
   const F=KM.filter(r=>vigs.includes(r.vig)&&filtro(r.op,r.uni)); if(!F.length) return [];
   const rev=CT_CTX&&CT_CTX.rev||{}, S=agKm(F,rev), n=S.n;
-  const prim=ctNo({id:px+'|prim',t:'1ª viagem',v:fmtKm(S.kmPrim),s:'mapas × km por mapa do FT',rows:[['Mapas rodados',fmtN(S.vPrim)],['Km por mapa',S.vPrim?br(S.kmPrim/S.vPrim,1):'—'],['Mapas por ativo no mês',r1(dv(S.vPrim,S.frota))],...rowsPrev(S,'prim','mapa')]},()=>[
+  const prim=ctNo({id:px+'|prim',t:'1ª viagem',v:fmtKm(S.kmPrim),s:'mapas × km por mapa do FT',rows:[['Mapas rodados',fmtN(S.vPrim)],['Km por mapa',S.vPrim?br(S.kmPrim/S.vPrim,1):'—'],['Mapas por ativo no mês',r1(dv(S.vPrim,S.frota))],...rowsPrev(S,'prim','mapa')],abp:(vv,ff)=>ctPlMapa(vv,ff,['prim','mkt'])},()=>[
     {id:px+'|teto',t:'Teto da 1ª viagem (T2)',v:fmtKm(S.tetoT2),s:`${MAPAS_MES} mapas × ativos × km por mapa`,g:{rot:'Teto',ref:S.tetoT2,real:S.kmPrimT2,bom:true,pot:true,fmt:fmtKmC,cols:['real','d','p'],imp:S.impNao/n,potRot:'Variável não recebido:'},rows:[['Ativos (média)',fmtN(S.frotaT2/n)],['Mapas possíveis',fmtN(S.possT2)]]},
     {id:px+'|nao',t:'Mapas que não rodaram (T2)',v:fmtKm(-S.kmNaoT2),cls:S.kmNaoT2>0?'cr':'',s:'possíveis − rodados, ao km por mapa',rows:[['Mapas',fmtN(S.naoT2)],['% dos possíveis',fmtP(S.possT2?S.naoT2/S.possT2:null)],['Por ativo no mês',r1(dv(S.naoT2,S.frotaT2))]]},
     {id:px+'|revi',t:'Revisão do km por mapa (T2)',v:S.mapRev?(S.revKm>=0?'+':'')+fmtKm(S.revKm):'—',cls:corV(S.revKm,true),s:'2ªQ − 1ªQ, sobre os mapas da 2ª quinzena',
       g:S.mapRev?{rot:'1ªQ',ref:S.km1,real:S.km2,bom:true,fmt:fmtKmC,cols:['ref','real','p'],imp:S.impRev/n}:null,rows:[['Km por mapa 1ªQ · 2ªQ',S.mapRev?br(S.km1/S.mapRev,1)+' · '+br(S.km2/S.mapRev,1):'—']]},
     {id:px+'|ptipo',t:'Rodado da 1ª viagem',v:'falta dado',kl:'falta',s:S.pv&&S.pv.prim&&S.pv.prim.np?'o hodômetro do mapa vem sem preenchimento: fica o km previsto pelo Roadshow, acima':'o hodômetro só aparece no abastecimento: sem o km rodado por tipo de viagem'}]);
   const remK=[prim,
-    {id:px+'|rec',t:'Recarga',v:fmtKm(S.kmRec),rows:[['Recargas',fmtN(S.vRec)],['Km por recarga',S.vRec?br(S.kmRec/S.vRec,1):'—'],['Recargas por mapa',r2(dv(S.vRec,S.vPrim))],...rowsPrev(S,'rec','recarga')]},
-    {id:px+'|not',t:'Noturna',v:fmtKm(S.kmNot),rows:[['Noturnas',fmtN(S.vNot)],['Km por noturna',S.vNot?br(S.kmNot/S.vNot,1):'—'],['Noturnas por mapa',r2(dv(S.vNot,S.vPrim))],...rowsPrev(S,'not','noturna')]}];
+    ctNo({id:px+'|rec',t:'Recarga',v:fmtKm(S.kmRec),rows:[['Recargas',fmtN(S.vRec)],['Km por recarga',S.vRec?br(S.kmRec/S.vRec,1):'—'],['Recargas por mapa',r2(dv(S.vRec,S.vPrim))],...rowsPrev(S,'rec','recarga')],abp:(vv,ff)=>ctPlMapa(vv,ff,['rec'])}),
+    ctNo({id:px+'|not',t:'Noturna',v:fmtKm(S.kmNot),rows:[['Noturnas',fmtN(S.vNot)],['Km por noturna',S.vNot?br(S.kmNot/S.vNot,1):'—'],['Noturnas por mapa',r2(dv(S.vNot,S.vPrim))],...rowsPrev(S,'not','noturna')],abp:(vv,ff)=>ctPlMapa(vv,ff,['not'])})];
   if(K&&K.bm) remK.push({id:px+'|bm',t:'Balanço de massa',v:fmtKm(K.bm),s:'viagem sem CT-e, cobrada depois (Empurradas)',rows:[['Valor no remunerado',fmtR(K.bmV/n)],['R$/km do balanço',r2(dv(K.bmV,K.bm))],['Regra',`conta a conta desde ${CT_BM_INI||'—'}, rateado no ano`]]});
   if(S.kmSea>0) remK.push({id:px+'|sea',t:'Seara · km dos CT-es',v:fmtKm(S.kmSea),s:'aba Remunerado da Seara (por placa e mês)',rows:[['CT-es',fmtN(S.vSea)],['Km por CT-e',S.vSea?br(S.kmSea/S.vSea,1):'—']]});
   const outros=S.rem-S.kmPrim-S.kmRec-S.kmNot-S.kmSea; if(Math.abs(outros)>Math.max(1,S.rem*0.002)) remK.push({id:px+'|out',t:'Outros no remunerado',v:fmtKm(outros),s:'o que a Dispersão soma além de 1ª, recarga e noturna'});
   return [
-    ctNo({id:px+'|rem',t:'Km remunerado',v:fmtKm(S.rem+(K?K.bm:0)),s:'o que o FT paga',rows:[['Ativos (média)',fmtN(S.frota/n)],['Por ativo no mês',fmtN(dv(S.rem,S.frota))],['Viagens por ativo no mês',r1(dv(S.viag,S.frota))],['Km por viagem',r1(dv(S.rem,S.viag))]]},()=>remK),
-    {id:px+'|real',t:'Km rodado',v:fmtKm(S.real),s:'hodômetro do diesel (ERP) e a Dispersão',rows:[['Por ativo no mês',fmtN(dv(S.real,S.frota))],['Por viagem',r1(dv(S.real,S.viag))],['Placas que rodaram',S.plMes?r1(S.plMes/n):'—'],['Km por placa no mês',fmtN(dv(S.plKm,S.plMes))]]}];
+    ctNo({id:px+'|rem',t:'Km remunerado',v:fmtKm(S.rem+(K?K.bm:0)),s:'o que o FT paga',rows:[['Ativos (média)',fmtN(S.frota/n)],['Por ativo no mês',fmtN(dv(S.rem,S.frota))],['Viagens por ativo no mês',r1(dv(S.viag,S.frota))],['Km por viagem',r1(dv(S.rem,S.viag))]],abp:ctPlKm},()=>remK),
+    ctNo({id:px+'|real',abp:ctPlKm,t:'Km rodado',v:fmtKm(S.real),s:'hodômetro do diesel (ERP) e a Dispersão',rows:[['Por ativo no mês',fmtN(dv(S.real,S.frota))],['Por viagem',r1(dv(S.real,S.viag))],['Placas que rodaram',S.plMes?r1(S.plMes/n):'—'],['Km por placa no mês',fmtN(dv(S.plKm,S.plMes))]]})];
 }
 
 /* ═════ volume × taxa de uma conta variável ═════ */
-function ctNoKm(px,vigs,filtro,ids,R,taxaKids,ftC){
+function ctNoKm(px,vigs,filtro,ids,R,taxaKids,ftC,plRk){
   const K=ctKm(vigs,filtro,ids); if(!K) return null;
   const n=vigs.length, ref=CT_CMP==='ft'?(ftC?ctFT(vigs,filtro,ftC):null):K.cRef, rkR=ref!=null?ref/K.rem:null, rk=K.cReal/K.real, pp=v=>R&&R.cap?v*(1-IR)*12/R.cap:null;
   const iVol=rkR!=null?-(K.real-K.rem)*rkR/n:null, iPre=rkR!=null?-(rk-rkR)*K.real/n:null;
   const kmNo=ctNo({id:px+'|km',t:'Km',v:fmtKmG(K.real),s:`volume · ▲ km × R$/km ${CT_REF_ROT().toLowerCase()}`,g:{ref:K.rem,real:K.real,bom:false,fmt:fmtKmC,rot:'Km rem.',cols:['ref','d','p'],imp:iVol,pp:iVol==null?null:pp(iVol)},
     rows:[['Viagens no mês',fmtN(K.viag/n)],['Km/viagem rem. · real',r1(dv(K.rem,K.viag))+' · '+r1(dv(K.real,K.viag))],...(K.bm?[['Balanço de massa no rem.',fmtKmG(K.bm)]]:[])],
-    abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); return k?{ref:k.rem,real:k.real,fmt:fmtKmC,bom:false,rotRef:'Km rem.',rotReal:'Km rodado',km:true}:null; }},()=>ctKmKids(px+'|km',vigs,filtro,K));
+    abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); return k?{ref:k.rem,real:k.real,fmt:fmtKmC,bom:false,rotRef:'Km rem.',rotReal:'Km rodado',km:true}:null; },abp:ctPlKm},()=>ctKmKids(px+'|km',vigs,filtro,K));
   const rkNo=ctNo({id:px+'|rk',t:'R$/km',v:fR2(rk),s:'custo ÷ km rodado',g:{ref:rkR,real:rk,bom:false,fmt:fR2,rot:CT_REF_ROT(),imp:iPre,pp:iPre==null?null:pp(iPre)},
     rows:[[`R$/viagem ${CT_REF_ROT().toLowerCase()} · real`,K.viag&&ref!=null?fmtR(ref/K.viag).replace('R$ ','')+' · '+fmtR(K.cReal/K.viag).replace('R$ ',''):'—'],[`R$/ativo ${CT_REF_ROT().toLowerCase()} · real`,K.frota&&ref!=null?fmtR(ref/K.frota).replace('R$ ','')+' · '+fmtR(K.cReal/K.frota).replace('R$ ',''):'—']],
-    abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); if(!k) return null; const rf=CT_CMP==='ft'?(ftC?ctFT(vv,ff,ftC):null):k.cRef; return {ref:rf!=null?rf/k.rem:null,real:k.cReal/k.real,fmt:fR2,bom:false}; }},taxaKids?()=>taxaKids(K,px+'|rk'):null);
+    abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); if(!k) return null; const rf=CT_CMP==='ft'?(ftC?ctFT(vv,ff,ftC):null):k.cRef; return {ref:rf!=null?rf/k.rem:null,real:k.cReal/k.real,fmt:fR2,bom:false}; },abp:plRk||undefined},taxaKids?()=>taxaKids(K,px+'|rk'):null);
   return {K,kids:[kmNo,rkNo]}; }
 /* ═════ volume × taxa de uma conta fixa: ativos × R$/ativo ═════ */
 function ctNoAtivo(px,vigs,filtro,ids,ftC){
@@ -320,9 +320,9 @@ function ctCombKids(px,vigs,filtro,K,R){
     impPrecoBase:B.preco,impEficBase:B.efic,kmBase:B.km,litBase:B.lit,totBase:B.tot}):null;
   const pp=v=>R&&R.cap&&v!=null?v*(1-IR)*12/R.cap:null, im=v=>v==null?null:-v/n;
   const rsl=ctNo({id:px+'|rsl',t:'R$/L · preço',v:fR3(B.rsLReal),s:'R$ abastecido ÷ litros (ERP)',g:{ref:B.rsLRem,real:B.rsLReal,bom:false,fmt:fR3,rot:'Rem. FT',imp:im(b&&b.preco),pp:pp(im(b&&b.preco))},
-    rows:[['Litros no mês',fmtN(B.lit/n)],['R$ abastecido no mês',fmtR(B.tot/n)]],abv:(vv,ff)=>{ const x=ctCombAgg(vv,ff); return x?{ref:x.rsLRem,real:x.rsLReal,fmt:fR3,bom:false}:null; }},()=>ctRslKids(px+'|rsl',vigs,filtro,B));
+    rows:[['Litros no mês',fmtN(B.lit/n)],['R$ abastecido no mês',fmtR(B.tot/n)]],abv:(vv,ff)=>{ const x=ctCombAgg(vv,ff); return x?{ref:x.rsLRem,real:x.rsLReal,fmt:fR3,bom:false}:null; },abp:ctPlRsl},()=>ctRslKids(px+'|rsl',vigs,filtro,B));
   const kml=ctNo({id:px+'|kml',t:'Km/L · eficiência',v:B.kmLReal==null?'—':br(B.kmLReal,2),s:'km ÷ litros (ERP) · rem. pela régua de litros',g:{ref:B.kmLRem,real:B.kmLReal,bom:true,fmt:x=>br(x,2),rot:'Rem. FT',imp:im(b&&b.efic),pp:pp(im(b&&b.efic))},
-    rows:[['Km com abastecimento',fmtKmG(B.km/n)]],abv:(vv,ff)=>{ const x=ctCombAgg(vv,ff); return x?{ref:x.kmLRem,real:x.kmLReal,fmt:x2=>br(x2,2),bom:true}:null; }},()=>ctKmlKids(px+'|kml',vigs,filtro,B));
+    rows:[['Km com abastecimento',fmtKmG(B.km/n)]],abv:(vv,ff)=>{ const x=ctCombAgg(vv,ff); return x?{ref:x.kmLRem,real:x.kmLReal,fmt:x2=>br(x2,2),bom:true}:null; },abp:ctPlKml},()=>ctKmlKids(px+'|kml',vigs,filtro,B));
   const out=[rsl,kml];
   if(b&&b.dif!=null) out.push({id:px+'|dif',t:'Diferença DRE × bases',v:fmtSig(fmtR,b.dif/n),cls:corV(-b.dif,true),s:'o que preço e eficiência não explicam no R$/km',
     rows:[['Lado remunerado',fmtSig(fmtR,b.difRem/n)],['Lado realizado',fmtSig(fmtR,b.difReal/n)],['R$/km pelas bases · rem.',r2(b.rkBaseRem)]]});
@@ -332,13 +332,13 @@ function ctRslKids(px,vigs,filtro,B){
   if(C&&P){ let lit=0,acima=0,litAc=0,anpS=0,anpL=0;
     C.forEach(r=>{ if(!vigs.includes(r.vig)||!filtro(r.op,r.uni)||!(r.lit>0)) return; const anp=ctPreco(P.A1,P.A2,r); if(!(anp>0)) return; const pr=r.tot/r.lit;
       lit+=r.lit; anpS+=anp*r.lit; anpL+=r.lit; if(pr>anp){ acima+=(pr-anp)*r.lit; litAc+=r.lit; } });
-    out.push({id:px+'|anp',t:'Preço pago × ANP',v:fmtR(acima/n),cls:acima>0?'cr':'',s:'o FT paga o menor dos dois; acima da ANP é nosso',
-      rows:[['ANP média',fR3(anpL?anpS/anpL:null)],['R$/L pago',fR3(B.rsLReal)],['% dos litros acima da ANP',fmtP(lit?litAc/lit:null)]]}); }
+    out.push(ctNo({abp:ctPlAnp,id:px+'|anp',t:'Preço pago × ANP',v:fmtR(acima/n),cls:acima>0?'cr':'',s:'o FT paga o menor dos dois; acima da ANP é nosso',
+      rows:[['ANP média',fR3(anpL?anpS/anpL:null)],['R$/L pago',fR3(B.rsLReal)],['% dos litros acima da ANP',fmtP(lit?litAc/lit:null)]]})); }
   const unis=UNIS.filter(u=>OP_ORD.some(op=>filtro(op,u)));
   const api={}; let falta=false; vigs.forEach(v=>{ const a=CT.api[v]; if(a===undefined){ falta=true; ctLeApi(v); return; } (a||[]).forEach(r=>{ if(!unis.includes(r.unidade)) return; const s=r.sistema||'—', o=api[s]=api[s]||{l:0,v:0}; o.l+=+r.litros||0; o.v+=+r.valor||0; }); });
   const ss=Object.entries(api).sort((a,b)=>b[1].l-a[1].l);
-  out.push({id:px+'|api',t:'Por sistema de abastecimento',v:falta?'carregando…':ss.length?fmtN(ss.reduce((a,x)=>a+x[1].l,0)/n)+' L':'—',s:'Pró-Frotas · Gasola · SUMA (por unidade)',
-    rows:ss.map(([s,o])=>[{PROFROTAS:'Pró-Frotas',GASOLA:'Gasola',SUMA:'SUMA'}[s]||s,fR3(o.l?o.v/o.l:null)+' · '+fmtN(o.l/n)+' L']),kl:'sinal'});
+  out.push(ctNo({abp:ctPlApi,id:px+'|api',t:'Por sistema de abastecimento',v:falta?'carregando…':ss.length?fmtN(ss.reduce((a,x)=>a+x[1].l,0)/n)+' L':'—',s:'Pró-Frotas · Gasola · SUMA (por unidade)',
+    rows:ss.map(([s,o])=>[{PROFROTAS:'Pró-Frotas',GASOLA:'Gasola',SUMA:'SUMA'}[s]||s,fR3(o.l?o.v/o.l:null)+' · '+fmtN(o.l/n)+' L']),kl:'sinal'}));
   return out; }
 function ctKmlKids(px,vigs,filtro,B){
   const n=vigs.length, C=ctConsRows(), out=[]; if(!C) return out;
@@ -356,12 +356,12 @@ function ctKmlKids(px,vigs,filtro,B){
   C.forEach(r=>{ if(!vigs.includes(r.vig)||!filtro(r.op,r.uni)||!(r.km>0)) return; kmT+=r.km; if(!(r.remMod>0)||!(r.lit>0)) return;
     const esp=r.km/r.remMod; if(r.lit>esp*1.15){ nPl++; kmPl+=r.km; litA+=r.lit-esp; const p=pls[r.placa]=pls[r.placa]||{l:0,m:r.modelo}; p.l+=r.lit-esp; } });
   const top=Object.entries(pls).sort((a,b)=>b[1].l-a[1].l).slice(0,3);
-  out.push({id:px+'|plab',t:'Placas abaixo do modelo',v:fmtR(-litA*pRem/n),cls:litA>0?'cr':'',s:'Km/L real mais de 15% abaixo do modelo da placa',
-    rows:[['Placa-mês',fmtN(nPl)],['% do km',fmtP(kmT?kmPl/kmT:null)],['Litros a mais no mês',fmtN(litA/n)],...top.map(([p,o])=>[p,fmtN(o.l/n)+' L'])]});
+  out.push(ctNo({abp:ctPlAbaixo,id:px+'|plab',t:'Placas abaixo do modelo',v:fmtR(-litA*pRem/n),cls:litA>0?'cr':'',s:'Km/L real mais de 15% abaixo do modelo da placa',
+    rows:[['Placa-mês',fmtN(nPl)],['% do km',fmtP(kmT?kmPl/kmT:null)],['Litros a mais no mês',fmtN(litA/n)],...top.map(([p,o])=>[p,fmtN(o.l/n)+' L'])]}));
   // abastecimento com erro (Correção de Anomalias de Combustível)
   if(CT.anom){ let ab=0,aj=0,ok=0,rs=0; CT.anom.forEach(a=>{ if(!vigs.includes(a.vig)) return; if(a.op?!filtro(a.op,a.uni):!OP_ORD.some(op=>filtro(op,a.uni))) return;
       if(a.sit==='ajustado') aj++; else if(a.sit==='correto'||a.sit==='corrigido') ok++; else { ab++; rs+=a.rs; } });
-    out.push({id:px+'|anom',t:'Abastecimento com erro',v:fmtN(ab)+' em aberto',cls:ab?'cr':'',s:'Km/L do mês fora de ±35% do modelo',rows:[['Ajustadas pelas APIs',fmtN(aj)],['Corrigidas ou certas',fmtN(ok)],['R$ em jogo (em aberto)',fmtR(rs)]],kl:'sinal'}); }
+    out.push(ctNo({abp:ctPlAnom,id:px+'|anom',t:'Abastecimento com erro',v:fmtN(ab)+' em aberto',cls:ab?'cr':'',s:'Km/L do mês fora de ±35% do modelo',rows:[['Ajustadas pelas APIs',fmtN(aj)],['Corrigidas ou certas',fmtN(ok)],['R$ em jogo (em aberto)',fmtR(rs)]],kl:'sinal'})); }
   // condução (DriverPro): só onde há telemetria com motorista
   const ce=(CT.ce||[]).filter(x=>vigs.includes(x.vig)&&filtro(x.op,x.uni));
   if(ce.length){ const km=ce.reduce((a,x)=>a+x.km,0), nota=km?ce.reduce((a,x)=>a+x.nota*x.km,0)/km:null;
@@ -402,9 +402,10 @@ function ctCartaKids(px,vigs,filtro,ids,nome){ const n=vigs.length, L=ctCarta(vi
   if(!L) return [{id:px+'|carta',t:'Carta de Custos',v:CT_ERR.carta?'sem leitura':'carregando…',s:CT_ERR.carta||''}];
   const tot=L.reduce((a,l)=>a+l.valor,0); if(!L.length) return [{id:px+'|carta',t:'Carta de Custos',v:'sem lançamento',s:'nada lançado no recorte'}];
   const pct=v=>tot?' ('+br(v/tot*100,0)+'%)':'';
-  return [{id:px+'|grp',t:'Por grupo',v:fmtR(tot/n),s:`${nome} lançado na Carta`,rows:ctTop(L,'grupo',6).map(([g,v])=>[g,fmtR(v/n)+pct(v)])},
-    {id:px+'|pla',t:'Por placa',v:pl(new Set(L.map(l=>l.placa).filter(Boolean)).size,'placa','placas'),s:'as que mais custaram',rows:ctTop(L.filter(l=>l.placa),'placa',6).map(([p,v])=>[p,fmtR(v/n)+pct(v)])},
-    {id:px+'|for',t:'Por fornecedor',v:pl(new Set(L.map(l=>l.forn)).size,'fornecedor','fornecedores'),s:'concentração e preço',rows:ctTop(L,'forn',5).map(([f,v])=>[f,fmtR(v/n)+pct(v)])}]; }
+  const abp=(vv,ff)=>ctPlCarta(vv,ff,ids,nome==='manutenção');
+  return [ctNo({abp,id:px+'|grp',t:'Por grupo',v:fmtR(tot/n),s:`${nome} lançado na Carta`,rows:ctTop(L,'grupo',6).map(([g,v])=>[g,fmtR(v/n)+pct(v)])}),
+    ctNo({abp,id:px+'|pla',t:'Por placa',v:pl(new Set(L.map(l=>l.placa).filter(Boolean)).size,'placa','placas'),s:'as que mais custaram',rows:ctTop(L.filter(l=>l.placa),'placa',6).map(([p,v])=>[p,fmtR(v/n)+pct(v)])}),
+    ctNo({abp,id:px+'|for',t:'Por fornecedor',v:pl(new Set(L.map(l=>l.forn)).size,'fornecedor','fornecedores'),s:'concentração e preço',rows:ctTop(L,'forn',5).map(([f,v])=>[f,fmtR(v/n)+pct(v)])})]; }
 /* pago pelo FT na manutenção, placa a placa: carência (FT paga zero), BID/contrato e zero fora da carência */
 function ctManFT(px,vigs,filtro,K){ let car=0,rec=0,zero=0,soma=0,nv=vigs.length,tem=false;
   vigs.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(!filtro(e.op,e.uni)||!e.ativo||e.man==null) return; tem=true;
@@ -412,10 +413,10 @@ function ctManFT(px,vigs,filtro,K){ let car=0,rec=0,zero=0,soma=0,nv=vigs.length
   if(!tem){ const f=ctSoSea(filtro)?ctFT(vigs,filtro,['manut']):null;
     if(f!=null&&K&&K.rem) return {id:px+'|ftp',t:'R$/km pago (tabela da Seara)',v:fR2(f/K.rem),s:'manutenção e lubrificante da Base Remunerado × km remunerado',rows:[['Pago no mês',fmtR(f/nv)]]};
     return {id:px+'|ftp',t:'R$/km pago (FT)',v:'—',s:'sem o campo de manutenção no FT do recorte'}; }
-  return ctNo({id:px+'|ftp',t:'R$/km pago (FT)',v:fR2(rec?soma/rec:null),s:'média das placas ativas que recebem',rows:[['Placas recebendo',fmtN(rec)],['Em carência (FT paga 0)',fmtN(car)],['Zero fora da carência',fmtN(zero),zero>0?'cr':'']]},
-    ()=>[{id:px+'|ftp|car',t:'Carência',v:pl(car,'placa','placas'),s:'placa nova: o fabricante cobre, o FT paga zero'},
-      {id:px+'|ftp|bid',t:'BID ou contrato',v:pl(rec,'placa','placas'),s:'o menor dos dois por placa (Book do Operador)',rows:[['R$/km médio pago',fR2(rec?soma/rec:null)]]},
-      {id:px+'|ftp|zero',t:'Zero fora da carência',v:pl(zero,'placa','placas'),cls:zero>0?'cr':'',s:'ativas, depois da carência e sem R$/km de manutenção',kl:zero>0?'':'sinal'}]); }
+  return ctNo({abp:(vv,ff)=>ctPlManFT(vv,ff),id:px+'|ftp',t:'R$/km pago (FT)',v:fR2(rec?soma/rec:null),s:'média das placas ativas que recebem',rows:[['Placas recebendo',fmtN(rec)],['Em carência (FT paga 0)',fmtN(car)],['Zero fora da carência',fmtN(zero),zero>0?'cr':'']]},
+    ()=>[ctNo({abp:(vv,ff)=>ctPlManFT(vv,ff,'car'),id:px+'|ftp|car',t:'Carência',v:pl(car,'placa','placas'),s:'placa nova: o fabricante cobre, o FT paga zero'}),
+      ctNo({abp:(vv,ff)=>ctPlManFT(vv,ff,'rec'),id:px+'|ftp|bid',t:'BID ou contrato',v:pl(rec,'placa','placas'),s:'o menor dos dois por placa (Book do Operador)',rows:[['R$/km médio pago',fR2(rec?soma/rec:null)]]}),
+      ctNo({abp:(vv,ff)=>ctPlManFT(vv,ff,'zero'),id:px+'|ftp|zero',t:'Zero fora da carência',v:pl(zero,'placa','placas'),cls:zero>0?'cr':'',s:'ativas, depois da carência e sem R$/km de manutenção',kl:zero>0?'':'sinal'})]); }
 function ctManKids(px,vigs,filtro,ids,K){
   const n=vigs.length, L=ctCarta(vigs,filtro,ids)||[], A=ctAtivos(vigs,filtro), C=ctCusto(vigs,filtro,ids);
   const reinc=(()=>{ const g={}; L.forEach(l=>{ if(!l.placa) return; const k=l.placa+'|'+l.grupo; g[k]=(g[k]||0)+1; }); return Object.values(g).filter(c=>c>1).length; })();
@@ -441,6 +442,122 @@ function ctPneuKids(px,vigs,filtro,ids,K){ const n=vigs.length;
     ctNo({id:px+'|gas',t:'R$/km gasto (Carta)',v:'',s:'lançado na Carta de Custos'},()=>ctCartaKids(px+'|gas',vigs,filtro,ids,'pneu')),
     ctFam(px+'|ind','Indicadores','Prolog e Frota de Elite: vida do pneu',['pneus','pneuCalib','pneuAmp'],vigs,filtro,'P')]; }
 
+
+/* ═════ abertura por PLACA: o menor nível de cada indicador (Renan, 01/12/2026: "Todo indicador que abrir e tiver
+   nível de placa precisa ter a opção. A árvore é para identificarmos a causa raiz") ═════
+   Cada nó leva abp(vigs, filtro) → {head, body, pe}. cols = [título, o=>valor, formato, classe(v,o), texto?] */
+const ctMerc=p=>{ const D=window.DispersaoKm; return D&&D.merc?D.merc(p):String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,''); };
+const br2=v=>br(v,2);
+function ctPlTab(L,cols,pe,ord){
+  if(ord) L=L.slice().sort((a,b)=>ord(b)-ord(a));
+  const mod=L.some(o=>o.modelo), n=L.length;
+  const head=`<tr><th>Placa</th>${mod?'<th>Modelo</th>':''}<th>Unidade</th><th>Projeto</th>${cols.map(c=>`<th${c[4]?'':' class="num"'}>${esc(c[0])}</th>`).join('')}</tr>`;
+  const body=L.map(o=>`<tr><td class="conta">${esc(o.placa||'(sem placa)')}</td>${mod?`<td class="conta">${esc(o.modelo||'—')}</td>`:''}<td class="conta">${esc(o.uni||'—')}</td><td class="conta">${esc(OPS[o.op]||'—')}</td>`
+    +cols.map(c=>{ const v=c[1](o); if(c[4]) return `<td class="conta ${c[3]?c[3](v,o):''}">${esc(v==null||v===''?'—':v)}</td>`;
+      const ok=v!=null&&isFinite(v); return `<td class="num ${ok&&c[3]?c[3](v,o):''}">${ok?esc(c[2](v)):'—'}</td>`; }).join('')+'</tr>').join('');
+  return {head,body,pe:`${n} ${n===1?'placa':'placas'}. `+(pe||'')}; }
+const ctPorMes=n=>n>1?' Quantidades e R$ por mês (média do recorte).':'';
+/* consumo por placa (aba Km/L do ERP e as placas da Seara): km, litros, R$, remunerado do projeto, do modelo e ANP */
+function ctPlCons(vigs,filtro){ const C=ctConsRows(); if(!C) return null; const P=CT.rsl, G={};
+  C.forEach(r=>{ if(!vigs.includes(r.vig)||!filtro(r.op,r.uni)||!r.placa) return; const k=r.placa+'|'+r.uni+'|'+r.op;
+    const o=G[k]=G[k]||{placa:r.placa,modelo:r.modelo,uni:r.uni,op:r.op,km:0,lit:0,tot:0,kmB:0,litB:0,litEsp:0,kmM:0,litMod:0,rxl:0,litR:0,totR:0,anpS:0,anpL:0,anpT:0,acima:0,abN:0,abKm:0,abLit:0,abEsp:0};
+    o.km+=r.km; o.lit+=r.lit; if(r.tot>0) o.tot+=r.tot; if(!o.modelo&&r.modelo) o.modelo=r.modelo;
+    if(r.remMed>0&&r.km>0){ o.kmB+=r.km; o.litB+=r.lit; o.litEsp+=r.km/r.remMed; }
+    if(r.remMod>0&&r.km>0){ o.kmM+=r.km; o.litMod+=r.km/r.remMod; if(r.lit>r.km/r.remMod*1.15){ o.abN++; o.abKm+=r.km; o.abLit+=r.lit; o.abEsp+=r.km/r.remMod; } }
+    if(!(r.lit>0)) return;
+    const pr=r.sea?(r.pRem>0?r.pRem:null):P?ctPreco(P.L1,P.L2,r):null; if(pr>0){ o.rxl+=pr*r.lit; o.litR+=r.lit; o.totR+=r.tot>0?r.tot:0; }
+    const anp=!r.sea&&P?ctPreco(P.A1,P.A2,r):null; if(anp>0){ const pg=r.tot/r.lit; o.anpS+=anp*r.lit; o.anpL+=r.lit; o.anpT+=r.tot; if(pg>anp) o.acima+=(pg-anp)*r.lit; } });
+  return Object.values(G); }
+const ctPrRem=o=>o.litR>0?o.rxl/o.litR:null, ctPrReal=o=>o.lit>0&&o.tot>0?o.tot/o.lit:null, ctKmlRem=o=>o.litEsp>0?o.kmB/o.litEsp:null;
+const ctSemCons=()=>({head:'',body:'',vazio:CT_ERR.cons?'Sem a leitura do consumo (aba Km/L).':'Carregando o consumo por placa…',pe:''});
+function ctPlRsl(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length, d=o=>ctPrRem(o)==null?null:o.totR/o.litR-ctPrRem(o);
+  return ctPlTab(L.filter(o=>o.lit>0),[['Litros',o=>o.lit/n,fmtN],['R$/L rem.',ctPrRem,fR3],['R$/L real',ctPrReal,fR3],['▲',d,v=>fmtSig(fR3,v),v=>corV(v,false)],
+    ['▲%',o=>d(o)==null?null:d(o)/ctPrRem(o),fmtPs,v=>corV(v,false)],['Impacto R$',o=>o.litR>0?(o.totR-o.rxl)/n:null,v=>fmtSig(fmtR,v),v=>corV(v,false)]],
+    'R$/L real = R$ abastecido ÷ litros de diesel (ERP). Impacto = (R$/L real − R$/L remunerado) × litros. Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),o=>o.litR>0?o.totR-o.rxl:-1e15); }
+function ctPlKml(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length;
+  const real=o=>o.lit>0?o.km/o.lit:null, mais=o=>o.litEsp>0?o.litB-o.litEsp:null, imp=o=>mais(o)==null?null:mais(o)*(ctPrRem(o)||ctPrReal(o)||0);
+  return ctPlTab(L.filter(o=>o.lit>0||o.km>0),[['Km',o=>o.km/n,fmtN],['Litros',o=>o.lit/n,fmtN],['Km/L rem.',ctKmlRem,br2],['Km/L modelo',o=>o.litMod>0?o.kmM/o.litMod:null,br2],['Km/L real',real,br2],
+    ['▲%',o=>ctKmlRem(o)&&real(o)!=null?real(o)/ctKmlRem(o)-1:null,fmtPs,v=>corV(v,true)],['Litros a mais',o=>mais(o)==null?null:mais(o)/n,v=>fmtSig(fmtN,v),v=>corV(v,false)],
+    ['Impacto R$',o=>imp(o)==null?null:imp(o)/n,v=>fmtSig(fmtR,v),v=>corV(v,false)]],
+    'Km/L rem. = o remunerado do projeto da placa (FT; na Seara, o da própria placa). Litros a mais = litros abastecidos − km ÷ Km/L rem.; impacto ao R$/L remunerado. Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),o=>imp(o)==null?-1e15:imp(o)); }
+function ctPlAnp(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length;
+  return ctPlTab(L.filter(o=>o.anpL>0),[['Litros',o=>o.anpL/n,fmtN],['ANP',o=>o.anpS/o.anpL,fR3],['R$/L pago',o=>o.anpT/o.anpL,fR3],['▲',o=>(o.anpT-o.anpS)/o.anpL,v=>fmtSig(fR3,v),v=>corV(v,false)],
+    ['R$ acima da ANP',o=>o.acima/n,fmtR,v=>v>0?'cr':'']],'O FT paga o menor entre o nosso preço e a ANP: o que passa da ANP fica conosco. Só os abastecimentos acima da ANP somam.'+ctPorMes(n),o=>o.acima); }
+function ctPlAbaixo(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length, pr=o=>ctPrRem(o)||ctPrReal(o)||0;
+  return ctPlTab(L.filter(o=>o.abN>0),[['Meses abaixo',o=>o.abN,fmtN],['Km',o=>o.abKm/n,fmtN],['Km/L modelo',o=>o.abKm/o.abEsp,br2],['Km/L real',o=>o.abKm/o.abLit,br2],['▲%',o=>o.abEsp/o.abLit-1,fmtPs,()=>'cr'],
+    ['Litros a mais',o=>(o.abLit-o.abEsp)/n,fmtN,()=>'cr'],['R$',o=>(o.abLit-o.abEsp)*pr(o)/n,fmtR,()=>'cr']],
+    'Só os meses em que a placa gastou mais de 15% acima do Km/L do próprio modelo. R$ ao R$/L remunerado.'+ctPorMes(n),o=>o.abLit-o.abEsp); }
+/* Combustíveis em R$ (conta e pacote) e em R$/km, placa a placa */
+function ctPlComb(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length;
+  const rem=o=>o.litEsp>0&&ctPrRem(o)?o.litEsp*ctPrRem(o)*(o.km/o.kmB):null, d=o=>rem(o)==null?null:o.tot-rem(o);
+  return ctPlTab(L.filter(o=>o.tot>0),[['Km',o=>o.km/n,fmtN],['Litros',o=>o.lit/n,fmtN],['R$ pelo rem.',o=>rem(o)==null?null:rem(o)/n,fmtR],['R$ abastecido',o=>o.tot/n,fmtR],
+    ['▲',o=>d(o)==null?null:d(o)/n,v=>fmtSig(fmtR,v),v=>corV(v,false)],['▲%',o=>d(o)==null||!rem(o)?null:d(o)/rem(o),fmtPs,v=>corV(v,false)],['Km/L real',o=>o.lit>0?o.km/o.lit:null,br2],['R$/L real',ctPrReal,fR3]],
+    'R$ abastecido = diesel no ERP (com impostos; a DRE é líquida e o Arla não tem placa). R$ pelo rem. = km ÷ Km/L remunerado × R$/L remunerado. Do maior ▲ contra nós para o maior a favor.'+ctPorMes(n),o=>d(o)==null?-1e15:d(o)); }
+function ctPlRkComb(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length;
+  const rem=o=>ctKmlRem(o)&&ctPrRem(o)?ctPrRem(o)/ctKmlRem(o):null, real=o=>o.km>0&&o.tot>0?o.tot/o.km:null, d=o=>rem(o)==null||real(o)==null?null:real(o)-rem(o);
+  return ctPlTab(L.filter(o=>o.km>0),[['Km',o=>o.km/n,fmtN],['R$/km rem.',rem,fR2],['R$/km real',real,fR2],['▲',d,v=>fmtSig(fR2,v),v=>corV(v,false)],['▲%',o=>d(o)==null?null:d(o)/rem(o),fmtPs,v=>corV(v,false)],
+    ['Impacto R$',o=>d(o)==null?null:d(o)*o.km/n,v=>fmtSig(fmtR,v),v=>corV(v,false)]],
+    'R$/km real = R$ de diesel no ERP ÷ km da placa. R$/km rem. = R$/L remunerado ÷ Km/L remunerado. Impacto = ▲ × km rodado.'+ctPorMes(n),o=>d(o)==null?-1e15:d(o)*o.km); }
+/* km rodado × remunerado por placa: a mesma tabela da Árvore de Km */
+function ctPlKm(vv,ff){ if(typeof abPlaca!=='function'||!KM) return null; return abPlaca(KM.filter(r=>vv.includes(r.vig)&&ff(r.op,r.uni))); }
+/* mapas do 2art por placa (1ª viagem, recarga, noturna): lidos do banco quando a abertura pede */
+function ctLeMapa(vig){ const k='mapa:'+vig; if(CT_P[k]) return CT_P[k]; CT.mapa=CT.mapa||{};
+  CT_P[k]=todas(sb.from('remun_mapa').select('unidade,projeto,tipo,placa,placa_origem,km_ft,km_previsto,valor_pago,valor_ft,virado').eq('vigencia',vig))
+    .then(rows=>{ CT.mapa[vig]=rows; ctRedesenha(); return rows; }).catch(e=>{ console.warn('remun_mapa indisponível:',e); CT.mapa[vig]=null; ctRedesenha(); return null; });
+  return CT_P[k]; }
+function ctPlMapa(vv,ff,tipos){ CT.mapa=CT.mapa||{}; let falta=false; const G={};
+  vv.forEach(v=>{ const M=CT.mapa[v]; if(M===undefined){ falta=true; ctLeMapa(v); return; }
+    (M||[]).forEach(r=>{ if(!tipos.includes(r.tipo)) return; const op=kmOp(r.projeto); let u=nu(r.unidade); if(u==='GOI') u='GNA'; if(!op||!ff(op,u)) return;
+      const p=String(r.placa_origem||r.placa||'').toUpperCase(), o=G[p+'|'+u+'|'+op]=G[p+'|'+u+'|'+op]||{placa:p,uni:u,op,n:0,ft:0,np:0,prev:0,ftP:0,pago:0,vft:0,vir:0};
+      o.n++; o.ft+=+r.km_ft||0; if(+r.km_previsto>0){ o.np++; o.prev+=+r.km_previsto; o.ftP+=+r.km_ft||0; } o.pago+=+r.valor_pago||0; o.vft+=+r.valor_ft||0; if(r.virado) o.vir++; }); });
+  if(falta) return {head:'',body:'',vazio:'Carregando os mapas por placa…',pe:''};
+  const n=vv.length, L=Object.values(G);
+  if(!L.length) return {head:'',body:'',vazio:'Sem mapas por placa no recorte: só os meses importados pelo 2art (de out/26 em diante) e só Rota, Van e Auto Serviço.',pe:''};
+  return ctPlTab(L,[['Mapas',o=>o.n/n,v=>fmtN(v,n>1?1:0)],['Km pago (FT)',o=>o.ft/n,fmtN],['Km por mapa',o=>o.n?o.ft/o.n:null,r1],['Km previsto (Roadshow)',o=>o.np?o.prev/n:null,fmtN],
+    ['Previsto − pago',o=>o.np?(o.prev-o.ftP)/n:null,v=>fmtSig(fmtN,v),v=>corV(v,false)],['Valor pago',o=>o.pago/n,fmtR],['Pago − FT',o=>o.vft?(o.pago-o.vft)/n:null,v=>fmtSig(fmtR,v),v=>corV(v,true)],['Virados',o=>o.vir/n,fmtN]],
+    'Mapas do 2art da frota própria. Km pago = o km que o FT paga para o tipo na quinzena; previsto = o km do roteirizador, nos mapas que o trazem. Da placa com mais mapas para a com menos.'+ctPorMes(n),o=>o.n); }
+/* abastecimentos das APIs por placa e sistema */
+function ctPlApi(vv,ff){ const unis=UNIS.filter(u=>OP_ORD.some(op=>ff(op,u))), G={}; let falta=false;
+  vv.forEach(v=>{ const a=CT.api[v]; if(a===undefined){ falta=true; ctLeApi(v); return; } (a||[]).forEach(r=>{ if(!unis.includes(r.unidade)) return; const p=String(r.placa_origem||r.placa||'').toUpperCase();
+    const o=G[p+'|'+r.unidade+'|'+r.sistema]=G[p+'|'+r.unidade+'|'+r.sistema]||{placa:p,uni:r.unidade,op:null,sis:r.sistema,l:0,v:0,n:0}; o.l+=+r.litros||0; o.v+=+r.valor||0; o.n++; }); });
+  if(falta) return {head:'',body:'',vazio:'Carregando os abastecimentos das APIs…',pe:''};
+  const n=vv.length, cons={}; (ctPlCons(vv,ff)||[]).forEach(o=>{ cons[ctMerc(o.placa)]=o; });
+  const L=Object.values(G); L.forEach(o=>{ const c=cons[ctMerc(o.placa)]; if(c){ o.op=c.op; o.modelo=c.modelo; o.erp=c.lit; } });
+  return ctPlTab(L,[['Sistema',o=>({PROFROTAS:'Pró-Frotas',GASOLA:'Gasola',SUMA:'SUMA'}[o.sis]||o.sis),null,null,true],['Abastecimentos',o=>o.n/n,v=>fmtN(v,n>1?1:0)],['Litros',o=>o.l/n,fmtN],['R$',o=>o.v/n,fmtR],['R$/L',o=>o.l?o.v/o.l:null,fR3],
+    ['Litros no ERP',o=>o.erp==null?null:o.erp/n,fmtN],['API − ERP (L)',o=>o.erp==null?null:(o.l-o.erp)/n,v=>fmtSig(fmtN,v)]],
+    'Diesel válido nas APIs (Pró-Frotas, Gasola, SUMA). Litros no ERP = o diesel da mesma placa na aba Km/L, para conferir o que entrou no ERP.'+ctPorMes(n),o=>o.l); }
+/* abastecimento com erro: uma linha por placa e mês */
+function ctPlAnom(vv,ff){ if(!CT.anom) return {head:'',body:'',vazio:'Carregando as anomalias…',pe:''};
+  const SIT={erro:'Em aberto',ajustado:'Ajustada pelas APIs',corrigido:'Corrigida',correto:'Está correto'};
+  const L=CT.anom.filter(a=>vv.includes(a.vig)&&(a.op?ff(a.op,a.uni):OP_ORD.some(op=>ff(op,a.uni)))).map(a=>({...a,sitT:SIT[a.sit]||a.sit}));
+  return ctPlTab(L,[['Mês',o=>vigRot(o.vig),null,null,true],['Situação',o=>o.sitT,null,(v,o)=>o.sit==='erro'?'cr':'',true],['Km',o=>o.km,fmtN],['Litros',o=>o.lit,fmtN],['Km/L do mês',o=>o.kml,br2],['Km/L de referência',o=>o.ref,br2],
+    ['▲%',o=>o.ref&&o.kml!=null?o.kml/o.ref-1:null,fmtPs],['R$ em jogo',o=>o.rs,fmtR]],'Uma linha por placa e mês com o Km/L fora de ±35% da referência (painel Correção de Anomalias de Combustível). Em aberto primeiro, pelo R$ em jogo.',o=>(o.sit==='erro'?1e12:0)+Math.abs(o.rs)); }
+/* Carta de Custos por placa: lançamentos, R$, maior grupo e fornecedor, R$/km (km do ERP) e, na manutenção, o R$/km que o FT paga */
+function ctPlFtMan(vv){ const M={}; vv.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(!e.placa||e.man==null) return; const o=M[ctMerc(e.placa)]=M[ctMerc(e.placa)]||{s:0,c:0,vida:0,free:0,ativo:false,placa:e.placa,uni:e.uni,op:e.op};
+  o.s+=e.man; o.c++; o.vida=Math.max(o.vida,e.vida||0); o.free=Math.max(o.free,e.free||0); if(e.ativo) o.ativo=true; })); return M; }
+function ctPlCarta(vv,ff,ids,comFT){ const C=ctCarta(vv,ff,ids); if(!C) return {head:'',body:'',vazio:CT_ERR.carta?'Sem a leitura da Carta de Custos.':'Carregando a Carta de Custos…',pe:''};
+  const n=vv.length, G={}; let sem=0;
+  C.forEach(l=>{ if(!l.placa){ sem+=l.valor; return; } const k=ctMerc(l.placa)+'|'+l.uni, o=G[k]=G[k]||{placa:l.placa,uni:l.uni,op:l.op,n:0,v:0,g:{},f:{}}; o.n++; o.v+=l.valor; if(!o.op&&l.op) o.op=l.op;
+    o.g[l.grupo]=(o.g[l.grupo]||0)+l.valor; o.f[l.forn]=(o.f[l.forn]||0)+l.valor; });
+  const km={}; (ctPlCons(vv,(o,u)=>true)||[]).forEach(o=>{ const k=ctMerc(o.placa), x=km[k]=km[k]||{km:0,modelo:o.modelo}; x.km+=o.km; });
+  const ft=comFT?ctPlFtMan(vv):{}, top=g=>{ const e=Object.entries(g).sort((a,b)=>b[1]-a[1])[0]; return e?e[0]:''; };
+  const L=Object.values(G); L.forEach(o=>{ const k=ctMerc(o.placa), c=km[k]; if(c){ o.km=c.km; o.modelo=c.modelo; } const f=ft[k]; if(f&&f.c) o.ft=f.s/f.c; });
+  const rk=o=>o.km>0?o.v/o.km:null, cols=[['Lançamentos',o=>o.n,fmtN],['R$ na Carta',o=>o.v/n,fmtR],['Maior grupo',o=>top(o.g),null,null,true],['Maior fornecedor',o=>top(o.f),null,null,true],['Km rodado',o=>o.km==null?null:o.km/n,fmtN],['R$/km gasto',rk,fR2]];
+  if(comFT) cols.push(['R$/km pago (FT)',o=>o.ft,fR2],['Gasto − pago',o=>o.ft==null||rk(o)==null?null:rk(o)-o.ft,v=>fmtSig(fR2,v),v=>corV(v,false)]);
+  return ctPlTab(L,cols,'Lançamentos da Carta de Custos com placa'+(sem?` (fora da tabela: ${fmtR(sem/n)} sem placa no lançamento)`:'')+'. Km rodado = o da placa no ERP (aba Km/L).'+(comFT?' R$/km pago = o campo de manutenção da placa no Freightech.':'')+' Da placa que mais custou para a que menos custou.'+ctPorMes(n),o=>o.v); }
+/* manutenção paga pelo FT, placa a placa: recebendo, em carência ou zero fora da carência */
+function ctPlManFT(vv,ff,tipo){ const n=vv.length, G={};
+  vv.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(!ff(e.op,e.uni)||!e.ativo||e.man==null||!e.placa) return; const o=G[e.placa+'|'+e.uni+'|'+e.op]=G[e.placa+'|'+e.uni+'|'+e.op]||{placa:e.placa,uni:e.uni,op:e.op,s:0,c:0,vida:0,free:0,sit:''};
+    o.s+=e.man; o.c++; o.vida=Math.max(o.vida,e.vida||0); o.free=Math.max(o.free,e.free||0); o.sit=e.man>0?'rec':e.free>0&&e.vida<=e.free?'car':'zero'; }));
+  const km={}; (ctPlCons(vv,(o,u)=>true)||[]).forEach(o=>{ const k=ctMerc(o.placa), x=km[k]=km[k]||{km:0,modelo:o.modelo}; x.km+=o.km; });
+  const car={}; (ctCarta(vv,(o,u)=>true,['MANV','CONT'])||[]).forEach(l=>{ if(l.placa) car[ctMerc(l.placa)]=(car[ctMerc(l.placa)]||0)+l.valor; });
+  const ROT={rec:'Recebendo',car:'Em carência',zero:'Zero fora da carência'};
+  const L=Object.values(G).filter(o=>!tipo||o.sit===tipo); L.forEach(o=>{ const k=ctMerc(o.placa); if(km[k]){ o.km=km[k].km; o.modelo=km[k].modelo; } o.carta=car[k]||0; });
+  return ctPlTab(L,[['Situação',o=>ROT[o.sit],null,(v,o)=>o.sit==='zero'?'cr':'',true],['R$/km pago (FT)',o=>o.c?o.s/o.c:null,fR2],['Vida (meses)',o=>o.vida,v=>fmtN(v,1)],['Carência (meses)',o=>o.free,fmtN],['Km rodado',o=>o.km==null?null:o.km/n,fmtN],
+    ['Pago FT (R$)',o=>o.km==null||!o.c?null:o.s/o.c*o.km/n,fmtR],['Gasto na Carta',o=>o.carta/n,fmtR],['Gasto − pago',o=>o.km==null||!o.c?null:(o.carta-o.s/o.c*o.km)/n,v=>fmtSig(fmtR,v),v=>corV(v,false)]],
+    'Placas ativas no Freightech com o campo de manutenção. Pago FT = R$/km da placa × km rodado no ERP (estimativa: o FT paga pelo km remunerado). Gasto = manutenção e contrato lançados na Carta. Do maior gasto − pago para o menor.'+ctPorMes(n),
+    o=>o.km==null||!o.c?o.carta-1e9:o.carta-o.s/o.c*o.km); }
+
 /* ═════ a árvore ═════ */
 function ctNoConta(id,vigs,filtro,R){
   const d=ctDef(id), C=ctCusto(vigs,filtro,[id]); if(!C.real&&!C.ref) return null;
@@ -451,7 +568,8 @@ function ctNoConta(id,vigs,filtro,R){
     const rFt=d.fc?ctCusto(vv,ff,d.fc).real:c.real; return {ft:f,rFt,ref:d.fc&&rFt?f*c.real/rFt:f}; };
   const F0=ftDe(vigs,filtro,C), ref=ctRef(C,F0.ref);
   const base={id:px,t:d.nome,v:fmtR(C.real/n),kl:'conta',g:ctGapCusto(ref,C.real,n,R),rows:ctFtRows(F0.ft,F0.rFt,n,d.rotFt),
-    abv:(vv,ff)=>{ const c=ctCusto(vv,ff,[id]), F=ftDe(vv,ff,c); return {ref:ctRef(c,F.ref),real:c.real,ft:F.ft,realFt:F.rFt,fmt:fmtR,bom:false,mes:true}; }};
+    abv:(vv,ff)=>{ const c=ctCusto(vv,ff,[id]), F=ftDe(vv,ff,c); return {ref:ctRef(c,F.ref),real:c.real,ft:F.ft,realFt:F.rFt,fmt:fmtR,bom:false,mes:true}; },
+    abp:d.q==='comb'?ctPlComb:d.q==='manut'?((vv,ff)=>ctPlCarta(vv,ff,['MANV','CONT'],true)):d.q==='pneu'?((vv,ff)=>ctPlCarta(vv,ff,['PNEU','RECAP'],false)):undefined};
   if(d.q==='imp'){ base.s='crédito de imposto sobre o diesel'; return ctNo(base); }
   const sKm=d.q==='mis'?'mista: por km e por ativo':d.q==='fix'?'fixa: R$/ativo × ativos':'variável: R$/km × km';
   base.s=sKm;
@@ -461,7 +579,7 @@ function ctNoConta(id,vigs,filtro,R){
       return [vk?ctNo({id:px+'|lk',t:'Leitura por km',v:'',s:'as duas leituras explicam o mesmo ▲ (não somam)',kl:'lente'},()=>vk.kids):null,
         va?ctNo({id:px+'|la',t:'Leitura por ativo',v:'',s:'as duas leituras explicam o mesmo ▲ (não somam)',kl:'lente'},()=>va):null]; }
     const taxa=d.q==='comb'?((K,p)=>ctCombKids(p,vigs,filtro,K,R)):d.q==='manut'?((K,p)=>ctManKids(p,vigs,filtro,['MANV','CONT'],K)):d.q==='pneu'?((K,p)=>ctPneuKids(p,vigs,filtro,['PNEU','RECAP'],K)):null;
-    const vk=ctNoKm(px,vigs,filtro,ids,R,taxa,d.ft); if(!vk) return [{id:px+'|semkm',t:'Sem km no recorte',v:'—',s:'Armazém ou mês sem a Dispersão de km'}];
+    const vk=ctNoKm(px,vigs,filtro,ids,R,taxa,d.ft,d.q==='comb'?ctPlRkComb:d.q==='manut'?((vv,ff)=>ctPlCarta(vv,ff,['MANV','CONT'],true)):d.q==='pneu'?((vv,ff)=>ctPlCarta(vv,ff,['PNEU','RECAP'],false)):null); if(!vk) return [{id:px+'|semkm',t:'Sem km no recorte',v:'—',s:'Armazém ou mês sem a Dispersão de km'}];
     const fora=C.real-vk.K.cReal; const out=vk.kids;
     if(Math.abs(fora)>Math.max(1,Math.abs(C.real)*0.002)) out.push({id:px+'|fora',t:'Fora da abertura em km',v:fmtR(fora/n),s:'custo de chave sem km (Armazém) ou sem a Dispersão'});
     return out; }); }
@@ -469,7 +587,8 @@ function ctNoPac(p,vigs,filtro,R){
   const ids=new Set(); Object.entries(FRC).forEach(([k,o])=>{ const [v,op,u]=k.split('|'); if(!vigs.includes(v)||!filtro(op,u)) return; Object.keys(o).forEach(c=>{ if(ctDef(c).pac===p) ids.add(c); }); });
   const L=[...ids], Cp=ctCusto(vigs,filtro,L), n=vigs.length, ft=ctFT(vigs,filtro,CT_PAC_FT[p]), ref=ctRef(Cp,ft); if(!Cp.real&&!Cp.ref) return null;
   return ctNo({id:'p:'+p,t:PAC_NOME[p],v:fmtR(Cp.real/n),kl:'pac',s:p==='C'?'diesel e Arla':p==='O'?'IPVA, seguros, ICMS e outras':undefined,g:ctGapCusto(ref,Cp.real,n,R),rows:ctFtRows(ft,Cp.real,n),
-    abv:(vv,ff)=>{ const c=ctCusto(vv,ff,L), f=ctFT(vv,ff,CT_PAC_FT[p]); return {ref:ctRef(c,f),real:c.real,ft:f,fmt:fmtR,bom:false,mes:true}; }},
+    abv:(vv,ff)=>{ const c=ctCusto(vv,ff,L), f=ctFT(vv,ff,CT_PAC_FT[p]); return {ref:ctRef(c,f),real:c.real,ft:f,fmt:fmtR,bom:false,mes:true}; },
+    abp:p==='C'?ctPlComb:p==='M'?((vv,ff)=>ctPlCarta(vv,ff,['MANV','CONT'],true)):p==='P'?((vv,ff)=>ctPlCarta(vv,ff,['PNEU','RECAP'],false)):undefined},
     ()=>L.map(id=>({id,C:ctCusto(vigs,filtro,[id])})).sort((a,b)=>b.C.real-a.C.real).map(x=>ctNoConta(x.id,vigs,filtro,R))); }
 function ctRaiz(vigs,filtro,R){
   const C=ctCusto(vigs,filtro,null), n=vigs.length, ftAll=Object.values(CT_PAC_FT).flat(), ft=ctFT(vigs,filtro,ftAll), ref=ctRef(C,ft);
@@ -514,9 +633,9 @@ async function renderCusto(){
   set('titSub',`${per} · ${pend.length?'carregando '+pend.map(nm).join(', ')+'… · ':''}${err.length?'sem '+err.join(', ')+' · ':''}referência: ${CT_REF_NOME()}, com o FT ao lado${CT_ROIC&&passa('SEA','ANG')&&ctSea()?' · Seara fora do caminho até o ROIC (sem capital no FT)':''}`);
   const top=CT_ROIC?ctComRoic(raiz,R,vigs):raiz;
   arvore(area,top,(no,alvo)=>{
-    if(alvo&&alvo.closest&&alvo.closest('.tn-tab')&&no.abv){ ctAbre(no); return; }
+    if(alvo&&alvo.closest&&alvo.closest('.tn-tab')&&(no.abv||no.abp)){ ctAbre(no); return; }
     if(no.temKids){ if(CT_AB.has(no.id)) [...CT_AB].forEach(k=>{ if(k===no.id||k.startsWith(no.id+'|')) CT_AB.delete(k); }); else CT_AB.add(no.id); ctGuardaAb(); renderCusto(); return; }
-    if(no.abv) ctAbre(no); },{manter:true,extra:[['tudo','Abrir tudo','Abrir todos os nós da árvore'],['nada','Recolher','Voltar ao custo total com os pacotes']],
+    if(no.abv||no.abp) ctAbre(no); },{manter:true,extra:[['tudo','Abrir tudo','Abrir todos os nós da árvore'],['nada','Recolher','Voltar ao custo total com os pacotes']],
     acao:async k=>{ area._mexeu=false;
       if(k==='tudo'){ CT_TUDO=true; try{ await renderCusto(); } finally{ CT_TUDO=false; } }
       else { CT_AB.clear(); CT_AB.add('tot'); renderCusto(); } }});
@@ -525,10 +644,18 @@ async function renderCusto(){
 
 /* ── abertura de um nó do custo: por unidade e projeto, unidade, projeto ou mês ── */
 let CT_AB_NO=null;
-function ctAbre(no){ if(!CT_CTX||!no.abv) return; CT_AB_NO=no; AB_KIND='custo'; AB_N=no.id; if(AB_Q==='placa') AB_Q='up';
+function ctAbre(no){ if(!CT_CTX||!(no.abv||no.abp)) return; CT_AB_NO=no; AB_KIND='custo'; AB_N=no.id;
+  // todo nó que tem dado por placa oferece a quebra Placa (Renan, 01/12/2026: a árvore é para chegar na causa raiz);
+  // nó que só existe por placa (grupo da Carta, carência do FT…) abre direto nela, sem mudar a escolha das outras aberturas
+  const soPl=!no.abv, q=soPl?'placa':AB_Q==='placa'&&!no.abp?'up':AB_Q; if(!soPl) AB_Q=q;
   const {vigs,per}=CT_CTX;
-  $('ab-t').textContent=no.t; $('ab-s').textContent=per+' · contra o '+CT_REF_NOME()+((no.abv(vigs,(o,u)=>passa(o,u))||{}).mes?' · por mês':'');
-  $('ab-q').innerHTML=QUEBRAS.filter(q=>q[0]!=='placa').map(q=>`<button class="dimb${AB_Q===q[0]?' on':''}" data-q="${q[0]}">${q[1]}</button>`).join('');
+  $('ab-t').textContent=no.t;
+  $('ab-q').innerHTML=QUEBRAS.filter(x=>soPl?x[0]==='placa':x[0]!=='placa'||no.abp).map(x=>`<button class="dimb${q===x[0]?' on':''}" data-q="${x[0]}">${x[1]}</button>`).join('');
+  if(q==='placa'){ const r=no.abp(vigs,(o,u)=>passa(o,u))||{head:'',body:'',pe:'Sem dado por placa no recorte.'};
+    $('ab-s').textContent=per+' · por placa';
+    $('ab-tab').innerHTML=`<thead>${r.head}</thead><tbody>${r.body||`<tr><td class="conta" colspan="14">${r.vazio||'Sem dados no recorte.'}</td></tr>`}</tbody>`;
+    $('ab-pe').innerHTML=r.pe||''; $('ab-ov').classList.add('on'); return; }
+  $('ab-s').textContent=per+' · contra o '+CT_REF_NOME()+((no.abv(vigs,(o,u)=>passa(o,u))||{}).mes?' · por mês':'');
   const gr=[];
   if(AB_Q==='mes') vigs.forEach(v=>gr.push({lab:[vigRot(v)],vv:[v],f:(o,u)=>passa(o,u)}));
   else if(AB_Q==='uni') UNIS.forEach(u=>gr.push({lab:[u],vv:vigs,f:(o,uu)=>uu===u&&passa(o,uu)}));

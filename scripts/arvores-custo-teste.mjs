@@ -50,7 +50,7 @@ const V = (m, pc) => { const c = Array.from({ length: 33 }, () => null); c[0] = 
 const ABA = { status: 'ok', table: { cols: Array.from({ length: 33 }, (_, i) => ({ id: 'c' + i, label: '' })), rows: [L(10, 'ROTA - CGR'), L(9, 'ROTA - CGR'), V(10, 'ROTA (VAN) - CGR')] } };
 // km rodado por placa (aba Km/L do consumo): a abertura por placa
 const K1 = (projeto, placa, km, lit, tot, med, mod) => ({ vigencia: '10/2026', projeto, placa, modelo: 'VW', tipo_combustivel: 'DIESEL S10', km_rodado_horas_trabalhadas: km, qtd_total_de_litros: lit, totas_rs: tot, km_l_rem_medio: med, km_l_rem_modelo: mod });
-const KML = [K1('ROTA - CGR', 'AAA1111', 12000, 4000, 24000, 3.2, 3.0), K1('ROTA - CGR', 'BBB2B22', 10000, 3500, 21700, 3.4, 3.4), K1('VAN - CGR', 'VAN0A01', 2600, 520, 3120, 6, 6)];
+const KML = [K1('ROTA - CGR', 'AAA1011', 12000, 4000, 24000, 3.2, 3.0), K1('ROTA - CGR', 'BBB2B22', 10000, 3500, 21700, 3.4, 3.4), K1('VAN - CGR', 'VAN0A01', 2600, 520, 3120, 6, 6)];
 const RSL = [{ unidade_benner: 'ROTA - CGR', vigencia_data_3: '2026-10-01', precooperadora: 5.8, precoanp: 6.0, tipocombustivelshared: 'tipoCombustivel: DIESEL S10' }];
 const FTM = [{ operacao: 'ROTA', unidade: 'CGR', vigencia: '2026-10', comb: 28000, manut: 9500, pneu: 1800, seguro: 900, km_teto: 25000 }];
 const CARTA = [['Motor', 3000, 'Oficina A'], ['Freios', 1000, 'Oficina B'], ['Motor', 500, 'Oficina A']].map(([grupo, valor, fornecedor], i) => ({ id: i + 1, unidade: 'CGR', vigencia: '2026-10', projeto: 'ROTA', conta: 'Manutenção de Veículos e Equipamentos', grupo, valor, fornecedor, equipamento: 'AAA1A11', nf: i < 2 ? 'NF' + i : '', rc: 'RC', oc: 'OC', data: '2026-10-05', created_at: '2026-10-05' }));
@@ -201,9 +201,29 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   const A = await pg.evaluate(() => ({ on: document.getElementById('ab-ov').classList.contains('on'), t: document.getElementById('ab-t').textContent, th: [...document.querySelectorAll('#ab-tab thead th')].map(x => x.textContent), tr: [...document.querySelectorAll('#ab-tab tbody tr')].map(r => [...r.cells].map(x => x.textContent)) }));
   if (um) console.log(JSON.stringify(A));
   af('⊞ abre a tabela da conta com o FT', A.on && A.t === 'Combustíveis (diesel)' && A.th.includes('Pago FT') && A.tr[0][0] === 'CGR' && A.tr[0][1] === 'Rota' && A.tr[0][3] === 'R$ 33 mil', JSON.stringify(A));
+  // a quebra Placa: todo nó que tem dado por placa oferece a opção (Renan, 01/12/2026)
+  const lerAb = () => pg.evaluate(() => ({ on: document.getElementById('ab-ov').classList.contains('on'), q: [...document.querySelectorAll('#ab-q .dimb')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')), th: [...document.querySelectorAll('#ab-tab thead th')].map(x => x.textContent), tr: [...document.querySelectorAll('#ab-tab tbody tr')].map(r => [...r.cells].map(x => x.textContent)), pe: document.getElementById('ab-pe').textContent }));
+  await pg.click('#ab-q [data-q="placa"]'); await pg.waitForTimeout(250);
+  const P1 = await lerAb(); if (um) console.log(JSON.stringify(P1));
+  af('Combustíveis: a abertura tem a quebra Placa com as placas do consumo', P1.q.join('|') === 'Unidade e projeto|Unidade|Projeto|Mês|Placa*' && P1.th[0] === 'Placa' && P1.th.includes('R$ abastecido') && P1.tr.length === 3 && P1.tr.some(r => r[0] === 'AAA1011' && r.includes('R$ 24 mil')) && /3 placas/.test(P1.pe), JSON.stringify(P1));
+  await pg.click('#ab-q [data-q="up"]'); await pg.waitForTimeout(200);
+  af('voltar para Unidade e projeto redesenha a tabela da conta', (await lerAb()).th[0] === 'Unidade', '');
   await pg.keyboard.press('Escape');
   // manutenção: pago × gasto e indicadores
   await abre(['p:M', 'c:MANV', 'c:MANV|rk', 'c:MANV|rk|ftp', 'c:MANV|rk|gas', 'c:MANV|rk|ind', 'c:MANV|rk|ind|prev', 'c:MANV|rk|ind|resp', 'c:MANV|rk|ind|conf', 'c:MANV|rk|ind|comp']); await espera(); await pg.waitForTimeout(400); N = await nos();
+  // nó que só existe por placa (Carta por placa): abre direto na Placa, com o km do ERP casado pela placa em Mercosul
+  await clica('c:MANV|rk|gas|pla', '.tn-tab');
+  const P2 = await lerAb(); if (um) console.log(JSON.stringify(P2));
+  af('Carta por placa: abre só com a quebra Placa, com grupo, fornecedor e o km da placa', P2.on && P2.q.join('|') === 'Placa*' && P2.th.includes('Maior grupo') && P2.th.includes('R$/km pago (FT)') && P2.tr.length === 1 && P2.tr[0][0] === 'AAA1A11' && P2.tr[0].includes('R$ 4.500') && P2.tr[0].includes('Motor') && P2.tr[0].includes('Oficina A') && P2.tr[0].includes('12.000'), JSON.stringify(P2));
+  await pg.keyboard.press('Escape');
+  await clica('c:MANV|rk', '.tn-tab'); await pg.waitForTimeout(150);
+  const P3 = await lerAb();
+  af('R$/km da manutenção: Placa entre as quebras, e a escolha anterior (Unidade e projeto) continua', P3.q.join('|') === 'Unidade e projeto*|Unidade|Projeto|Mês|Placa', JSON.stringify(P3.q));
+  await pg.keyboard.press('Escape');
+  await clica('c:MANV|rk|ftp', '.tn-tab'); await pg.waitForTimeout(150);
+  const P4 = await lerAb(); if (um) console.log(JSON.stringify(P4));
+  af('R$/km pago (FT): placa a placa com a situação', P4.q.join('|') === 'Placa*' && P4.th.includes('Situação') && P4.tr.length >= 1 && P4.tr.every(r => /Recebendo|Em carência|Zero fora da carência/.test(r.join('|'))), JSON.stringify(P4));
+  await pg.keyboard.press('Escape');
   if (um) console.log(JSON.stringify(Object.fromEntries(Object.entries(N).filter(([k]) => /^c:MANV/.test(k)).map(([k, x]) => [k, [x.v, x.g.join(' '), x.s]]))));
   af('manutenção abaixo do remunerado fica verde', N['c:MANV'] && /gap-ok/.test(N['c:MANV'].cls), N['c:MANV'] && N['c:MANV'].cls);
   af('FT da manutenção com o contrato: +R$ 1.134', N['c:MANV'] && /Real com o contrato − FT\|\+R\$ 1\.134/.test(N['c:MANV'].rows), N['c:MANV'] && N['c:MANV'].rows);
