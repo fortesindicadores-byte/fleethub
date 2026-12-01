@@ -240,6 +240,23 @@
       var i=d.createElement('img'); i.className='fh-gira'; i.src=sim; i.alt=''; t.replaceChild(i,s);
     });
   }
+  /* ── 5b) menu lateral dos painéis no desenho do menu do hub (Renan, 01/12/2026: "menus dentro dos painéis podem ter a
+        mesma ideia do principal… o menu lateral em qualquer visão pode ser uns 5px mais largo"): ícones em laranja, letra e
+        rótulo de seção como no hub, e 5 px a mais de largura. Só no computador (no celular a lateral vira fileira). ── */
+  function menuComoHub(){
+    if(!d.querySelector('.side')) return;
+    var st=d.createElement('style'); st.id='menu-como-hub';
+    st.textContent='@media(min-width:861px){'+
+      '.side:not(.mini){width:269px!important;flex-basis:269px!important}'+
+      '.side .s-item{gap:10px;padding:8px 10px;border-radius:8px;font-size:12.5px;font-weight:500}'+
+      '.side .s-item.on,.side .s-item.active{font-weight:600}'+
+      '.side .s-item>svg,.side .s-item>.s-ic svg,.side .s-sair>svg{color:var(--laranja)}'+
+      '.side .s-sec{font-size:9px;font-weight:700;letter-spacing:1.2px;color:var(--txt4)}'+
+      '.side.mini .s-item{padding:8px;justify-content:center}'+
+      '#btApres .n{margin-left:0;font-size:inherit;color:inherit;font-weight:inherit}'+
+    '}';
+    (d.head||d.documentElement).appendChild(st);
+  }
   /* ── 6) Assistente flutuante no canto direito (Renan, 27/11/2026): assets/assistente-flutuante.js decide quem vê ── */
   function carregaAssistente(){
     if(window.__assistenteFlut||!_eu) return; try{ if(window.top!==window) return; }catch(e){ return; }
@@ -248,7 +265,7 @@
   function start(){
     carregaSiglas();
     try{ carregaAssistente(); }catch(e){}
-    try{ marcaFleet(); }catch(e){}
+    try{ marcaFleet(); }catch(e){} try{ menuComoHub(); }catch(e){}
     lockZoom();
     setupChartMobile();
     new MutationObserver(schedule).observe(d.documentElement,{childList:true,subtree:true});
