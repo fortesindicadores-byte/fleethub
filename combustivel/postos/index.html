@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611271500">
+<meta name="build" content="202612012200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Integração Abastecimentos · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -373,6 +373,11 @@ table.dre td.posto .lin2{font-weight:500;}
    cada um com o próprio topo e filtros — o topo desta página some nessas visões */
 #vw-emb{flex:1 1 auto;min-height:0;margin:-6px -4px -4px;}
 #vw-emb iframe{flex:1 1 auto;width:100%;height:100%;border:0;background:transparent;display:block;}
+/* Hodômetro: só os filtros Unidade e Placa; o filtro Placa só existe nesta visão */
+#ms-placa{display:none;} body.vw-hodo #ms-placa{display:block;}
+body.vw-hodo .filtros .ms-wrap:not(#ms-placa):not(#ms-uni){display:none;}
+#tb-hodo td small{display:block;font-size:9px;color:var(--txt3);font-weight:500;margin-top:1px;}
+#tb-hodo td.vz{color:var(--txt4);}
 body.emb-on .board>.top{display:none;}
 body.emb-on .cols{padding-top:0;}
 .tpe{margin:8px 0 0;flex:0 0 auto;}
@@ -397,6 +402,7 @@ body.emb-on .cols{padding-top:0;}
     <div class="s-sec">Visões</div>
     <button class="s-item on" data-vw="resumo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Resumo Gerencial</button>
     <button class="s-item" data-vw="postos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17"/><path d="M2 22h13"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M6 7h5"/></svg> Por Posto</button>
+    <button class="s-item" data-vw="hodo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Hodômetro</button>
     <div class="s-sec">Preço R$/L</div>
     <button class="s-item" data-vw="p-resumo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Preço</button>
     <button class="s-item" data-vw="p-detalhado"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg> R$/L Detalhado</button>
@@ -451,6 +457,8 @@ body.emb-on .cols{padding-top:0;}
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-sis"><button class="ms-btn" onclick="toggleMs('ms-sis')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Sistema<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Placa<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
@@ -488,6 +496,12 @@ body.emb-on .cols{padding-top:0;}
           </div>
         </section>
         <section class="vw emb" id="vw-emb"><iframe id="fr-preco" title="Preço R$/L" style="display:none"></iframe><iframe id="fr-kml" title="Eficiência Km/L" style="display:none"></iframe></section>
+        <section class="vw" id="vw-hodo">
+          <div class="card tsec">
+            <div class="twrap" id="tab-hodo"><div class="vazio-l">Lendo…</div></div>
+            <div class="tsub tpe" id="hodo-pe"></div>
+          </div>
+        </section>
         <section class="vw" id="vw-postos">
           <div class="card tsec">
             <div class="twrap" id="tab-postos"><div class="vazio-l">Lendo…</div></div>
@@ -551,7 +565,7 @@ const produto=t=>String(t||'').toUpperCase().replace(/\s+/g,' ').trim()||'(sem p
 const SISTEMA={PROFROTAS:'Pró-Frotas',SUMA:'SUMA',GASOLA:'Gasola'};
 
 /* ── leitura: páginas em paralelo, passo = o que o servidor devolveu ── */
-const COLS='sistema,id_origem,item,dia,unidade,placa,placa_origem,produto,litros,valor,posto,cnpj_posto';
+const COLS='sistema,id_origem,item,dia,unidade,placa,placa_origem,produto,litros,valor,posto,cnpj_posto,hodometro';
 function consulta(cont){ return sb.from('abast_api').select(COLS,cont?{count:'exact'}:undefined)
   .eq('valido',true).gte('dia','2026-01-01').order('sistema').order('id_origem').order('item'); }
 async function leTudo(){
@@ -566,8 +580,60 @@ async function leTudo(){
   return out;
 }
 let BASES=[];
+/* HODÔMETRO POR PLACA (Renan, 01/12/2026: "Minha especialista precisa um local pra consultar o km atual das placas…
+   tabela com a placa, pra ela filtrar por placa e trazer histórico de hodômetro diário, com uma coluna API Abastec.
+   e outra Telemetria. As que não tiverem telemetria ficam em branco"). API = o maior hodômetro informado nos
+   abastecimentos do dia (abast_api); Telemetria = tabela telemetria_hodometro (robô scripts/hodometro-telemetria.mjs,
+   Geotab). Sem a tabela no banco a coluna fica em branco. */
+let HOD=new Map(), HPL={}, TEL_ERRO='';
+async function leTelemetria(){
+  const out=[]; TEL_ERRO='';
+  try{ const q=c=>sb.from('telemetria_hodometro').select('placa,placa_origem,dia,hodometro',c?{count:'exact'}:undefined).gte('dia','2026-01-01').order('placa').order('dia');
+    const r0=await q(true).range(0,9999); if(r0.error) throw r0.error; out.push(...(r0.data||[]));
+    const total=r0.count||out.length, passo=Math.max(out.length,1);
+    for(let a=out.length;a<total;a+=passo){ const r=await q().range(a,a+passo-1); if(r.error) throw r.error; out.push(...(r.data||[])); } }
+  catch(e){ const m=(e&&e.message)||String(e); TEL_ERRO=/does not exist|PGRST205|42P01|schema cache/.test(m)?'tabela':m; }
+  return out;
+}
+function montaHodo(lin,tel){
+  HOD=new Map(); HPL={};
+  const poe=(k,placa,uni,dia)=>{ if(!HPL[k]) HPL[k]={placa,uni:uni||''}; else if(!HPL[k].uni&&uni) HPL[k].uni=uni;
+    let o=HOD.get(k+'|'+dia); if(!o){ o={k,dia,api:null,tel:null,sis:new Set()}; HOD.set(k+'|'+dia,o); } return o; };
+  (lin||[]).forEach(r=>{ const dia=String(r.dia||'').slice(0,10), h=+r.hodometro; if(!/^\d{4}-\d{2}-\d{2}$/.test(dia)||!(h>0)) return;
+    const k=placaKey(r.placa||r.placa_origem); if(!k) return; const o=poe(k,String(r.placa_origem||r.placa||'').toUpperCase(),r.unidade,dia); if(h>(o.api||0)) o.api=h; o.sis.add(r.sistema); });
+  (tel||[]).forEach(r=>{ const dia=String(r.dia||'').slice(0,10), h=+r.hodometro; if(!/^\d{4}-\d{2}-\d{2}$/.test(dia)||!(h>0)) return;
+    const k=placaKey(r.placa||r.placa_origem); if(!k) return; const o=poe(k,String(r.placa_origem||r.placa||'').toUpperCase(),'',dia); if(h>(o.tel||0)) o.tel=h; });
+}
+function renderHodo(){
+  const ks=Object.keys(HPL).sort((a,b)=>HPL[a].placa.localeCompare(HPL[b].placa));
+  buildMs('ms-placa',ks,renderHodo,k=>HPL[k]?HPL[k].placa:k);
+  const selP=getSel('ms-placa'), selU=getSel('ms-uni'), okU=k=>!selU.length||selU.includes(HPL[k].uni);
+  const dBR=d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4), km=v=>v==null?'':br(v,0);
+  const temTel=[...HOD.values()].some(o=>o.tel!=null);
+  let linhas=[], sub='';
+  if(selP.length){   // histórico diário das placas escolhidas, do dia mais recente para o mais antigo
+    const S=new Set(selP);
+    linhas=[...HOD.values()].filter(o=>S.has(o.k)).sort((a,b)=>HPL[a.k].placa.localeCompare(HPL[b.k].placa)||b.dia.localeCompare(a.dia))
+      .map(o=>`<tr><td class="conta">${esc(HPL[o.k].placa)}</td><td>${esc(HPL[o.k].uni||'—')}</td><td>${dBR(o.dia)}</td><td class="num${o.api==null?' vz':''}"${o.api!=null?` title="${[...o.sis].map(s=>SISTEMA[s]||s).join(' · ')}"`:''}>${km(o.api)}</td><td class="num${o.tel==null?' vz':''}">${km(o.tel)}</td></tr>`);
+    sub=`${selP.length===1?HPL[selP[0]].placa:selP.length+' placas'} · histórico diário · ${br(linhas.length)} dia${linhas.length===1?'':'s'} com leitura`;
+  } else {           // km atual: a última leitura de cada placa em cada fonte
+    const U={}; HOD.forEach(o=>{ const u=U[o.k]=U[o.k]||{k:o.k,api:null,dApi:'',tel:null,dTel:''};
+      if(o.api!=null&&o.dia>=u.dApi){ u.api=o.api; u.dApi=o.dia; } if(o.tel!=null&&o.dia>=u.dTel){ u.tel=o.tel; u.dTel=o.dia; } });
+    const L=ks.filter(okU).map(k=>U[k]).filter(Boolean);
+    linhas=L.map(u=>{ const d=u.dApi>u.dTel?u.dApi:u.dTel, cel=(v,dv)=>`<td class="num${v==null?' vz':''}">${km(v)}${v!=null&&dv!==d?`<small>${dBR(dv)}</small>`:''}</td>`;
+      return `<tr><td class="conta">${esc(HPL[u.k].placa)}</td><td>${esc(HPL[u.k].uni||'—')}</td><td>${dBR(d)}</td>${cel(u.api,u.dApi)}${cel(u.tel,u.dTel)}</tr>`; });
+    sub=`${br(linhas.length)} placa${linhas.length===1?'':'s'} · km atual (última leitura de cada placa)`;
+  }
+  $('tab-hodo').innerHTML=!linhas.length?'<div class="vazio-l">Nenhuma leitura de hodômetro no recorte.</div>'
+    :`<table class="dre" id="tb-hodo"><thead><tr><th>Placa</th><th>Unidade</th><th>Data</th><th class="num">API Abastec.</th><th class="num">Telemetria</th></tr></thead><tbody>${linhas.join('')}</tbody></table>`;
+  $('hodo-pe').textContent='Sem placa no filtro: a última leitura de cada placa (a data menor embaixo do número é a da leitura daquela coluna, quando difere). Com a placa no filtro: o histórico dia a dia. '
+    +'API Abastec. = o maior hodômetro informado nos abastecimentos do dia (Pró-Frotas, Gasola, SUMA). Telemetria = hodômetro do rastreador (Geotab) no fim do dia; placa sem telemetria fica em branco.'
+    +(temTel?'':TEL_ERRO==='tabela'?' A telemetria ainda não está no banco (falta criar a tabela telemetria_hodometro).':TEL_ERRO?' Telemetria sem leitura: '+TEL_ERRO:' A telemetria ainda não tem leitura gravada.');
+  if(VW==='hodo') set('titSub',sub);
+}
 async function carrega(){
-  const [lin,proj]=await Promise.all([leTudo(),leProjetos()]);
+  const [lin,proj,tel]=await Promise.all([leTudo(),leProjetos(),leTelemetria()]);
+  montaHodo(lin,tel);
   try{ const {data}=await sb.from('abast_api_base').select('sistema,carregado_em,erro,ate'); BASES=data||[]; }catch(e){ BASES=[]; }
   const base=[];
   (lin||[]).forEach(r=>{
@@ -762,6 +828,7 @@ function render(){
   const fmtH=d=>new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const cargas=BASES.filter(b=>b.carregado_em&&SISTEMA[b.sistema]).map(b=>`${SISTEMA[b.sistema]||b.sistema} ${fmtH(b.carregado_em)}${b.erro?' (erro)':''}`).join(' · ');
   set('titSub',`${vsel.length===1?vigRot(vsel[0]).toUpperCase():vsel.length?vsel.length+' vigências':'2026'} · APIs${cargas?' · '+cargas:''}`);
+  renderHodo();
 }
 document.querySelectorAll('#dims-dia .dimb').forEach(b=>b.addEventListener('click',()=>{
   MODO=b.dataset.m; document.querySelectorAll('#dims-dia .dimb').forEach(x=>x.classList.toggle('on',x===b)); render(); }));
@@ -771,7 +838,8 @@ document.querySelectorAll('#dims-grao .dimb').forEach(b=>{ b.classList.toggle('o
 
 async function recarregar(){
   set('titSub','Carregando…');
-  try{ await carrega(); montaNomes(); montaFiltros(); render(); }
+  try{ await carrega(); montaNomes(); montaFiltros(); render();
+    if(!recarregar._url){ recarregar._url=true; const q=new URLSearchParams(location.search).get('vw'); if(q&&TIT[q]&&q!==VW) setVw(q); } }
   catch(e){ const m=(e&&e.message)||String(e); const falta=/abast_api|does not exist|PGRST205|42P01/.test(m);
     set('titSub',falta?'A tabela abast_api ainda não existe no banco (rodar scripts/abast-api.sql)':'Erro ao ler os abastecimentos: '+m);
     $('tab-postos').innerHTML=`<div class="vazio-l">${falta?'A tabela abast_api ainda não existe no banco.':'Não consegui ler os abastecimentos: '+esc(m)}</div>`; }
@@ -792,7 +860,7 @@ async function initApp(){
 }
 
 /* ── navegação ── */
-const TIT={resumo:'Resumo Gerencial',postos:'Por Posto','p-resumo':'Preço','p-detalhado':'R$/L Detalhado','p-veiculo':'Preço por Veículo','k-resumo':'Km/L','k-detalhado':'Km/L Detalhado','k-veiculo':'Consumo por Veículo'};
+const TIT={resumo:'Resumo Gerencial',postos:'Por Posto',hodo:'Hodômetro','p-resumo':'Preço','p-detalhado':'R$/L Detalhado','p-veiculo':'Preço por Veículo','k-resumo':'Km/L','k-detalhado':'Km/L Detalhado','k-veiculo':'Consumo por Veículo'};
 /* PREÇO E KM/L (Renan, 31/10/2026: "um painel Preço e Km/L ali também, igual o que vem do ERP"
    → "Cadê remunerado? Cadê padrão"): são os próprios painéis Preço R$/L e Eficiência Km/L,
    abertos aqui dentro com ?fonte=api&embed=1 — o realizado vem das APIs (assets/consumo-api.js),
@@ -810,6 +878,7 @@ function setVw(v){ VW=v; const emb=/^[pk]-/.test(v);
   document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
   document.querySelectorAll('.vw').forEach(x=>x.classList.toggle('on',x.id===(emb?'vw-emb':'vw-'+v))); set('tit',TIT[v]||'');
   document.body.classList.toggle('emb-on',emb); if(emb) abreEmb(v);
+  document.body.classList.toggle('vw-hodo',v==='hodo'); if(!emb&&(ROWS.length||HOD.size)) render();
   if(v==='resumo'&&charts.dia) setTimeout(()=>charts.dia.resize(),30); }
 document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.addEventListener('click',()=>setVw(b.dataset.vw)));
 
@@ -856,6 +925,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202611271500"></script>
+<script src="../../assets/build-check.js?v=202612012200"></script>
 </body>
 </html>

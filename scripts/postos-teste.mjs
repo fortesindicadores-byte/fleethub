@@ -40,19 +40,21 @@ const A = L.map((x, i) => {
   const suf = (x.projeto_os.match(/-\s*([A-Z]+)$/) || [])[1];
   const uni = suf === 'GOI' ? 'GNA' : suf;
   return { sistema: SIS[i % 2], id_origem: x.ordem_servico, item: 1, dia: x.data, unidade: uni, placa: x.placa, placa_origem: x.placa,
-    produto: x.tipo_combustivel, litros: x.litros, valor: x.valor, posto: x.posto, cnpj_posto: x.cnpj_posto,
+    produto: x.tipo_combustivel, litros: x.litros, valor: x.valor, posto: x.posto, cnpj_posto: x.cnpj_posto, hodometro: 100000 + i * 7,
     valido: !/^(OPERACIONAL|TERCEIROS)/.test(x.projeto_os) };
 });
 // tanque interno (SUMA) sem nome de posto, em CGR
 for (let d = 1; d <= 3; d++) A.push({ sistema: 'SUMA', id_origem: 'AB' + d, item: 1, dia: `2026-10-0${d}`, unidade: 'CGR', placa: 'SUM0001', placa_origem: 'SUM0001',
-  produto: 'DIESEL S10', litros: 200, valor: 200 * 5.5, posto: null, cnpj_posto: '55555555000155', valido: true });
+  produto: 'DIESEL S10', litros: 200, valor: 200 * 5.5, posto: null, cnpj_posto: '55555555000155', hodometro: 50000 + d * 300, valido: true });
+// telemetria: a SUM0001 tem leitura todo dia (4 dias, um a mais que a API) e uma placa só existe na telemetria
+const TEL = [1, 2, 3, 4].map(d => ({ placa: 'SUM0A01', placa_origem: 'SUM0001', dia: `2026-10-0${d}`, hodometro: 50010 + d * 300 })).concat([{ placa: 'TEL1A11', placa_origem: 'TEL1A11', dia: '2026-10-04', hodometro: 777000 }]);
 const AV = A.filter(x => x.valido);
 // Ginfo: placa → projeto
 const GINFO = [...new Set(L.map(x => x.placa))].map(pl => ({ Placa: pl, Projeto: (L.find(x => x.placa === pl).projeto_os || '').split(' - ')[0] }));
 const TETO = 1000;
 let leituras = 0;
 
-async function cenario({ vp = { width: 1366, height: 768 }, tema = 'dark', semPosto = false, admin = true } = {}) {
+async function cenario({ vp = { width: 1366, height: 768 }, tema = 'dark', semPosto = false, admin = true, semTel = false } = {}) {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block', timezoneId: 'America/Sao_Paulo' });
   const pg = await ctx.newPage();
@@ -81,6 +83,8 @@ async function cenario({ vp = { width: 1366, height: 768 }, tema = 'dark', semPo
       const fatia = AV.slice(off, off + lim).map(x => Object.fromEntries(cols.map(c => [c, x[c] ?? null])));
       return r.fulfill({ status: 200, body: JSON.stringify(fatia), contentType: 'application/json', headers: { ...hd, 'Content-Range': `${off}-${off + fatia.length - 1}/${AV.length}` } });
     }
+    if (p.includes('/rest/v1/telemetria_hodometro')) return semTel ? r.fulfill({ status: 404, body: JSON.stringify({ code: 'PGRST205', message: "Could not find the table 'public.telemetria_hodometro' in the schema cache" }), contentType: 'application/json', headers: hd })
+      : r.fulfill({ status: 200, body: JSON.stringify(TEL), contentType: 'application/json', headers: { ...hd, 'Content-Range': `0-${TEL.length - 1}/${TEL.length}` } });
     return r.fulfill({ status: 200, body: '[]', contentType: 'application/json', headers: hd });
   });
   await pg.addInitScript(t => { window.__tema = t; }, tema);
@@ -179,6 +183,39 @@ for (const [w, h] of [[1366, 768], [1600, 900], [1920, 1080]]) for (const tema o
 {
   const { b, pg, erros } = await cenario({ semPosto: true });
   t('sem a tabela abast_api: avisa para rodar o SQL', !erros.length && /abast_api ainda não existe/.test(await txt(pg, '#titSub')), await txt(pg, '#titSub'));
+  await b.close();
+}
+// ── Hodômetro por placa (Renan, 01/12/2026): km atual e histórico diário, API Abastec. × Telemetria ──
+{
+  const { b, pg, erros } = await cenario();
+  await pg.evaluate(() => setVw('hodo')); await pg.waitForTimeout(300);
+  const le = () => pg.evaluate(() => ({ tit: document.getElementById('tit').textContent, sub: document.getElementById('titSub').textContent,
+    th: [...document.querySelectorAll('#tb-hodo thead th')].map(x => x.textContent), tr: [...document.querySelectorAll('#tb-hodo tbody tr')].map(r => [...r.cells].map(c => c.textContent)),
+    filtros: [...document.querySelectorAll('.filtros .ms-wrap')].filter(w => getComputedStyle(w).display !== 'none').map(w => w.id), pe: document.getElementById('hodo-pe').textContent,
+    rola: document.documentElement.scrollHeight - innerHeight }));
+  let H = await le();
+  const placasApi = new Set(AV.map(x => x.placa)).size;
+  t('Hodômetro: colunas Placa · Unidade · Data · API Abastec. · Telemetria', H.tit === 'Hodômetro' && H.th.join('|') === 'Placa|Unidade|Data|API Abastec.|Telemetria', H.th.join('|'));
+  t('Hodômetro: só os filtros Unidade e Placa', H.filtros.join('|') === 'ms-uni|ms-placa', H.filtros.join('|'));
+  t('sem placa no filtro: uma linha por placa com a última leitura (as da API + a que só tem telemetria)', H.tr.length === placasApi + 1 && /km atual/.test(H.sub), H.tr.length + ' × ' + (placasApi + 1) + ' · ' + H.sub);
+  const sum = H.tr.find(r => r[0] === 'SUM0001'), soTel = H.tr.find(r => r[0] === 'TEL1A11'), semT = H.tr.find(r => r[0] === 'GOI0001');
+  t('km atual: a telemetria (04/10) é mais nova que o abastecimento (03/10), e a data da API aparece embaixo', sum && sum[2] === '04/10/2026' && /^50\.90003\/10\/2026$/.test(sum[3]) && sum[4] === '51.210', JSON.stringify(sum));
+  t('placa só com telemetria: API em branco', soTel && soTel[3] === '' && soTel[4] === '777.000', JSON.stringify(soTel));
+  t('placa sem telemetria: a coluna fica em branco', semT && semT[4] === '' && semT[3] !== '', JSON.stringify(semT));
+  await pg.evaluate(() => { const w = document.getElementById('ms-placa'); w._sel = new Set(['SUM0A01']); w._render(''); renderHodo(); }); await pg.waitForTimeout(200);
+  H = await le();
+  t('com a placa no filtro: histórico diário, do mais recente para o mais antigo', H.tr.length === 4 && H.tr.map(r => r[2]).join('|') === '04/10/2026|03/10/2026|02/10/2026|01/10/2026' && /histórico diário/.test(H.sub), JSON.stringify(H.tr));
+  t('histórico: dia só com telemetria tem a API em branco; nos outros, as duas colunas', H.tr[0][3] === '' && H.tr[0][4] === '51.210' && H.tr[1][3] === '50.900' && H.tr[1][4] === '50.910', JSON.stringify(H.tr.slice(0, 2)));
+  t('Hodômetro: sem rolagem de página e sem erro de JavaScript', H.rola <= 1 && !erros.length, H.rola + ' ' + erros.join(' | '));
+  await pg.evaluate(() => setVw('resumo')); await pg.waitForTimeout(200);
+  t('voltando ao Resumo: os filtros de sempre e o subtítulo das APIs', /APIs/.test(await txt(pg, '#titSub')) && await pg.evaluate(() => getComputedStyle(document.getElementById('ms-placa')).display === 'none' && getComputedStyle(document.getElementById('ms-vig')).display !== 'none'), await txt(pg, '#titSub'));
+  await b.close();
+}
+{
+  const { b, pg, erros } = await cenario({ semTel: true });
+  await pg.evaluate(() => setVw('hodo')); await pg.waitForTimeout(300);
+  const r = await pg.evaluate(() => ({ n: document.querySelectorAll('#tb-hodo tbody tr').length, tel: [...document.querySelectorAll('#tb-hodo tbody tr')].every(x => x.cells[4].textContent === ''), pe: document.getElementById('hodo-pe').textContent }));
+  t('sem a tabela da telemetria: a tela abre, a coluna fica em branco e o rodapé avisa', !erros.length && r.n > 0 && r.tel && /telemetria ainda não está no banco/.test(r.pe), JSON.stringify(r).slice(0, 200));
   await b.close();
 }
 console.log(`\n${ok} ok · ${falha} falha(s)`);

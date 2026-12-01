@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202611271500">
+<meta name="build" content="202612012200">
 <title>Combustível · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -239,6 +239,16 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opac
         <div class="go">Abrir <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
       </a>
 
+      <a class="hcard" href="postos/?vw=hodo" id="hodo-card" style="display:none">
+        <div class="hcard-top">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="tit">Hodômetro por placa</span>
+          <span class="bdg adm">Só admin</span>
+        </div>
+        <div class="dsc">Consulta do km atual de cada placa e do histórico diário do hodômetro: o informado nos abastecimentos (APIs) e o da telemetria.</div>
+        <div class="go">Abrir <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      </a>
+
       <a class="hcard" href="co2/">
         <div class="hcard-top">
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
@@ -290,13 +300,13 @@ aplicaTema((function(){ try{ return localStorage.getItem('bi_theme'); }catch(e){
     if(!session) return;
     let isAdmin = session.user.email===ADMIN_EMAIL;
     if(!isAdmin){ try{ const { data:prof }=await sb.from('fca_profiles').select('is_admin').eq('user_id',session.user.id).maybeSingle(); isAdmin=!!(prof&&prof.is_admin); }catch(e){} }
-    if(isAdmin){ ['cond-card','integ-card'].forEach(id=>{ const c=document.getElementById(id); if(c) c.style.display=''; }); }
+    if(isAdmin){ ['cond-card','integ-card','hodo-card'].forEach(id=>{ const c=document.getElementById(id); if(c) c.style.display=''; }); }
   }catch(e){}
 })();
 </script>
 <script src="../assets/mobile.js?v=202611300430"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611271500"></script>
+<script src="../assets/build-check.js?v=202612012200"></script>
 </body>
 </html>
