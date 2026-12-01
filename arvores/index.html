@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612011800">
+<meta name="build" content="202612011900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -472,6 +472,7 @@ html.deck .arv-zoom{top:0;right:0;z-index:7;}   /* no alto da área, à direita:
 html.deck .dimb,html.deck .ipca-in{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;color:var(--dk-txt2);}   /* toggles no padrão de card: quadrados, translúcidos, filete de 1 px; o ativo em laranja, não azul (Renan, 01/12/2026) */
 html.deck .dimb{padding:5px 11px;} html.deck .dimb:hover{background:var(--hover);color:var(--dk-txt);}
 html.deck .dimb.on,html.deck .dimb.on:hover{background:var(--laranja);border-color:var(--laranja);color:#161616;}
+html.deck .dimb:focus,html.deck .dimb:focus-visible{outline:none;} html.deck .dimb:focus-visible{border-color:var(--laranja);}   /* sem o anel de foco do navegador: ele ficava por fora do botão e o toggle em foco parecia maior que o vizinho (Renan, 01/12/2026) */
 html.deck .vw-arv::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
   background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}   /* a linha grossa de volta (Renan, 01/12/2026: "volte o símbolo com linhas mais grossas") */   /* o símbolo em cinza, como o RF do slide */
 html.deck body.claro .vw-arv::after{filter:none;opacity:.06;}
@@ -1453,6 +1454,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202611271500"></script>
+<script src="../assets/build-check.js?v=202612011900"></script>
 </body>
 </html>
