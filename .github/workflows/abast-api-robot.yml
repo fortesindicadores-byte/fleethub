@@ -34,8 +34,12 @@ on:
         type: boolean
   # Quem dá a hora é o pg_cron (scripts/abast-api-dispara.sql, 05:00 BRT, os
   # últimos 10 dias). Este cron é a rede: o agendador do GitHub atrasa horas.
+  # Duas rodadas por dia (Renan, 01/12/2026: "no mínimo 2 x por dia pra garantir"):
+  # 05:00 e 13:00 BRT pelo pg_cron (jobs abast-api-5h e abast-api-13h); as duas linhas
+  # abaixo são a rede. A janela do Gasola é de 6 h por conta, e as rodadas ficam a 8 h.
   schedule:
     - cron: '0 8 * * *'
+    - cron: '0 16 * * *'
 
 concurrency:
   group: abast-api-robot

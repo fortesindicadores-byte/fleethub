@@ -42,6 +42,10 @@ end $$;
 select cron.unschedule('abast-api-5h') where exists (select 1 from cron.job where jobname = 'abast-api-5h');
 select cron.schedule('abast-api-5h', '0 8 * * *', $$select public.abast_api_dispara()$$);
 
+-- 2ª rodada do dia, 13:00 BRT (Renan, 01/12/2026: "Gasola e Pró-frotas todo dia. No mínimo 2 x por dia pra garantir")
+select cron.unschedule('abast-api-13h') where exists (select 1 from cron.job where jobname = 'abast-api-13h');
+select cron.schedule('abast-api-13h', '0 16 * * *', $$select public.abast_api_dispara()$$);
+
 -- Conferir:
---   select jobname, schedule, active from cron.job where jobname = 'abast-api-5h';
+--   select jobname, schedule, active from cron.job where jobname like 'abast-api-%';
 --   select * from net._http_response order by id desc limit 5;   -- 204 = disparou
