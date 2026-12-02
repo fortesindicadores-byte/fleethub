@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612021000">
+<meta name="build" content="202612021200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Correlações · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -402,6 +402,28 @@ table.mx td:hover{outline:2px solid var(--laranja);outline-offset:-2px;}
 @media(min-width:861px){
   .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
 }
+
+/* ── Correlações no padrão novo (Renan, 02/12/2026: "cheio de textos soltos… card dentro de tabela… sem simetria" ·
+   "Matriz pode estar no novo formato, ocupar o espaço" · "cards fora de padrão") ── */
+table.dre td.forca{color:var(--txt2);font-weight:600;}
+.qd,.qd.melhor,.qd.pior{padding:0;border:0;border-radius:0;font-size:11px;font-weight:600;letter-spacing:0;background:none;}
+.qd{color:var(--txt2);} .qd.melhor{color:var(--verde);} .qd.pior{color:var(--vermelho);}
+.resumo-stat{gap:10px;margin:0 0 12px;}
+.resumo-stat>div,.resumo-stat>div.melhor,.resumo-stat>div.pior{padding:12px 14px;border:1px solid var(--card-brd);border-radius:0;background:var(--side);}
+.resumo-stat .l{font-size:12px;font-weight:500;color:var(--txt2);text-transform:none;letter-spacing:0;}
+.resumo-stat .v{font-size:22px;font-weight:700;margin-top:6px;}
+.resumo-stat>div.melhor .v{color:var(--verde);} .resumo-stat>div.pior .v{color:var(--vermelho);}
+.leitura{padding:0;border:0;border-radius:0;background:none;margin-top:10px;font-size:11px;color:var(--txt3);flex:0 0 auto;}
+.leitura b{color:var(--txt2);}
+/* matriz no formato da Visão Matricial: cabeçalho grafite, filete entre as linhas, sem moldura, ocupando a largura */
+.mxwrap{border:0;border-radius:0;background:transparent;}
+table.mx{width:100%;table-layout:fixed;font-size:10.5px;}
+table.mx th,table.mx td{border-right:0;border-bottom:1px solid var(--linha);min-width:0;max-width:none;}
+table.mx thead th{background:#15181D;}
+table.mx thead th .v{color:#F2EFE8;}
+table.mx thead th:first-child{width:190px;min-width:190px;max-width:190px;}
+table.mx tbody th{background:var(--dk-bg,var(--cabec));color:var(--txt);width:190px;min-width:190px;max-width:190px;}
+table.mx td.diag{background:transparent;}
 </style>
 <link rel="stylesheet" href="../assets/deck.css?v=202612020100">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
@@ -508,14 +530,13 @@ table.mx td:hover{outline:2px solid var(--laranja);outline-offset:-2px;}
         <div class="gr2 g21">
           <div class="card tsec">
             <div class="thead-row">
-              <div><div class="ttit">Achados</div><div class="tsub" id="sub-achados">—</div></div>
-              <div class="nota"><b>Correlação não é causa.</b> q = p-valor ajustado para o número de pares testados (Benjamini-Hochberg).</div>
+              <div><div class="ttit">Achados</div><div class="tsub" id="sub-achados" style="display:none">—</div></div>
             </div>
             <div class="twrap" id="t-achados"></div>
           </div>
           <div class="card tsec">
             <div class="thead-row">
-              <div><div class="ttit">Fontes</div><div class="tsub" id="sub-fontes">—</div></div>
+              <div><div class="ttit">Fontes</div><div class="tsub" id="sub-fontes" style="display:none">—</div></div>
             </div>
             <div class="twrap" id="t-fontes"></div>
           </div>
@@ -526,8 +547,8 @@ table.mx td:hover{outline:2px solid var(--laranja);outline-offset:-2px;}
       <section class="vw" id="vw-matriz">
         <div class="card tsec">
           <div class="thead-row">
-            <div><div class="ttit" style="display:none">Matriz de correlação</div><div class="tsub" id="sub-matriz">—</div></div>
-            <div class="mxleg"><span><i style="background:color-mix(in srgb,var(--laranja) 75%,transparent)"></i>positiva</span><span><i style="background:color-mix(in srgb,var(--azul) 75%,transparent)"></i>negativa</span><span>número apagado = q ≥ 5%</span><span>· = menos de <b id="mx-nmin">8</b> pontos</span><span>— = mesma conta (rem × real, custo × parte dele), não é correlação</span><span>clique numa célula para abrir a dispersão</span></div>
+            <div><div class="ttit" style="display:none">Matriz de correlação</div><div class="tsub" id="sub-matriz" style="display:none">—</div></div>
+            <div class="mxleg"><span><i style="background:color-mix(in srgb,var(--laranja) 75%,transparent)"></i>positiva</span><span><i style="background:color-mix(in srgb,var(--azul) 75%,transparent)"></i>negativa</span><span>número apagado = q ≥ 5%</span><span>· = menos de <b id="mx-nmin">8</b> pontos</span><span>— = mesma conta (rem × real, custo × parte dele), não é correlação</span></div>
           </div>
           <div class="mxwrap" id="t-matriz"></div>
         </div>
@@ -539,7 +560,7 @@ table.mx td:hover{outline:2px solid var(--laranja);outline-offset:-2px;}
           <div class="selrow">
             <span>Eixo X</span><select class="sel" id="sel-x"></select>
             <span>Eixo Y</span><select class="sel" id="sel-y"></select>
-            <span class="mut" id="disp-nota"></span>
+            <span class="mut" id="disp-nota" style="display:none"></span>
           </div>
         </div>
         <div class="gr2 g21">
@@ -552,10 +573,10 @@ table.mx td:hover{outline:2px solid var(--laranja);outline-offset:-2px;}
             <div class="rot-y" id="disp-roty"></div>
           </div>
           <div class="card tsec">
-            <div class="thead-row"><div><div class="ttit">Leitura</div><div class="tsub" id="disp-sub2">—</div></div></div>
+            <div class="thead-row"><div><div class="ttit">Leitura</div><div class="tsub" id="disp-sub2" style="display:none">—</div></div></div>
             <div class="resumo-stat" id="disp-stats"></div>
-            <div class="leitura" id="disp-leitura">—</div>
             <div class="twrap" id="t-disp" style="margin-top:10px"></div>
+            <div class="leitura" id="disp-leitura">—</div>
           </div>
         </div>
       </section>
@@ -568,7 +589,7 @@ table.mx td:hover{outline:2px solid var(--laranja);outline-offset:-2px;}
             <span>Eixo Y</span><select class="sel" id="sel-qy"></select>
             <span>Referência</span>
             <div class="dims" id="dims-qref"><button class="dimb on" data-ref="media">Média da rede</button><button class="dimb" data-ref="mediana">Mediana</button></div>
-            <span class="mut" id="quad-nota"></span>
+            <span class="mut" id="quad-nota" style="display:none"></span>
           </div>
         </div>
         <div class="gr2 g21">
@@ -581,10 +602,10 @@ table.mx td:hover{outline:2px solid var(--laranja);outline-offset:-2px;}
             <div class="rot-y" id="quad-roty"></div>
           </div>
           <div class="card tsec">
-            <div class="thead-row"><div><div class="ttit">Onde é melhor estar</div><div class="tsub" id="quad-sub2">—</div></div></div>
+            <div class="thead-row"><div><div class="ttit">Onde é melhor estar</div><div class="tsub" id="quad-sub2" style="display:none">—</div></div></div>
             <div class="resumo-stat quad4" id="quad-stats"></div>
-            <div class="leitura" id="quad-leitura">—</div>
             <div class="twrap" id="t-quad" style="margin-top:10px"></div>
+            <div class="leitura" id="quad-leitura">—</div>
           </div>
         </div>
       </section>
@@ -630,8 +651,8 @@ table.mx td:hover{outline:2px solid var(--laranja);outline-offset:-2px;}
           </div>
           <div class="card tsec">
             <div class="thead-row"><div><div class="ttit">Leitura</div><div class="tsub" id="lag-sub">—</div></div></div>
-            <div class="leitura" id="lag-leitura">—</div>
             <div class="twrap" id="t-lag" style="margin-top:10px"></div>
+            <div class="leitura" id="lag-leitura">—</div>
             <div class="nota" style="margin-top:10px">Se a correlação é maior com defasagem do que no mesmo mês, X <b>antecede</b> Y — indício de causa, não prova. Se o pico é em k = 0, os dois andam juntos e a direção não dá para afirmar.</div>
           </div>
         </div>
@@ -787,10 +808,10 @@ function renderResumo(rows){
   const cel=MX.vars.length*rows.length||1; const cheias=rows.reduce((s,r)=>s+MX.vars.reduce((k,v)=>k+(fin(r.v[v.id])?1:0),0),0);
   set('k-cob',br(cheias/cel*100,0)+'%'); set('k-cob-m','das células entidade × variável têm valor');
   // achados
-  const linhas=ach.slice(0,40).map(a=>`<tr class="clic" data-x="${esc(a.x.id)}" data-y="${esc(a.y.id)}">
-    <td class="nome">${esc(a.x.rot)}<span class="lin2">${esc(a.x.g)}</span></td><td class="nome">${esc(a.y.rot)}<span class="lin2">${esc(a.y.g)}</span></td>
+  const linhas=ach.slice(0,40).map(a=>`<tr class="clic" data-x="${esc(a.x.id)}" data-y="${esc(a.y.id)}" title="${esc([a.x.nota&&('X: '+a.x.nota),a.y.nota&&('Y: '+a.y.nota)].filter(Boolean).join(' · '))}">
+    <td class="nome" title="${esc(a.x.g)}">${esc(a.x.rot)}</td><td class="nome" title="${esc(a.y.g)}">${esc(a.y.rot)}</td>
     <td class="num mono ${a.r>=0?'cg':'cr'}">${br(a.r,2)}</td><td class="num mono">${br(a.rho,2)}</td><td class="num mono">${a.n}</td><td class="num mono">${br(a.q*100,1)}%</td>
-    <td><span class="tag ${E.forca(a.r)}">${E.forca(a.r)}</span>${(a.x.nota||a.y.nota)?'<span class="lin2">⚠ ver nota da variável</span>':''}</td></tr>`).join('');
+    <td class="forca">${esc(E.forca(a.r).charAt(0).toUpperCase()+E.forca(a.r).slice(1))}</td></tr>`).join('');
   document.getElementById('t-achados').innerHTML=`<table class="dre"><colgroup><col style="width:27%"><col style="width:27%"><col style="width:8%"><col style="width:8%"><col style="width:6%"><col style="width:8%"><col style="width:16%"></colgroup>
     <thead><tr><th>Variável</th><th>Variável</th><th class="num">r</th><th class="num">ρ</th><th class="num">n</th><th class="num">q</th><th>Força</th></tr></thead>
     <tbody>${linhas||'<tr><td colspan="7" class="mut" style="text-align:center;padding:24px">Nenhum par com |r| ≥ 0,4 e q &lt; 5% no recorte</td></tr>'}</tbody></table>`;
@@ -1075,7 +1096,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612021000"></script>
+<script src="../assets/build-check.js?v=202612021200"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
