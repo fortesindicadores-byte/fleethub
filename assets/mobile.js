@@ -267,8 +267,14 @@
     if(window.__assistenteFlut||!_eu) return; try{ if(window.top!==window) return; }catch(e){ return; }
     var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'assistente-flutuante.js?v=202612011700'); (d.head||d.documentElement).appendChild(s);
   }
+  /* ── 7) laranja do logo no tema claro (Renan, 02/12/2026): assets/laranja-claro.js ── */
+  function carregaLaranja(){
+    if(window.__laranjaClaro||!_eu) return;
+    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'laranja-claro.js?v=202612021900'); (d.head||d.documentElement).appendChild(s);
+  }
   function start(){
     carregaSiglas();
+    try{ carregaLaranja(); }catch(e){}
     try{ carregaAssistente(); }catch(e){}
     try{ marcaFleet(); }catch(e){} try{ menuComoHub(); }catch(e){}
     lockZoom();
