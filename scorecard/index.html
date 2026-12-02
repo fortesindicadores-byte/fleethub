@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612022330">
+<meta name="build" content="202612030030">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Scorecard · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -431,6 +431,8 @@ html.deck #vw-resumo .gr2>:last-child{grid-column:5 / span 2;}
 /* visão Evolução: tabela solta, sem card atrás */
 #vw-evolucao .tsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
 #vw-evolucao .twrap{flex:1 1 auto;min-height:0;overflow:auto;}
+/* a posição fica colada à esquerda, junto da unidade (Renan, 02/12/2026: "Porque lá do lado?") */
+#evo-table th.p,#evo-table td.p{text-align:left;width:56px;}
 #evo-table td.n,#evo-table th.n{text-align:right;}
 #evo-table td.u{font-weight:700;}
 /* número sem cor, com a bolinha do farol ao lado (Renan, 02/12/2026: "deixe a fonte sem cor, com o farol bolinha colorido do
@@ -1075,12 +1077,35 @@ const RK_COLS=[
   {k:'rl',l:'R$/L',rr:1},{k:'chkApoio',l:'Chk Ap',t:'Checklist Apoio'},{k:'stEmp',l:'ST Emp',t:'Stress Test Empilhadeiras'},
   {k:'afer',l:'Afer',t:'Aferições'},{k:'civf',l:'CIVF'}
 ];
+/* no layout novo o Ranking une os mesmos indicadores dos cards (Renan, 02/12/2026: "No ranking deve unir também
+   indicadores"): média ponderada pelos pesos do score, a abertura na dica da célula */
+const RK_UNE=[{k:'pneu',l:'Pneus',t:'Saúde dos Pneus',de:['saude','pressao','afer']},
+              {k:'chk',l:'Chk',t:'Checklist',de:['chkT','chkApoio']},
+              {k:'st',l:'ST',t:'Stress Test',de:['stCam','stEmp']},
+              {k:'fca',l:'FCA',t:'FCA Aderência',de:['fcaC','fcaP']}];
+function rkCols(){
+  if(!document.documentElement.classList.contains('deck')) return RK_COLS;
+  const out=[];
+  RK_COLS.forEach(c=>{ const g=RK_UNE.find(u=>u.de.includes(c.k));
+    if(!g){ out.push(c); return; } if(!out.some(x=>x.k===g.k)) out.push(Object.assign({grp:1},g)); });
+  return out;
+}
+function rkVal(x,c){
+  if(!c.grp) return x.notes[c.k];
+  let a=0,w=0; c.de.forEach(k=>{ const v=x.notes[k], p=SCORE_PESOS[k]||1; if(v!=null){ a+=v*p; w+=p; } });
+  return w?a/w:null;
+}
+function rkDica(x,c){
+  if(!c.grp) return c.t||c.l;
+  return c.t+': '+c.de.map(k=>{ const o=RK_COLS.find(r=>r.k===k), v=x.notes[k]; return (o.t||o.l)+' '+(v==null?'—':Math.round(v)); }).join(' · ');
+}
 function renderRanking(rk,periodo){
   const head=document.getElementById('rk-head'),body=document.getElementById('rk-body');
   if(!head||!body)return;
+  const RK_COLS_=rkCols();
   document.getElementById('rk-sub').textContent='Score ponderado · melhor → pior · '+periodo;
   head.innerHTML='<tr><th class="lft">#</th><th class="lft">Unidade</th><th class="scol">Score</th>'+
-    RK_COLS.map(c=>`<th class="ind-col" title="${c.t||c.l}">${c.l}</th>`).join('')+'</tr>';
+    RK_COLS_.map(c=>`<th class="ind-col" title="${c.t||c.l}">${c.l}</th>`).join('')+'</tr>';
   if(!rk.length){body.innerHTML='<tr><td class="loading" colspan="3">Sem dados</td></tr>';return;}
   const cellFg2=(v,rr)=>{if(v==null)return 'var(--text3)';const cls=rr?bandCost(v):band(v);return cellFg(cls);};
   body.innerHTML=rk.map((x,i)=>{
@@ -1088,7 +1113,7 @@ function renderRanking(rk,periodo){
     const scBg=scCls==='g'?'#3BB33B':scCls==='y'?'#EAB308':scCls==='o'?'#F97316':scCls==='r'?'#FF6666':'transparent';
     return `<tr><td class="rank lft">${i+1}</td><td class="uni lft">${x.uni}</td>`+
       `<td class="scol"><span class="sc-pill" style="background:${scBg}">${sc}</span></td>`+
-      RK_COLS.map(c=>{const v=x.notes[c.k];return `<td class="ind-col" style="color:${cellFg2(v,c.rr)}">${v==null?'—':Math.round(v)}</td>`;}).join('')+'</tr>';
+      RK_COLS_.map(c=>{const v=rkVal(x,c);return `<td class="ind-col" title="${rkDica(x,c)}" style="color:${cellFg2(v,c.rr)}">${v==null?'—':Math.round(v)}</td>`;}).join('')+'</tr>';
   }).join('');
 }
 
@@ -1356,15 +1381,15 @@ function renderEvolucao(rk,cands){
   const ksAtu=cands.map(vigKeyN);
   const rAnt=prev?faixa(prev.ks):dentro?lbl(vigKeyN(cands[0])):'Anterior';
   const rAtu=prev?faixa(ksAtu):dentro?lbl(vigKeyN(cands[cands.length-1])):'Atual';
-  head.innerHTML=`<tr><th class="n">#</th><th>Unidade</th><th>Tier</th><th class="n">${rAnt}</th><th class="n">${rAtu}</th><th class="n">▲ pts</th></tr>`;
+  head.innerHTML=`<tr><th class="p">#</th><th>Unidade</th><th>Tier</th><th class="n">${rAnt}</th><th class="n">${rAtu}</th><th class="n">▲ pts</th></tr>`;
   const ord=lista.slice().sort((a,b)=>b.d-a.d);
   const tem=new Set(ord.map(x=>x.uni));
   const sem=rk.filter(x=>!tem.has(x.uni));
   const cor=v=>`style="color:${cellFg(band(v))}"`;
-  const lin=ord.map((x,i)=>`<tr><td class="n">${i+1}º</td><td class="u">${x.uni}</td><td>${UNI_T1.has(x.uni)?'T1':'T2'}</td>`+
+  const lin=ord.map((x,i)=>`<tr><td class="p">${i+1}º</td><td class="u">${x.uni}</td><td>${UNI_T1.has(x.uni)?'T1':'T2'}</td>`+
     `<td class="n" ${cor(x.ant)}>${n1(x.ant)}</td><td class="n" ${cor(x.atu)}>${n1(x.atu)}</td>`+
     `<td class="n" style="font-weight:800;color:${x.d>0?'var(--verde)':x.d<0?'var(--vermelho)':'var(--txt2)'}">${x.d>0?'▲ +':x.d<0?'▼ ':''}${n1(x.d)}</td></tr>`)
-    .concat(sem.map(x=>`<tr><td class="n">—</td><td class="u">${x.uni}</td><td>${UNI_T1.has(x.uni)?'T1':'T2'}</td>`+
+    .concat(sem.map(x=>`<tr><td class="p">—</td><td class="u">${x.uni}</td><td>${UNI_T1.has(x.uni)?'T1':'T2'}</td>`+
     `<td class="n">—</td><td class="n" ${cor(x.score)}>${n1(x.score)}</td><td class="n">—</td></tr>`));
   body.innerHTML=lin.join('')||'<tr><td class="loading" colspan="6">Sem período para comparar</td></tr>';
 }
@@ -1505,7 +1530,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>ScApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612022330"></script>
+<script src="../assets/build-check.js?v=202612030030"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
