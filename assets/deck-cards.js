@@ -66,15 +66,16 @@
     const el=document.createElement('div'); el.className='c ch';
     const pinta=()=>{
       const bl=hero?(blocosDe(hero)[idx]||bl0):bl0;   /* o painel pode reescrever o número grande inteiro (innerHTML) */
-      const lb=bl.querySelector('.hlbl'), vl=bl.querySelector('.hval'), dl=bl.querySelector('.hdel');
+      const lb=bl.querySelector('.hlbl'), vl=bl.querySelector('.hval'), dl=bl.querySelector('.hdel,.hgrid');
       let h='<div class="t">'+(lb?lb.innerHTML:'')+'</div>';
       h+='<div class="v'+(vl&&/\b(cr|cg|cy|ca)\b/.test(vl.className)?' '+vl.className.match(/\b(cr|cg|cy|ca)\b/)[1]:'')+'"'+(vl&&vl.getAttribute('style')?' style="'+vl.getAttribute('style').replace(/"/g,'&quot;')+'"':'')+' title="'+(vl?vl.textContent.trim().replace(/"/g,'&quot;'):'')+'">'+(vl?vl.innerHTML:'—')+'</div>';
       const sb=!dl&&bl.querySelector('.hero-sub,.hsub'); if(sb) h+='<div class="s">'+sb.innerHTML+'</div>';
       const its=dl?[...dl.children].filter(x=>x.style.display!=='none'&&(x.textContent||'').trim()):[];
+      const txt=n=>{ if(n.nodeType!==1) return n.textContent; const c=n.cloneNode(true); c.querySelectorAll('i').forEach(i=>i.remove()); return c.textContent; };   /* o <i> do .hgrid é a explicação do rótulo: vai para a dica */
       if(its.length&&!semLista){
         h+='<div class="li'+(its.length>3?' dois':'')+'">'+its.map(it=>{
-          const b=it.querySelector('b'); const rot=b?[...it.childNodes].filter(n=>n!==b).map(n=>n.textContent).join('').trim():'';
-          return '<div><span>'+(b?rot:it.innerHTML)+'</span>'+(b?b.outerHTML:'')+'</div>'; }).join('')+'</div>';
+          const b=it.querySelector('b'); const rot=b?[...it.childNodes].filter(n=>n!==b).map(txt).join('').trim():''; const dica=[...it.querySelectorAll('i')].map(i=>i.textContent).join(' ');
+          return '<div'+(dica?' title="'+dica.replace(/"/g,'&quot;')+'"':'')+'><span>'+(b?rot:it.innerHTML)+'</span>'+(b?b.outerHTML:'')+'</div>'; }).join('')+'</div>';
       }
       h=h.replace(/\sid="[^"]*"/g,'');   /* cópia sem id: senão o getElementById do painel acha a cópia (que vem antes) e não o original */
       if(el._h!==h){ el._h=h; el.innerHTML=h; }
@@ -104,16 +105,22 @@
       /* número grande sozinho (sem fileira de cards depois) e com 3+ itens: cada item vira o seu card */
       const itens=(!comKpis&&blocos.length===1)?[...(blocos[0].querySelector('.hdel')||{children:[]}).children].filter(x=>x.querySelector('b')):[];
       const separa=itens.length>=3;
-      blocos.forEach((bl,i)=>g.appendChild(cardHero(bl,separa,hero,i)));
+      let larg=0;   /* card do número grande com mais de 3 itens e outros cards ao lado: ocupa a largura de dois */
+      blocos.forEach((bl,i)=>{ const c=cardHero(bl,separa,hero,i); const dl=bl.querySelector('.hdel,.hgrid');
+        const n=dl?[...dl.children].filter(x=>(x.textContent||'').trim()).length:0;
+        if(!separa&&n>3&&(blocos.length>1||comKpis)){ c.style.gridColumn='span 2'; larg++; } g.appendChild(c); });
       if(separa) itens.forEach(it=>g.appendChild(cardItem(it)));
       if(comKpis){ [...kp.children].forEach(k=>{ if(k.classList.contains('kpi')){ k.classList.add('c'); g.appendChild(k); } }); kp.classList.add('dk-fora'); }
-      g.style.gridTemplateColumns='repeat('+Math.max(g.children.length,4)+',minmax(0,1fr))'; if(g.children.length>5) g.classList.add('muitos');
+      g.style.gridTemplateColumns='repeat('+Math.max(g.children.length+larg,4)+',minmax(0,1fr))'; if(g.children.length+larg>5) g.classList.add('muitos');
       const resto=[...hero.children].filter(x=>!blocos.includes(x));
       hero.before(g);
       if(resto.length){ const bar=document.createElement('div'); bar.className='dk-bar'; resto.forEach(x=>bar.appendChild(x)); g.before(bar); }
       hero.classList.add('dk-fora');
     });
     document.documentElement.classList.add('dk-auto');
+    /* painel que monta a tela por innerHTML depois de carregar (Conferência de Locação): o número grande novo também vira card */
+    if(!raiz&&!auto._obs){ let t=0; auto._obs=new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=0; if(document.querySelector('.fin-hero:not([data-dk])')) auto(document); },0); });
+      auto._obs.observe(document.body,{childList:true,subtree:true}); }
   }
 
   /* Vivo: para telas que redesenham por innerHTML (Gestão à Vista, farol-core): .mini-hero (aderência), .hero-main

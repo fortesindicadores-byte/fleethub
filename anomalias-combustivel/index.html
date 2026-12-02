@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612020100">
+<meta name="build" content="202612021000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Anomalias de Combustível · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -433,7 +433,7 @@ table.dre.hist td.dif{color:var(--ambar)!important;font-weight:700;}
 </style>
 <link rel="stylesheet" href="../assets/deck.css?v=202612020100">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../assets/deck-cards.js?v=202612020100"></script>
+<script src="../assets/deck-cards.js?v=202612021000"></script>
 </head>
 <body>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
@@ -523,7 +523,7 @@ table.dre.hist td.dif{color:var(--ambar)!important;font-weight:700;}
         <section class="vw" id="vw-anomalias">
           <div class="card tsec">
             <div class="twrap" id="tab-anom"><div class="vazio-l">Lendo…</div></div>
-            <div class="tsub tpe" id="pe-anom"></div>
+            <div class="tsub tpe" id="pe-anom" style="display:none"></div>
           </div>
         </section>
         <section class="vw" id="vw-placa">
@@ -742,7 +742,7 @@ function render(){
   // tabela das anomalias: maior litragem em jogo primeiro
   const L=R.slice().sort((x,y)=>Math.abs(+y.impacto_l||0)-Math.abs(+x.impacto_l||0)||(y.vig.localeCompare(x.vig)));
   $('tab-anom').innerHTML=!L.length?'<div class="vazio-l">Nenhuma anomalia no recorte.</div>'
-    :'<table class="dre" id="tb-anom"><thead><tr><th>Unidade</th><th>Projeto</th><th>Vigência</th><th>Placa</th><th>Modelo</th><th class="num">Km</th><th class="num">Litros</th><th class="num">Km/L</th><th class="num">Referência</th><th class="num">Δ %</th><th class="num">Litros em jogo</th><th>Nas APIs</th><th>Situação</th></tr></thead><tbody>'
+    :'<table class="dre" id="tb-anom"><thead><tr><th>Unidade</th><th>Projeto</th><th>Vigência</th><th>Placa</th><th>Modelo</th><th class="num">Km</th><th class="num">Litros</th><th class="num">Km/L</th><th class="num">Referência</th><th class="num">Δ %</th><th class="num" style="white-space:nowrap">Litros em jogo</th><th>Nas APIs</th><th>Situação</th></tr></thead><tbody>'
     + L.map(a=>{ const s=sitDe(a), d=a.desvio==null?null:+a.desvio*100;
       return `<tr data-k="${esc(a.chave)}"><td>${esc(a.uni)}</td><td>${esc(a.pre)}</td><td>${vigRot(a.vig)}</td><td class="pl">${esc(a.placa_origem||a.placa)}</td><td title="${esc(a.modelo||'')}">${esc(a.modelo||'—')}</td>`
         +`<td class="num">${br(+a.km)}</td><td class="num">${br(+a.litros)}</td><td class="num ${a.tipo==='kml_baixo'||a.tipo==='km_zero'?'cr':a.tipo==='kml_alto'?'ca':''}">${br(+a.kml,2)}</td>`
@@ -1001,7 +1001,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612020100"></script>
+<script src="../assets/build-check.js?v=202612021000"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

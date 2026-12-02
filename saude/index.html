@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612020100">
+<meta name="build" content="202612021000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Saúde do Ecossistema · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -213,6 +213,8 @@ body.claro .ms-panel{box-shadow:0 18px 44px rgba(15,23,42,.20), 0 3px 10px rgba(
 .gtit{font-size:12px;font-weight:800;}
 .gsub{font-size:10px;color:var(--txt3);margin:2px 0 6px;}
 .gcv{flex:1;min-height:0;position:relative;}
+#tb-falha th.num{text-align:right;} #tb-falha td.nome{max-width:0;width:55%;} .twrap.tb-falha{margin-top:6px;}
+@media(max-width:860px){ .twrap.tb-falha table.dre{min-width:0;} }
 .gleg{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:4px;}
 .gleg span{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;color:var(--txt3);letter-spacing:.5px;}
 .gleg i{width:14px;height:0;border-top:2px dashed currentColor;display:inline-block;}
@@ -353,7 +355,7 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 </style>
 <link rel="stylesheet" href="../assets/deck.css?v=202612020100">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../assets/deck-cards.js?v=202612020100"></script>
+<script src="../assets/deck-cards.js?v=202612021000"></script>
 </head>
 <body>
 <div class="app">
@@ -461,8 +463,8 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
           </div>
           <div class="card gcard">
             <div class="gtit">Onde estão as falhas</div>
-            <div class="gsub">Robôs com mais execuções malsucedidas na janela</div>
-            <div class="gcv"><canvas id="ch-falha"></canvas></div>
+            <div class="gsub">Top 15 robôs com mais execuções malsucedidas na janela</div>
+            <div class="twrap tb-falha"><table class="dre" id="tb-falha" data-no-sort></table></div>
           </div>
         </div>
       </section>
@@ -781,7 +783,7 @@ function renderGraficos(lin,agr){
   const somaDia=k=>dias.map(x=>lin.filter(d=>d.dia===x).reduce((a,d)=>a+(d[k]||0),0));
   const ok=somaDia('ok'), falha=somaDia('falha');
   const outros=dias.map((x,i)=>lin.filter(d=>d.dia===x).reduce((a,d)=>a+(d.cancel||0)+(d.outros||0),0));
-  const lbl=dias.map(d=>d.slice(8)+'/'+d.slice(5,7));
+  const lbl=dias.map(d=>String(+d.slice(8)));   /* eixo só com o dia (Renan, 02/12/2026: "dias deixe 1, 2, 3…"); a data inteira fica na dica */
   if(chDia) chDia.destroy();
   const cv1=document.getElementById('ch-dia');
   const totalDia=dias.map((_,i)=>(ok[i]||0)+(falha[i]||0)+(outros[i]||0));
@@ -791,32 +793,24 @@ function renderGraficos(lin,agr){
       {label:'Falha',data:falha,backgroundColor:vermelho+'A6',borderColor:vermelho,borderWidth:1,borderRadius:3},
       {label:'Outros',data:outros,backgroundColor:cinza+'A6',borderColor:cinza,borderWidth:1,borderRadius:3}]},
     options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:30}},
-      plugins:{legend:{display:false},tooltip,
+      plugins:{legend:{display:false},tooltip:{...tooltip,callbacks:{title:c=>{const d=dias[c[0].dataIndex];return d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);}}},
         /* o rótulo é o TOTAL do dia, no topo da pilha (o último dataset) */
         datalabels:{display:c=>dias.length<=16&&c.datasetIndex===2&&totalDia[c.dataIndex]>0,
           anchor:'end',align:'top',color:dlColor,font:{family:'Montserrat',size:isMobile?8:14,weight:'700'},
           formatter:(v,c)=>br(totalDia[c.dataIndex])}},
-      scales:{x:{stacked:true,ticks:{...tick,maxRotation:0,autoSkip:true,maxTicksLimit:16},grid:{display:false},border:{display:false}},
+      scales:{x:{stacked:true,ticks:{...tick,font:{family:'Montserrat',size:isMobile?9:13},maxRotation:0,autoSkip:dias.length>31,maxTicksLimit:dias.length>31?31:undefined},grid:{display:false},border:{display:false}},
         y:{stacked:true,display:false,beginAtZero:true}}},
     plugins:plugDL});
 
-  // 2) onde estão as falhas
-  const top=Object.values(agr).filter(a=>a.falha>0).sort((a,b)=>b.falha-a.falha).slice(0,9);
+  // 2) onde estão as falhas: tabela com a quantidade e o % das execuções do robô (Renan, 02/12/2026: "falhas do lado
+  //    deixe tabela com qtde e % Top 15")
+  const top=Object.values(agr).filter(a=>a.falha>0).sort((a,b)=>b.falha-a.falha).slice(0,15);
   const nome=w=>{const x=WF.find(v=>v.wf===w); return (x&&x.nome)||w;};
-  if(chFalha) chFalha.destroy();
-  const cv2=document.getElementById('ch-falha');
-  if(cv2) chFalha=new Chart(cv2,{type:'bar',
-    data:{labels:top.map(a=>nome(a.wf).replace(/\s*\(.*\)$/,'').slice(0,26)),
-      datasets:[{label:'Falhas',data:top.map(a=>a.falha),backgroundColor:vermelho+'A6',borderColor:vermelho,borderWidth:1,borderRadius:3}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:26}},
-      plugins:{legend:{display:false},tooltip:{...tooltip,callbacks:{label:c=>{
-        const a=top[c.dataIndex]; return ` ${br(a.falha)} de ${br(a.runs)} execuções (${fmtPct(a.falha/a.runs*100)})`;}}}},
-      scales:{x:{beginAtZero:true,ticks:{...tick,precision:0},grid:{display:false},border:{display:false}},
-        y:{ticks:{...tick,font:{family:'Montserrat',size:9.5}},grid:{display:false},border:{display:false}}}},
-    plugins:[{id:'vazio',afterDraw(c){ if(top.length) return;
-      const ctx=c.ctx,{width:w,height:h}=c; ctx.save();
-      ctx.font='700 12px Montserrat'; ctx.fillStyle=verde; ctx.textAlign='center';
-      ctx.fillText('Nenhuma falha na janela',w/2,h/2); ctx.restore(); }}]});
+  const tb=document.getElementById('tb-falha');
+  if(tb) tb.innerHTML=top.length
+    ?'<thead><tr><th>Robô</th><th class="num">Falhas</th><th class="num">Execuções</th><th class="num">% falha</th></tr></thead><tbody>'+
+      top.map(a=>`<tr><td class="nome corte" title="${esc(nome(a.wf))}">${esc(nome(a.wf).replace(/\s*\(.*\)$/,''))}</td><td class="num cr">${br(a.falha)}</td><td class="num">${br(a.runs)}</td><td class="num">${fmtPct(a.falha/a.runs*100)}</td></tr>`).join('')+'</tbody>'
+    :'<tbody><tr><td class="cg" style="text-align:center;padding:24px">Nenhuma falha na janela</td></tr></tbody>';
 }
 
 /* ── tabela: robôs ── */
@@ -1045,7 +1039,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612020100"></script>
+<script src="../assets/build-check.js?v=202612021000"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

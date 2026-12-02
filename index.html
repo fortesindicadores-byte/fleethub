@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612012030">
+<meta name="build" content="202612021000">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -650,6 +650,33 @@ body::after{display:none;}
 .hcard:hover{transform:none;}
 .hcard .ic{border-radius:0;}
 .busca input,.quem{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
+/* Gerenciar Acessos no layout novo (Renan, 02/12/2026: "isso parece com as tabelas no layout novo?" · "menu lateral está
+   na mesma largura?"): lateral de 281 px com o menu do hub, título 35 px com o subtítulo laranja, tabela sem card atrás,
+   quadrada, cabeçalho cinza e filete entre as linhas, botões quadrados. */
+@media(min-width:861px){
+  .adm-side:not(.mini){width:281px;flex:0 0 281px;padding:16px 12px 12px;}
+  .adm-side .s-sec{font-size:9px;font-weight:700;letter-spacing:1.2px;color:var(--txt4);padding:12px 8px 6px;}
+  .adm-side .s-item{gap:10px;padding:9px 11px;border-radius:8px;font-size:12.5px;}
+  .adm-side .s-item>svg{color:var(--laranja);}
+  .adm-board{position:relative;}
+  .adm-board::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
+    background:url(assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}
+  body.claro .adm-board::after{filter:none;opacity:.06;}
+  .adm-board>*{position:relative;z-index:1;}
+  .adm-board .top{padding:24px 28px 18px;align-items:flex-start;}
+  .tit-pg-inline h2{font-size:35px;font-weight:600;letter-spacing:-.6px;line-height:1.1;}
+  .tit-pg-inline p{font-size:11.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;text-transform:uppercase;}
+  .adm-main{padding:0 28px 28px;}
+}
+.admin-search-wrap input{border-radius:0;}
+.acc-card,body.claro .acc-card{border-radius:0;padding:0;background:transparent;border:0;box-shadow:none;}
+table.acc-tbl{border:0;border-radius:0;background:transparent;}
+.acc-tbl thead th,.acc-tbl thead th:first-child,.acc-tbl thead th:last-child{border-radius:0;border-bottom:0;}
+.acc-tbl td{border-bottom:1px solid var(--card-brd);}
+.acc-tbl tbody tr:last-child td{border-bottom:1px solid var(--card-brd);}
+.ubtn,.utg{border-radius:0;}
+.user-card,body.claro .user-card{border-radius:0;box-shadow:none;background:var(--side);}
+.admin-cnt{border-radius:0;}
 </style>
 <script src="assets/gviz-cache.js?v=202611181300"></script>
 </head>
@@ -2277,6 +2304,6 @@ init();
 <script src="assets/mobile.js?v=202611300430"></script>
 <script src="assets/modo-tv.js?v=202611261200"></script>
 <script src="assets/ctrlk.js"></script>
-<script src="assets/build-check.js?v=202612012030"></script>
+<script src="assets/build-check.js?v=202612021000"></script>
 </body>
 </html>
