@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612030030">
+<meta name="build" content="202612030100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Scorecard · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -446,8 +446,11 @@ html.deck #cards .kpi .kv.o::after,#cards .kab i.far.o{background:var(--laranja)
 html.deck #cards .kpi .kv.r::after,#cards .kab i.far.r{background:var(--vermelho);}
 html.deck #cards .kpi.kgrupo{position:relative;cursor:default;}
 #cards .kab{display:none;}
-html.deck #cards .kpi.kgrupo:hover .kab{display:block;position:absolute;left:0;top:calc(100% + 6px);z-index:30;min-width:100%;width:max-content;
+/* a abertura sai de LADO, na altura do card, sem cobrir o card de baixo (Renan, 02/12/2026: "Quando passo o mouse, ele
+   fica em cima do outro card. seria mais legal transversal"); perto da borda direita abre para a esquerda (.esq) */
+html.deck #cards .kpi.kgrupo:hover .kab{display:block;position:absolute;left:calc(100% + 8px);top:-1px;z-index:30;width:max-content;
   background:var(--pop,#fff);border:1px solid var(--dk-brd);box-shadow:0 10px 28px rgba(0,0,0,.22);padding:10px 12px;}
+html.deck #cards .kpi.kgrupo.esq:hover .kab{left:auto;right:calc(100% + 8px);}
 #cards .kab-l{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;font-size:12px;padding:3px 0;color:var(--dk-txt);}
 #cards .kab-l b{font-weight:800;white-space:nowrap;} #cards .kab-l em{font-style:normal;font-size:10.5px;color:var(--dk-txt3);}
 </style>
@@ -1097,7 +1100,8 @@ function rkVal(x,c){
 }
 function rkDica(x,c){
   if(!c.grp) return c.t||c.l;
-  return c.t+': '+c.de.map(k=>{ const o=RK_COLS.find(r=>r.k===k), v=x.notes[k]; return (o.t||o.l)+' '+(v==null?'—':Math.round(v)); }).join(' · ');
+  const nm={saude:'Sulco bom ou regular',pressao:'Pressão calibrada',afer:'Aferidos em 30 dias'};
+  return c.t+': '+c.de.map(k=>{ const o=RK_COLS.find(r=>r.k===k), v=x.notes[k]; return (nm[k]||o.t||o.l)+' '+(v==null?'—':Math.round(v)); }).join(' · ');
 }
 function renderRanking(rk,periodo){
   const head=document.getElementById('rk-head'),body=document.getElementById('rk-body');
@@ -1402,7 +1406,9 @@ function renderCards(cards,pont){
   /* no layout novo, indicadores irmãos viram um card só, com a abertura ao passar o mouse (Renan, 02/12/2026: "Una esses
      indicadores marcados em um só. Saúde dos pneus já contempla os dois, FCA aderência total, Stress Test TT, Checklist Total.
      Se passar o mouse por cima deve aparecer a abertura"). O valor é a média ponderada pelos pesos do score */
+  const NOME_AB={'Saúde dos Pneus':'Sulco bom ou regular','Pressão dos Pneus':'Pressão calibrada','Aferições':'Aferidos em 30 dias'};
   if(deck){
+    /* a abertura usa o nome do que cada indicador mede (Renan: "deveria ter os indicadores da saúde dos pneus, não ela de novo") */
     const UNE=[{lbl:'Saúde dos Pneus',de:['Saúde dos Pneus','Pressão dos Pneus','Aferições']},
                {lbl:'Checklist',de:['Checklist T1/T2','Checklist Apoio']},
                {lbl:'Stress Test',de:['Stress Test Cam.','Stress Test Emp.']},
@@ -1423,7 +1429,7 @@ function renderCards(cards,pont){
     if(c.filhos){
       const cls=bandG(c.val), disp=c.val==null?'—':Math.round(c.val)+'%';
       const ab=c.filhos.map(f=>{ const fc=bandG(f.val,f.good);
-        return `<div class="kab-l"><span>${f.lbl}</span><b>${f.val==null?'—':Math.round(f.val)+'%'}<i class="far ${fc}"></i></b><em>peso ${f.peso}</em></div>`; }).join('');
+        return `<div class="kab-l"><span>${NOME_AB[f.lbl]||f.lbl}</span><b>${f.val==null?'—':Math.round(f.val)+'%'}<i class="far ${fc}"></i></b><em>peso ${f.peso}</em></div>`; }).join('');
       return `<div class="kpi kgrupo ${cls}"><div class="kl">${c.lbl}</div>`+
              `<div class="kv ${cls}">${disp}</div><div class="km">peso ${c.peso} · ${c.filhos.length} indicadores</div>`+
              `<div class="kab">${ab}</div></div>`;
@@ -1433,6 +1439,9 @@ function renderCards(cards,pont){
     return `<div class="kpi ${cls}" title="${c.lbl}${c.meta?' · '+c.meta:''}"><div class="kl">${c.lbl}</div>`+
            `<div class="kv ${cls}">${disp}</div><div class="km">${c.peso!=null?'peso '+c.peso:''}${c.meta==='Real / Remunerado'?' · R/Rem':''}</div></div>`;
   }).join('')||'<div class="loading">Sem dados</div>';
+  box.querySelectorAll('.kgrupo').forEach(k=>k.addEventListener('mouseenter',()=>{
+    const r=k.getBoundingClientRect(), ab=k.querySelector('.kab'), w=ab?Math.max(ab.scrollWidth,260):260;
+    k.classList.toggle('esq',r.right+8+w>innerWidth-8); }));
 }
 // destaques do resumo: TODAS as unidades, da melhor para a pior, dividindo a altura do card
 // (Renan, 27/10/2026: "Aqui não caberiam todas unidades, ao invés de ficar melhores e a recuperar?")
@@ -1530,7 +1539,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>ScApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612030030"></script>
+<script src="../assets/build-check.js?v=202612030100"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612030010">
+<meta name="build" content="202612030100">
 <title>FCA Automático</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -843,6 +843,24 @@ table.adv-table tr.pre-total td{background:var(--cabec);font-weight:800;border-t
 .fa-dois .bloco{display:flex;flex-direction:column;min-height:0;}
 .fa-dois .bloco .corpo{flex:1;min-height:0;overflow:auto;}
 .barras{display:flex;flex-direction:column;gap:9px;}
+.fa-dois .bloco .corpo:has(.rosca){display:flex;flex-direction:column;}
+.rosca{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:34px;padding:6px 10px;}
+.rs-svg{height:min(100%,300px);max-width:46%;aspect-ratio:1;flex:0 0 auto;overflow:visible;}
+.rs-svg .rf{stroke:var(--dk-bg,var(--app));stroke-width:1.5;transition:opacity .15s,transform .15s;transform-origin:100px 100px;cursor:default;}
+.rosca.foco .rf{opacity:.35;} .rosca.foco .rf.on{opacity:1;transform:scale(1.04);}
+.rs-c1{text-anchor:middle;font:800 12.5px Montserrat,sans-serif;fill:var(--dk-txt,var(--txt));}
+.rs-c2{text-anchor:middle;font:500 7px Montserrat,sans-serif;fill:var(--dk-txt3,var(--txt3));}
+.rs-leg{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:0 1 300px;}
+.rs-leg .rl{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:10px;padding:7px 8px;border-bottom:1px solid var(--dk-brd,var(--linha));font-size:13px;color:var(--dk-txt2,var(--txt2));cursor:default;}
+.rs-leg .rl i{width:12px;height:12px;border-radius:2px;display:block;}
+.rs-leg .rl b{font-size:16px;font-weight:800;color:var(--dk-txt,var(--txt));}
+.rosca.foco .rs-leg .rl[data-i]{opacity:.45;} .rosca.foco .rs-leg .rl.on{opacity:1;}
+.rs-leg .rl.eco i{background:var(--verde);} .rs-leg .rl.eco b{font-size:13px;color:var(--verde);}
+.rs-n{font-size:11px;color:var(--dk-txt3,var(--txt3));margin-top:8px;padding-left:8px;}
+.rs-tip{position:fixed;z-index:9999;display:none;pointer-events:none;min-width:200px;max-width:280px;background:var(--pop,#26262B);color:var(--txt);
+  border:1px solid var(--card-brd);padding:10px 12px;font-size:11.5px;box-shadow:0 8px 24px rgba(0,0,0,.35);}
+.rs-tip .tt{font-weight:700;font-size:12.5px;margin-bottom:3px;} .rs-tip .tv{font-weight:800;font-size:15px;} .rs-tip .tv span{font-weight:500;font-size:11px;color:var(--txt3);}
+.rs-tip .tl{margin:7px 0 3px;color:var(--txt3);font-size:10.5px;} .rs-tip .tu{display:flex;justify-content:space-between;gap:12px;padding:2px 0;}
 .barra{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;align-items:center;gap:10px;font-size:11.5px;}
 .barra .bl{color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .barra .bt{height:14px;border-radius:4px;background:var(--hover);overflow:hidden;}
@@ -1152,14 +1170,63 @@ function diag(f){ if(!MEMO.has(f.id)) MEMO.set(f.id,FA.diagnostico(f,CTX)); retu
 const faixaCor=p=>p==null?'var(--txt4)':p>=.85?'var(--verde)':p>=.6?'var(--amber)':'var(--vermelho)';
 const pctBadge=p=>p==null?'<span class="pctx" style="background:var(--hover);color:var(--txt3)">—</span>':`<span class="pctx" style="background:${faixaCor(p)};--fx:${faixaCor(p)}">${Math.round(p*100)}%</span>`;
 
+/* rosca do desvio de Combustíveis (Renan, 02/12/2026: "Aqui poderia ser um gráfico de rosca, clean, com percentuais. Se
+   passar o mouse apareceria mais detalhes"): fatias = causas em R$ + o não explicado; as economias não entram na rosca
+   (são negativas) e ficam numa linha embaixo. Mouse na fatia ou na legenda abre o quadro com R$, % e as unidades. */
+function roscaComb(linhas,naoExp,econ,causaUni,nFatos){
+  const it=linhas.map(([k,v],i)=>({k,v,cor:i===0?'var(--laranja)':['#8A8A8A','#B4B4B4','#6A6A6A','#D2D2D2','#5A5A5A','#A0A0A0'][(i-1)%6],uni:causaUni[k]||{}}));
+  if(naoExp>0) it.push({k:'Não explicado',v:naoExp,cor:'rgba(128,128,128,.28)',uni:{},nx:1});
+  const tot=it.reduce((a,x)=>a+x.v,0);
+  if(!tot) return '<div class="kempty">Sem fato de Combustíveis no recorte.</div>';
+  const R=80, r=56, C=100; let a0=-Math.PI/2;
+  const pt=(a,rr)=>(C+rr*Math.cos(a)).toFixed(2)+' '+(C+rr*Math.sin(a)).toFixed(2);
+  const pct=v=>{ const p=v/tot*100; return (p<1&&p>0?p.toFixed(1):Math.round(p))+'%'; };
+  const det=x=>{ const us=Object.entries(x.uni).sort((a,b)=>b[1]-a[1]);
+    return esc(JSON.stringify({t:x.k,v:FA.rs(x.v),p:pct(x.v),u:us.slice(0,5).map(([u,v])=>[u,FA.rs(v)]),n:us.length,nx:x.nx?1:0})); };
+  const fat=it.map((x,i)=>{ const ang=x.v/tot*2*Math.PI; let a1=a0+ang;
+    if(it.length===1) a1=a0+2*Math.PI-0.0001;
+    const big=ang>Math.PI?1:0;
+    const d=`M ${pt(a0,R)} A ${R} ${R} 0 ${big} 1 ${pt(a1,R)} L ${pt(a1,r)} A ${r} ${r} 0 ${big} 0 ${pt(a0,r)} Z`;
+    a0=a1; return `<path class="rf" data-i="${i}" data-det="${det(x)}" d="${d}" fill="${x.cor}"/>`; }).join('');
+  return `<div class="rosca">
+    <svg viewBox="0 0 200 200" class="rs-svg">${fat}
+      <text x="100" y="99" class="rs-c1">${FA.rs(tot)}</text><text x="100" y="113" class="rs-c2">desvio em Combustíveis</text></svg>
+    <div class="rs-leg">${it.map((x,i)=>`<div class="rl" data-i="${i}" data-det="${det(x)}"><i style="background:${x.cor}"></i><span>${esc(x.k)}</span><b>${pct(x.v)}</b></div>`).join('')}
+      ${econ<0?`<div class="rl eco" title="Preço abaixo do remunerado, km a menos, Km/L acima: abatem o que estourou"><i></i><span>Economias (abatem)</span><b>${FA.rs(econ)}</b></div>`:''}
+      <div class="rs-n">${nFatos} fato(s) de Combustíveis</div></div>
+  </div>`;
+}
+/* quadro de detalhes da rosca */
+(function(){
+  let tip=null;
+  const mostra=(e,el)=>{
+    let d; try{ d=JSON.parse(el.dataset.det); }catch(_){ return; }
+    if(!tip){ tip=document.createElement('div'); tip.className='rs-tip'; document.body.appendChild(tip); }
+    tip.innerHTML=`<div class="tt">${esc(d.t)}</div><div class="tv">${d.v} <span>· ${d.p} do desvio</span></div>`+
+      (d.nx?'<div class="tl">O que as três alavancas e o Arla não explicam: diferença entre a DRE e as bases de abastecimento.</div>':
+       d.u.length?`<div class="tl">${d.n} unidade(s)${d.n>5?' · as 5 maiores':''}</div>`+d.u.map(([u,v])=>`<div class="tu"><span>${esc(u)}</span><b>${v}</b></div>`).join(''):'');
+    tip.style.display='block';
+    const w=tip.offsetWidth,h=tip.offsetHeight; let x=e.clientX+14,y=e.clientY+14;
+    if(x+w>innerWidth-8) x=e.clientX-w-14; if(y+h>innerHeight-8) y=e.clientY-h-14;
+    tip.style.left=x+'px'; tip.style.top=y+'px';
+    const box=el.closest('.rosca'); if(box){ box.classList.add('foco'); box.querySelectorAll('[data-i]').forEach(n=>n.classList.toggle('on',n.dataset.i===el.dataset.i)); }
+  };
+  document.addEventListener('mousemove',e=>{
+    const el=e.target.closest&&e.target.closest('.rosca [data-det]');
+    if(el){ mostra(e,el); return; }
+    if(tip&&tip.style.display==='block'){ tip.style.display='none'; document.querySelectorAll('.rosca.foco').forEach(b=>{ b.classList.remove('foco'); b.querySelectorAll('.on').forEach(n=>n.classList.remove('on')); }); }
+  });
+})();
+
 /* ── RESUMO GERENCIAL ── */
 function resumoHTML(vis){
   const tot=vis.reduce((s,f)=>s+f.over,0);
   const porPac=pacsDe(vis).map(p=>{const fs=vis.filter(f=>f.pac===p);return {p,n:fs.length,rs:fs.reduce((s,f)=>s+f.over,0)};});
   const comb=vis.filter(f=>f.pac==='Combustíveis'), combRs=comb.reduce((s,f)=>s+f.over,0);
   // causas em R$ (Combustíveis) e temas das causas (todos)
-  const porCausa={}; let expl=0, econ=0;
-  comb.forEach(f=>{const d=diag(f); d.causas.forEach(c=>{ if(!isFinite(c.rs)||c.rs==null) return; if(c.rs>0&&c.soma!==false){ const k=c.txt.split(':')[0]; porCausa[k]=(porCausa[k]||0)+c.rs; expl+=c.rs; } else if(c.rs<0) econ+=c.rs; }); });
+  const porCausa={}, causaUni={}; let expl=0, econ=0;
+  comb.forEach(f=>{const d=diag(f); d.causas.forEach(c=>{ if(!isFinite(c.rs)||c.rs==null) return; if(c.rs>0&&c.soma!==false){ const k=c.txt.split(':')[0]; porCausa[k]=(porCausa[k]||0)+c.rs; expl+=c.rs;
+    const cu=causaUni[k]||(causaUni[k]={}); cu[f.uni]=(cu[f.uni]||0)+c.rs; } else if(c.rs<0) econ+=c.rs; }); });
   // o que economizou (preço abaixo do rem, km a menos) abate: explicado é LÍQUIDO
   const liq=Math.max(0,expl+econ), naoExp=Math.max(0,combRs-liq); expl=liq;
   const linhasC=Object.entries(porCausa).sort((a,b)=>b[1]-a[1]);
@@ -1184,13 +1251,10 @@ function resumoHTML(vis){
       <div class="kpi"><span class="kl">Placas e itens citados nas causas</span><b>${FA.br(ofens.length,0)}</b><i>ofensores com nome, para agir</i></div>
     </div>`}
     <div class="fa-dois">
-      <div class="bloco"><div class="bhead"><h3>Para onde vai o desvio de Combustíveis</h3></div><div class="corpo"><div class="barras">
-        ${linhasC.map(([k,v])=>`<div class="barra"><span class="bl" title="${esc(k)}">${esc(k)}</span><span class="bt"><b style="width:${(v/maxC*100).toFixed(1)}%"></b></span><span class="bv">${FA.rs(v)}</span></div>`).join('')}
-        ${econ<0?`<div class="barra verde"><span class="bl" title="Preço abaixo do remunerado, km a menos, Km/L acima: abatem o que estourou">Economias (abatem)</span><span class="bt"><b style="width:${(-econ/maxC*100).toFixed(1)}%"></b></span><span class="bv">${FA.rs(econ)}</span></div>`:''}
-        ${naoExp>0?`<div class="barra cinza"><span class="bl">Não explicado</span><span class="bt"><b style="width:${(naoExp/maxC*100).toFixed(1)}%"></b></span><span class="bv">${FA.rs(naoExp)}</span></div>`:''}
-        ${!linhasC.length&&!naoExp?'<div class="kempty">Sem fato de Combustíveis no recorte.</div>':''}
+      <div class="bloco"><div class="bhead"><h3>Para onde vai o desvio de Combustíveis</h3></div><div class="corpo">
+        ${roscaComb(linhasC,naoExp,econ,causaUni,comb.length)}
         <div class="fa-nota" style="margin-top:12px">Temas que mais aparecem nas causas e ações: ${Object.entries(temas).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,n])=>`<span class="tema">${esc(t)} · ${n}</span>`).join(' ')||'—'}</div>
-      </div></div></div>
+      </div></div>
       <div class="bloco"><div class="bhead"><h3>Unidades no recorte</h3></div><div class="corpo">
         <table class="fa-t"><thead><tr><th>Unidade</th><th>Fatos</th><th class="n">Desvio</th><th class="n">% do total</th></tr></thead><tbody>
         ${unis.map(u=>`<tr class="cl" data-uni="${esc(u.uni)}"><td><b>${esc(u.uni)}</b></td><td>${[...u.pacs].join(', ')}</td><td class="n"><b>${FA.rs(u.rs)}</b></td><td class="n">${tot?Math.round(u.rs/tot*100):0}%</td></tr>`).join('')||'<tr><td colspan="4">Nenhum fato no recorte.</td></tr>'}
@@ -1727,7 +1791,7 @@ initApp();
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/build-check.js?v=202612030010"></script>
+<script src="../assets/build-check.js?v=202612030100"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
