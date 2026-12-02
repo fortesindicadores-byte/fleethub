@@ -272,7 +272,50 @@
     if(window.__laranjaClaro||!_eu) return;
     var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'laranja-claro.js?v=202612022330'); (d.head||d.documentElement).appendChild(s);
   }
+  /* ── 8) filtros do topo SEMPRE numa linha, ao lado do título (Renan, 02/12/2026: "quando olho no notebook os
+     filtros descem pra baixo. Isso não pode acontecer em nenhum painel. Deve se adaptar aos tamanhos… Nunca").
+     Acima de 860 px o .top não quebra linha; se não couber, aperta os botões em degraus (tc1: sem ícone e menos
+     espaço; tc2: letra 11 px) e, por fim, reduz os filtros (zoom) e o título até caber. ── */
+  var _tcCss=false, _tcAgenda=0, _tcMexendo=false;
+  function topoCabe(){
+    if(window.innerWidth<=860) return;
+    if(!_tcCss){ _tcCss=true; var st=d.createElement('style'); st.id='topo-cabe-css';
+      st.textContent='@media(min-width:861px){.top.tc{flex-wrap:nowrap!important;row-gap:0!important}'+
+        '.top.tc .filtros{flex-wrap:nowrap!important;min-width:0;row-gap:0!important}.top.tc .tit-wrap,.top.tc>h1{flex-shrink:0!important;min-width:0}'+
+        '.top.tc .ms-wrap,.top.tc .hfilter,.top.tc>button,.top.tc .acoes{flex-shrink:0}'+
+        '.top.tc1 .ms-btn{padding-left:7px!important;padding-right:7px!important;gap:5px!important}.top.tc1 .ms-btn>svg:first-child{display:none!important}'+
+        '.top.tc2 .ms-btn{font-size:11px!important;letter-spacing:0!important;padding-left:5px!important;padding-right:5px!important}.top.tc2 .filtros{gap:0!important}}';
+      (d.head||d.documentElement).appendChild(st); }
+    _tcMexendo=true;
+    d.querySelectorAll('.top').forEach(function(top){
+      if(!top.offsetParent) return;
+      var tit=top.querySelector('h1,h2'); if(!tit||!tit.offsetParent) return;
+      var fil=top.querySelector('.filtros'), grupo=fil?[fil]:[].slice.call(top.querySelectorAll(':scope>.hfilter,:scope>.ms-wrap'));
+      if(!grupo.length) return;
+      var tw=tit.closest('.tit-wrap')||tit;
+      top.classList.add('tc'); top.classList.remove('tc1','tc2');
+      grupo.forEach(function(g){ g.style.zoom=''; }); tw.style.zoom='';
+      var cabe=function(){
+        var tr=top.getBoundingClientRect(), cs=getComputedStyle(top), lim=tr.right-parseFloat(cs.paddingRight)+1;
+        if(top.scrollWidth>top.clientWidth+1) return false;
+        if(fil&&fil.scrollWidth>fil.clientWidth+1) return false;
+        var itens=top.querySelectorAll('.ms-wrap,.hfilter,:scope>button,:scope>a,.acoes>*');
+        for(var i=0;i<itens.length;i++){ var r=itens[i].getBoundingClientRect(); if(r.width&&(r.right>lim||r.left<tr.left-1)) return false; }
+        return true; };
+      if(cabe()) return;
+      top.classList.add('tc1'); if(cabe()) return;
+      top.classList.add('tc2'); if(cabe()) return;
+      for(var z=.95;z>=.7;z-=.05){ grupo.forEach(function(g){ g.style.zoom=z.toFixed(2); }); if(cabe()) return; }
+      for(var t=.95;t>=.7;t-=.05){ tw.style.zoom=t.toFixed(2); if(cabe()) return; }
+    });
+    setTimeout(function(){ _tcMexendo=false; },0);
+  }
+  function agendaTopo(){ if(_tcMexendo) return; clearTimeout(_tcAgenda); _tcAgenda=setTimeout(function(){ try{ topoCabe(); }catch(e){} },60); }
   function start(){
+    try{ agendaTopo(); new MutationObserver(agendaTopo).observe(d.documentElement,{childList:true,subtree:true,characterData:true});
+      window.addEventListener('resize',agendaTopo); window.addEventListener('load',agendaTopo);
+      if(d.fonts&&d.fonts.ready) d.fonts.ready.then(agendaTopo);
+      if(window.ResizeObserver){ var _ro=new ResizeObserver(agendaTopo); var _obs=function(){ d.querySelectorAll('.top').forEach(function(t){ _ro.observe(t); }); }; _obs(); setTimeout(_obs,1500); } }catch(e){}
     carregaSiglas();
     try{ carregaLaranja(); }catch(e){}
     try{ carregaAssistente(); }catch(e){}

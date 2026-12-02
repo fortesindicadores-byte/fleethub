@@ -501,7 +501,11 @@
     'body.est-deck .cont .miolo{z-index:1}',
     'body.est-deck .cont .card,body.est-deck.escuro .cont .card{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;box-shadow:none}',
     'body.est-deck .cont .tn,body.est-deck.escuro .cont .tn,body.est-deck.escuro .cont .col.m .tn{background:var(--dk-no);border:1px solid var(--dk-brd);border-radius:0;box-shadow:none}',
-    'body.branco .cont{background:#FFFFFF}body.branco.escuro .cont{background:#1B1C20}',   /* ?estilo=branco = a cópia limpa com o fundo dos slides branco (Renan, 26/11/2026) */
+    /* ?estilo=branco = a versão oficial das reuniões, sem card (Renan, 26/11/2026). Do layout novo ela leva SÓ o fundo liso e o símbolo
+       Fleethub ao fundo (Renan, 02/12/2026: "Os padrões de tabela, as cores de fundo, o símbolo no fundo, podem ser os novos. Restante, não mude") */
+    'body.branco .cont{background:#F3F2EE}body.branco.escuro .cont{background:#1B1B1B}',
+    'body.branco .cont::before{content:"";position:absolute;left:0;right:0;top:67px;bottom:0;pointer-events:none;z-index:0;opacity:.06;background:url(img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 40px center / auto 80%}',
+    'body.branco.escuro .cont::before{filter:invert(1);opacity:.055}html.h2c body.branco.escuro .cont::before{display:none}body.branco .cont .miolo{z-index:1}',
     'body.est-limpo .cont .card{background:transparent!important;border-color:transparent!important;box-shadow:none!important}',
     'body.est-limpo .cont .miolo{left:40px;right:40px;top:92px;bottom:28px}body.est-limpo .cont .cab{padding:0 24px}',
     'body.est-limpo .cont .g2,body.est-limpo .cont .arv,body.est-limpo .cont .pn-gr,body.est-limpo .cont .kgrid{column-gap:44px;row-gap:28px}body.est-limpo .cont .pn{gap:24px}body.est-limpo .cont .kpis,body.est-limpo .cont .tc-row,body.est-limpo .cont .el-cards{gap:28px}',
