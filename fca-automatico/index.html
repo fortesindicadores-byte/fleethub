@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612021000">
+<meta name="build" content="202612021230">
 <title>FCA Automático</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -958,8 +958,24 @@ html.deck .top{flex-wrap:wrap;row-gap:6px;padding:24px 24px 14px;align-items:fle
 html.deck .top .tit-wrap{flex:1 0 auto;}
 html.deck .board .main{padding:0 24px 24px;position:relative;}
 html.deck .board .main.kan .kanban{padding:0 24px 24px;}
-html.deck .resumo .dkc{margin-bottom:12px;}
+html.deck .resumo{gap:12px;} html.deck .resumo .dkc{margin-bottom:0;}
 html.deck .bloco,html.deck .kcol,html.deck .kcard,html.deck .tab-wrap,html.deck .rel-wrap{border-radius:0;}
+/* blocos no padrão de card (Renan, 02/12/2026: "fora de padrão total, sem transparência" · "espaços entre os cards de cima e os de
+   baixo não são os mesmos" · "As barras da esquerda totalmente sem padrão"): card translúcido com filete, título em caixa normal,
+   o mesmo vão de 12 px entre tudo, barras quadradas translúcidas com contorno, temas e taxa como texto, sem o texto solto */
+html.deck .bloco{background:var(--dk-card);border:1px solid var(--dk-brd);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
+html.deck .bloco h3{font-size:14px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--dk-txt);}
+html.deck .fa-dois,html.deck .fa-rede,html.deck .fa-hist,html.deck .dois{gap:12px;}
+html.deck .resumo{gap:12px;} html.deck .resumo .dkc{margin-bottom:0;}
+html.deck .barra .bt{height:16px;border-radius:0;background:transparent;}
+html.deck .barra .bt b{border-radius:0;background:rgba(249,115,22,.65);border:1px solid #F97316;box-sizing:border-box;}
+html.deck .barra.cinza .bt b{background:rgba(140,136,128,.45);border-color:#8C8880;}
+html.deck .barra.verde .bt b{background:rgba(59,179,59,.65);border-color:#3BB33B;}
+html.deck .barra .bv{font-weight:700;}
+html.deck .tema,html.deck .tema.rede{background:none;padding:0;border-radius:0;margin-right:8px;font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--dk-txt2);}
+html.deck .pctx{background:none!important;padding:0;min-width:0;border-radius:0;font-size:11.5px;color:var(--fx,var(--dk-txt2));}
+html.deck .fa-nota{display:none;}
+html.deck table.fa-t th{background:var(--dk-cab);}
 </style>
 <script>window.__gvizDispBanco=false;/* este painel junta set/26+ da dispersao_km por conta própria (fetchDispBanco/indexaDispTudo): sem isto o shim poria o mês na aba e ele entraria duas vezes ou sem o detalhe por placa */</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
@@ -1134,7 +1150,7 @@ function visiveis(){
 }
 function diag(f){ if(!MEMO.has(f.id)) MEMO.set(f.id,FA.diagnostico(f,CTX)); return MEMO.get(f.id); }
 const faixaCor=p=>p==null?'var(--txt4)':p>=.85?'var(--verde)':p>=.6?'var(--amber)':'var(--vermelho)';
-const pctBadge=p=>p==null?'<span class="pctx" style="background:var(--hover);color:var(--txt3)">—</span>':`<span class="pctx" style="background:${faixaCor(p)}">${Math.round(p*100)}%</span>`;
+const pctBadge=p=>p==null?'<span class="pctx" style="background:var(--hover);color:var(--txt3)">—</span>':`<span class="pctx" style="background:${faixaCor(p)};--fx:${faixaCor(p)}">${Math.round(p*100)}%</span>`;
 
 /* ── RESUMO GERENCIAL ── */
 function resumoHTML(vis){
@@ -1711,7 +1727,7 @@ initApp();
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/build-check.js?v=202612021000"></script>
+<script src="../assets/build-check.js?v=202612021230"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
