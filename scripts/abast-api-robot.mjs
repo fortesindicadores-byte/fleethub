@@ -234,6 +234,38 @@ async function suma(base) {
       log(`   exemplo do e-mail: HTTP ${r.status} em ${((Date.now() - t0) / 1000).toFixed(1)} s · ${info}`);
     } catch (e) { log(`   exemplo do e-mail: falhou em ${((Date.now() - t0) / 1000).toFixed(1)} s · ${e.message}`); }
   }
+  if (MODO === 'sonda' && !SUMA_HML) {   // diagnóstico do 401: testa as formas de mandar o token e o CNPJ (só status, nunca o token)
+    log(`   token: ${tok.length} caractere(s)` + (/\s/.test(tok) ? ' · TEM ESPAÇO/QUEBRA NO MEIO' : '') + (/[^A-Za-z0-9._-]/.test(tok) ? ' · tem caractere fora de letra/número' : ''));
+    const per0 = fatias(15)[0];
+    const um = cnpjs[0];
+    const mask = c => c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+    const casos = [
+      ['user-token, todos os CNPJs', { 'user-token': tok }, { cnpj: cnpjs.join(',') }],
+      ['user-token, 1 CNPJ', { 'user-token': tok }, { cnpj: um }],
+      ['user-token, 1 CNPJ com máscara', { 'user-token': tok }, { cnpj: mask(um) }],
+      ['usertoken (sem hífen), 1 CNPJ', { 'usertoken': tok }, { cnpj: um }],
+      ['Authorization Bearer, 1 CNPJ', { Authorization: 'Bearer ' + tok }, { cnpj: um }],
+      ['Authorization cru, 1 CNPJ', { Authorization: tok }, { cnpj: um }],
+      ['token na URL (usertoken=), 1 CNPJ', {}, { cnpj: um, usertoken: tok }],
+    ];
+    for (const [nome, h, p] of casos) {
+      const q = new URLSearchParams({ DataInicio: brd(per0[0]), dataFim: brd(per0[1]), ...p, page: '1' });
+      try {
+        const r = await fetch(SUMA_URL + '?' + q, { headers: { ...h, Accept: 'application/json' }, signal: AbortSignal.timeout(60000) });
+        const tx = (await r.text()).replace(/\s+/g, ' ');
+        let info = tx.slice(0, 160);
+        try { const j = JSON.parse(tx); if (j && j.total != null) info = `total ${j.total} · páginas ${j.pageSize}`; } catch (e) {}
+        log(`   [${nome}] HTTP ${r.status} · ${info.split(tok).join('***')}`);
+      } catch (e) { log(`   [${nome}] falhou · ${e.message}`); }
+      await esperar(800);
+    }
+    for (const u of ['https://pitstop-qa.sumaconnect.com/api/integrate_systems/shipper/']) {
+      const q = new URLSearchParams({ DataInicio: brd(per0[0]), dataFim: brd(per0[1]), cnpj: um, page: '1' });
+      try { const r = await fetch(u + '?' + q, { headers: { 'user-token': tok }, signal: AbortSignal.timeout(60000) }); log(`   [mesmo token no ambiente de TESTES] HTTP ${r.status} · ${(await r.text()).replace(/\s+/g, ' ').slice(0, 120)}`); }
+      catch (e) { log(`   [ambiente de testes] falhou · ${e.message}`); }
+    }
+    return { linhas: [], res: [] };
+  }
   for (const per of fatias(15)) {
     for (let page = 1; page <= 500; page++) {
       const q = new URLSearchParams({ DataInicio: brd(per[0]), dataFim: brd(per[1]), cnpj: cnpjs.join(','), page: String(page) });
