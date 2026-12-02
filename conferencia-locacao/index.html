@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="202612022230">
+<meta name="build" content="202612022345">
 <title>Conferência de Locação · Fleet Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -339,7 +339,7 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 
 /* gráfico com a altura do padrão; a sobra vai para a fileira de cards
    (mesma regra do FCA Admin e do Acessos) */
-#vw-resumo .gr2{flex:0 1 auto;height:52vh;max-height:none;}
+#vw-resumo .gr2{flex:1 1 0;height:auto;min-height:220px;max-height:none;}   /* o gráfico fica com a altura que sobra (Renan, 02/12/2026: "Feio e com espaço embaixo") */
 .gr2.um{grid-template-columns:1fr;}
 /* referências e ▲ na MESMA grade: as colunas batem entre as duas linhas */
 .hgrid{display:grid;grid-template-columns:repeat(3,minmax(150px,max-content));gap:5px 26px;margin-top:2px;}
@@ -1708,8 +1708,10 @@ function ultimos12(L){
 function graficoMes(L){
   const cv=$('ch-mes'); if(!cv||typeof Chart==='undefined') return;
   const claro=document.body.classList.contains('claro');
-  const ms=ultimos12(L), comDado=new Set(mesesDe(L));
-  const dd=c=>ms.map(v=>comDado.has(v)?soma(L.filter(l=>l.vig===v),c):null);
+  /* só os meses do primeiro com dado até o último (os 12 meses fixos deixavam meio gráfico vazio) */
+  const comDado=new Set(mesesDe(L)), ms=ultimos12(L).filter((v,i,a)=>a.slice(0,i+1).some(x=>comDado.has(x)));
+  /* mês sem o valor da série (0) não desenha ponto: a linha caía a zero no mês sem Freightech */
+  const dd=(c,linha)=>ms.map(v=>{ if(!comDado.has(v)) return null; const x=soma(L.filter(l=>l.vig===v),c); return linha&&!x?null:x; });
   const LARANJA='#F97316', AZUL=claro?'#1B6FC4':'#2E90E8';
   const PRETO=claro?'#161D2B':'#EEF2FA';   // "preta" no claro; no escuro, o mesmo papel da linha do Orçado
   $('leg-mes').innerHTML=
@@ -1722,12 +1724,12 @@ function graficoMes(L){
       /* PADRÃO DE BARRA DO PAINEL KM (Renan, 20/09/2026): alfa A6, borda cheia,
          canto 3, espaçamento padrão; rótulo 14px/700 pelo plugin (abaixo) */
       {type:'bar',label:'Faturado',data:dd('fat'),backgroundColor:LARANJA+'A6',borderColor:LARANJA,
-       borderWidth:1,borderRadius:3,order:3},
-      {type:'line',label:'Freightech',data:dd('ft'),borderColor:PRETO,backgroundColor:PRETO,
-       borderWidth:2,borderDash:[5,3],tension:.3,fill:false,pointRadius:4,pointHoverRadius:7,
+       borderWidth:1,borderRadius:3,order:3,maxBarThickness:90},
+      {type:'line',label:'Freightech',data:dd('ft',1),borderColor:PRETO,backgroundColor:PRETO,
+       borderWidth:2,borderDash:[5,3],tension:0,fill:false,pointRadius:4,pointHoverRadius:7,spanGaps:true,
        pointStyle:'circle',pointBackgroundColor:PRETO,order:1},
-      {type:'line',label:'Prévia',data:dd('prev'),borderColor:AZUL,backgroundColor:AZUL,
-       borderWidth:2,borderDash:[5,3],tension:.3,fill:false,pointRadius:3,pointHoverRadius:6,order:2},
+      {type:'line',label:'Prévia',data:dd('prev',1),borderColor:AZUL,backgroundColor:AZUL,
+       borderWidth:2,borderDash:[5,3],tension:0,fill:false,pointRadius:3,pointHoverRadius:6,spanGaps:true,order:2},
     ]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,
       layout:{padding:{top:30}},
@@ -1735,8 +1737,8 @@ function graficoMes(L){
         tooltip:{callbacks:{label:c=>c.dataset.label+': '+brl(c.raw)}},
         datalabels:{display:c=>c.datasetIndex===0&&c.dataset.data[c.dataIndex]!=null&&isFinite(c.dataset.data[c.dataIndex])&&Math.abs(c.dataset.data[c.dataIndex])>=1,
           anchor:'end',align:'top',color:claro?'#333333':'#F1F5F9',
-          font:{family:'Montserrat',size:window.innerWidth<768?8:14,weight:'700'},formatter:v=>kbrl(v)}},
-      scales:{x:{grid:gGrid(),border:{display:false},ticks:{color:claro?'#444444':'#94A3B8',font:{family:'Montserrat',size:window.innerWidth<768?9:15}}},
+          font:{family:'Montserrat',size:window.innerWidth<768?8:12,weight:'700'},formatter:v=>kbrl(v)}},
+      scales:{x:{grid:gGrid(),border:{display:false},ticks:{color:claro?'#444444':'#94A3B8',font:{family:'Montserrat',size:window.innerWidth<768?9:12}}},
               y:{display:false,beginAtZero:true}}},
     plugins:typeof ChartDataLabels!=='undefined'?[ChartDataLabels]:[]});
 }
@@ -1966,7 +1968,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612022230"></script>
+<script src="../assets/build-check.js?v=202612022345"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
