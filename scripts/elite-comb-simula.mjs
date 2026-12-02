@@ -72,6 +72,26 @@ if (!GerotBase) { console.log('GerotBase não carregou'); process.exit(1); }
 const recs = await GerotBase.load({ fundir: true });
 console.log('records do GerotBase (fundir:true):', recs.length);
 
+// CENÁRIO DO RIO (Renan, 02/12/2026): o atingimento de combustível do CDD Rio de Janeiro multiplicado por
+// CGR_F (o Km/L remunerado do 1º tri mantido nos outros trimestres), acumulado jan → CGR_ATE, e a colocação
+if (process.env.CGR_F) {
+  const F = Number(process.env.CGR_F), ATE = process.env.CGR_ATE || '2026-10';
+  const NOMES2 = ['MACACU','CDD PELOTAS','CDD RONDONOPOLIS','CDD NOVA FRIBURGO','CDD RIO DE JANEIRO','CDD FLORIANOPOLIS','CDD CUIABA','CDD GUARULHOS','CDD CAMBORIU','PIRAI EMPURRADA','CUIABA EMPURRADA','CUIABA'];
+  const W2 = { disp:20, prev:15, comb:10, pneus:10, checkT:10, checkWH:10, conf:5, stVeic:5, stEmp:5, sla:5, civf:5 };
+  const sc = f => { let n = 0, d = 0; for (const k in W2) { const v = f[k]; if (v == null) continue; const w = W2[k] / 100; d += w; n += w * Math.min(1, v / 100); } return d > 0 ? n / d * 100 : null; };
+  const vg = [...new Set(recs.map(r => r.vig))].filter(v => v >= '2026-01' && v <= ATE).sort();
+  console.log('acumulado:', vg.join(' '));
+  const ac = {}; GerotBase.acumFor(vg).forEach(r => { if (!NOMES2.includes(r.unit)) return; (ac[r.unit] = ac[r.unit] || {})[r.field] = r.atg; });
+  const rio = ac['CDD RIO DE JANEIRO'] || {};
+  console.log('Rio · indicadores acumulados:', JSON.stringify(Object.fromEntries(Object.entries(rio).map(([k, v]) => [k, v == null ? null : +(+v).toFixed(1)]))));
+  const lista = alt => Object.entries(ac).map(([u, f]) => [u, sc(alt && u === 'CDD RIO DE JANEIRO' ? Object.assign({}, f, { comb: f.comb == null ? null : f.comb * F }) : f)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
+  for (const [rot, alt] of [['HOJE', false], [`CENÁRIO (comb do Rio × ${F})`, true]]) {
+    console.log(`\n== ${rot}`);
+    lista(alt).forEach(([u, s], i) => console.log(`${String(i + 1).padStart(2)}º ${u.padEnd(20)} ${s.toFixed(2)}` + (u === 'CDD RIO DE JANEIRO' ? `   (comb ${(alt ? rio.comb * F : rio.comb).toFixed(1)})` : '')));
+  }
+  process.exit(0);
+}
+
 const NOMES = ['MACACU','CDD PELOTAS','CDD RONDONOPOLIS','CDD NOVA FRIBURGO','CDD RIO DE JANEIRO','CDD FLORIANOPOLIS',
   'CDD CUIABA','CDD GUARULHOS','CDD CAMBORIU','PIRAI EMPURRADA','CUIABA EMPURRADA','CUIABA'];
 const W = { disp:20, prev:15, comb:10, pneus:10, checkT:10, checkWH:10, conf:5, stVeic:5, stEmp:5, sla:5, civf:5 };

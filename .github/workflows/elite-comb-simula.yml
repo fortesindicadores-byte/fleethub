@@ -2,6 +2,15 @@ name: Elite Comb Simula (auditoria)
 
 on:
   workflow_dispatch:
+    inputs:
+      cgr_f:
+        description: 'Fator no atingimento de combustível do CDD Rio de Janeiro (cenário); vazio = simulação das réguas'
+        required: false
+        default: ''
+      ate:
+        description: 'Último mês do acumulado (AAAA-MM) no cenário do Rio'
+        required: false
+        default: ''
 
 jobs:
   simula:
@@ -15,4 +24,6 @@ jobs:
       - name: Combustível do Frota de Elite pelas três réguas — pontuação e colocação
         env:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          CGR_F: ${{ inputs.cgr_f }}
+          CGR_ATE: ${{ inputs.ate }}
         run: node scripts/elite-comb-simula.mjs
