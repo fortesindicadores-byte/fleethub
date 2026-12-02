@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612022030">
+<meta name="build" content="202612022100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1737,7 +1737,9 @@ function renderAnalise(rows, bodyId, vsOrc, dim){
   html+=`<tr class="total"><td class="conta">Total</td><td class="num">${fmt(totRef)}</td><td class="num">${fmt(totReal)}</td>`+
     `<td class="num ${bTot?'cr':'cg'}">${fmt(totD)}</td><td class="num ${bTot?'cr-t':'cg-t'}">${pctInt(totDPct)}</td>`+
     `<td class="num sep-l">${totAvRef.toFixed(2)}%</td><td class="num">${totAvReal.toFixed(2)}%</td>`+
-    `<td class="num ${bTot?'cr':'cg'}">${pp(totPp)}</td><td class="num sep-l ${bTot?'cr':'cg'}">${fmt(totImp)}</td></tr>`;
+    // no total o ▲ pp é o peso do custo na receita: |AV real| − |AV ref|; custo pesando menos = negativo e verde, e o
+    // impacto segue a mesma cor (Renan, 02/12/2026: "Está errado as condicionais. No total apenas. Se meu % é menor, ▲ é - e verde")
+    `<td class="num ${totPp<0?'cr':'cg'}">${pp(Math.abs(totAvReal)-Math.abs(totAvRef))}</td><td class="num sep-l ${totPp<0?'cr':'cg'}">${fmt(totImp)}</td></tr>`;
   const eb=aggEbitda(lastF||null);
   if(eb){
     const ebRef=vsOrc?eb.orc:eb.rem, ebReal=eb.real;
@@ -2844,6 +2846,6 @@ function gerarApresentacao(){
   const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
-<script src="../assets/build-check.js?v=202612022030"></script>
+<script src="../assets/build-check.js?v=202612022100"></script>
 </body>
 </html>
