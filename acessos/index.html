@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031130">
+<meta name="build" content="202612031150">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Acessos · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -328,6 +328,8 @@ table.dre thead th.num{text-align:right;}
 /* barra de rolagem horizontal é proibida: a tabela se ajusta à largura */
 .twrap{overflow-x:hidden;}
 .twrap table.dre{width:100%;table-layout:auto;}
+/* Por Painel: as colunas de dados com a mesma largura (Renan, 02/12/2026) */
+.twrap table.dre.t-pan{table-layout:fixed;} table.dre.t-pan col.cd{width:13%;} table.dre.t-pan td.conta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 table.dre td,table.dre th{white-space:normal;overflow-wrap:anywhere;}
 table.dre td.num,table.dre th.num{white-space:nowrap;}
 @media(max-width:860px){ .res-cols{display:block;max-height:none;} .res-graf{height:260px;margin-bottom:12px;}
@@ -653,12 +655,12 @@ function render(){
 
   // por painel
   const byP={};
-  rows.forEach(r=>{const p=byP[r.painel]=byP[r.painel]||{painel:r.painel,tot:0,users:new Set(),last:null};
-    p.tot++;p.users.add(r.email);if(!p.last||r.dt>p.last)p.last=r.dt;});
+  rows.forEach(r=>{const p=byP[r.painel]=byP[r.painel]||{painel:r.painel,tot:0,d7:0,users:new Set(),last:null};
+    p.tot++;p.users.add(r.email);if(!p.last||r.dt>p.last)p.last=r.dt;if(r.dt>=new Date(d7.getFullYear(),d7.getMonth(),d7.getDate()))p.d7++;});
   const ps=Object.values(byP).sort((a,b)=>b.tot-a.tot);
   set('sub-pan',ps.length+' painel(éis)');
-  document.getElementById('t-pan').innerHTML=ps.length?'<table class="dre"><thead><tr><th>Painel</th><th class="num">Usuários</th><th>Último acesso</th><th class="num">Acessos</th></tr></thead><tbody>'+
-    ps.map(p=>`<tr><td class="conta"><b>${esc(nomePainel(p.painel))}</b></td><td class="num">${p.users.size}</td><td class="mut">${fmtDT(p.last)}</td><td class="num"><span class="pill">${p.tot}</span></td></tr>`).join('')+'</tbody></table>':'<div class="vazio">Sem registros para o filtro.</div>';
+  document.getElementById('t-pan').innerHTML=ps.length?'<table class="dre t-pan"><colgroup><col><col class="cd"><col class="cd"><col class="cd"><col class="cd"></colgroup><thead><tr><th>Painel</th><th class="num">Usuários</th><th>Último acesso</th><th class="num">Últimos 7d</th><th class="num">Acessos</th></tr></thead><tbody>'+
+    ps.map(p=>`<tr><td class="conta"><b>${esc(nomePainel(p.painel))}</b></td><td class="num">${p.users.size}</td><td class="mut">${fmtDT(p.last)}</td><td class="num">${p.d7}</td><td class="num"><span class="pill">${p.tot}</span></td></tr>`).join('')+'</tbody></table>':'<div class="vazio">Sem registros para o filtro.</div>';
 }
 
 // ── Por unidade: farol de cadastro (independe dos filtros) ──
@@ -808,7 +810,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612031130"></script>
+<script src="../assets/build-check.js?v=202612031150"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
