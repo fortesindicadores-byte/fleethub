@@ -235,7 +235,7 @@ async function suma(base) {
     } catch (e) { log(`   exemplo do e-mail: falhou em ${((Date.now() - t0) / 1000).toFixed(1)} s · ${e.message}`); }
   }
   if (MODO === 'sonda' && !SUMA_HML) {   // diagnóstico do 401: testa as formas de mandar o token e o CNPJ (só status, nunca o token)
-    log(`   token: ${tok.length} caractere(s)` + (/\s/.test(tok) ? ' · TEM ESPAÇO/QUEBRA NO MEIO' : '') + (/[^A-Za-z0-9._-]/.test(tok) ? ' · tem caractere fora de letra/número' : ''));
+    log(`   token: ${tok.length} caractere(s) · sha256 ${(await import('node:crypto')).createHash('sha256').update(tok).digest('hex').slice(0, 10)}` + (/\s/.test(tok) ? ' · TEM ESPAÇO/QUEBRA NO MEIO' : '') + (/[^A-Za-z0-9._-]/.test(tok) ? ' · tem caractere fora de letra/número' : ''));
     const per0 = fatias(15)[0];
     const um = cnpjs[0];
     const mask = c => c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
