@@ -80,6 +80,8 @@
     c._salva=function(){ clearTimeout(tmr); tmr=setTimeout(grava,900); };
     c._agora=function(){ clearTimeout(tmr); grava(); };
     var poe=function(t){ ultimo=t; c.innerHTML=fmt(t); };
+    el._texto=function(){ return le(c).replace(/\uE000/g,''); };
+    el._poe=function(t){ c.innerHTML=fmt(t||''); c._agora(); };
     poe(local(chave));
     if(sb&&!SEM_TABELA) sb.from('obs_painel').select('texto,updated_at,updated_nome').eq('chave',chave).maybeSingle().then(function(r){
       if(el._chave!==chave||d.activeElement===c) return;
@@ -89,5 +91,8 @@
         stEl.textContent=q?'Salvo em '+q.toLocaleDateString('pt-BR')+' '+q.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+(r.data.updated_nome?' por '+r.data.updated_nome:''):''; }
     });
   }
-  window.ObsCaixa={monta:monta,fmt:fmt};
+  /* texto da caixa e trocar o texto (grava em seguida): o Forecast leva o texto junto do cenário salvo */
+  function texto(el){ return el&&el._texto?el._texto():''; }
+  function poe(el,t){ if(el&&el._poe) el._poe(t); }
+  window.ObsCaixa={monta:monta,fmt:fmt,texto:texto,poe:poe};
 })();

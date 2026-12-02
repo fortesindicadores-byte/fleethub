@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612022000">
+<meta name="build" content="202612022030">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2466,7 +2466,10 @@ const CEN_KEY='vfa_forecast_cenarios_v1';
 let CENS=[], cenAtivo=null;
 function loadCens(){ try{ const l=JSON.parse(localStorage.getItem(CEN_KEY)); CENS=Array.isArray(l)?l:[]; }catch(e){ CENS=[]; } }
 function saveCens(){ try{ localStorage.setItem(CEN_KEY, JSON.stringify(CENS)); }catch(e){} }
-const cenFoto  = ()=>({OV:JSON.parse(JSON.stringify(OV)), recOVorc:{...recOVorc}, recOVtrend:{...recOVtrend}});
+// o cenário salvo leva também as Observações dos dois cenários do Forecast, como a "Estratégia / Observações" do painel
+// Forecast antigo, que ficava salva junto do cenário (Renan, 02/12/2026: "tinha essa caixa antes")
+const cenObs   = ()=>window.ObsCaixa?{fct1:ObsCaixa.texto($('obs-fct1')), fct2:ObsCaixa.texto($('obs-fct2'))}:{};
+const cenFoto  = ()=>({OV:JSON.parse(JSON.stringify(OV)), recOVorc:{...recOVorc}, recOVtrend:{...recOVtrend}, obs:cenObs()});
 const cenAssin = s=>JSON.stringify([s.OV||{}, s.recOVorc||{}, s.recOVtrend||{}]);
 const cenPorId = id=>CENS.find(c=>c.id===id);
 function fechaMs(){ document.querySelectorAll('.ms-panel.open').forEach(p=>p.classList.remove('open')); }
@@ -2496,6 +2499,7 @@ function aplicarCen(id){
   const c=cenPorId(id); if(!c) return;
   OV=JSON.parse(JSON.stringify(c.OV||{})); recOVorc={...(c.recOVorc||{})}; recOVtrend={...(c.recOVtrend||{})};
   cenAtivo=id; saveDraft(); fechaMs(); renderFCT();
+  if(c.obs&&window.ObsCaixa) setTimeout(()=>{ ['fct1','fct2'].forEach(k=>{ const el=$('obs-'+k); if(el&&el._chave&&c.obs[k]!=null) ObsCaixa.poe(el,c.obs[k]); }); },80);
 }
 function apagarCen(id,e){
   e.stopPropagation();
@@ -2635,7 +2639,8 @@ document.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const td=e.target
 function obsCen(v){
   if(!window.ObsCaixa||!['cen1','cen2','fct1','fct2'].includes(v)) return;
   const per=(($('titSub')||{}).textContent||'').split('·')[0].trim()||'geral';
-  ObsCaixa.monta($('obs-'+v),'vf|'+v+'|'+per,{sb:sbVF,dica:per});
+  // os dois cenários do Forecast montam juntos: o cenário salvo leva e devolve o texto dos dois
+  (v.startsWith('fct')?['fct1','fct2']:[v]).forEach(k=>ObsCaixa.monta($('obs-'+k),'vf|'+k+'|'+per,{sb:sbVF,dica:per}));
 }
 function renderFCT(){
   if(!lastF || !allRows.length) return;
@@ -2780,7 +2785,7 @@ window.addEventListener('resize',()=>{ clearTimeout(_rt); _rt=setTimeout(()=>{ i
   }catch(e){}
 })();
 </script>
-<script src="../assets/obs-caixa.js?v=202612022000"></script>
+<script src="../assets/obs-caixa.js?v=202612022030"></script>
 <script src="../assets/mobile.js?v=202612021900"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
@@ -2839,6 +2844,6 @@ function gerarApresentacao(){
   const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
-<script src="../assets/build-check.js?v=202612022000"></script>
+<script src="../assets/build-check.js?v=202612022030"></script>
 </body>
 </html>
