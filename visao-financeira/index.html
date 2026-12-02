@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612020100">
+<meta name="build" content="202612021800">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -528,6 +528,16 @@ html.deck .pt-nums{display:none;}   /* os deltas vão no colchete sobre a ponte 
 html.deck .deck-foot{display:none;position:absolute;left:52px;bottom:24px;height:36px;z-index:2;pointer-events:none;}
 html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-foot img.cla{display:none;} html.deck body.claro .deck-foot img.esc{display:none;} html.deck body.claro .deck-foot img.cla{display:block;}
 .deck-foot{display:none;}
+/* teste: no tema claro o menu lateral fica escuro, igual ao do tema escuro (Renan, 02/12/2026: "faça apenas na visão
+   financeira pra vermos na prática. qualquer coisa voltamos") */
+html.deck body.claro .side{background:#232323!important;border-right-color:rgba(255,255,255,.10)!important;--hover:rgba(255,255,255,.07);}
+html.deck body.claro .side .s-item,html.deck body.claro .side .s-sair{color:#B8B4AC!important;}
+html.deck body.claro .side .s-item.on,html.deck body.claro .side .s-item:hover{color:#F2EFE8!important;background:rgba(255,255,255,.07)!important;}
+html.deck body.claro .side .s-sec{color:#77736C!important;}
+html.deck body.claro .side .s-top b,html.deck body.claro .side .s-user b{color:#F2EFE8!important;}
+html.deck body.claro .side .s-user i{color:#77736C!important;}
+html.deck body.claro .side .s-user,html.deck body.claro .side .s-volta{border-top-color:rgba(255,255,255,.10)!important;}
+html.deck body.claro .side .s-top button,html.deck body.claro .side .s-top svg{color:#B8B4AC!important;}
 </style>
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>   <!-- o layout novo é o oficial (Renan, 01/12/2026: "Validada. Pode subir como oficial"); o antigo fica em ?estilo=classico -->
 
@@ -2817,6 +2827,6 @@ function gerarApresentacao(){
   const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
-<script src="../assets/build-check.js?v=202612020100"></script>
+<script src="../assets/build-check.js?v=202612021800"></script>
 </body>
 </html>
