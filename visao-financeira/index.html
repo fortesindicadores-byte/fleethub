@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612022100">
+<meta name="build" content="202612022130">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -533,7 +533,7 @@ html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-
 #vw-cen1 .ytg-tbls,#vw-cen2 .ytg-tbls,#vw-fct1 .ytg-tbls,#vw-fct2 .ytg-tbls{flex:0 0 auto;}
 .obs-vf{flex:1 1 auto;}
 .obs-vf.obc{min-height:96px;}
-html.deck .fct-kpis{height:clamp(150px,19.5vh,200px);}
+html.deck .fct-kpis{height:clamp(112px,14vh,140px);}
 html.deck .fct-kpis .kpi{padding:16px 20px 14px;display:flex;flex-direction:column;}
 html.deck .fct-kpis .kpi .kv{font-size:30px;line-height:1.1;margin-top:6px;}
 html.deck .fct-kpis .kpi .km{margin-top:auto;}
@@ -1820,6 +1820,7 @@ function atualizar(){
   const fontes=[...new Set(Object.values(FONTE_TAB))];
   const selo=fontes.length?` · ${fontes.length>1?fontes.join(' + '):fontes[0]}`:'';
   set('titSub', `${vigLbl} · atualizado ${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${selo}`);
+  obsCen(VW);
 }
 
 
@@ -2641,6 +2642,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const td=e.target
 function obsCen(v){
   if(!window.ObsCaixa||!['cen1','cen2','fct1','fct2'].includes(v)) return;
   const per=(($('titSub')||{}).textContent||'').split('·')[0].trim()||'geral';
+  if(/carregando|erro/i.test(per)) return;   // o subtítulo ainda não tem o período: monta quando ele chegar
   // os dois cenários do Forecast montam juntos: o cenário salvo leva e devolve o texto dos dois
   (v.startsWith('fct')?['fct1','fct2']:[v]).forEach(k=>ObsCaixa.monta($('obs-'+k),'vf|'+k+'|'+per,{sb:sbVF,dica:per}));
 }
@@ -2846,6 +2848,6 @@ function gerarApresentacao(){
   const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
-<script src="../assets/build-check.js?v=202612022100"></script>
+<script src="../assets/build-check.js?v=202612022130"></script>
 </body>
 </html>
