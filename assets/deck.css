@@ -26,10 +26,12 @@ html.deck .filtros{margin-top:14px;}
 
 /* miolo + marca d'água */
 html.deck .cols{padding:0 28px 28px;position:relative;}
-html.deck .cols::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
+/* o FCA Automático não tem .cols: o miolo é o #mainBox (Renan, 02/12/2026: "Porque não tem o fundo?") */
+html.deck #mainBox{position:relative;}
+html.deck .cols::after,html.deck #mainBox::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
   background:url(img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}
-html.deck body.claro .cols::after{filter:none;opacity:.06;}
-html.deck .cols>*{position:relative;z-index:1;}
+html.deck body.claro .cols::after,html.deck body.claro #mainBox::after{filter:none;opacity:.06;}
+html.deck .cols>*,html.deck #mainBox>*{position:relative;z-index:1;}
 
 /* sem espelho nem card de vidro atrás de nada */
 html.deck .card,html.deck .kpi,html.deck .twrap{background:transparent;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
