@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031000">
+<meta name="build" content="202612031040">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -496,6 +496,9 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .palco-pe::before{content:'';flex:1 1 0;min-width:0;}
 .palco-pe .pe-dir{flex:1 1 0;min-width:max-content;display:flex;align-items:center;justify-content:flex-end;gap:6px;}
 .palco-pe .pe-dir .bt{padding:5px 10px;font-size:11px;} .palco-pe .pe-dir .bt.ico{padding:5px 7px;}
+/* tema claro/escuro no alto, à direita, e o slide com folga em cima (Renan, 02/12/2026: "O ícone da visão clara/escura pode ficar lá em cima e a apresentação não colada lá em cima") */
+.palco{position:relative;padding-top:44px!important;}
+.palco #btTema{position:absolute;top:8px;right:0;}
 
 /* ── layout novo do portal na casca (Renan, 01/12/2026): fundo liso, sem moldura nem grão, lateral sólida sem espelho ── */
 :root{--nv-bg:#1B1B1B;--nv-side:#232323;--nv-brd:rgba(255,255,255,.10);}
@@ -1667,6 +1670,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612031000"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612031000"></script>
+<script src="../assets/build-check.js?v=202612031040"></script>
 </body>
 </html>

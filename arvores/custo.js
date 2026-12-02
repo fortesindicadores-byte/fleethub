@@ -30,7 +30,7 @@ let CT_ROIC=(()=>{ try{ return localStorage.getItem('arvores_ct_roic')==='1'; }c
 const CT_AB=new Set(['tot']); let CT_TUDO=false;
 try{ localStorage.removeItem('arvores_ct_abertos'); }catch(e){}
 const ctGuardaAb=()=>{};
-const CT={cons:null,rsl:null,ft:null,ger:null,carta:null,anom:null,ce:null,bm:null,api:{}};
+const CT={cons:null,rsl:null,ft:null,ger:null,carta:null,contr:null,anom:null,ce:null,bm:null,api:{}};
 const CT_P={}, CT_ERR={};
 let CT_BM={}, CT_BM_INI=null, CT_CTX=null, _ctRedes=null, CT_YTD=null;   // CT_YTD = {vigs do ano até o mês, filtro}: a linha YTD % de cada nó com abertura (30/11/2026)
 const CT_REF_ROT=()=>CT_CMP==='orc'?'Orç.':CT_CMP==='ft'?'FT':'Rem.';
@@ -132,6 +132,15 @@ const ctLeCarta=()=>ctCarga('carta',async()=>{
   return r.data.map(l=>{ const s=String(l.unidade||'').split(' ')[0]; const ou=l.projeto?opUni(l.projeto+' - '+s):null;
     return {vig:l.vigencia,uni:s,op:ou?ou.op:null,cta:ctId(l.conta),grupo:l.grupo||'(sem grupo)',placa:String(l.equipamento||'').toUpperCase(),forn:l.fornecedor||'(sem fornecedor)',
       valor:+l.valor||0,nf:!!String(l.nf||'').trim(),rc:!!String(l.rc||'').trim(),oc:!!String(l.oc||'').trim(),robo:!!l.origem}; }); });
+/* contrato de manutenção por placa (Renan, 02/12/2026: "Contrato ainda não consigo ver a nível de placa?"): a mesma base da
+   Carta de Custos (custo_vigencia_mv: nota da VW, planilha de contratos ou km × R$/km), na vigência da cobrança */
+const ctLeContr=()=>ctCarga('contr',async()=>{
+  if(!window.CartaCalc||!CartaCalc.lerContratos) throw new Error('assets/carta-calc.js não carregou');
+  const c=await CartaCalc.lerContratos(sb,{base:'vig_cobranca,vig_km,placa,placa_origem,unidade,projeto,tipo,taxa_km,km_vig,custo_vig,previa,modelo'});
+  return (c.rows||[]).map(r=>{ const s=String(r.unidade||'').split(' ')[0]; const ou=r.projeto?opUni(r.projeto+' - '+s):null;
+    return {vig:ctVig(r.vig_cobranca),vigKm:ctVig(r.vig_km),uni:s,op:ou?ou.op:null,placa:String(r.placa_origem||r.placa||'').toUpperCase(),modelo:r.modelo||'',
+      tipo:String(r.tipo||'').toLowerCase().startsWith('f')?'Fixo':'Variável',contrato:r.contrato||'',km:r.km_vig==null?null:+r.km_vig,custo:+r.custo_vig||0,
+      taxa:r.taxa_km==null?null:+r.taxa_km,faixa:r.faixa_vw||'',previa:!!r.previa,nota:r.valor_vw!=null}; }).filter(r=>r.vig); });
 /* anomalias de combustível (placa × mês) */
 const ctLeAnom=()=>ctCarga('anom',async()=>{
   const rows=await todas(sb.from('comb_anomalia').select('ym,unidade,projeto,situacao,impacto_rs,impacto_l,placa,placa_origem,modelo,km,litros,kml,ref_kml'));
@@ -535,6 +544,17 @@ function ctPlAnom(vv,ff){ if(!CT.anom) return {head:'',body:'',vazio:'Carregando
 /* Carta de Custos por placa: lançamentos, R$, maior grupo e fornecedor, R$/km (km do ERP) e, na manutenção, o R$/km que o FT paga */
 function ctPlFtMan(vv){ const M={}; vv.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(!e.placa||e.man==null) return; const o=M[ctMerc(e.placa)]=M[ctMerc(e.placa)]||{s:0,c:0,vida:0,free:0,ativo:false,placa:e.placa,uni:e.uni,op:e.op};
   o.s+=e.man; o.c++; o.vida=Math.max(o.vida,e.vida||0); o.free=Math.max(o.free,e.free||0); if(e.ativo) o.ativo=true; })); return M; }
+function ctPlContr(vv,ff){ if(!CT.contr) return {head:'',body:'',vazio:CT_ERR.contr?'Sem a leitura dos contratos: '+CT_ERR.contr:'Carregando os contratos…',pe:''};
+  const n=vv.length, G={};
+  CT.contr.forEach(r=>{ if(!vv.includes(r.vig)||!(r.op?ff(r.op,r.uni):OP_ORD.some(op=>ff(op,r.uni)))) return;
+    const k=ctMerc(r.placa)+'|'+r.uni, o=G[k]=G[k]||{placa:r.placa,modelo:r.modelo,uni:r.uni,op:r.op,tipo:r.tipo,contrato:r.contrato,km:0,kmN:0,custo:0,faixa:'',previa:false,nota:false};
+    o.custo+=r.custo; if(r.km!=null){ o.km+=r.km; o.kmN++; } if(r.faixa) o.faixa=r.faixa; if(r.previa) o.previa=true; if(r.nota) o.nota=true; if(!o.contrato&&r.contrato) o.contrato=r.contrato; });
+  const ft=ctPlFtMan(vv), L=Object.values(G); L.forEach(o=>{ const f=ft[ctMerc(o.placa)]; if(f&&f.c) o.ft=f.s/f.c; });
+  const rk=o=>o.kmN&&o.km>0?o.custo/o.km:null;
+  return ctPlTab(L,[['Contrato',o=>o.contrato,null,null,true],['Tipo',o=>o.tipo,null,null,true],['Faixa',o=>o.faixa,null,null,true],
+    ['Km faturado',o=>o.kmN?o.km/n:null,fmtN],['Custo do contrato',o=>o.custo/n,fmtR],['R$/km do contrato',rk,fR2],['R$/km pago (FT)',o=>o.ft,fR2],
+    ['Contrato − pago',o=>o.ft==null||rk(o)==null?null:rk(o)-o.ft,v=>fmtSig(fR2,v),v=>corV(v,false)],['Fonte',o=>o.nota?'nota da VW':o.previa?'prévia':'planilha ou cálculo',null,null,true]],
+    'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior), a mesma base da Carta de Custos. R$/km pago = o campo de manutenção da placa no Freightech (o FT paga o menor entre BID e contrato). Da placa que mais custou para a que menos custou.'+ctPorMes(n),o=>o.custo); }
 function ctPlCarta(vv,ff,ids,comFT){ const C=ctCarta(vv,ff,ids); if(!C) return {head:'',body:'',vazio:CT_ERR.carta?'Sem a leitura da Carta de Custos.':'Carregando a Carta de Custos…',pe:''};
   const n=vv.length, G={}; let sem=0;
   C.forEach(l=>{ if(!l.placa){ sem+=l.valor; return; } const k=ctMerc(l.placa)+'|'+l.uni, o=G[k]=G[k]||{placa:l.placa,uni:l.uni,op:l.op,n:0,v:0,g:{},f:{}}; o.n++; o.v+=l.valor; if(!o.op&&l.op) o.op=l.op;
@@ -569,7 +589,7 @@ function ctNoConta(id,vigs,filtro,R){
   const F0=ftDe(vigs,filtro,C), ref=ctRef(C,F0.ref);
   const base={id:px,t:d.nome,v:fmtR(C.real/n),kl:'conta',g:ctGapCusto(ref,C.real,n,R),rows:ctFtRows(F0.ft,F0.rFt,n,d.rotFt),
     abv:(vv,ff)=>{ const c=ctCusto(vv,ff,[id]), F=ftDe(vv,ff,c); return {ref:ctRef(c,F.ref),real:c.real,ft:F.ft,realFt:F.rFt,fmt:fmtR,bom:false,mes:true}; },
-    abp:d.q==='comb'?ctPlComb:d.q==='manut'?((vv,ff)=>ctPlCarta(vv,ff,['MANV','CONT'],true)):d.q==='pneu'?((vv,ff)=>ctPlCarta(vv,ff,['PNEU','RECAP'],false)):undefined};
+    abp:id==='CONT'?ctPlContr:d.q==='comb'?ctPlComb:d.q==='manut'?((vv,ff)=>ctPlCarta(vv,ff,['MANV','CONT'],true)):d.q==='pneu'?((vv,ff)=>ctPlCarta(vv,ff,['PNEU','RECAP'],false)):undefined};
   if(d.q==='imp'){ base.s='crédito de imposto sobre o diesel'; return ctNo(base); }
   const sKm=d.q==='mis'?'mista: por km e por ativo':d.q==='fix'?'fixa: R$/ativo × ativos':'variável: R$/km × km';
   base.s=sKm;
@@ -611,7 +631,7 @@ async function renderCusto(){
   const area=$('arv-custo'); document.querySelectorAll('#modo-custo [data-ccmp]').forEach(b=>b.classList.toggle('on',b.dataset.ccmp===CT_CMP));
   set('titSub',`${per} · DRE Frota, Dispersão de km, Freightech, consumo, Carta e Gerot`);
   // as leituras saem em paralelo; a árvore é desenhada com o que já chegou e se refaz a cada uma
-  ctLeFT(); ctLeCons(); ctLeRsl(); ctLeGer(); ctLeCarta(); ctLeAnom(); ctLeCe();
+  ctLeFT(); ctLeCons(); ctLeRsl(); ctLeGer(); ctLeCarta(); ctLeAnom(); ctLeCe(); ctLeContr();
   if(!KM){ area.innerHTML='<div class="vazio">Carregando a Dispersão de km…</div>'; }
   try{ await Promise.all([carregaKm(),...vigs.map(capMes)]); }catch(e){ console.warn('Árvore do Custo: Dispersão de km ou FT indisponível',e); }
   if(CT.bm===null&&!CT_P.bm) ctLeBM().then(()=>{ ctRecompoe(); ctRedesenha(); });
@@ -628,7 +648,7 @@ async function renderCusto(){
     bc.innerHTML=`<span class="bci" title="EBITDA ${esc(fmtR(R.ebd/n))} no mês">ROIC ${esc(fmtP(R.roic))}</span><span class="sep">›</span><span class="bci on">Custo ${esc(fmtR(C.real/n))}</span>`
       +`<button class="dimb${CT_ROIC?' on':''}" type="button" id="ct-roic">${CT_ROIC?'Recolher o ROIC':'Até o ROIC'}</button>`; }
   const pend=['cons','ft','ger','carta'].filter(k=>CT[k]==null&&!CT_ERR[k]);
-  const NOME={cons:'consumo',rsl:'R$/L do FT',ft:'Freightech',ger:'indicadores',carta:'Carta',anom:'anomalias',ce:'DriverPro',bm:'balanço de massa',api:'APIs de abastecimento'};
+  const NOME={cons:'consumo',rsl:'R$/L do FT',ft:'Freightech',ger:'indicadores',carta:'Carta',contr:'contratos',anom:'anomalias',ce:'DriverPro',bm:'balanço de massa',api:'APIs de abastecimento'};
   const err=Object.keys(CT_ERR).map(k=>NOME[k]||k), nm=k=>NOME[k]||k;
   set('titSub',`${per} · ${pend.length?'carregando '+pend.map(nm).join(', ')+'… · ':''}${err.length?'sem '+err.join(', ')+' · ':''}referência: ${CT_REF_NOME()}, com o FT ao lado${CT_ROIC&&passa('SEA','ANG')&&ctSea()?' · Seara fora do caminho até o ROIC (sem capital no FT)':''}`);
   const top=CT_ROIC?ctComRoic(raiz,R,vigs):raiz;
