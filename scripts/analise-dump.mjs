@@ -106,6 +106,27 @@ if (SO === 'vw') {
   process.exit(0);
 }
 
+// DUMP_SO=cgr: o consumo remunerado do CDD Rio de Janeiro (Renan, 02/12/2026, e-mail do limpa-pauta do
+// Km/L benchmark): o cadastro de caminhão do FT da unidade desde 2024 (Km/L da placa, benchmark, perda por
+// ano, fator região), o Resumo e o combustível do FT, o Km/L da aba e o automático, os abastecimentos do
+// ERP da unidade e o DRE Frota
+if (SO === 'cgr') {
+  const FT_CGR = ['Caminhao', 'CaminhaoAS', 'Van', 'Resumo', 'ResumoAS', 'ResumoVan', 'CombustivelRota', 'CombustivelListaAS'];
+  const lay = await tudo('ft_layout', 'canal,tabela,vigencia', `&ano=gte.2024&tabela=in.(${FT_CGR.join(',')})`);
+  grava('ft-layout', lay.map(({ canal, tabela, vigencia, ano, mes, quinzena, colunas, linhas }) => ({ canal, tabela, vigencia, ano, mes, quinzena, colunas, linhas })));
+  const partes = [];
+  await emParalelo(lay, 8, async l => {
+    const f = `&canal=eq.${encodeURIComponent(l.canal)}&tabela=eq.${encodeURIComponent(l.tabela)}&vigencia=eq.${encodeURIComponent(l.vigencia)}&unidade=ilike.*RIO*`;
+    (await tudo('ft_linha', 'linha', f)).forEach(r => partes.push({ c: l.canal, t: r.tabela, v: r.vigencia, u: r.unidade, p: r.placa, d: r.dados }));
+  });
+  grava('ft-cgr', partes);
+  for (const [t, o, f] of [['sh_consumo_km_litro', 'linha', ''], ['ca_consumo_km_litro', 'linha', ''], ['sh_consumo_rs_litro', 'linha', ''],
+    ['erp_abastecimentos', 'data,ordem_servico', '&data=gte.2025-01-01&projeto=ilike.*CGR*'], ['ca_dre_frota', 'vigencia,linha', ''], ['abast_api', 'dia', '&unidade=eq.CGR']]) {
+    try { grava(`tb-${t}`, await tudo(t, o, f)); } catch (e) { console.log(`${t}: falhou (${e.message})`); }
+  }
+  process.exit(0);
+}
+
 async function rest(q) {
   for (let t = 1; ; t++) {
     const r = await fetch(`${SB_URL}/rest/v1/${q}`, { headers: H });
