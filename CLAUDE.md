@@ -22,6 +22,13 @@ Cada painel é um arquivo `index.html` autocontido — sem framework, sem backen
 > mas o conteúdo tem de aparecer no chat, inteiro, pronto para colar. A única
 > dispensa é quando eu mesmo consigo executar — aí executo e não peço nada.
 >
+> **ARQUIVO PARA O RENAN BAIXAR VAI PARA O ONEDRIVE DELE, SEMPRE** (Renan, 02/12/2026:
+> *"traga aqui pra eu baixar. Sempre"*). O cartão de arquivo do chat nem sempre aparece
+> para ele. Todo arquivo entregue (planilha, PDF, deck) vai também para a pasta
+> **Arquivos do Claude** do OneDrive dele, pelo conector Microsoft 365
+> (`sharepoint_upload_file`, `conflictBehavior: replace`), e o link vai na resposta.
+> Arquivo com dado real continua fora do repositório.
+
 > **A query dos abastecimentos do ERP foi a TI que passou** para o Renan
 > consultar o banco (`scripts/erp-abastecimentos-query.sql`). Não perguntar de
 > novo de onde ela veio.
