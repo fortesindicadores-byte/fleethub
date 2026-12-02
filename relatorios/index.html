@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611271950">
+<meta name="build" content="202612021300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Relatórios · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -515,8 +515,6 @@ const REL=[
   {cl:'ger',t:'Scorecard',h:'scorecard/',d:'Indicadores do Frota de Elite, RPM, auditorias, FCA, combustível, pneus do Prolog e termômetro.',
     f:[ELITE(null),S('rpm_base'),S('rpm_ics'),S('dpo'),S('demarco'),S('fca_total'),T('fca','FCA',{ordem:'id'}),
        S('consumo_km_litro'),S('consumo_rs_litro'),S('elite_pneus'),S('dre_frota'),S('dispersao_km'),PROLOG('inspections','Aferições')].concat(TERM4)},
-  {cl:'ger',t:'Diagnóstico',h:'diagnostico/',d:'Base dos alertas e tendências: indicadores, DPO, FCA, combustível e termômetro.',
-    f:[ELITE(null),S('rpm_base'),S('dpo'),S('fca_total'),S('consumo_km_litro'),S('elite_pneus')].concat(TERM4)},
   {cl:'ger',t:'Resumo Executivo',h:'resumo-executivo/',d:'Base dos quatro quadrantes: indicadores, DRE, dispersão, combustível, auditorias e termômetro.',
     f:[ELITE(null),S('rpm_base'),S('dre_frota'),S('dispersao_km'),S('consumo_km_litro'),S('consumo_rs_litro'),S('dpo'),S('demarco'),S('fca_total'),S('elite_pneus')].concat(TERM4)},
   {cl:'ger',t:'Ativos',h:'ativos/',d:'A frota placa a placa: cadastro do Ginfo e os veículos lançados à mão (Anhanguera).',
@@ -1098,6 +1096,6 @@ initApp();
 <script src="../assets/mobile.js?v=202611300430"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202611271950"></script>
+<script src="../assets/build-check.js?v=202612021300"></script>
 </body>
 </html>
