@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612021000">
+<meta name="build" content="202612021530">
 <title>Resumo Executivo</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -265,10 +265,19 @@ body.claro .box.next h2,body.claro .box.next li .mk{color:#1B6FC4;}
   .box li b{word-break:break-word;}
   .foot{font-size:9px;}
 }
-/* layout novo: o card da pontuação fica baixo (altura do conteúdo), para os quatro quadrantes continuarem cabendo */
-html.deck .dkc{grid-template-columns:minmax(0,1fr)!important;}
-html.deck .dkc .c.ch{height:auto;min-height:0;flex-direction:row;align-items:baseline;gap:16px;padding:10px 18px;}
-html.deck .dkc .c.ch .v{padding:0;font-size:26px;} html.deck .dkc .c.ch .s{font-size:11.5px;}
+/* layout novo (Renan, 02/12/2026: "Mais clean, executivo e sem aquela pontuação geral lá em cima, e todos os quadrados do
+   mesmo tamanho"): sem a faixa da pontuação, os quatro quadrantes com a mesma altura, cards quadrados translúcidos,
+   título em texto, sem faixa colorida nem caixa no destaque; só o marcador de cada item leva a cor */
+html.deck #hero,html.deck .dkc,html.deck .foot{display:none!important;}
+html.deck .box{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;box-shadow:none!important;padding:0 0 14px;}
+html.deck .box h2,html.deck .box.pos h2,html.deck .box.neg h2,html.deck .box.at h2,html.deck .box.next h2{background:none;color:var(--dk-txt);
+  font-size:15px;font-weight:700;text-transform:none;letter-spacing:0;padding:16px 20px 4px;}
+html.deck .box ul{padding-left:20px;padding-right:20px;}
+html.deck .box li{color:var(--dk-txt2);}
+html.deck .box h2 .tg{display:none;}
+html.deck .box li b{color:var(--dk-txt);font-weight:600;}
+html.deck .box li.hl,html.deck .box.pos li.hl,html.deck .box.neg li.hl,html.deck .box.at li.hl,html.deck .box.next li.hl{
+  background:none;border:0;border-top:1px solid var(--dk-brd);border-radius:0;padding:10px 0 0;color:var(--dk-txt);}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
@@ -606,10 +615,10 @@ function atualizar(){
   setRecorte(lbl);   // a vigência sobe para o subtítulo do topo
   const li=(arr,mk)=>arr.length?arr.map(t=>`<li><span class="mk">${mk}</span><span>${t}</span></li>`).join(''):'<div class="empty">Nada relevante neste período.</div>';
   document.getElementById('quad').innerHTML=
-    `<div class="card box pos"><h2>▲ Pontos Positivos</h2><ul>${li(pos,'+')}${posHl}</ul></div>`+
-    `<div class="card box neg"><h2>▼ Pontos Negativos</h2><ul>${li(neg,'−')}${negHl}</ul></div>`+
-    `<div class="card box at"><h2>! Pontos de Atenção</h2><ul>${li(at,'!')}${atHl}</ul></div>`+
-    `<div class="card box next"><h2>⇒ Próximos Passos</h2><ul>${li(next,'⇒')}${nextHl}</ul></div>`;
+    `<div class="card box pos"><h2><span class="tg">▲ </span>Pontos Positivos</h2><ul>${li(pos,'+')}${posHl}</ul></div>`+
+    `<div class="card box neg"><h2><span class="tg">▼ </span>Pontos Negativos</h2><ul>${li(neg,'−')}${negHl}</ul></div>`+
+    `<div class="card box at"><h2><span class="tg">! </span>Pontos de Atenção</h2><ul>${li(at,'!')}${atHl}</ul></div>`+
+    `<div class="card box next"><h2><span class="tg">⇒ </span>Próximos Passos</h2><ul>${li(next,'⇒')}${nextHl}</ul></div>`;
   document.getElementById('foot').textContent=`Vigência ${lbl} · gerado automaticamente dos indicadores (ICs, Custos, Dispersão, R$/km, R$/L, DPO/VPO, FCA)`;
   ajustaQuad();
 }
@@ -630,10 +639,12 @@ function ajustaQuad(){
   const natural=()=>{ q.style.gridTemplateRows='max-content max-content';
     const h=bx.map(b=>b.offsetHeight); return [Math.max(h[0],h[1]),Math.max(h[2],h[3])]; };
   let r=natural();
-  for(let i=1;i<APERTO.length&&r[0]+r[1]>livre;i++){
+  /* layout novo: os quatro quadrantes com a MESMA altura (Renan, 02/12/2026); aperta até a linha mais cheia caber em metade */
+  const igual=document.documentElement.classList.contains('deck'), cabe=r=>igual?2*Math.max(r[0],r[1])<=livre:r[0]+r[1]<=livre;
+  for(let i=1;i<APERTO.length&&!cabe(r);i++){
     q.style.setProperty('--g',APERTO[i][0]); q.style.setProperty('--k',APERTO[i][1]); r=natural();
   }
-  q.style.gridTemplateRows=`minmax(0,${r[0]}fr) minmax(0,${r[1]}fr)`;
+  q.style.gridTemplateRows=igual?'minmax(0,1fr) minmax(0,1fr)':`minmax(0,${r[0]}fr) minmax(0,${r[1]}fr)`;
 }
 let _ajT; window.addEventListener('resize',()=>{clearTimeout(_ajT);_ajT=setTimeout(ajustaQuad,120);});
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(ICS.length) ajustaQuad(); });
@@ -703,7 +714,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612021000"></script>
+<script src="../assets/build-check.js?v=202612021530"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

@@ -292,7 +292,7 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 1600, height: 900 }]) {
         pagRola: se.scrollHeight > se.clientHeight + 1 || se.scrollWidth > se.clientWidth + 1,
         vwRola: vw.scrollHeight > vw.clientHeight + 1, ulRola: uls, horiz: boxes.some(bx => bx.scrollWidth > bx.clientWidth + 1),
         grade: boxes.map(bx => { const b = bx.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }),
-        k: (getComputedStyle(quad).getPropertyValue('--k') || '1').trim(), g: (getComputedStyle(quad).getPropertyValue('--g') || '1').trim(), quadH: Math.round(r.height), vwH: Math.round(vr.height), sobra: Math.round(vr.bottom - foot.bottom), bg,
+        k: (getComputedStyle(quad).getPropertyValue('--k') || '1').trim(), g: (getComputedStyle(quad).getPropertyValue('--g') || '1').trim(), quadH: Math.round(r.height), vwH: Math.round(vr.height), sobra: Math.round(vr.bottom - (foot.height ? foot : r).bottom), bg,
         foraTela: foot.bottom > innerHeight + 1 };
     });
     ok(`${tag}: visão "Resumo Gerencial" abre`, m.id === 'vw-resumo' && m.tit === 'Resumo Gerencial');
