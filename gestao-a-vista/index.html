@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612021900">
+<meta name="build" content="202612022330">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -505,10 +505,22 @@ html.deck .pl-sub,html.deck .pl-tit{display:none!important;}
 html.deck .vw-hero .dkc.dkv,html.deck .vw-hero>:last-child{margin-bottom:0!important;}
 /* lateral sem barra de rolagem: Gerar apresentação e PDF saem dos Atalhos (Renan, 02/12/2026) */
 html.deck #btApres,html.deck #pdf-slot{display:none!important;}
+/* número sem cor, com a bolinha do farol ao lado, em todos os cards (Renan, 02/12/2026: "deixe a fonte sem cor, com o farol
+   bolinha colorido do lado. No gestão à vista, que segue a mesma lógica, também") */
+html.deck #chips .kv,html.deck #views .dkc .c .v,html.deck #views .ch-min b{color:var(--dk-txt)!important;}
+html.deck .kpis-farol .kv{display:flex;align-items:center;gap:.32em;}
+html.deck .kpis-farol .kv:is(.cg,.cy,.cr,.ca)::after,html.deck .dkc .c .v:is(.cg,.cy,.cr,.ca)::after{content:'';display:inline-block;width:.42em;height:.42em;border-radius:50%;margin-left:.32em;vertical-align:.12em;}
+html.deck .kpis-farol .kv.cg::after,html.deck .dkc .c .v.cg::after{background:var(--verde);}
+html.deck .kpis-farol .kv.cy::after,html.deck .dkc .c .v.cy::after{background:var(--ambar,#E9A400);}
+html.deck .kpis-farol .kv.ca::after,html.deck .dkc .c .v.ca::after{background:var(--laranja);}
+html.deck .kpis-farol .kv.cr::after,html.deck .dkc .c .v.cr::after{background:var(--vermelho);}
+/* visão com cards e UMA tabela: a tabela vem sem título (Renan, 02/12/2026: "Quando for assim, card e tabela, sem título" ·
+   "Essas regras pra todo gestão a vista"); com mais de uma tabela os títulos separam as tabelas e ficam */
+html.deck #views .sec-body.uma-tab .blk-t{display:none;}
 </style>
-<link rel="stylesheet" href="../assets/deck.css?v=202612021700">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612022330">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../assets/deck-cards.js?v=202612021500"></script>
+<script src="../assets/deck-cards.js?v=202612022300"></script>
 </head>
 <body>
 
@@ -580,7 +592,7 @@ html.deck #btApres,html.deck #pdf-slot{display:none!important;}
 
 <!-- a conta da Carta de Custos (visão Custos = Carta do mês corrente, 13/10/2026) -->
 <script src="../assets/carta-calc.js?v=202610131800"></script>
-<script src="../farol-frota/farol-core.js?v=202612021500"></script>
+<script src="../farol-frota/farol-core.js?v=202612022300"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════
    Gestão à Vista — o Farol no layout padrão do portal (Renan, 21/08/2026).
@@ -1463,7 +1475,7 @@ function pinta(id){
     if(p){ el.innerHTML='<div class="loading">Carregando os pneus…</div>'; soltaHero(id);
            p.then(()=>{ PINTADA[id]=false; pinta(id); renderChips(); }); return; }
   }
-  const fim=()=>{ soltaHero(id); requestAnimationFrame(()=>ajusteTabelas(el)); };
+  const fim=()=>{ soltaHero(id); el.classList.toggle('uma-tab',el.querySelectorAll('table').length===1); requestAnimationFrame(()=>ajusteTabelas(el)); };
   try{
     const r=v.r(el,cod);
     if(r&&typeof r.then==='function')
@@ -1655,7 +1667,7 @@ function renderPreHub(){
 })();
 </script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/mobile.js?v=202612021900"></script>
+<script src="../assets/mobile.js?v=202612022330"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <!-- exportação padrão: botão direito na tabela/card → Excel · PNG · PNG transparente -->
@@ -1678,7 +1690,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612021900"></script>
+<script src="../assets/build-check.js?v=202612022330"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

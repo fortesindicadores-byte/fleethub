@@ -12,10 +12,11 @@
 (function(){
   if(window.__laranjaClaro) return; window.__laranjaClaro=true;
   var d=document, NOVO='#FF551F';
-  var TESTA=/rgba?\(\s*249\s*,\s*115\s*,\s*22\s*(?:,\s*[\d.]+\s*)?\)|#f97316\b/i;
+  /* #F97316, #F97316A6 (com transparência, comum nas barras do Chart.js), rgb() e rgba() */
+  var TESTA=/rgba?\(\s*249\s*,\s*115\s*,\s*22\s*(?:,\s*[\d.]+\s*)?\)|#f97316(?:[0-9a-f]{2})?\b/i;
   function troca(v){
-    return String(v).replace(/rgba?\(\s*249\s*,\s*115\s*,\s*22\s*(,\s*[\d.]+\s*)?\)|#f97316\b/gi,function(m,a){
-      return m.charAt(0)==='#'?NOVO:(a?'rgba(255, 85, 31'+a+')':'rgb(255, 85, 31)'); });
+    return String(v).replace(/rgba?\(\s*249\s*,\s*115\s*,\s*22\s*(,\s*[\d.]+\s*)?\)|#f97316([0-9a-f]{2})?\b/gi,function(m,a,h){
+      return m.charAt(0)==='#'?NOVO+(h||''):(a?'rgba(255, 85, 31'+a+')':'rgb(255, 85, 31)'); });
   }
   function claro(){ var b=d.body; return !!b&&(b.classList.contains('claro')||b.classList.contains('light-mode')); }
   var ON=false;
@@ -79,6 +80,8 @@
       if(ida){
         if(typeof v==='string'&&TESTA.test(v)){ o['__lc_'+k]=v; o[k]=troca(v); }
         else if(Array.isArray(v)&&v.some(function(x){return typeof x==='string'&&TESTA.test(x);})){ o['__lc_'+k]=v.slice(); o[k]=v.map(function(x){return typeof x==='string'?troca(x):x;}); }
+        /* cor calculada por função (barra em foco, cor por faixa): troca o que a função devolver */
+        else if(typeof v==='function'&&!v.__lc){ var f=v, g=function(){ var r=f.apply(this,arguments); return (ON&&typeof r==='string')?troca(r):r; }; g.__lc=1; o['__lc_'+k]=f; o[k]=g; }
       } else if(o['__lc_'+k]!==undefined){ o[k]=o['__lc_'+k]; delete o['__lc_'+k]; }
     });
     if(o.datalabels) trocaObj(o.datalabels,ida);
@@ -92,7 +95,7 @@
   }
   function redesenha(){
     if(!window.Chart||!window.Chart.instances) return;
-    var ins=window.Chart.instances; Object.keys(ins).forEach(function(k){ try{ ins[k].update('none'); }catch(e){} });
+    var ins=window.Chart.instances; Object.keys(ins).forEach(function(k){ try{ ins[k].update(); }catch(e){} });
   }
 
   /* liga e desliga com o tema */

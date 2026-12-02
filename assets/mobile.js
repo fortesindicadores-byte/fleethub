@@ -270,7 +270,7 @@
   /* ── 7) laranja do logo no tema claro (Renan, 02/12/2026): assets/laranja-claro.js ── */
   function carregaLaranja(){
     if(window.__laranjaClaro||!_eu) return;
-    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'laranja-claro.js?v=202612021900'); (d.head||d.documentElement).appendChild(s);
+    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'laranja-claro.js?v=202612022330'); (d.head||d.documentElement).appendChild(s);
   }
   function start(){
     carregaSiglas();

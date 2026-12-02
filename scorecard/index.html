@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612021900">
+<meta name="build" content="202612022330">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Scorecard · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -415,20 +415,16 @@ table.meto td.peso{color:var(--laranja);font-weight:800;}
    destaques embaixo seguem as MESMAS colunas dos cards (Renan, 02/12/2026: "deixe apenas o pontuação geral, do lado" ·
    "Sempre precisa estar alinhado a cards"); melhor, a recuperar e evolução foram para a visão Evolução */
 html.deck #vw-resumo>.fin-hero{display:none!important;}
-html.deck #vw-resumo{--sc-cols:minmax(0,1.35fr) repeat(10,minmax(0,1fr));}
+html.deck #vw-resumo{--sc-cols:minmax(0,1.35fr) repeat(5,minmax(0,1fr));}
 html.deck #cards{grid-template-columns:var(--sc-cols);gap:12px;}
-html.deck #cards .kpi.kpont{grid-row:span 2;justify-content:center;}
+html.deck #cards .kpi.kpont{grid-row:span 3;justify-content:center;}
 html.deck #cards .kpi.kpont .kl{font-size:12px;min-height:0;}
 html.deck #cards .kpi.kpont .km{font-size:10px;margin-top:8px;}
 html.deck #cards .kpi.kpont .kv{font-size:clamp(34px,5.2vh,52px)!important;line-height:1;margin-top:8px;}
 html.deck #vw-resumo .gr2{grid-template-columns:var(--sc-cols)!important;gap:12px;}
-html.deck #vw-resumo .gr2>:first-child{grid-column:1 / span 8;}
-html.deck #vw-resumo .gr2>:last-child{grid-column:9 / span 3;}
+html.deck #vw-resumo .gr2>:first-child{grid-column:1 / span 4;}
+html.deck #vw-resumo .gr2>:last-child{grid-column:5 / span 2;}
 @media(max-width:1400px){
-  html.deck #vw-resumo{--sc-cols:minmax(0,1.35fr) repeat(7,minmax(0,1fr));}
-  html.deck #cards .kpi.kpont{grid-row:span 3;}
-  html.deck #vw-resumo .gr2>:first-child{grid-column:1 / span 6;}
-  html.deck #vw-resumo .gr2>:last-child{grid-column:7 / span 2;}
   html.deck #cards .kpi:not(.kpont){padding:10px 9px 9px;}
   html.deck #cards .kpi:not(.kpont) .kl{font-size:11.5px;overflow-wrap:anywhere;}
 }
@@ -437,12 +433,27 @@ html.deck #vw-resumo .gr2>:last-child{grid-column:9 / span 3;}
 #vw-evolucao .twrap{flex:1 1 auto;min-height:0;overflow:auto;}
 #evo-table td.n,#evo-table th.n{text-align:right;}
 #evo-table td.u{font-weight:700;}
+/* número sem cor, com a bolinha do farol ao lado (Renan, 02/12/2026: "deixe a fonte sem cor, com o farol bolinha colorido do
+   lado"); a abertura dos cards unidos aparece ao passar o mouse */
+html.deck #cards .kpi .kv{color:var(--dk-txt)!important;display:flex;align-items:center;gap:.32em;}
+html.deck #cards .kpi .kv::after,#cards .kab i.far{content:'';display:inline-block;width:.42em;height:.42em;border-radius:50%;flex:0 0 auto;background:transparent;}
+#cards .kab i.far{width:8px;height:8px;margin-left:6px;vertical-align:1px;}
+html.deck #cards .kpi .kv.g::after,#cards .kab i.far.g{background:var(--verde);}
+html.deck #cards .kpi .kv.y::after,#cards .kab i.far.y{background:#EAB308;}
+html.deck #cards .kpi .kv.o::after,#cards .kab i.far.o{background:var(--laranja);}
+html.deck #cards .kpi .kv.r::after,#cards .kab i.far.r{background:var(--vermelho);}
+html.deck #cards .kpi.kgrupo{position:relative;cursor:default;}
+#cards .kab{display:none;}
+html.deck #cards .kpi.kgrupo:hover .kab{display:block;position:absolute;left:0;top:calc(100% + 6px);z-index:30;min-width:100%;width:max-content;
+  background:var(--pop,#fff);border:1px solid var(--dk-brd);box-shadow:0 10px 28px rgba(0,0,0,.22);padding:10px 12px;}
+#cards .kab-l{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;font-size:12px;padding:3px 0;color:var(--dk-txt);}
+#cards .kab-l b{font-weight:800;white-space:nowrap;} #cards .kab-l em{font-style:normal;font-size:10.5px;color:var(--dk-txt3);}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
-<link rel="stylesheet" href="../assets/deck.css?v=202612021700">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612022330">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../assets/deck-cards.js?v=202612021500"></script>
+<script src="../assets/deck-cards.js?v=202612022300"></script>
 </head>
 <body>
 <div class="app">
@@ -1363,7 +1374,35 @@ function renderCards(cards,pont){
   const deck=document.documentElement.classList.contains('deck');
   const kp=deck?`<div class="kpi kpont ${band(pont)}"><div class="kl">Pontuação geral · Frota</div>`+
     `<div class="kv ${band(pont)}">${pont!=null?n1(pont):'—'}</div><div class="km">média das unidades</div></div>`:'';
+  /* no layout novo, indicadores irmãos viram um card só, com a abertura ao passar o mouse (Renan, 02/12/2026: "Una esses
+     indicadores marcados em um só. Saúde dos pneus já contempla os dois, FCA aderência total, Stress Test TT, Checklist Total.
+     Se passar o mouse por cima deve aparecer a abertura"). O valor é a média ponderada pelos pesos do score */
+  if(deck){
+    const UNE=[{lbl:'Saúde dos Pneus',de:['Saúde dos Pneus','Pressão dos Pneus','Aferições']},
+               {lbl:'Checklist',de:['Checklist T1/T2','Checklist Apoio']},
+               {lbl:'Stress Test',de:['Stress Test Cam.','Stress Test Emp.']},
+               {lbl:'FCA Aderência',de:['FCA Prazo','FCA Conclusão']}];
+    const out=[];
+    cards.forEach(c=>{
+      const g=UNE.find(u=>u.de.includes(c.lbl));
+      if(!g){ out.push(c); return; }
+      if(out.some(x=>x.grupo===g.lbl)) return;
+      const fs=g.de.map(l=>cards.find(x=>x.lbl===l)).filter(Boolean);
+      const vs=fs.filter(x=>x.val!=null), pw=vs.reduce((a,x)=>a+(x.peso||1),0);
+      out.push({lbl:g.lbl,grupo:g.lbl,peso:fs.reduce((a,x)=>a+(x.peso||0),0),
+        val:pw?vs.reduce((a,x)=>a+x.val*(x.peso||1),0)/pw:null,filhos:fs});
+    });
+    cards=out;
+  }
   box.innerHTML=kp+cards.map(c=>{
+    if(c.filhos){
+      const cls=bandG(c.val), disp=c.val==null?'—':Math.round(c.val)+'%';
+      const ab=c.filhos.map(f=>{ const fc=bandG(f.val,f.good);
+        return `<div class="kab-l"><span>${f.lbl}</span><b>${f.val==null?'—':Math.round(f.val)+'%'}<i class="far ${fc}"></i></b><em>peso ${f.peso}</em></div>`; }).join('');
+      return `<div class="kpi kgrupo ${cls}"><div class="kl">${c.lbl}</div>`+
+             `<div class="kv ${cls}">${disp}</div><div class="km">peso ${c.peso} · ${c.filhos.length} indicadores</div>`+
+             `<div class="kab">${ab}</div></div>`;
+    }
     const cls=c.meta==='Real / Remunerado'?bandCost(c.val):bandG(c.val,c.good);
     const disp=c.val==null?'—':Math.round(c.val)+'%';
     return `<div class="kpi ${cls}" title="${c.lbl}${c.meta?' · '+c.meta:''}"><div class="kl">${c.lbl}</div>`+
@@ -1442,7 +1481,7 @@ window.addEventListener('resize',()=>{ clearTimeout(_rt); _rt=setTimeout(()=>{ i
 carregar();
 
 </script>
-<script src="../assets/mobile.js?v=202612021900"></script>
+<script src="../assets/mobile.js?v=202612022330"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -1466,7 +1505,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>ScApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612021900"></script>
+<script src="../assets/build-check.js?v=202612022330"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

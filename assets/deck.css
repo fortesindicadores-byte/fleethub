@@ -135,8 +135,8 @@ html.deck .hdel .cg,html.deck .hdel b[style*=verde],html.deck .kpi .cg,html.deck
   html.deck .top .filtros{flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:6px;}
 }
 
-/* fileira com UM número só (DeckCards.fileira): faixa baixa na largura toda, título · valor · linha pequena lado a lado */
-html.deck .dkc.so1 .c{height:auto;flex-direction:row;align-items:center;gap:22px;padding:12px 20px;}
-html.deck .dkc.so1 .c .t{flex:0 0 auto;font-size:14px;}
-html.deck .dkc.so1 .c .v{padding:0;font-size:26px;}
-html.deck .dkc.so1 .c .s{white-space:nowrap;display:block;margin:0;}
+/* cabeçalho e totais de TODA tabela no tom do deck, não o azulado --cabec de cada painel (Renan, 02/12/2026, Gestão à
+   Vista: "Porque essa cor no gestão à vista?") */
+html.deck body,html.deck body.claro{--cabec:var(--dk-cab);}
+/* amarelo das tabelas mais forte no tema claro (Renan, 02/12/2026: "dentro da tabela a cor do amarelo na visão clara ficou meio apagada") */
+html.deck body.claro table{--ambar:#B37D00;--amber:#B37D00;}

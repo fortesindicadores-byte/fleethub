@@ -151,8 +151,9 @@
     else g.innerHTML=(main||'')+(n?'<div class="dkm" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))'+(dois?';grid-template-rows:1fr 1fr':'')+'">'+ds.join('')+'</div>':'');
     if(!main&&n) g.style.gridTemplateColumns='minmax(0,1fr)';
     if(main&&!dois&&n+1<4) g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';   /* poucos cards: largura de 1/4, alinhados à esquerda */
-    /* um número só: faixa baixa na largura toda, título · valor · linha pequena numa linha (Renan, 02/12/2026: "estranho esse card solto em cima") */
-    if(main&&!n){ g.classList.add('so1'); g.style.gridTemplateColumns='minmax(0,1fr)'; }
+    /* um número só: card no padrão, largura de 1/4 (a faixa baixa na largura toda foi recusada: "O que é isso? que coisa estranha.
+       Coloque cards no nosso padrão") */
+    if(main&&!n) g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
     return g;
   }
   /* Fileira: troca os blocos soltos de um container (o .vw-hero do Gestão à Vista, que o farol-core redesenha a cada

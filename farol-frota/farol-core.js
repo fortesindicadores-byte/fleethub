@@ -811,9 +811,14 @@ function renderStressE(el,cod){
   const a1=all.filter(r=>!(r.d1>0)).length/all.length*100;
   const a2=all.filter(r=>!(r.d2>0)).length/all.length*100;
   const at=(a1+a2)/2;
-  let h=heroAder(at,100,` · 1ª Q: <b class="${clsPctMeta(a1)}">${pct1(a1)}</b> · 2ª Q: <b class="${clsPctMeta(a2)}">${pct1(a2)}</b>`);
   const desc=all.slice().sort((a,b)=>b.dt-a.dt);
-  const tot=sumA(all.map(r=>r.dt));
+  const tot=sumA(all.map(r=>r.dt)), t1=sumA(all.map(r=>r.d1||0)), t2=sumA(all.map(r=>r.d2||0));
+  /* quatro cards no padrão (Renan, 02/12/2026: "Coloque cards no nosso padrão se for pra colocar. Aderência, Desconto 1Q, 2Q e TT") */
+  const dc=v=>v>0?'cr':'cg';
+  let h=`<div class="custos-hero">${_pnCard('Aderência',pct1(at),clsPctMeta(at),`Meta: 100% · 1ª Q ${pct1(a1)} · 2ª Q ${pct1(a2)}`)}`+
+    `${_pnCard('Desconto 1Q',brl(t1),dc(t1),all.filter(r=>r.d1>0).length+' equipamentos')}`+
+    `${_pnCard('Desconto 2Q',brl(t2),dc(t2),all.filter(r=>r.d2>0).length+' equipamentos')}`+
+    `${_pnCard('Desconto total',brl(tot),dc(tot),all.filter(r=>r.dt>0).length+' equipamentos')}</div>`;
   h+=`<div class="blk-t">Descontos por Equipamento ${tot>0?`<span class="cr">· ${brl(tot)}</span>`:''}</div>`+
     wrapT('<table>'+th(cod?'Placa Ginfo':'Filial · Placa','Empresa','Desconto 1Q','Desconto 2Q','Desc. Total')+'<tbody>'+
     desc.map(r=>`<tr><td><b>${cod?escF(r.placa):escF(r.fil)+' · '+escF(r.placa)}</b></td><td>${escF(r.empresa)}</td>
@@ -907,7 +912,9 @@ function renderOS(el,cod){
   const p=noPrazo/rs.length*100;
   const cls=p>=90?'cg':p>=70?'cy':'cr';
   let h=`<div class="mini-hero"><div class="mh-label">OSs NO PRAZO (≤ ${OS_META} DIAS)</div><div class="mh-val ${cls}">${pct1(p)}</div>
-    <div class="mh-meta"><b>${rs.length}</b> OSs · <b class="cg">${noPrazo}</b> no prazo · <b class="${rs.length-noPrazo?'cr':'mut'}">${rs.length-noPrazo}</b> fora do prazo</div></div>`;
+    <div class="mh-meta">${document.documentElement.classList.contains('deck')?'Meta: até '+OS_META+' dias':`<b>${rs.length}</b> OSs · <b class="cg">${noPrazo}</b> no prazo · <b class="${rs.length-noPrazo?'cr':'mut'}">${rs.length-noPrazo}</b> fora do prazo`}</div></div>`+
+    /* layout novo: os números da linha pequena também viram cards (Renan, 02/12/2026: "Coloque cards no nosso padrão") */
+    (document.documentElement.classList.contains('deck')?`<div class="custos-hero">${_pnCard('OSs em aberto',String(rs.length),'mut','')}${_pnCard('No prazo',String(noPrazo),'cg','até '+OS_META+' dias')}${_pnCard('Fora do prazo',String(rs.length-noPrazo),rs.length-noPrazo?'cr':'cg','mais de '+OS_META+' dias')}</div>`:'');
   const worst=rs.slice().sort((a,b)=>(b.dias??0)-(a.dias??0));
   const dCls=d=>d==null?'mut':d<OS_META?'cg':d<=OS_META+2?'cy':'cr';
   if(!cod){
@@ -939,7 +946,8 @@ function renderChk(el,cod){
   const rs=byCod(DATA.chk,cod).filter(r=>_n(r.tipo).includes('SAIDA')&&r.dt&&r.dt.getMonth()===m0&&r.dt.getFullYear()===a0);
   const att=DATA.chkAtt?' · última exportação do Ginfo: '+DATA.chkAtt.toLocaleDateString('pt-BR')+' '+DATA.chkAtt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
   let h=`<div class="mini-hero"><div class="mh-label">SAÍDA COM OS CRÍTICA — ${ref.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).toUpperCase()}</div>
-    <div class="mh-val ${rs.length?'cr':'cg'}">${rs.length}</div><div class="mh-meta">saída(s) com OS crítica no mês${att}</div></div>`;
+    <div class="mh-val ${rs.length?'cr':'cg'}">${rs.length}</div><div class="mh-meta">saída(s) com OS crítica no mês${att}</div></div>`+
+    (document.documentElement.classList.contains('deck')?`<div class="custos-hero">${_pnCard('Placas',String(new Set(rs.map(r=>r.placa)).size),rs.length?'cr':'cg','com saída com OS crítica')}</div>`:'');
   if(!rs.length){el.innerHTML=h+'<div class="loading">Nenhuma saída com OS crítica no mês. ✓</div>';return;}
   const ord=rs.slice().sort((a,b)=>(b.dt?b.dt.getTime():0)-(a.dt?a.dt.getTime():0));
   h+=`<div class="blk-t">Saídas com OS crítica</div>`+
@@ -1077,7 +1085,8 @@ function renderDisp(el,cod,soPlacas){
   const at=sumA(rs.map(r=>r.ativos)),ind=sumA(rs.map(r=>r.indisp));
   const p=at>0?(at-ind)/at*100:null;
   let h=`<div class="mini-hero"><div class="mh-label">DISPONIBILIDADE</div><div class="mh-val ${dispCls(p)}">${pct1(p)}</div>
-    <div class="mh-meta">Meta ${DISP_META}% · Sonho ${DISP_SONHO}% · <b>${Math.round(at)}</b> ativos · <b class="${ind?'cr':'mut'}">${Math.round(ind)}</b> indisponíveis</div></div>`;
+    <div class="mh-meta">Meta ${DISP_META}% · Sonho ${DISP_SONHO}%${document.documentElement.classList.contains('deck')?'':` · <b>${Math.round(at)}</b> ativos · <b class="${ind?'cr':'mut'}">${Math.round(ind)}</b> indisponíveis`}</div></div>`+
+    (document.documentElement.classList.contains('deck')?`<div class="custos-hero">${_pnCard('Ativos',String(Math.round(at)),'mut','')}${_pnCard('Indisponíveis',String(Math.round(ind)),ind?'cr':'cg','')}</div>`:'');
   // tabela por unidade (geral) ou por tier (unidade) — no Gestão à Vista essa
   // comparação vive na visão Ranking (soPlacas=true pula direto para as placas)
   if(!soPlacas){
