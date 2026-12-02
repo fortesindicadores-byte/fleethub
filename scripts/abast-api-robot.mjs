@@ -248,6 +248,10 @@ async function suma(base) {
       ['Authorization cru, 1 CNPJ', { Authorization: tok }, { cnpj: um }],
       ['token na URL (usertoken=), 1 CNPJ', {}, { cnpj: um, usertoken: tok }],
     ];
+    {   // a request literal, para mandar à SUMA (o token sai só com o tamanho)
+      const q0 = new URLSearchParams({ DataInicio: brd(per0[0]), dataFim: brd(per0[1]), cnpj: cnpjs.join(','), page: '1' });
+      log(`   REQUEST: curl -X GET "${decodeURIComponent(SUMA_URL + '?' + q0)}" -H "user-token: <token de ${tok.length} caracteres>" -H "Accept: application/json"`);
+    }
     for (const [nome, h, p] of casos) {
       const q = new URLSearchParams({ DataInicio: brd(per0[0]), dataFim: brd(per0[1]), ...p, page: '1' });
       try {
