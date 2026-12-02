@@ -156,7 +156,7 @@ for (const P of PAGS) {
   af('tema: bi_theme=light já abre claro', await c2.pg.evaluate(() => document.body.classList.contains('claro')));
   if (P.tabela) {
     const cor = await c2.pg.evaluate(() => [getComputedStyle(document.querySelector('.chip')).color, getComputedStyle(document.body).getPropertyValue('--txt').trim()]);
-    af('tema claro: texto do chip escuro (legível)', cor[0] === 'rgb(22, 29, 43)', cor.join(' · '));
+    af('tema claro: texto do chip escuro (legível)', cor[0] === 'rgb(22, 29, 43)' || cor[0] === 'rgb(28, 27, 25)', cor.join(' · '));   // 28,27,25 = o texto do layout novo
   }
   await c2.ctx.close();
   const r = await abre({ url: P.url, gem: false });

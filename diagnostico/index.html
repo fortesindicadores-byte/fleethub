@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202611271800">
+<meta name="build" content="202612020100">
 <title>Diagnóstico</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -304,9 +304,21 @@ body.claro .chip.y{color:#B78A00;}body.claro .uc-score.y{color:#C99400;}body.cla
   .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
   .uc-score{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
 }
+/* layout novo: os chips dos ICs não são toggles (o deck.css desenha .chips/.chip como botões de troca) */
+html.deck .uc .chips{display:flex;flex-wrap:wrap;gap:5px;}
+html.deck .uc .chip{border:0;padding:3px 7px;border-radius:0;color:var(--txt2);background:rgba(255,255,255,.06);}
+html.deck .uc .chip.g{background:rgba(59,179,59,.16);color:var(--verde);} html.deck .uc .chip.y{background:rgba(234,179,8,.16);color:#EAB308;}
+html.deck .uc .chip.o{background:rgba(249,115,22,.16);color:var(--laranja);} html.deck .uc .chip.r{background:rgba(255,82,82,.14);color:var(--vermelho);}
+html.deck body.claro .uc .chip.y{color:#B78A00;}
+html.deck .uc{border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--dk-card);border:1px solid var(--dk-brd);border-top:3px solid var(--txt3);}
+html.deck .uc.g{border-top-color:var(--verde);}html.deck .uc.y{border-top-color:#EAB308;}html.deck .uc.o{border-top-color:var(--laranja);}html.deck .uc.r{border-top-color:var(--vermelho);}
+html.deck .uc .n4{border-radius:0;}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
+<link rel="stylesheet" href="../assets/deck.css?v=202612020100">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
+<script src="../assets/deck-cards.js?v=202612020100"></script>
 </head>
 <body>
 <div class="app">
@@ -691,6 +703,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202611271800"></script>
+<script src="../assets/build-check.js?v=202612020100"></script>
+<script>DeckCards.auto();</script>
 </body>
 </html>

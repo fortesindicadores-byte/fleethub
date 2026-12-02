@@ -58,5 +58,100 @@
     if(kp) kp.classList.add('dk-fora');
     return g;
   }
-  window.DeckCards={monta};
+  /* Automático, para os painéis que não têm uma lista feita à mão: cada bloco do número grande (.hlbl + .hval + .hdel)
+     vira um card (título · valor · os itens do .hdel embaixo, rótulo à esquerda e valor à direita), e a fileira .kpis
+     logo depois entra na MESMA fileira. Toggles e outras peças do .fin-hero vão para uma barra à direita, acima dos cards.
+     Cards sem tabela (.card que não é de tabela nem de gráfico: calendário, listas, textos) ganham o fundo de card. */
+  function cardHero(bl0,semLista,hero,idx){
+    const el=document.createElement('div'); el.className='c ch';
+    const pinta=()=>{
+      const bl=hero?(blocosDe(hero)[idx]||bl0):bl0;   /* o painel pode reescrever o número grande inteiro (innerHTML) */
+      const lb=bl.querySelector('.hlbl'), vl=bl.querySelector('.hval'), dl=bl.querySelector('.hdel');
+      let h='<div class="t">'+(lb?lb.innerHTML:'')+'</div>';
+      h+='<div class="v'+(vl&&/\b(cr|cg|cy|ca)\b/.test(vl.className)?' '+vl.className.match(/\b(cr|cg|cy|ca)\b/)[1]:'')+'"'+(vl&&vl.getAttribute('style')?' style="'+vl.getAttribute('style').replace(/"/g,'&quot;')+'"':'')+' title="'+(vl?vl.textContent.trim().replace(/"/g,'&quot;'):'')+'">'+(vl?vl.innerHTML:'—')+'</div>';
+      const sb=!dl&&bl.querySelector('.hero-sub,.hsub'); if(sb) h+='<div class="s">'+sb.innerHTML+'</div>';
+      const its=dl?[...dl.children].filter(x=>x.style.display!=='none'&&(x.textContent||'').trim()):[];
+      if(its.length&&!semLista){
+        h+='<div class="li'+(its.length>3?' dois':'')+'">'+its.map(it=>{
+          const b=it.querySelector('b'); const rot=b?[...it.childNodes].filter(n=>n!==b).map(n=>n.textContent).join('').trim():'';
+          return '<div><span>'+(b?rot:it.innerHTML)+'</span>'+(b?b.outerHTML:'')+'</div>'; }).join('')+'</div>';
+      }
+      h=h.replace(/\sid="[^"]*"/g,'');   /* cópia sem id: senão o getElementById do painel acha a cópia (que vem antes) e não o original */
+      if(el._h!==h){ el._h=h; el.innerHTML=h; }
+    };
+    new MutationObserver(pinta).observe(hero||bl0,{childList:true,characterData:true,subtree:true,attributes:true}); pinta();
+    return el;
+  }
+  const blocosDe=hero=>[...hero.children].filter(x=>x.querySelector(':scope > .hval')||x.classList.contains('hval'));
+  function cardItem(it){
+    const el=document.createElement('div'); el.className='c ch';
+    const pinta=()=>{ const b=it.querySelector('b'); const rot=b?[...it.childNodes].filter(n=>n!==b).map(n=>n.textContent).join('').trim():it.textContent;
+      const h='<div class="t">'+rot+'</div><div class="v'+(b&&/\b(cr|cg|cy|ca)\b/.test(b.className)?' '+b.className.match(/\b(cr|cg|cy|ca)\b/)[1]:'')+'"'+(b&&b.getAttribute('style')?' style="'+b.getAttribute('style').replace(/"/g,'&quot;')+'"':'')+(b&&b.title?' title="'+b.title.replace(/"/g,'&quot;')+'"':'')+'>'+(b?b.innerHTML:'—')+'</div>';
+      const hh=h.replace(/\sid="[^"]*"/g,''); if(el._h!==hh){ el._h=hh; el.innerHTML=hh; } el.style.display=it.style.display==='none'?'none':''; };
+    new MutationObserver(pinta).observe(it,{childList:true,characterData:true,subtree:true,attributes:true}); pinta();
+    return el;
+  }
+  function auto(raiz){
+    if(!document.documentElement.classList.contains('deck')) return;
+    (raiz||document).querySelectorAll('.fin-hero').forEach(function um(hero){
+      if(hero.dataset.dk) return;
+      const blocos=blocosDe(hero);
+      /* número grande que o painel só escreve depois de ler os dados: espera ele aparecer */
+      if(!blocos.length){ if(!hero._dkEsp){ hero._dkEsp=new MutationObserver(()=>{ if(hero.querySelector('.hval')){ hero._dkEsp.disconnect(); um(hero); } }); hero._dkEsp.observe(hero,{childList:true,subtree:true}); } return; }
+      hero.dataset.dk='1';
+      const g=document.createElement('div'); g.className='dkc';
+      let kp=hero.nextElementSibling; const comKpis=kp&&kp.classList.contains('kpis')&&!kp.dataset.dkFica;
+      /* número grande sozinho (sem fileira de cards depois) e com 3+ itens: cada item vira o seu card */
+      const itens=(!comKpis&&blocos.length===1)?[...(blocos[0].querySelector('.hdel')||{children:[]}).children].filter(x=>x.querySelector('b')):[];
+      const separa=itens.length>=3;
+      blocos.forEach((bl,i)=>g.appendChild(cardHero(bl,separa,hero,i)));
+      if(separa) itens.forEach(it=>g.appendChild(cardItem(it)));
+      if(comKpis){ [...kp.children].forEach(k=>{ if(k.classList.contains('kpi')){ k.classList.add('c'); g.appendChild(k); } }); kp.classList.add('dk-fora'); }
+      g.style.gridTemplateColumns='repeat('+Math.max(g.children.length,4)+',minmax(0,1fr))'; if(g.children.length>5) g.classList.add('muitos');
+      const resto=[...hero.children].filter(x=>!blocos.includes(x));
+      hero.before(g);
+      if(resto.length){ const bar=document.createElement('div'); bar.className='dk-bar'; resto.forEach(x=>bar.appendChild(x)); g.before(bar); }
+      hero.classList.add('dk-fora');
+    });
+    document.documentElement.classList.add('dk-auto');
+  }
+
+  /* Vivo: para telas que redesenham por innerHTML (Gestão à Vista, farol-core): .mini-hero (aderência), .hero-main
+     (custos) e .hero-deltas soltos viram UMA fileira de cards, o número principal à esquerda e cada delta num card;
+     com mais de 5 deltas eles ficam em duas linhas de cards baixos, na mesma altura da fileira. Um observador refaz
+     a cada redesenho. */
+  const SEM_ID=h=>h.replace(/\sid="[^"]*"/g,'');
+  const suave=t=>{ t=(t||'').trim(); return (t.length>3&&t===t.toUpperCase()&&/[A-ZÀ-Ú]/.test(t))?t.charAt(0)+t.slice(1).toLowerCase():t; };
+  const corDe=el=>{ const m=el&&el.className&&String(el.className).match(/\b(cr|cg|cy|ca|mut)\b/); return m?' '+m[1]:''; };
+  function cMain(t,vEl,sHtml){ return '<div class="c ch"><div class="t">'+SEM_ID(t)+'</div><div class="v'+corDe(vEl)+'">'+SEM_ID(vEl?vEl.innerHTML:'—')+'</div>'+(sHtml?'<div class="s">'+SEM_ID(sHtml)+'</div>':'')+'</div>'; }
+  function cDelta(d){ const sp=d.querySelector('span'), b=d.querySelector('b'); if(!b&&!sp) return ''; if(!(d.textContent||'').trim()) return '';
+    const sm=d.querySelector('small');
+    return '<div class="c ch dd"><div class="t">'+SEM_ID(sp?sp.innerHTML:'')+'</div><div class="v'+corDe(b)+'">'+SEM_ID(b?b.innerHTML:'—')+'</div>'+(sm?'<div class="s">'+SEM_ID(sm.innerHTML)+'</div>':'')+'</div>'; }
+  function linha(main,deltas){
+    const ds=deltas.map(cDelta).filter(Boolean), n=ds.length, dois=n>5, cols=dois?Math.ceil(n/2):Math.max(n,1);
+    const g=document.createElement('div'); g.className='dkc dkv'+(dois?' dois':'');
+    g.style.gridTemplateColumns=main&&n?(dois?'minmax(0,1.3fr) minmax(0,'+(cols)+'fr)':'repeat('+(n+1)+',minmax(0,1fr))'):'minmax(0,1fr)';
+    if(main&&n&&!dois){ g.innerHTML=main+ds.join(''); }
+    else g.innerHTML=(main||'')+(n?'<div class="dkm" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))'+(dois?';grid-template-rows:1fr 1fr':'')+'">'+ds.join('')+'</div>':'');
+    if(!main&&n) g.style.gridTemplateColumns='minmax(0,1fr)';
+    if(main&&!dois&&n+1<4) g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';   /* poucos cards: largura de 1/4, alinhados à esquerda */
+    return g;
+  }
+  /* Fileira: troca os blocos soltos de um container (o .vw-hero do Gestão à Vista, que o farol-core redesenha a cada
+     filtro) por UMA fileira de cards: .mini-hero / .hero-main = o número principal, e cada .ch-min e .hero-delta vira um card. */
+  function fileira(box){
+    if(!box||!document.documentElement.classList.contains('deck')) return;
+    document.documentElement.classList.add('dk-auto');
+    let main=null; const ds=[];
+    [...box.children].forEach(el=>{
+      if(el.classList.contains('mini-hero')) main=main||cMain(suave(el.querySelector('.mh-label')?.textContent),el.querySelector('.mh-val'),el.querySelector('.mh-meta')?.innerHTML);
+      else if(el.classList.contains('hero')||el.classList.contains('hero-main')){ const m=el.classList.contains('hero-main')?el:el.querySelector('.hero-main');
+        if(m){ main=main||cMain(suave(m.querySelector('.hero-label')?.textContent),m.querySelector('.hero-value'),''); m.querySelectorAll('.hero-delta').forEach(d=>ds.push(d)); } }
+      else el.querySelectorAll(':scope > .ch-min, :scope > .hero-delta, :scope > div > .hero-delta').forEach(d=>ds.push(d));
+    });
+    if(!main&&!ds.length) return;
+    if(!main&&ds.length){ const d0=ds.shift(); const sp=d0.querySelector('span'), b=d0.querySelector('b'), sm=d0.querySelector('small'); main=cMain(sp?sp.innerHTML:'',b,sm?sm.innerHTML:''); }
+    const g=linha(main,ds); box.innerHTML=''; box.appendChild(g);
+  }
+  window.DeckCards={monta,auto,fileira};
 })();

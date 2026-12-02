@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202611291500">
+<meta name="build" content="202612020100">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -431,7 +431,8 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 /* O farol do topo aparece em TODAS as visões (pedido do Renan): é o .fin-hero
    + a fileira de .kpi do padrão. São 14 indicadores, então a grade abre em 7
    colunas × 2 fileiras em vez das 5 da Visão Financeira. */
-.kpis-farol{grid-template-columns:repeat(7,1fr);}   /* o gap do .vw já espaça */
+.kpis-farol{grid-template-columns:repeat(7,1fr);}
+html.deck #hero{display:none;}   /* o gap do .vw já espaça */
 /* conteúdo ancorado nos cantos, como nos demais painéis (Renan, 24/08/2026) */
 .kpis-farol .kpi{padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-start;}
 .kpis-farol .kv{font-size:clamp(19px,2.7vh,25px);margin-top:5px;display:flex;align-items:center;gap:6px;}
@@ -485,6 +486,9 @@ body.prehub .s-volta .s-item{display:flex;}
   .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
 }
 </style>
+<link rel="stylesheet" href="../assets/deck.css?v=202612020100">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
+<script src="../assets/deck-cards.js?v=202612020100"></script>
 </head>
 <body>
 
@@ -1361,6 +1365,8 @@ function renderChips(){
     `<div class="kv ${cls}">${pct1(v)}</div>`+
     `<div class="km">${meta}</div></div>`;
   $('chips').innerHTML=
+    /* layout novo: o farol da frota é o 1º card da grade, nada de número fora de card */
+    (document.documentElement.classList.contains('deck')?`<div class="kpi kfar"><div class="kl">Farol da frota</div><div class="kv ${clsPctMeta(score,97,90)}">${pct1(score)}</div><div class="km">média das aderências</div></div>`:'')+
     kpi('Stress Veíc.',stats.sv,clsPctMeta(stats.sv),'Meta: 100%')+
     (temEmp?kpi('Stress Emp.',stats.se,clsPctMeta(stats.se),'Meta: 100%'):'')+
     kpi('CIFV',stats.cf,clsPctMeta(stats.cf),'Meta: 100%')+
@@ -1396,7 +1402,7 @@ function montaNav(){
   $('views').innerHTML=vistas().map(v=>
     v.id==='resumo'
     ? `<section class="vw${v.id===VW?' on':''}" id="vw-${v.id}">
-         <div class="fin-hero" id="hero"></div>
+         <div class="fin-hero" id="hero" data-dk="1"></div>
          <div class="kpis kpis-farol" id="chips"></div>
          <div class="sec-body solto" id="body-${v.id}"><div class="loading">Carregando…</div></div>
        </section>`
@@ -1452,6 +1458,7 @@ function soltaHero(id){
   if(el.firstElementChild&&!isHero(el.firstElementChild)&&isHero(el.firstElementChild.firstElementChild))
     host=el.firstElementChild;
   while(isHero(host.firstElementChild)) hx.appendChild(host.firstElementChild);
+  if(window.DeckCards) DeckCards.fileira(hx);   /* layout novo: número e deltas em cards (Renan, 01/12/2026: "sem cards fora") */
   hx.style.display=hx.children.length?'':'none';
 }
 // aperta as tabelas da visão até caberem (sem rolagem lateral)
@@ -1643,6 +1650,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202611291500"></script>
+<script src="../assets/build-check.js?v=202612020100"></script>
+<script>DeckCards.auto();</script>
 </body>
 </html>

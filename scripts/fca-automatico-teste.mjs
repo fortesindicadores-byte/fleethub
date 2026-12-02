@@ -333,7 +333,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   }
   if (w === 1366 && tema === 'dark') {
     await pg.click('.s-item[data-v="resumo"]'); await pg.waitForTimeout(100);
-    const res = await pg.evaluate(() => ({ hn: document.querySelector('.hn').textContent, sub: document.getElementById('subVista').textContent, kpis: [...document.querySelectorAll('.fa-kpis .kpi .kl')].map(x => x.textContent) }));
+    const res = await pg.evaluate(() => ({ hn: (document.querySelector('.hn')||document.querySelector('.resumo .dkc .c .v')).textContent, sub: document.getElementById('subVista').textContent, kpis: [...document.querySelectorAll('.fa-kpis .kpi .kl')].map(x => x.textContent) }));
     af('resumo abre em ago/26 (último mês com realizado) com o desvio total', /AGO\/26/.test(res.sub) && /^R\$/.test(res.hn), JSON.stringify(res));
     await pg.click('.s-item[data-v="tabela"]'); await pg.waitForTimeout(100);
     const tb = await pg.evaluate(() => { const g = [...document.querySelectorAll('tbody.fg')]; const grl = g.find(t => t.querySelector('tr').dataset.id === 'GRL|ROTA|Manutenções|2026-08'), cgr = g.find(t => t.querySelector('tr').dataset.id === 'CGR|ROTA|Combustíveis|2026-08');

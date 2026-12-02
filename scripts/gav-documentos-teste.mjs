@@ -95,8 +95,11 @@ const vista=async pg=>{
     const tabs=[...b.querySelectorAll('table')];
     const lin=t=>[...t.querySelectorAll('tbody tr')].map(tr=>[...tr.cells].map(c=>c.textContent.trim()));
     const top=document.getElementById('vw-docs');
-    return {hero:(top.querySelector('.mh-val')||{}).textContent, meta:(top.querySelector('.mh-meta')||{}).textContent,
-      cards:[...top.querySelectorAll('.ch-min')].map(c=>[...c.children].map(x=>x.textContent.trim()).join(' ')),
+    // layout novo (deck): o número e os tipos de documento viram cards (.dkc); no antigo, .mini-hero e .ch-min
+    const dk=top.querySelector('.dkc');
+    return {hero:dk?dk.querySelector('.c .v').textContent:(top.querySelector('.mh-val')||{}).textContent,
+      meta:dk?dk.querySelector('.c .s').textContent:(top.querySelector('.mh-meta')||{}).textContent,
+      cards:dk?[...dk.querySelectorAll('.dd')].map(c=>[...c.children].map(x=>x.textContent.trim()).join(' ')):[...top.querySelectorAll('.ch-min')].map(c=>[...c.children].map(x=>x.textContent.trim()).join(' ')),
       tabs:tabs.map(lin), heads:tabs.map(t=>[...t.querySelectorAll('th')].map(h=>h.textContent.trim())),
       sub:document.getElementById('titSub').textContent, scroll:document.documentElement.scrollWidth>innerWidth};
   });
@@ -122,7 +125,8 @@ const vista=async pg=>{
   const pg=await abre('gestao-a-vista/?u=PIR');
   await vista(pg);
   const r=await pg.evaluate(()=>{const b=document.getElementById('body-docs');
-    return {hero:(document.getElementById('vw-docs').querySelector('.mh-val')||{}).textContent,ntab:b.querySelectorAll('table').length,
+    const vd=document.getElementById('vw-docs'), dk=vd.querySelector('.dkc');
+    return {hero:dk?dk.querySelector('.c .v').textContent:(vd.querySelector('.mh-val')||{}).textContent,ntab:b.querySelectorAll('table').length,
       head:[...b.querySelectorAll('table')[0].querySelectorAll('th')].map(h=>h.textContent.trim()),
       placas:[...b.querySelectorAll('tbody tr td b')].map(x=>x.textContent)};});
   t(r.hero==='2','PIR: 2 documentos (só os dela) → '+r.hero);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202611271500">
+<meta name="build" content="202612020100">
 <title>FCA Automático</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -951,6 +951,15 @@ table.rel td.fato .fa-ano-pe{position:absolute;left:0;right:0;bottom:10px;margin
 table.rel.fa-rel.din tbody.fg tr+tr td.ln{border-top:1px dashed rgba(255,255,255,.26)!important;}
 body.claro table.rel.fa-rel.din tbody.fg tr+tr td.ln{border-top-color:rgba(15,23,42,.30)!important;}
 @media(max-width:860px){.fa-kpis{grid-template-columns:repeat(2,1fr);}.fa-dois,.fa-rede,.fm-two{grid-template-columns:1fr;}.board .main.res{overflow:visible;}}
+/* layout novo: o .chip daqui é etiqueta de status (cor inline), não toggle */
+html.deck .rel .chip{border:0;border-radius:5px;padding:3px 9px;}
+/* layout novo (deck): topo com os filtros quebrando para a 2ª linha, miolo com as margens e a marca d'água do padrão */
+html.deck .top{flex-wrap:wrap;row-gap:6px;padding:24px 24px 14px;align-items:flex-start;}
+html.deck .top .tit-wrap{flex:1 0 auto;}
+html.deck .board .main{padding:0 24px 24px;position:relative;}
+html.deck .board .main.kan .kanban{padding:0 24px 24px;}
+html.deck .resumo .dkc{margin-bottom:12px;}
+html.deck .bloco,html.deck .kcol,html.deck .kcard,html.deck .tab-wrap,html.deck .rel-wrap{border-radius:0;}
 </style>
 <script>window.__gvizDispBanco=false;/* este painel junta set/26+ da dispersao_km por conta própria (fetchDispBanco/indexaDispTudo): sem isto o shim poria o mês na aba e ele entraria duas vezes ou sem o detalhe por placa */</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
@@ -963,6 +972,9 @@ body.claro table.rel.fa-rel.din tbody.fg tr+tr td.ln{border-top-color:rgba(15,23
 <script src="../assets/dispersao-km.js?v=202611181300"></script>
 <script src="../assets/balanco-massa.js"></script>
 <script src="../assets/fca-auto.js?v=202611260050"></script>
+<link rel="stylesheet" href="../assets/deck.css?v=202612020100">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
+<script src="../assets/deck-cards.js?v=202612020100"></script>
 </head>
 <body>
 <div class="app">
@@ -1142,6 +1154,11 @@ function resumoHTML(vis){
   const porUni={}; vis.forEach(f=>{const u=porUni[f.uni]||(porUni[f.uni]={uni:f.uni,rs:0,n:0,pacs:new Set()}); u.rs+=f.over; u.n++; u.pacs.add(f.pac);});
   const unis=Object.values(porUni).sort((a,b)=>b.rs-a.rs);
   return `<div class="resumo">
+    ${document.documentElement.classList.contains('deck')?`<div class="dkc" style="grid-template-columns:repeat(${Math.max(porPac.length+1,4)},minmax(0,1fr))">
+      <div class="c ch"><div class="t">Desvio de custos no recorte</div><div class="v cr">${FA.rs(tot)}</div>
+        <div class="li dois"><div><span>Fatos</span><b>${vis.length}</b></div><div><span>Ações sugeridas</span><b>${nAcoes}</b></div><div><span>Unidades</span><b>${unis.length}</b></div><div><span>Placas citadas</span><b>${FA.br(ofens.length,0)}</b></div><div title="líquido: Dispersão de km, Eficiência Km/L, Preço R$/L e Arla"><span>Comb. explicado</span><b>${combRs>0?Math.round(Math.min(1,expl/combRs)*100)+'%':'—'}</b></div></div></div>
+      ${porPac.map(x=>`<div class="c ch"><div class="t">${x.p}</div><div class="v">${FA.rs(x.rs)}</div><div class="s">${x.n} fato(s) · ${tot?Math.round(x.rs/tot*100):0}% do desvio</div></div>`).join('')}
+    </div>`:`
     <div class="heros"><div class="hl">Desvio de custos no recorte · fatos com estouro vs remunerado</div>
       <div class="hn" style="color:var(--vermelho)">${FA.rs(tot)}</div>
       <div class="hero-sub"><div>Fatos <b>${vis.length}</b></div><div>Ações sugeridas <b>${nAcoes}</b></div><div>Combustíveis explicado <b>${combRs>0?Math.round(Math.min(1,expl/combRs)*100)+'%':'—'}</b></div><div>Unidades <b>${unis.length}</b></div></div></div>
@@ -1149,7 +1166,7 @@ function resumoHTML(vis){
       ${porPac.map(x=>`<div class="kpi"><span class="kl">${x.p}</span><b>${FA.rs(x.rs)}</b><i>${x.n} fato(s) · ${tot?Math.round(x.rs/tot*100):0}% do desvio</i></div>`).join('')}
       <div class="kpi"><span class="kl">Combustíveis · explicado em R$</span><b>${FA.rs(expl)}</b><i>líquido: Dispersão de km, Eficiência Km/L, Preço R$/L e Arla</i></div>
       <div class="kpi"><span class="kl">Placas e itens citados nas causas</span><b>${FA.br(ofens.length,0)}</b><i>ofensores com nome, para agir</i></div>
-    </div>
+    </div>`}
     <div class="fa-dois">
       <div class="bloco"><div class="bhead"><h3>Para onde vai o desvio de Combustíveis</h3></div><div class="corpo"><div class="barras">
         ${linhasC.map(([k,v])=>`<div class="barra"><span class="bl" title="${esc(k)}">${esc(k)}</span><span class="bt"><b style="width:${(v/maxC*100).toFixed(1)}%"></b></span><span class="bv">${FA.rs(v)}</span></div>`).join('')}
@@ -1694,6 +1711,7 @@ initApp();
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/build-check.js?v=202611271500"></script>
+<script src="../assets/build-check.js?v=202612020100"></script>
+<script>DeckCards.auto();</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612012030">
+<meta name="build" content="202612020100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -529,7 +529,7 @@ html.deck .deck-foot{display:none;position:absolute;left:52px;bottom:24px;height
 html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-foot img.cla{display:none;} html.deck body.claro .deck-foot img.esc{display:none;} html.deck body.claro .deck-foot img.cla{display:block;}
 .deck-foot{display:none;}
 </style>
-<script>try{ if(new URLSearchParams(location.search).get('estilo')!=='classico') document.documentElement.classList.add('deck'); }catch(e){}</script>   <!-- o layout novo é o oficial (Renan, 01/12/2026: "Validada. Pode subir como oficial"); o antigo fica em ?estilo=classico -->
+<script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>   <!-- o layout novo é o oficial (Renan, 01/12/2026: "Validada. Pode subir como oficial"); o antigo fica em ?estilo=classico -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
@@ -2817,6 +2817,6 @@ function gerarApresentacao(){
   const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
-<script src="../assets/build-check.js?v=202612012030"></script>
+<script src="../assets/build-check.js?v=202612020100"></script>
 </body>
 </html>

@@ -153,7 +153,7 @@ const txt = (pg, s) => pg.locator(s).first().textContent();
 for (const [w, h] of [[1366, 768], [1600, 900], [1920, 1080]]) for (const tema of ['dark', 'light']) {
   const { b, pg, erros } = await cenario({ vp: { width: w, height: h }, tema });
   const mede = () => pg.evaluate(() => ({ pag: document.documentElement.scrollHeight > innerHeight + 1, vw: document.querySelector('.vw.on').scrollHeight > document.querySelector('.vw.on').clientHeight + 1,
-    hx: [...document.querySelectorAll('.vw.on .twrap')].some(x => x.scrollWidth > x.clientWidth + 1), top: document.querySelector('.top').scrollHeight > 90 }));
+    hx: [...document.querySelectorAll('.vw.on .twrap')].some(x => x.scrollWidth > x.clientWidth + 1), top: document.querySelector('.top').scrollHeight > (document.documentElement.classList.contains('deck') ? 140 : 90) }));
   for (const v of ['resumo', 'anomalias', 'correcoes']) {
     await pg.evaluate(v => setVw(v), v); await pg.waitForTimeout(250);
     const m = await mede();

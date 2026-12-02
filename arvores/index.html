@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612012030">
+<meta name="build" content="202612020100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -593,7 +593,7 @@ let sb=null;
 /* ── utilitários ── */
 const set=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=v;};
 const $=id=>document.getElementById(id);
-const DECK=new URLSearchParams(location.search).get('estilo')!=='classico'; if(DECK) document.documentElement.classList.add('deck');   /* o desenho novo é o oficial (Renan, 01/12/2026: "A árvore nova a partir de agora é a oficial"); o antigo fica em ?estilo=classico */   // cópia no desenho do slide (30/11/2026)
+const _EST=new URLSearchParams(location.search).get('estilo'), DECK=_EST!=='classico'&&(window.top===window.self||_EST==='deck');   /* dentro de iframe (app do celular, Check de Metas) fica o desenho antigo, que é o que eles leem */ if(DECK) document.documentElement.classList.add('deck');   /* o desenho novo é o oficial (Renan, 01/12/2026: "A árvore nova a partir de agora é a oficial"); o antigo fica em ?estilo=classico */   // cópia no desenho do slide (30/11/2026)
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const br=(n,d=0)=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const nu=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
@@ -1459,6 +1459,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612012030"></script>
+<script src="../assets/build-check.js?v=202612020100"></script>
 </body>
 </html>

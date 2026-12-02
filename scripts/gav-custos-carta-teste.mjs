@@ -228,7 +228,7 @@ const confere=(rot,gav,ref)=>{
   const sub=await pg.evaluate(()=>document.getElementById('titSub').textContent);
   t(/Carta de Custos, mês corrente/.test(sub)&&sub.includes(`(${'__MES__'})`.replace('__MES__',MES_TXT)),'subtítulo diz que vem da Carta, mês corrente → '+sub.slice(0,110));
   const hero=await pg.evaluate(()=>{const h=document.getElementById('hero-custos');return h?h.textContent.replace(/\s+/g,' '):'';});
-  t(hero.includes('REALIZADO · '+MES_TXT),'hero com o mês: REALIZADO · '+MES_TXT+' → '+hero.slice(0,60));
+  t(hero.toUpperCase().includes('REALIZADO · '+MES_TXT),'hero com o mês: REALIZADO · '+MES_TXT+' → '+hero.slice(0,60));
   const custos=pg.__gviz.filter(u=>u.includes(FAROL_ID)&&/sheet=Custos(&|$)/.test(u));
   t(custos.length===0,'nenhum pedido à aba "Custos" da planilha Farol Semanal ('+custos.length+')');
   const cu=await pg.evaluate(()=>unitStats('PIR').cu);
@@ -242,7 +242,7 @@ const confere=(rot,gav,ref)=>{
   await espera(pg);
   const T=await tabelaGav(pg);
   for(const pj of ['EMPURRADA','INSUMOS']) confere('PIR · projeto '+pj,T[pj],CP.PIR[pj]);
-  const hv=await pg.evaluate(()=>{const h=document.querySelector('#hero-custos .hero-value');return h?h.textContent:'';});
+  const hv=await pg.evaluate(()=>{const h=document.querySelector('#hero-custos .hero-value')||document.querySelector('#hero-custos .dkc .c .v');   /* layout novo: o número vira card */return h?h.textContent:'';});
   const real=n(C.PIR&&C.PIR['Geral']&&C.PIR['Geral'][2]);
   const brl=v=>{const a=Math.abs(v);if(a>=1e6)return 'R$ '+(a/1e6).toFixed(2).replace('.',',')+' mi';if(a>=1e3)return 'R$ '+Math.round(a/1e3).toLocaleString('pt-BR')+'k';return 'R$ '+Math.round(a).toLocaleString('pt-BR');};
   t(hv.trim()===brl(real),`hero da unidade = Total Geral da Carta (${hv.trim()} × ${brl(real)})`);

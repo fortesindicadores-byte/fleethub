@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202611271500">
+<meta name="build" content="202612020100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Remuneração · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -483,7 +483,13 @@ body.vw-ia .filtros{display:none;}
 tr.cs-lnk{cursor:pointer;}
 table.cs-campos tr.mud td{color:var(--laranja);font-weight:700;}
 @media(max-width:860px){ .cons{display:block;} .cons>.card{margin-bottom:12px;} .cs-list{max-height:50vh;} .cs-fx{grid-template-columns:repeat(2,1fr);} .cs-g{height:300px;} }
+/* layout novo: o .chip daqui é etiqueta (ativo/inativo), não toggle; volta o desenho próprio por cima do deck.css */
+html.deck .chip{display:inline-block;padding:1px 8px;border-radius:20px;font-size:9.5px;font-weight:800;background:transparent;border:1px solid var(--card-brd);color:var(--txt2);}
+html.deck .chip.at{color:var(--verde);border-color:color-mix(in srgb,var(--verde) 45%,transparent);} html.deck .chip.in{color:var(--txt4);}
 </style>
+<link rel="stylesheet" href="../assets/deck.css?v=202612020100">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
+<script src="../assets/deck-cards.js?v=202612020100"></script>
 </head>
 <body>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
@@ -2006,6 +2012,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202611271500"></script>
+<script src="../assets/build-check.js?v=202612020100"></script>
+<script>DeckCards.auto();</script>
 </body>
 </html>
