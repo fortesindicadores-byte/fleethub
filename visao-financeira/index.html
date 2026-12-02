@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612021900">
+<meta name="build" content="202612022000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -528,6 +528,16 @@ html.deck .pt-nums{display:none;}   /* os deltas vão no colchete sobre a ponte 
 html.deck .deck-foot{display:none;position:absolute;left:52px;bottom:24px;height:36px;z-index:2;pointer-events:none;}
 html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-foot img.cla{display:none;} html.deck body.claro .deck-foot img.esc{display:none;} html.deck body.claro .deck-foot img.cla{display:block;}
 .deck-foot{display:none;}
+/* caixa de Observações nos cenários e cards do Forecast mais altos (Renan, 02/12/2026: "Nos cenários, deve ter aquela caixa
+   de observações igual da RPS, e cards lá em cima mais altos!") */
+#vw-cen1 .ytg-tbls,#vw-cen2 .ytg-tbls,#vw-fct1 .ytg-tbls,#vw-fct2 .ytg-tbls{flex:0 0 auto;}
+.obs-vf{flex:1 1 auto;}
+.obs-vf.obc{min-height:96px;}
+html.deck .fct-kpis{height:clamp(150px,19.5vh,200px);}
+html.deck .fct-kpis .kpi{padding:16px 20px 14px;display:flex;flex-direction:column;}
+html.deck .fct-kpis .kpi .kv{font-size:30px;line-height:1.1;margin-top:6px;}
+html.deck .fct-kpis .kpi .km{margin-top:auto;}
+@media(max-width:860px){ html.deck .fct-kpis{height:auto;} }
 </style>
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>   <!-- o layout novo é o oficial (Renan, 01/12/2026: "Validada. Pode subir como oficial"); o antigo fica em ?estilo=classico -->
 
@@ -878,6 +888,7 @@ html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-
           <small>O alvo é distribuído entre os três pacotes controláveis.</small></div>
           <button class="rt" onclick="toggleAnaRef()" title="Referência de toda a análise"><span class="l">vs</span> <span class="ref-ana-v">ORÇ</span></button></div>
         <div id="tbl-cen1" class="ytg-tbls"></div>
+        <div class="obs-vf" id="obs-cen1"></div>
       </section>
 
       <section class="vw" id="vw-cen2">
@@ -885,6 +896,7 @@ html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-
           <small>O mesmo alvo sem tocar no Combustível — concentrado em Manutenção e Pneus.</small></div>
           <button class="rt" onclick="toggleAnaRef()" title="Referência de toda a análise"><span class="l">vs</span> <span class="ref-ana-v">ORÇ</span></button></div>
         <div id="tbl-cen2" class="ytg-tbls"></div>
+        <div class="obs-vf" id="obs-cen2"></div>
       </section>
 
       <!-- ══ 5 · FCT ══ -->
@@ -913,6 +925,7 @@ html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-
           <button class="rt" onclick="toggleAnaRef()" title="Referência de toda a análise"><span class="l">vs</span> <span class="ref-ana-v">ORÇ</span></button>
         </div>
         <div id="tbl-fct1" class="ytg-tbls"></div>
+        <div class="obs-vf" id="obs-fct1"></div>
       </section>
 
       <section class="vw" id="vw-fct2">
@@ -940,6 +953,7 @@ html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-
           <button class="rt" onclick="toggleAnaRef()" title="Referência de toda a análise"><span class="l">vs</span> <span class="ref-ana-v">ORÇ</span></button>
         </div>
         <div id="tbl-fct2" class="ytg-tbls"></div>
+        <div class="obs-vf" id="obs-fct2"></div>
       </section>
 
     </div>
@@ -2427,7 +2441,7 @@ function renderYTG(){
     $('tbl-cen2').innerHTML=
       tblCenario(model,2,'eco','Economia Necessária',`Corte por conta × mês para recuperar o alvo de ${fmt(alvo)}. Rateio: alvo × peso da conta × peso do mês.`)+
       tblCenario(model,2,'fct','Target','Novo orçamento dos meses a realizar = orçado original − economia. Fixos mantêm o orçado.');
-  }
+  }  obsCen(VW);
 }
 
 
@@ -2618,6 +2632,11 @@ document.addEventListener('focusin', e=>{ const td=e.target.closest&&e.target.cl
 document.addEventListener('focusout', e=>{ const td=e.target.closest&&e.target.closest('td.edit'); if(td) applyEdit(td); });
 document.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const td=e.target.closest&&e.target.closest('td.edit'); if(td){ e.preventDefault(); td.blur(); } } });
 
+function obsCen(v){
+  if(!window.ObsCaixa||!['cen1','cen2','fct1','fct2'].includes(v)) return;
+  const per=(($('titSub')||{}).textContent||'').split('·')[0].trim()||'geral';
+  ObsCaixa.monta($('obs-'+v),'vf|'+v+'|'+per,{sb:sbVF,dica:per});
+}
 function renderFCT(){
   if(!lastF || !allRows.length) return;
   if(VW!=='fct1' && VW!=='fct2') return;
@@ -2640,6 +2659,7 @@ function renderFCT(){
     {title:'Cenário 2 · Receita Tendência', recKey:'rec|trend', recFn:recTrend,
      sub:'Receita dos meses a realizar = orçado do mês × (realizado ÷ orçado acumulado). Mesmos custos do Cenário 1.'});
   renderCenBar();
+  obsCen(VW);
 }
 loadDraft(); loadCens(); renderCenBar();
 
@@ -2657,7 +2677,8 @@ function setVw(v){
   { const r=document.getElementById('vw-resumo'); if(r) r.classList.toggle('rps', v==='resumorps'); }
   set('tit', TIT[v]||'');
   if((v==='resumo'||v==='resumorps') && lastF) setTimeout(()=>renderCharts(lastF),30);
-  if(v==='ytg'||v==='cen1'||v==='cen2') setTimeout(renderYTG,30);       // canvas/tabela precisam estar visíveis
+  if(v==='ytg'||v==='cen1'||v==='cen2') setTimeout(renderYTG,30);
+  setTimeout(()=>obsCen(v),60);       // canvas/tabela precisam estar visíveis
   if(v==='fct1'||v==='fct2') setTimeout(renderFCT,30);
   if(v==='remmeta') renderRemMeta();
   if(v==='ponte') setTimeout(renderPonte,30);
@@ -2759,6 +2780,7 @@ window.addEventListener('resize',()=>{ clearTimeout(_rt); _rt=setTimeout(()=>{ i
   }catch(e){}
 })();
 </script>
+<script src="../assets/obs-caixa.js?v=202612022000"></script>
 <script src="../assets/mobile.js?v=202612021900"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
@@ -2817,6 +2839,6 @@ function gerarApresentacao(){
   const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
-<script src="../assets/build-check.js?v=202612021900"></script>
+<script src="../assets/build-check.js?v=202612022000"></script>
 </body>
 </html>
