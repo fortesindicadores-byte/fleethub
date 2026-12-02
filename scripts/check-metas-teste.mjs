@@ -687,7 +687,9 @@ console.log('\n═══ 1 · o roteiro sai da tabela `fca`, não de uma lista f
     urls:(s.caps||[]).map(c=>c.url||s.url).join(' '),
     prep:(s.caps||[]).map(c=>c.prep).join(' ') })));
   af(r[0].t === 'capa', 'o 1º slide é a capa');
-  af(r[1].t === 'p' && /scorecard\/$/.test(r[1].url || ''), 'o 2º é o Scorecard — sem a divisória FROTA (a "2ª capa" saiu, 20/09/2026)', r[1].tit);
+  af(r[1].t === 'sum', 'o 2º é o sumário (capas novas, 02/12/2026)', r[1].t);
+  af(r[2].t === 'p' && /scorecard\/$/.test(r[2].url || ''), 'o 3º é o Scorecard — sem a divisória FROTA (a "2ª capa" saiu, 20/09/2026)', r[2].tit);
+  af(r[r.length-1].t === 'fim', 'o último é o encerramento', r[r.length-1].t);
   af(r.some(s => /scorecard\/$/.test(s.url || '')), 'tem o Scorecard');
   af(r.some(s => /resumo-executivo/.test(s.url || '')), 'tem o Resumo Executivo');
   const secs = r.filter(s => s.t === 'sec').map(s => s.tit);
@@ -1166,7 +1168,7 @@ let provas1 = [];
   /* O QUADRADO BRANCO ATRÁS DA FOTO: o alvo (o .main do layout antigo, que no
      claro é #F0F0F0) pintava o próprio fundo. Agora a captura usa o cinza do
      slide e o alvo fica transparente no clone. */
-  const fts = await pg.evaluate(() => window.__fotos || []);
+  const fts = (await pg.evaluate(() => window.__fotos || [])).filter(f => !/^slide arte/.test(String(f.alvo||'')));   /* capa, sumário, divisória e encerramento são a arte da RPM, fotografada à parte */
   af(fts.length >= 1, 'houve captura de foto no painel', fts.length);
   af(fts.every(f => f.bg === '#F0F0F0'), 'o fundo da captura é o cinza do slide, não branco',
      JSON.stringify(fts.map(f => f.bg)));
@@ -1318,13 +1320,13 @@ let provas1 = [];
 console.log('\n═══ 3 · filtro que não existe vira alarme, não um slide errado ═══');
 {
   const { ctx, pg } = await abre({ semJunEm: 'scorecard' });
-  await pg.evaluate(() => { ROTEIRO = ROTEIRO.slice(0, 3); });   // capa, scorecard, resumo-exec
+  await pg.evaluate(() => { ROTEIRO = ROTEIRO.slice(0, 4); });   // capa, sumário, scorecard, resumo-exec
   await pg.evaluate(() => gerar('pdf'));
   await pg.waitForFunction(() => !window.GERANDO, { timeout: 60000 });
-  const est = await pg.evaluate(() => ESTADO[1]);
+  const est = await pg.evaluate(() => ESTADO[2]);
   af(est && est.msgs && est.msgs.some(m => /ms-vig/.test(m) && /não achei/.test(m)),
      'o slide do Scorecard é marcado: o filtro não casou', JSON.stringify(est));
-  const sel = await pg.evaluate(() => selo(1));
+  const sel = await pg.evaluate(() => selo(2));
   af(/pill esp/.test(sel), 'e aparece como "atenção" no roteiro', sel);
   const p = (await pg.evaluate(() => window.__provas)).find(x => /scorecard/.test(x.pag));
   af(p && (!p.estado.filtros['ms-vig'] || p.estado.filtros['ms-vig'].length === 0),
@@ -1336,14 +1338,14 @@ console.log('\n═══ 3 · filtro que não existe vira alarme, não um slide 
 console.log('\n═══ 4 · painel que recusa o acesso não vira slide em branco ═══');
 {
   const { ctx, pg } = await abre({ gateEm: 'scorecard' });
-  await pg.evaluate(() => { ROTEIRO = ROTEIRO.slice(0, 2); });   // capa, scorecard
+  await pg.evaluate(() => { ROTEIRO = ROTEIRO.slice(0, 3); });   // capa, sumário, scorecard
   await pg.evaluate(() => gerar('pdf'));
   await pg.waitForFunction(() => !window.GERANDO, { timeout: 60000 });
-  const est = await pg.evaluate(() => ESTADO[1]);
+  const est = await pg.evaluate(() => ESTADO[2]);
   af(est && est.err, 'o slide é marcado como falha', JSON.stringify(est));
   af(est && /recusou/.test(est.msgs[0]), 'e a mensagem diz que o painel recusou', est && est.msgs[0]);
   const pdf = await pg.evaluate(() => window.__pdf);
-  af(pdf && pdf.pgs.length === 1, 'o PDF sai com o slide que deu certo (a capa), não com 2', pdf && pdf.pgs.length);
+  af(pdf && pdf.pgs.length === 2, 'o PDF sai com os slides que deram certo (capa e sumário), sem o que falhou', pdf && pdf.pgs.length);
   await ctx.close();
 }
 

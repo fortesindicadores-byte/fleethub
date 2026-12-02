@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612021000">
+<meta name="build" content="202612021130">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Check de Metas · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -637,6 +637,10 @@ function montaRoteiro(avisa){
   const R=[];
 
   R.push({t:'capa',tit:'CHECK DE METAS',sub:'FROTA',rod:'Fechamento '+vX});
+  /* CAPAS NOVAS, COM SUMÁRIO (Renan, 02/12/2026: "Mude as capas pras novas do check de metas, com sumário"): capa, sumário,
+     divisórias e encerramento no desenho da RPM (assets/apres-slides.js). O sumário diz a página de cada parte; a 1ª parte
+     (Scorecard, financeiro e km) não tem divisória e entra no sumário como "Visão Geral". */
+  R.push({t:'sum'});
   /* SEM a divisória "Frota" depois da capa (Renan, 20/09/2026: "a segunda capa
      nem precisa"): a capa já diz FROTA. As outras divisórias ficam. */
 
@@ -788,6 +792,8 @@ function montaRoteiro(avisa){
   R.push(P('Painel de Metas','Indicadores · '+vX,'../painel-metas/',`__cm.vw('indicadores'); `+pmPrep,
     {alvo:"document.querySelector('#tbl table')"}));
 
+  R.push({t:'fim'});
+  let nSec=1; R.forEach(x=>{ if(x.t==='sec') x.n=++nSec; });
   ROTEIRO=R; ESTADO={};
   pintaRoteiro();
   if(avisa) set('titSub','Roteiro refeito para '+vX+' — '+R.length+' slides.');
@@ -803,6 +809,8 @@ function pintaRoteiro(){
     if(s.t==='capa') return `<tr><td class="n">${n}</td><td class="tit">${esc(s.tit)}</td>
       <td colspan="3"><span class="pill cap">capa</span> <span class="mut">${esc(s.sub)} · ${esc(s.rod)}</span></td><td>${selo(i)}</td></tr>`;
     if(s.t==='sec') return `<tr class="sep"><td class="n">${n}</td><td colspan="4">${esc(s.txt)}</td><td>${selo(i)}</td></tr>`;
+    if(s.t==='sum') return `<tr class="sep"><td class="n">${n}</td><td colspan="4">Sumário</td><td>${selo(i)}</td></tr>`;
+    if(s.t==='fim') return `<tr class="sep"><td class="n">${n}</td><td colspan="4">Encerramento</td><td>${selo(i)}</td></tr>`;
     const caps=s.caps.map(c=>chips(c.prep)).join('');
     const vw=(s.caps[0].prep.match(/__cm\.vw\('([^']+)'\)/)||[])[1]||'—';
     return `<tr><td class="n">${n}</td><td class="tit">${esc(s.tit)}<span class="lin2">${esc(s.sub||'')}</span></td>
@@ -909,17 +917,42 @@ function desenhaSecao(s,W,H){
   ctx.fillStyle=LARANJA; ctx.fillRect(0,H-9*k,W,9*k);
   return cv.toDataURL('image/jpeg',0.93);
 }
+/* a arte (capa, sumário, divisória, encerramento) é o slide da RPM fotografado num iframe escondido de 1280×720 */
+const ASSETS=new URL('../assets/',location.href).href;
+async function arteImg(html,W){
+  const ifr=document.createElement('iframe');
+  ifr.style.cssText='position:fixed;left:-20000px;top:0;width:1280px;height:720px;border:0;';
+  const pronto=new Promise(r=>{ ifr.onload=r; });
+  ifr.srcdoc='<!DOCTYPE html><html><head><meta charset="UTF-8"><base href="'+ASSETS+'">'+
+    '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">'+
+    '<style>'+window.ApresSlides.css+'</style></head><body>'+html.replace(/url\(img\//g,'url('+ASSETS+'img/')+'</body></html>';
+  document.body.appendChild(ifr);
+  try{
+    await pronto;
+    const d=ifr.contentDocument, w=ifr.contentWindow;
+    try{ await Promise.race([d.fonts.ready, new Promise(r=>setTimeout(r,4000))]); }catch(e){}
+    await Promise.all([...d.images].map(im=>im.complete?0:new Promise(r=>{ im.onload=im.onerror=r; })));
+    await new Promise(r=>{ const im=new Image(); im.onload=im.onerror=r; im.src=ASSETS+'img/capa-frota.jpg?v=2'; });
+    await garanteH2C(w);
+    const cv=await w.html2canvas(d.querySelector('.slide'),{scale:W/1280,useCORS:true,backgroundColor:'#0B1116',logging:false});
+    return cv.toDataURL('image/jpeg',0.92);
+  }finally{ ifr.remove(); }
+}
+const AS=()=>window.ApresSlides;
+const arteCapa=W=>arteImg(AS().capa({titulo:'Check de Metas',vig:VIG}),W);
+const arteSec=(s,W)=>arteImg(AS().divisoria({n:s.n||'',titulo:s.txt,sub:'Check de Metas · '+vigExt(VIG)}),W);
+const arteFim=W=>arteImg(AS().fim({}),W);
+const arteSum=(itens,W)=>arteImg(AS().sumario({vig:VIG,itens}),W);
 async function pintaCapas(){
-  await carregaFoto();
-  try{ await document.fonts.load('800 104px Montserrat'); await document.fonts.load('600 33px Montserrat'); }catch(e){}
   const alvo=$('prev-capas'); if(!alvo) return;
-  const itens=[{t:'capa',tit:'CHECK DE METAS',sub:'FROTA',rod:'Fechamento '+vigExt(VIG)}]
-    .concat(['Pneus','Manutenção','Combustíveis','Resultados'].map(t=>({t:'sec',txt:t})));
-  alvo.innerHTML=itens.map(s=>{
-    const png=s.t==='capa'?desenhaCapa(s,1600,900):desenhaSecao(s,1600,900);
-    return `<figure><img src="${png}"><figcaption>${esc(s.t==='capa'?'Capa':'Divisória · '+s.txt)}</figcaption></figure>`;
-  }).join('');
+  if(!window.ApresSlides){ alvo.textContent='O desenho das capas não carregou (assets/apres-slides.js).'; return; }
+  const secs=(ROTEIRO||[]).filter(x=>x.t==='sec');
+  const sumIt=[{t:'Visão Geral',pg:3}].concat(secs.map((x,i)=>({t:x.txt,pg:'·'})));
+  const itens=[{rot:'Capa',f:()=>arteCapa(1280)},{rot:'Sumário',f:()=>arteSum(sumIt,1280)}]
+    .concat(secs.map(x=>({rot:'Divisória · '+x.txt,f:()=>arteSec(x,1280)})),[{rot:'Encerramento',f:()=>arteFim(1280)}]);
+  alvo.innerHTML=itens.map((x,i)=>`<figure><img id="cap-${i}" alt=""><figcaption>${esc(x.rot)}</figcaption></figure>`).join('');
   set('n-capas',itens.length);
+  for(let i=0;i<itens.length;i++){ try{ const im=$('cap-'+i); if(im) im.src=await itens[i].f(); }catch(e){ console.warn('capa',e); } }
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1817,12 +1850,27 @@ async function paginasDo(s){
   return out;
 }
 
+/* todas as páginas, com o sumário desenhado depois que se sabe em que página começa cada parte */
+async function paginasTodas(slides){
+  const pgs=[]; for(const s of slides) pgs.push(s.sum?null:await paginasDo(s));
+  const iSum=slides.findIndex(s=>s.sum);
+  if(iSum>=0){
+    const itens=[]; let p=1;
+    slides.forEach((s,i)=>{
+      const n=i===iSum?1:pgs[i].length;
+      if(i>iSum&&!s.cheia&&!itens.length) itens.push({t:'Visão Geral',pg:p});
+      if(s.sec){ if(!itens.length) itens.push({t:'Visão Geral',pg:p}); itens.push({t:s.sec,pg:p}); }
+      p+=n;
+    });
+    pgs[iSum]=[await arteSum(itens.filter((x,i,a)=>!(x.t==='Visão Geral'&&a[i+1]&&a[i+1].pg===x.pg)),2400)];
+  }
+  return pgs;
+}
 async function montaPDF(slides){
   const {jsPDF}=window.jspdf;
   const pdf=new jsPDF({orientation:'landscape',unit:'in',format:[LAY_W,LAY_H]});
   let primeira=true;
-  for(const s of slides){
-    const pgs=await paginasDo(s);
+  for(const pgs of await paginasTodas(slides)){
     for(const png of pgs){
       if(!primeira) pdf.addPage([LAY_W,LAY_H],'landscape');
       primeira=false;
@@ -1837,8 +1885,7 @@ async function montaPPT(slides){
   pptx.defineLayout({name:'GEM169',width:LAY_W,height:LAY_H});
   pptx.layout='GEM169';
   pptx.author='Fleet Hub'; pptx.title='Check de Metas '+vigExt(VIG);
-  for(const s of slides){
-    const pgs=await paginasDo(s);
+  for(const pgs of await paginasTodas(slides)){
     for(const png of pgs){
       const sl=pptx.addSlide();
       sl.addImage({data:png,x:0,y:0,w:LAY_W,h:LAY_H});
@@ -1901,9 +1948,11 @@ async function gerar(fmt){
       $('ov-barra').style.width=pct+'%';
       set('ov-n',(i+1)+' / '+ROTEIRO.length);
       set('ov-t',Math.round((Date.now()-t0)/1000)+'s');
-      set('ov-qual',s.t==='sec'?('Divisória · '+s.txt):(s.tit+(s.sub?' · '+s.sub:'')));
-      if(s.t==='capa'){ saida.push({cheia:desenhaCapa(s,2400,1350)}); ESTADO[i]={ok:1,msgs:[]}; pintaRoteiro(); continue; }
-      if(s.t==='sec'){ saida.push({cheia:desenhaSecao(s,2400,1350)}); ESTADO[i]={ok:1,msgs:[]}; pintaRoteiro(); continue; }
+      set('ov-qual',s.t==='sec'?('Divisória · '+s.txt):s.t==='sum'?'Sumário':s.t==='fim'?'Encerramento':(s.tit+(s.sub?' · '+s.sub:'')));
+      if(s.t==='capa'){ saida.push({cheia:await arteCapa(2400),capa:true}); ESTADO[i]={ok:1,msgs:[]}; pintaRoteiro(); continue; }
+      if(s.t==='sum'){ saida.push({sum:true}); ESTADO[i]={ok:1,msgs:[]}; pintaRoteiro(); continue; }   /* desenhado na montagem, quando as páginas já se sabem */
+      if(s.t==='sec'){ saida.push({cheia:await arteSec(s,2400),sec:s.txt}); ESTADO[i]={ok:1,msgs:[]}; pintaRoteiro(); continue; }
+      if(s.t==='fim'){ saida.push({cheia:await arteFim(2400),fim:true}); ESTADO[i]={ok:1,msgs:[]}; pintaRoteiro(); continue; }
       const tS=Date.now(), oS=ocultoAgora();
       try{
         const r=await capturaSlide(s);
@@ -1919,7 +1968,7 @@ async function gerar(fmt){
     }
     $('ov-barra').style.width='100%';
     set('ov-qual','Montando o arquivo…');
-    const comFoto=saida.filter(s=>s.cheia||(s.fotos&&s.fotos.length)
+    const comFoto=saida.filter(s=>s.cheia||s.sum||(s.fotos&&s.fotos.length)
       ||(s.podioDados&&(s.podioDados.tres||[]).length));
     if(!comFoto.length) throw new Error('nenhum slide saiu — nada a salvar');
     const tMont=Date.now();
@@ -2045,8 +2094,9 @@ initApp();
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
+<script src="../assets/apres-slides.js?v=202612021100"></script>
 <script src="slides.js?v=202610192320"></script>
-<script src="../assets/build-check.js?v=202612021000"></script>
+<script src="../assets/build-check.js?v=202612021130"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
