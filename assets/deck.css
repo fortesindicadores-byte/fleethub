@@ -135,6 +135,9 @@ html.deck .hdel .cg,html.deck .hdel b[style*=verde],html.deck .kpi .cg,html.deck
   html.deck .top h1,html.deck .tit-sub{white-space:nowrap;}
   html.deck .tit-wrap{flex:0 0 auto;}
   html.deck .top .filtros{flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:6px;}
+  /* com filtros, o que fica ao lado deles (tema, ações) na mesma linha e no mesmo centro (Renan, 02/12/2026: "Quando tiver filtros, alinhado aos filtros") */
+  html.deck .top:has(>.filtros)>:not(.filtros):not(.tit-wrap):not(h1):not(.tit-sub){align-self:flex-start;margin-top:14px;}
+  html.deck .top:has(>.filtros)>.tool.ico{height:27px;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;}
 }
 
 /* cabeçalho e totais de TODA tabela no tom do deck, não o azulado --cabec de cada painel (Renan, 02/12/2026, Gestão à

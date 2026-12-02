@@ -302,11 +302,22 @@
         var itens=top.querySelectorAll('.ms-wrap,.hfilter,:scope>button,:scope>a,.acoes>*');
         for(var i=0;i<itens.length;i++){ var r=itens[i].getBoundingClientRect(); if(r.width&&(r.right>lim||r.left<tr.left-1)) return false; }
         return true; };
-      if(cabe()) return;
-      top.classList.add('tc1'); if(cabe()) return;
-      top.classList.add('tc2'); if(cabe()) return;
-      for(var z=.95;z>=.7;z-=.05){ grupo.forEach(function(g){ g.style.zoom=z.toFixed(2); }); if(cabe()) return; }
-      for(var t=.95;t>=.7;t-=.05){ tw.style.zoom=t.toFixed(2); if(cabe()) return; }
+      var outros=[].slice.call(top.children).filter(function(e){ return e!==tw&&e!==tit&&grupo.indexOf(e)<0&&!e.classList.contains('tit-wrap'); });
+      outros.forEach(function(e){ if(e.dataset.tcMt!=null){ e.style.marginTop=e.dataset.tcMt; delete e.dataset.tcMt; } });
+      (function(){
+        if(cabe()) return;
+        top.classList.add('tc1'); if(cabe()) return;
+        top.classList.add('tc2'); if(cabe()) return;
+        for(var z=.95;z>=.7;z-=.05){ grupo.forEach(function(g){ g.style.zoom=z.toFixed(2); }); if(cabe()) return; }
+        for(var t=.95;t>=.7;t-=.05){ tw.style.zoom=t.toFixed(2); if(cabe()) return; }
+      })();
+      /* o que fica ao lado dos filtros (tema, ações) no mesmo centro deles (Renan, 02/12/2026: "Quando tiver filtros, alinhado aos filtros") */
+      var bt=[]; grupo.forEach(function(g){ (g.matches('.filtros')?[].slice.call(g.querySelectorAll('.ms-btn,.hfilter,button')):[g]).forEach(function(e){ var r=e.getBoundingClientRect(); if(r.height) bt.push(r); }); });
+      if(!bt.length) return;
+      var cy=(Math.min.apply(null,bt.map(function(r){return r.top;}))+Math.max.apply(null,bt.map(function(r){return r.bottom;})))/2;
+      outros.forEach(function(e){ var r=e.getBoundingClientRect(); if(!r.height||r.height>60) return;
+        var dlt=Math.round(cy-(r.top+r.bottom)/2); if(Math.abs(dlt)<2) return;
+        e.dataset.tcMt=e.style.marginTop||''; e.style.marginTop=(parseFloat(getComputedStyle(e).marginTop)||0)+dlt+'px'; });
     });
     setTimeout(function(){ _tcMexendo=false; },0);
   }

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031000">
+<meta name="build" content="202612031130">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -471,6 +471,7 @@ html.deck .top{padding:24px 28px 14px;align-items:flex-start;}
 html.deck .top h1{font-size:35px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
 html.deck .tit-sub{font-size:11.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;}
 html.deck .filtros{margin-top:14px;}
+@media(min-width:861px){html.deck .top:has(>.filtros)>:not(.filtros):not(.tit-wrap):not(h1):not(.tit-sub){align-self:flex-start;margin-top:14px;}html.deck .top:has(>.filtros)>.tool.ico{height:27px;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;}}   /* tema alinhado aos filtros (Renan, 02/12/2026) */
 html.deck .cols{padding:0 28px 28px;position:relative;}   /* margens menores dos lados (Renan, 01/12/2026) */
 html.deck .cols::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
   background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}   /* o símbolo como no Árvores (Renan, 01/12/2026) */
@@ -2790,7 +2791,7 @@ window.addEventListener('resize',()=>{ clearTimeout(_rt); _rt=setTimeout(()=>{ i
 })();
 </script>
 <script src="../assets/obs-caixa.js?v=202612022200"></script>
-<script src="../assets/mobile.js?v=202612031000"></script>
+<script src="../assets/mobile.js?v=202612031130"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -2848,6 +2849,6 @@ function gerarApresentacao(){
   const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
-<script src="../assets/build-check.js?v=202612031000"></script>
+<script src="../assets/build-check.js?v=202612031130"></script>
 </body>
 </html>
