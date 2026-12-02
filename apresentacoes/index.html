@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031040">
+<meta name="build" content="202612031110">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -451,6 +451,16 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 /* tema claro/escuro no alto, à direita, e o slide com folga em cima (Renan, 02/12/2026: "O ícone da visão clara/escura pode ficar lá em cima e a apresentação não colada lá em cima") */
 .palco{position:relative;padding-top:44px!important;}
 .palco #btTema{position:absolute;top:8px;right:16px;}
+/* ações no alto, alinhadas ao slide, no desenho dos toggles do layout novo (Renan, 02/12/2026: "toggles em cima, no padrão atual") */
+.palco-pe{justify-content:center;} .palco-pe::before{display:none;}
+.palco .pe-dir{position:absolute;top:8px;left:var(--tq-l,16px);right:var(--tq-r,16px);display:flex;align-items:center;justify-content:flex-start;gap:6px;min-width:0;}
+.palco .pe-dir #btTema{top:0;right:0;}
+.palco .pe-dir .bt{height:28px;padding:0 11px!important;border-radius:0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);color:#B8B4AC;font-size:11px;font-weight:600;box-shadow:none;filter:none;}
+.palco .pe-dir .bt.ico{width:28px;padding:0!important;justify-content:center;}
+.palco .pe-dir .bt:hover{background:rgba(255,255,255,.08);color:#F2EFE8;}
+.palco .pe-dir .bt:focus{outline:none;} .palco .pe-dir .bt:focus-visible{border-color:var(--laranja);}
+body.claro .palco .pe-dir .bt{background:rgba(28,27,25,.045);border-color:rgba(15,23,42,.12);color:#4F4C47;}
+body.claro .palco .pe-dir .bt:hover{background:rgba(28,27,25,.08);color:#1C1B19;}
 
 /* ── layout novo do portal na casca (Renan, 01/12/2026): fundo liso, sem moldura nem grão, lateral sólida sem espelho ── */
 :root{--nv-bg:#1B1B1B;--nv-side:#232323;--nv-brd:rgba(255,255,255,.10);}
@@ -1380,7 +1390,7 @@ function mostra(){
   set('cont',`${POS+1} de ${DECK.length}`); barraFiltro(); cabFiltros();
 }
 function vai(d){ const n=Math.max(0,Math.min(DECK.length-1,POS+d)); if(n===POS) return; POS=n; mostra(); desenhaSeq(); const el=document.querySelector('.sq.on'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'}); }
-function ajusta(){ const t=$('tela'), q=$('telaQ'); const w=Math.floor(Math.max(120,Math.min(t.clientWidth,t.clientHeight*16/9))); q.style.width=w+'px'; const ww=q.offsetWidth||w; q.style.height=Math.floor(ww*9/16)+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); }); }
+function ajusta(){ const t=$('tela'), q=$('telaQ'); const w=Math.floor(Math.max(120,Math.min(t.clientWidth,t.clientHeight*16/9))); q.style.width=w+'px'; const ww=q.offsetWidth||w; q.style.height=Math.floor(ww*9/16)+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); });  const pa=t.closest('.palco'); if(pa){ const rp=pa.getBoundingClientRect(), rq=q.getBoundingClientRect(); pa.style.setProperty('--tq-l',Math.max(0,rq.left-rp.left)+'px'); pa.style.setProperty('--tq-r',Math.max(0,rp.right-rq.right)+'px'); } }
 /* as linhas divisórias com 1,5 pixel de tela: com 1 px, a que cai entre dois pixels some (Renan, 29/11/2026); o mesmo do RPS */
 function fio(f,e){ /* a RPM fica com 1 px (o padrão da base); a conta por pixel de tela é só da RPS */ }
 if(window.ResizeObserver) new ResizeObserver(ajusta).observe($('tela')); window.addEventListener('resize',ajusta);
@@ -1612,6 +1622,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612031000"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612031040"></script>
+<script src="../assets/build-check.js?v=202612031110"></script>
 </body>
 </html>
