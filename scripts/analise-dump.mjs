@@ -78,6 +78,13 @@ if (SO === 'erp') {
   process.exit(0);
 }
 
+// DUMP_SO=book: o texto do Book do Operador do FT (registros e anexos, sem os arquivos), para citar as regras
+if (SO === 'book') {
+  grava('tb-ft_book', await tudo('ft_book', 'uuid', '', 'uuid,titulo,categoria,texto,atualizado_em'));
+  grava('tb-ft_book_anexo', await tudo('ft_book_anexo', 'id_storage', '', 'id_storage,registro,nome,tipo,texto'));
+  process.exit(0);
+}
+
 // DUMP_SO=vw: o contrato de manutenção VW por placa (Renan, 02/12/2026, e-mail das cartas de reajuste):
 // a fatura da VW por chassi desde 2025, o contrato da Carta, o que o FT paga de manutenção por placa
 // (Caminhao, CaminhaoAS, Van, Resumo, ResumoAS, ResumoVan, as tabelas de manutenção) desde 2025 e o DRE Frota
