@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612021000">
+<meta name="build" content="202612021500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Remuneração · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -486,10 +486,19 @@ table.cs-campos tr.mud td{color:var(--laranja);font-weight:700;}
 /* layout novo: o .chip daqui é etiqueta (ativo/inativo), não toggle; volta o desenho próprio por cima do deck.css */
 html.deck .chip{display:inline-block;padding:1px 8px;border-radius:20px;font-size:9.5px;font-weight:800;background:transparent;border:1px solid var(--card-brd);color:var(--txt2);}
 html.deck .chip.at{color:var(--verde);border-color:color-mix(in srgb,var(--verde) 45%,transparent);} html.deck .chip.in{color:var(--txt4);}
+/* layout novo (Renan, 02/12/2026): toggles do mesmo tamanho em todo lugar, cards de cima alinhados com os gráficos de baixo
+   e, no Resumo, os dois primeiros cards (com a lista) um pouco mais largos */
+html.deck .gcard .dims.rt.abs{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;}
+html.deck .gcard .dims.rt.abs .dimb{padding:4px 9px;font-size:10.5px;white-space:nowrap;}
+html.deck .gcard:has(> .dims.rt.abs) > .gtit{max-width:calc(100% - var(--rt-w,370px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.deck .gcard:has(> .dims.rt.abs .dimb:nth-child(2):last-child) > .gtit{--rt-w:200px;}
+html.deck .gr2.hist{grid-template-columns:repeat(5,minmax(0,1fr));}
+html.deck .gr2.hist>:first-child{grid-column:span 3;} html.deck .gr2.hist>:last-child{grid-column:span 2;}
+html.deck #vw-resumo>.dkc{grid-template-columns:minmax(0,1.45fr) minmax(0,1.2fr) repeat(5,minmax(0,1fr))!important;}
 </style>
-<link rel="stylesheet" href="../assets/deck.css?v=202612020100">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612021500">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../assets/deck-cards.js?v=202612021000"></script>
+<script src="../assets/deck-cards.js?v=202612021500"></script>
 </head>
 <body>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
@@ -2012,7 +2021,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612021000"></script>
+<script src="../assets/build-check.js?v=202612021500"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

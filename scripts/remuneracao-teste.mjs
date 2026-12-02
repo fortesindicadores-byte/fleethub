@@ -131,7 +131,7 @@ const semRolagem = pg => pg.evaluate(() => { const d = document.documentElement;
   const ant = ROWS.filter(r => r.vigencia === vigs[vigs.length - 2]).reduce((s, r) => s + r.total, 0);
   const cls = await pg.locator('#h-del b').first().getAttribute('class');
   t('MoM verde quando sobe, vermelho quando desce', tot > ant ? cls === 'cg' : tot < ant ? cls === 'cr' : true, `${cls}`);
-  t('5 cards no Resumo', await pg.locator('#kpis-res .kpi').count() === 5);
+  t('5 cards no Resumo', await pg.locator('#vw-resumo .kpi').count() === 5);
   t('Resumo sem rolagem', Object.values(await semRolagem(pg)).every(Boolean), JSON.stringify(await semRolagem(pg)));
   if (SHOT) await pg.screenshot({ path: `${SHOT}/rem-resumo.png` });
   await pg.click('#dims-res .dimb[data-res="un"]'); await pg.waitForTimeout(400);

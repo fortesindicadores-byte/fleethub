@@ -110,8 +110,17 @@
         const n=dl?[...dl.children].filter(x=>(x.textContent||'').trim()).length:0;
         if(!separa&&n>3&&(blocos.length>1||comKpis)){ c.style.gridColumn='span 2'; larg++; } g.appendChild(c); });
       if(separa) itens.forEach(it=>g.appendChild(cardItem(it)));
-      if(comKpis){ [...kp.children].forEach(k=>{ if(k.classList.contains('kpi')){ k.classList.add('c'); g.appendChild(k); } }); kp.classList.add('dk-fora'); }
-      g.style.gridTemplateColumns='repeat('+Math.max(g.children.length+larg,4)+',minmax(0,1fr))'; if(g.children.length+larg>5) g.classList.add('muitos');
+      const cols=()=>{ g.style.gridTemplateColumns='repeat('+Math.max(g.children.length+larg,4)+',minmax(0,1fr))'; g.classList.toggle('muitos',g.children.length+larg>5); };
+      if(comKpis){
+        /* a fileira .kpis que o painel escreve DEPOIS (por innerHTML, a cada redesenho) entra na mesma fileira de cards:
+           sem isso ela ficava escondida e vazia (Remuneração: "devem ter mais cards") */
+        const puxa=()=>{ const novos=[...kp.children].filter(k=>k.classList.contains('kpi')); if(!novos.length) return;
+          g.querySelectorAll(':scope > .kpi.dk-kp').forEach(k=>k.remove());
+          novos.forEach(k=>{ k.classList.add('c','dk-kp'); g.appendChild(k); }); cols(); };
+        puxa(); kp.classList.add('dk-fora');
+        new MutationObserver(puxa).observe(kp,{childList:true});
+      }
+      cols();
       const resto=[...hero.children].filter(x=>!blocos.includes(x));
       hero.before(g);
       if(resto.length){ const bar=document.createElement('div'); bar.className='dk-bar'; resto.forEach(x=>bar.appendChild(x)); g.before(bar); }
@@ -142,6 +151,8 @@
     else g.innerHTML=(main||'')+(n?'<div class="dkm" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))'+(dois?';grid-template-rows:1fr 1fr':'')+'">'+ds.join('')+'</div>':'');
     if(!main&&n) g.style.gridTemplateColumns='minmax(0,1fr)';
     if(main&&!dois&&n+1<4) g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';   /* poucos cards: largura de 1/4, alinhados à esquerda */
+    /* um número só: faixa baixa na largura toda, título · valor · linha pequena numa linha (Renan, 02/12/2026: "estranho esse card solto em cima") */
+    if(main&&!n){ g.classList.add('so1'); g.style.gridTemplateColumns='minmax(0,1fr)'; }
     return g;
   }
   /* Fileira: troca os blocos soltos de um container (o .vw-hero do Gestão à Vista, que o farol-core redesenha a cada

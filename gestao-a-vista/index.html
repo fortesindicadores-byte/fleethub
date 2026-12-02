@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612021000">
+<meta name="build" content="202612021500">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -485,10 +485,25 @@ body.prehub .s-volta .s-item{display:flex;}
 @media(min-width:861px){
   .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
 }
+
+/* layout novo: farol da frota com 2 cards de altura, os outros ao lado */
+html.deck .kpis-farol .kfar{grid-row:span 2;justify-content:center;}
+html.deck .kpis-farol .kfar .kv{font-size:clamp(34px,5.2vh,52px);margin-top:8px;}
+html.deck .kpis-farol .kfar .km{margin-top:8px;}
+/* layout novo: Ranking e Placas = tabela solta, sem card atrás, e sem o texto
+   dos cortes embaixo (o corte de cada coluna fica na dica do cabeçalho) */
+html.deck #vw-ranking .rk-leg-cortes,html.deck #vw-ranking .rk-sub{display:none!important;}
+html.deck #views .vw>.tbl-section{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html.deck #views .vw>.tbl-section>.sec-body{padding:0!important;}
+html.deck .pl-sub,html.deck .pl-tit{display:none!important;}
+/* entre os cards e a tabela, o mesmo vão de 12 px dos cards entre si (o gap da visão) */
+html.deck .vw-hero .dkc.dkv,html.deck .vw-hero>:last-child{margin-bottom:0!important;}
+/* lateral sem barra de rolagem: Gerar apresentação e PDF saem dos Atalhos (Renan, 02/12/2026) */
+html.deck #btApres,html.deck #pdf-slot{display:none!important;}
 </style>
-<link rel="stylesheet" href="../assets/deck.css?v=202612020100">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612021500">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../assets/deck-cards.js?v=202612021000"></script>
+<script src="../assets/deck-cards.js?v=202612021500"></script>
 </head>
 <body>
 
@@ -560,7 +575,7 @@ body.prehub .s-volta .s-item{display:flex;}
 
 <!-- a conta da Carta de Custos (visão Custos = Carta do mês corrente, 13/10/2026) -->
 <script src="../assets/carta-calc.js?v=202610131800"></script>
-<script src="../farol-frota/farol-core.js?v=202611291500"></script>
+<script src="../farol-frota/farol-core.js?v=202612021500"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════
    Gestão à Vista — o Farol no layout padrão do portal (Renan, 21/08/2026).
@@ -990,10 +1005,10 @@ function renderPlacas(el,cod){
         return card(c.t, vs.length?n(nok):'—', nok?'cr':'cg');
       }).join('')+
     `</div>`+
-    `<div class="tbl-sub" style="margin:2px 0 0">Os cards contam as placas NOK em cada indicador.</div>`;
+    `<div class="tbl-sub pl-sub" style="margin:2px 0 0">Os cards contam as placas NOK em cada indicador.</div>`;
   const ord=rs.slice().sort((a,b)=>(b.nok-a.nok)
     ||((a.pior==null?1:0)-(b.pior==null?1:0))||((a.pior??0)-(b.pior??0)));
-  h+=`<div class="blk-t" style="margin-top:14px">Placas — mais NOK primeiro, depois pelo prazo mais apertado`+
+  h+=`<div class="blk-t pl-tit" style="margin-top:14px">Placas — mais NOK primeiro, depois pelo prazo mais apertado`+
     `<span class="mut" style="font-weight:600;text-transform:none;letter-spacing:0"> — ${n(ord.length)} placas</span></div>`+
     wrapT('<table><thead><tr>'+(cod?'':'<th>Unidade</th>')+'<th>Placa</th><th>Projeto</th>'+
     PL_COLS.map(c=>`<th class="num">${c.t}</th>`).join('')+
@@ -1383,6 +1398,12 @@ function renderChips(){
       `${stats.cu==null?'—':(stats.cu>0?'+':'')+pct0(stats.cu)}</div><div class="km">Meta: ≤ 0%</div></div>`+
     kpi('Conformidade',pC,clsPctMeta(pC,100,90),'Meta: 100%')+
     kpi('FCA',pF,pF==null?'mut':pF<70?'cr':pF<85?'cy':'cg','Prazo + conclusão');
+  /* layout novo: o farol da frota ocupa a altura de 2 cards e os outros ficam
+     todos ao lado, em duas linhas (Renan, 02/12/2026) */
+  if(document.documentElement.classList.contains('deck')){
+    const n=$('chips').querySelectorAll('.kpi:not(.kfar)').length;
+    $('chips').style.gridTemplateColumns=`minmax(0,1.35fr) repeat(${Math.ceil(n/2)},minmax(0,1fr))`;
+  }
 }
 
 /* ══════════ navegação ══════════ */
@@ -1650,7 +1671,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612021000"></script>
+<script src="../assets/build-check.js?v=202612021500"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

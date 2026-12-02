@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612021200">
+<meta name="build" content="202612021500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Correlações da Operação · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -401,10 +401,20 @@ table.dre tr.minha td{background:color-mix(in srgb,var(--laranja) 9%,transparent
 .resumo-stat>div.melhor .v{color:var(--verde);} .resumo-stat>div.pior .v{color:var(--vermelho);}
 .leitura{padding:0;border:0;border-radius:0;background:none;margin-top:10px;font-size:11px;color:var(--txt3);flex:0 0 auto;}
 .leitura b{color:var(--txt2);}
+/* perguntas no desenho do deck (Renan, 02/12/2026: "parece que tomei um LSD"): cada pergunta num card quadrado,
+   a leitura em texto simples embaixo, a força e o "coincidência" em texto, sem caixas nem pílulas coloridas */
+html.deck .pcard{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;box-shadow:none!important;padding:14px 18px 12px;}
+html.deck .ptit{font-size:13px;font-weight:600;color:var(--dk-txt2);}
+html.deck .pnum b{font-size:clamp(20px,2.6vh,26px);font-weight:800;}
+html.deck .pnum span{font-weight:500;}
+html.deck .pleit{padding:0;border:0;border-radius:0;background:none;font-size:11px;color:var(--dk-txt3);line-height:1.45;}
+html.deck .pleit b{color:var(--dk-txt2);font-weight:600;}
+html.deck .prod{font-weight:500;letter-spacing:0;color:var(--dk-txt3);font-size:10.5px;gap:4px 10px;}
+html.deck .prod .tag{padding:0;border:0;border-radius:0;font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--dk-txt2);}
 </style>
-<link rel="stylesheet" href="../assets/deck.css?v=202612020100">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612021500">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../assets/deck-cards.js?v=202612021000"></script>
+<script src="../assets/deck-cards.js?v=202612021500"></script>
 </head>
 <body>
 <div class="app">
@@ -702,7 +712,7 @@ function mata(id){ if(CH[id]){ CH[id].destroy(); delete CH[id]; } }
 /* barras com sinal (laranja sobe · azul desce) */
 function barrasSinal(id,labels,vals,dica,fmt){
   mata(id); const s=estilo(), cv=document.getElementById(id); if(!cv) return null;
-  const cor=vals.map(v=>v>=0?'#F97316':'#2E90E8'); const f=fmt||(v=>br(v,2));
+  const cor=vals.map(v=>v>=0?'#F97316':AZ()); const f=fmt||(v=>br(v,2));
   CH[id]=new Chart(cv,{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:cor.map(c=>c+'A6'),borderColor:cor,borderWidth:1,borderRadius:3}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:24,bottom:2}},
       plugins:{legend:{display:false},tooltip:{...s.tooltip,callbacks:{label:c=>dica?dica(c.dataIndex):f(c.raw)}},
@@ -716,7 +726,7 @@ function barrasUniRede(id,vigs,uni,rede,fmt){
   mata(id); const s=estilo(), cv=document.getElementById(id); if(!cv) return null;
   CH[id]=new Chart(cv,{type:'bar',data:{labels:vigs.map(vigRot),datasets:[
       {label:nomeUni(UNI),data:uni,backgroundColor:'#F97316A6',borderColor:'#F97316',borderWidth:1,borderRadius:3},
-      {label:'Rede',data:rede,backgroundColor:'#2E90E8A6',borderColor:'#2E90E8',borderWidth:1,borderRadius:3}]},
+      {label:'Rede',data:rede,backgroundColor:AZ()+'A6',borderColor:AZ(),borderWidth:1,borderRadius:3}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:18}},
       plugins:{legend:{display:false},tooltip:{...s.tooltip,callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw)}`}},
         datalabels:{display:vigs.length<=6,anchor:'end',align:'top',color:s.dlColor,font:{family:'Montserrat',size:s.isMobile?7:9,weight:'700'},formatter:v=>fin(v)?fmt(v):''}},
@@ -733,7 +743,7 @@ function dispersaoUniRede(id,pts,xid,yid,vx,vy,fit,semEixos){
     {type:'scatter',label:'uni',data:mine.map(r=>({x:r.v[xid],y:r.v[yid],r})),backgroundColor:'#F97316',borderColor:'#FFFFFF',borderWidth:1,pointRadius:s.isMobile?4:5.5,pointHoverRadius:8,order:1},
   ];
   if(fit&&fin(fit.b)&&pts.length>=3){ const xs=pts.map(r=>r.v[xid]); const mn=Math.min(...xs), mx=Math.max(...xs);
-    ds.push({type:'line',label:'reta',data:[{x:mn,y:fit.a+fit.b*mn},{x:mx,y:fit.a+fit.b*mx}],borderColor:'#2E90E8',borderWidth:2,borderDash:[5,3],pointRadius:0,order:3}); }
+    ds.push({type:'line',label:'reta',data:[{x:mn,y:fit.a+fit.b*mn},{x:mx,y:fit.a+fit.b*mx}],borderColor:AZ(),borderWidth:2,borderDash:[5,3],pointRadius:0,order:3}); }
   CH[id]=new Chart(cv,{type:'scatter',data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,
     plugins:{legend:{display:false},datalabels:{display:false},tooltip:{...s.tooltip,filter:i=>i.datasetIndex<2,callbacks:{
       title:i=>{ const r=i[0].raw.r; return `${GRAO==='mot'&&r.nome?r.nome:r.ent} · ${vigRot(r.vig)}${r.cod&&r.cod!==r.ent?' · '+r.cod:''}`; },
@@ -821,6 +831,8 @@ const PERGUNTAS=[
       return `Olhando placa a placa (todas as unidades), o custo do contrato por km <b>${d.c.r>0?'sobe':'não sobe'} com a idade</b> — ${forcaTxt(d.c.r)}. `+(fin(d.fit.b)&&d.c.r>0.2?`Cada ano a mais anda com R$ ${br(d.fit.b,3)}/km a mais.`:'A idade sozinha explica pouco: modelo e contrato pesam mais.'); },
     rod:d=>rodape(d.c.n,d.c.r,d.c.p) },
 ];
+/* no layout novo a rede e a reta vão em cinza neutro, só a unidade em laranja */
+function AZ(){ return document.documentElement.classList.contains('deck')?'#8A8F98':'#2E90E8'; }
 function renderPerguntas(){
   const rows=recorte('uni');
   const box=document.getElementById('perg');
@@ -1050,7 +1062,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612021200"></script>
+<script src="../assets/build-check.js?v=202612021500"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

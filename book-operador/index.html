@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612021000">
+<meta name="build" content="202612021500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Book do Operador · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -402,10 +402,12 @@ table.dre tbody tr.clica{cursor:pointer;}
 .vazio{color:var(--txt3);text-align:center;padding:40px 10px;font-size:12.5px;}
 mark{background:color-mix(in srgb,var(--laranja) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px;}
 @media(max-width:860px){ .leitor{display:block;} .lista{height:320px;margin-bottom:12px;} .kpis{height:auto;} }
+/* layout novo: o gráfico ao lado da tabela solta também fica sem card (Renan, 02/12/2026) */
+html.deck .gcard.bk-solto{background:none!important;border:0!important;box-shadow:none!important;padding:0 4px 0 0!important;}
 </style>
-<link rel="stylesheet" href="../assets/deck.css?v=202612020100">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612021500">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../assets/deck-cards.js?v=202612021000"></script>
+<script src="../assets/deck-cards.js?v=202612021500"></script>
 </head>
 <body>
 <div class="app">
@@ -482,7 +484,7 @@ mark{background:color-mix(in srgb,var(--laranja) 35%,transparent);color:inherit;
           <div class="kpi"><div class="kl">Mais consultado</div><div class="kv" id="k-top" style="font-size:clamp(13px,1.6vh,17px)">—</div><div class="km" id="k-top-m">—</div></div>
         </div>
         <div class="gr2">
-          <div class="card gcard">
+          <div class="card gcard bk-solto">
             <div class="gtit">Registros por categoria</div>
             <div class="gsub">Quantos tópicos o FT tem em cada seção do Book</div>
             <div class="gcv"><canvas id="ch-cat"></canvas></div>
@@ -781,7 +783,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612021000"></script>
+<script src="../assets/build-check.js?v=202612021500"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
