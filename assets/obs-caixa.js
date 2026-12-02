@@ -45,12 +45,13 @@
 
   /* estilo (o da caixa dos slides, nas cores do painel) */
   var st=d.createElement('style');
-  st.textContent='.obc{display:flex;flex-direction:column;min-height:140px;padding:14px 18px;border:1px solid var(--dk-brd,var(--card-brd));background:var(--dk-card,var(--side))}'+
+  /* o desenho da caixa da RPS (versão final, sem card): título, a dica embaixo e a caixa tracejada, cantos retos */
+  st.textContent='.obc{display:flex;flex-direction:column;min-height:140px;background:none;border:0;padding:0}'+
     '.obc-cab{display:flex;align-items:baseline;gap:10px}.obc-cab h3{margin:0;font-size:14px;font-weight:800;color:var(--dk-txt,var(--txt))}'+
-    '.obc-dica{font-size:11px;color:var(--dk-txt3,var(--txt3))}.obc-st{margin-left:auto;font-size:10.5px;color:var(--dk-txt3,var(--txt3))}'+
-    '.obc-caixa{flex:1;min-height:0;overflow:auto;margin-top:10px;border:1.5px dashed rgba(15,23,42,.18);padding:12px 14px;font-size:13.5px;line-height:1.6;color:var(--dk-txt,var(--txt));white-space:pre-wrap;outline:none}'+
+    '.obc-st{margin-left:auto;font-size:10.5px;color:var(--dk-txt3,var(--txt3))}'+
+    '.obc-dica{font-size:10.5px;font-weight:600;color:var(--dk-txt3,var(--txt3));margin-top:3px}.obc-dica:empty{display:none}'+
+    '.obc-caixa{flex:1;min-height:0;overflow:auto;margin-top:12px;border:1.5px dashed rgba(15,23,42,.18);border-radius:0;padding:12px 14px;font-size:14px;line-height:1.6;color:var(--dk-txt,var(--txt));white-space:pre-wrap;outline:none}'+
     'body:not(.claro) .obc-caixa{border-color:rgba(255,255,255,.18)}'+
-    '.obc-caixa:focus{border-color:var(--laranja,#F97316)}'+
     '.obc-caixa:empty::before{content:attr(data-ph);color:var(--dk-txt3,var(--txt3));font-style:italic}'+
     '.obc-caixa .ob-l{position:relative;padding-left:1.25em}.obc-caixa .ob-l.n{padding-left:1.9em}.obc-caixa .ob-m{position:absolute;left:0;top:0;color:var(--laranja,#F97316);font-weight:800;white-space:nowrap}.obc-caixa .ob-m:not(.n)::before{content:"•"}.obc-caixa .ob-raw{font-size:0;white-space:pre}.obc-caixa .ob-t{white-space:pre-wrap}.obc-caixa .ob-p{white-space:pre-wrap}.obc-caixa .ob-v{min-height:.7em}';
   (d.head||d.documentElement).appendChild(st);
@@ -61,7 +62,7 @@
     op=op||{}; if(!el) return;
     if(el._chave===chave) return; el._chave=chave;
     el.classList.add('obc');
-    el.innerHTML='<div class="obc-cab"><h3>Observações</h3><span class="obc-dica">'+esc(op.dica||'')+'</span><span class="obc-st"></span></div>'+
+    el.innerHTML='<div class="obc-cab"><h3>Observações</h3><span class="obc-st"></span></div><div class="obc-dica">'+esc(op.dica||'')+'</div>'+
       '<div class="obc-caixa" contenteditable="true" data-ph="Escreva aqui a leitura do cenário. Comece a linha com - para tópico ou 1. para numerar."></div>';
     var c=el.querySelector('.obc-caixa'), stEl=el.querySelector('.obc-st'), sb=op.sb&&op.sb();
     var ultimo=null, tmr=0;
