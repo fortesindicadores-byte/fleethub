@@ -78,7 +78,7 @@ conf('FCA CUIABA EMPURRADA jul: não pega o CBA T1 WH', emp.concl === 0, JSON.st
   const c2 = { console, Set, Math, Number, isFinite,
     document: { getElementById: id => (els[id] = els[id] || { textContent: '', style: {}, title: '' }) } };
   vm.createContext(c2);
-  vm.runInContext([fn('n1'), html.match(/const UNI_T1=[^\n]+/)[0], fn('heroEvolucao'),
+  vm.runInContext([fn('n1'), html.match(/const UNI_T1=[^\n]+/)[0], fn('evoLista'), fn('heroEvolucao'),
     'globalThis.H={heroEvolucao,setT:(o,f)=>{globalThis.ICS=o;globalThis.SC=f;}};',
     'function vigKeyN(d){return d.k;}', 'function vigLbl(d){return String(d.k);}',
     'function unitScores(u,keys){const ks=[...keys];const v=ks.map(k=>(SC[u]||{})[k]).filter(x=>x!=null);return {v:v.length?v.reduce((a,b)=>a+b,0)/v.length:null};}',
