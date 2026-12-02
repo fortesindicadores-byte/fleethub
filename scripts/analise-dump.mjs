@@ -78,6 +78,27 @@ if (SO === 'erp') {
   process.exit(0);
 }
 
+// DUMP_SO=vw: o contrato de manutenção VW por placa (Renan, 02/12/2026, e-mail das cartas de reajuste):
+// a fatura da VW por chassi desde 2025, o contrato da Carta, o que o FT paga de manutenção por placa
+// (Caminhao, CaminhaoAS, Van, Resumo, ResumoAS, ResumoVan, as tabelas de manutenção) desde 2025 e o DRE Frota
+if (SO === 'vw') {
+  const FT_VW = ['Caminhao', 'CaminhaoAS', 'Van', 'Resumo', 'ResumoAS', 'ResumoVan', 'ManutencaoBid', 'ManutencaoBidAS', 'ManutencaoCavalo', 'ManutencaoCavaloAS'];
+  const lay = [...await tudo('ft_layout', 'canal,tabela,vigencia', `&ano=gte.2025&tabela=in.(${FT_VW.join(',')})`),
+    ...await tudo('ft_layout', 'canal,tabela,vigencia', `&ano=gte.2025&tabela=ilike.*anutenc*&tabela=not.in.(${FT_VW.join(',')})`)];
+  grava('ft-layout', lay.map(({ canal, tabela, vigencia, ano, mes, quinzena, colunas, linhas }) => ({ canal, tabela, vigencia, ano, mes, quinzena, colunas, linhas })));
+  const partes = [];
+  await emParalelo(lay, 8, async l => {
+    const f = `&canal=eq.${encodeURIComponent(l.canal)}&tabela=eq.${encodeURIComponent(l.tabela)}&vigencia=eq.${encodeURIComponent(l.vigencia)}`;
+    (await tudo('ft_linha', 'linha', f)).forEach(r => partes.push({ c: l.canal, t: r.tabela, v: r.vigencia, u: r.unidade, p: r.placa, d: r.dados }));
+  });
+  grava('ft-vw', partes);
+  for (const [t, o, f] of [['vw_contrato_km', 'vigencia,contrato,chassi', ''], ['contratos_placa', 'placa', ''], ['custo_vigencia_mv', 'placa', '&vig_km=gte.2025-01'], ['ca_dre_frota', 'vigencia,linha', '']]) {
+    try { grava(`tb-${t}`, await tudo(t, o, f)); } catch (e) { console.log(`${t}: falhou (${e.message})`); }
+  }
+  try { const [gs] = await rest('ginfo_snapshot?chave=eq.ativos&select=data,updated_at'); grava('tb-ginfo-ativos', [{ _updated_at: gs.updated_at }, ...gs.data]); } catch (e) { console.log(`ativos: falhou (${e.message})`); }
+  process.exit(0);
+}
+
 async function rest(q) {
   for (let t = 1; ; t++) {
     const r = await fetch(`${SB_URL}/rest/v1/${q}`, { headers: H });
