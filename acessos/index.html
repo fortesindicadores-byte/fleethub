@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031150">
+<meta name="build" content="202612031300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Acessos · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -329,7 +329,8 @@ table.dre thead th.num{text-align:right;}
 .twrap{overflow-x:hidden;}
 .twrap table.dre{width:100%;table-layout:auto;}
 /* Por Painel: as colunas de dados com a mesma largura (Renan, 02/12/2026) */
-.twrap table.dre.t-pan{table-layout:fixed;} table.dre.t-pan col.cd{width:13%;} table.dre.t-pan td.conta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.twrap table.dre.t-fix{table-layout:fixed;} table.dre.t-fix col.cd{width:13%;} table.dre.t-fix col.cn{width:5%;} table.dre.t-fix col.cp{width:22%;} table.dre.t-fix td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+table.dre.t-fix th.c,table.dre.t-fix td.c{text-align:center;}
 table.dre td,table.dre th{white-space:normal;overflow-wrap:anywhere;}
 table.dre td.num,table.dre th.num{white-space:nowrap;}
 @media(max-width:860px){ .res-cols{display:block;max-height:none;} .res-graf{height:260px;margin-bottom:12px;}
@@ -649,9 +650,9 @@ function render(){
     if(!u.last||r.dt>u.last)u.last=r.dt;u.pan[r.painel]=(u.pan[r.painel]||0)+1;});
   const us=Object.values(byU).sort((a,b)=>b.tot-a.tot);
   set('sub-usr',us.length+' usuário(s)');
-  document.getElementById('t-usr').innerHTML=us.length?'<table class="dre"><thead><tr><th class="num">#</th><th>Usuário</th><th>Painel mais usado</th><th>Último acesso</th><th class="num">Últimos 7d</th><th class="num">Acessos</th></tr></thead><tbody>'+
+  document.getElementById('t-usr').innerHTML=us.length?'<table class="dre t-fix"><colgroup><col class="cn"><col><col class="cp"><col class="cd"><col class="cd"><col class="cd"></colgroup><thead><tr><th class="num">#</th><th>Usuário</th><th>Painel mais usado</th><th>Último acesso</th><th class="num">Últimos 7d</th><th class="num">Acessos</th></tr></thead><tbody>'+
     us.map((u,i)=>{const top=Object.entries(u.pan).sort((a,b)=>b[1]-a[1])[0];
-      return `<tr><td class="num mut">${i+1}</td><td class="conta"><b>${esc(u.email)}</b></td><td>${nomePainel(top[0])} <span class="mut">(${top[1]})</span></td><td class="mut">${fmtDT(u.last)}</td><td class="num">${u.d7}</td><td class="num"><span class="pill">${u.tot}</span></td></tr>`;}).join('')+'</tbody></table>':'<div class="vazio">Sem registros para o filtro.</div>';
+      return `<tr><td class="num mut">${i+1}</td><td class="conta"><b>${esc(u.email)}</b></td><td title="${esc(nomePainel(top[0]))}">${nomePainel(top[0])} <span class="mut">(${top[1]})</span></td><td class="mut">${fmtDT(u.last)}</td><td class="num">${u.d7}</td><td class="num"><span class="pill">${u.tot}</span></td></tr>`;}).join('')+'</tbody></table>':'<div class="vazio">Sem registros para o filtro.</div>';
 
   // por painel
   const byP={};
@@ -659,7 +660,7 @@ function render(){
     p.tot++;p.users.add(r.email);if(!p.last||r.dt>p.last)p.last=r.dt;if(r.dt>=new Date(d7.getFullYear(),d7.getMonth(),d7.getDate()))p.d7++;});
   const ps=Object.values(byP).sort((a,b)=>b.tot-a.tot);
   set('sub-pan',ps.length+' painel(éis)');
-  document.getElementById('t-pan').innerHTML=ps.length?'<table class="dre t-pan"><colgroup><col><col class="cd"><col class="cd"><col class="cd"><col class="cd"></colgroup><thead><tr><th>Painel</th><th class="num">Usuários</th><th>Último acesso</th><th class="num">Últimos 7d</th><th class="num">Acessos</th></tr></thead><tbody>'+
+  document.getElementById('t-pan').innerHTML=ps.length?'<table class="dre t-fix"><colgroup><col><col class="cd"><col class="cd"><col class="cd"><col class="cd"></colgroup><thead><tr><th>Painel</th><th class="num">Usuários</th><th>Último acesso</th><th class="num">Últimos 7d</th><th class="num">Acessos</th></tr></thead><tbody>'+
     ps.map(p=>`<tr><td class="conta"><b>${esc(nomePainel(p.painel))}</b></td><td class="num">${p.users.size}</td><td class="mut">${fmtDT(p.last)}</td><td class="num">${p.d7}</td><td class="num"><span class="pill">${p.tot}</span></td></tr>`).join('')+'</tbody></table>':'<div class="vazio">Sem registros para o filtro.</div>';
 }
 
@@ -667,7 +668,8 @@ function render(){
 function renderUnidades(regs){
   regs=regs||ROWS;
   // acessos por usuário no recorte atual → somados na unidade em que ele está
-  const accUid={}; regs.forEach(r=>{ if(r.uid) accUid[r.uid]=(accUid[r.uid]||0)+1; });
+  const accUid={}, acc7Uid={}; const _h=new Date(); const _d7=new Date(_h.getFullYear(),_h.getMonth(),_h.getDate()-6);
+  regs.forEach(r=>{ if(!r.uid) return; accUid[r.uid]=(accUid[r.uid]||0)+1; if(r.dt>=_d7) acc7Uid[r.uid]=(acc7Uid[r.uid]||0)+1; });
   const byUni={};
   Object.keys(DEPARA).forEach(c=>byUni[c]={cod:c,cidade:DEPARA[c],users:[]});
   PROFILES.forEach(p=>{
@@ -675,22 +677,23 @@ function renderUnidades(regs){
     resolveUnis(p.unidade).forEach(c=>{ if(byUni[c]) byUni[c].users.push(p); });
   });
   const rows=Object.values(byUni).map(u=>{
-    let last=null, acc=0;
-    u.users.forEach(p=>{ const la=LAST_ACCESS[p.user_id]; if(la&&(!last||la>last))last=la; acc+=accUid[p.user_id]||0; });
-    return {...u, n:u.users.length, last, acc, ok:u.users.length>0};
+    let last=null, acc=0, acc7=0;
+    u.users.forEach(p=>{ const la=LAST_ACCESS[p.user_id]; if(la&&(!last||la>last))last=la; acc+=accUid[p.user_id]||0; acc7+=acc7Uid[p.user_id]||0; });
+    return {...u, n:u.users.length, last, acc, acc7, ok:u.users.length>0};
   });
   rows.sort((a,b)=>(b.acc-a.acc) || (b.n-a.n) || a.cidade.localeCompare(b.cidade)); // ranking por acessos
   const faltam=rows.filter(r=>!r.ok).length;
   set('sub-uni', `${rows.length} unidades · ${faltam} sem ninguém cadastrado (farol vermelho) · acessos no recorte dos filtros. Cadastros pendentes de aprovação ainda não têm unidade e não contam aqui.`);
   // Sem a coluna "Quem": a lista de nomes estourava a largura e criava barra
   // horizontal. Os nomes ficam na dica da linha (passar o mouse).
-  document.getElementById('t-uni').innerHTML='<table class="dre"><thead><tr><th>Unidade</th><th>Farol</th><th class="num">Cadastrados</th><th>Último acesso</th><th class="num">Acessos</th></tr></thead><tbody>'+
+  document.getElementById('t-uni').innerHTML='<table class="dre t-fix"><colgroup><col><col class="cd"><col class="cd"><col class="cd"><col class="cd"><col class="cd"></colgroup><thead><tr><th>Unidade</th><th class="c">Farol</th><th class="num">Cadastrados</th><th>Último acesso</th><th class="num">Últimos 7d</th><th class="num">Acessos</th></tr></thead><tbody>'+
     rows.map(r=>{ const quem=r.users.length?r.users.map(p=>p.nome||'(sem nome)').join(', '):'ninguém cadastrado';
     return `<tr class="${r.ok?'':'falta'}" title="${esc(quem)}">
       <td class="conta"><b>${esc(r.cidade)}</b> <span class="mut">(${r.cod})</span></td>
-      <td><span class="farol ${r.ok?'on':'off'}" title="${r.ok?'Tem cadastro':'Ninguém cadastrado'}"></span></td>
+      <td class="c"><span class="farol ${r.ok?'on':'off'}" title="${r.ok?'Tem cadastro':'Ninguém cadastrado'}"></span></td>
       <td class="num">${r.n||'—'}</td>
       <td class="mut">${r.last?fmtDT(r.last):'—'}</td>
+      <td class="num">${r.acc7?r.acc7.toLocaleString('pt-BR'):'<span class="mut">—</span>'}</td>
       <td class="num">${r.acc?`<span class="pill">${r.acc.toLocaleString('pt-BR')}</span>`:'<span class="mut">—</span>'}</td>
     </tr>`;}).join('')+'</tbody></table>';
 }
@@ -810,7 +813,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612031150"></script>
+<script src="../assets/build-check.js?v=202612031300"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
