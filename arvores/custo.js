@@ -640,7 +640,7 @@ function ctPlContrDe(vv,ff,completo){ if(!CT.contr) return {head:'',body:'',vazi
     ['Km',o=>o.kmN?o.km/n:null,fmtN],['Custo',o=>o.custo/n,nR],
     ['Rem.',o=>o.ref,n2],['Real',o=>o.rk,n2],['▲',o=>o.rk==null||o.ref==null?null:o.rk-o.ref,v=>fmtSig(n2,v),v=>corV(v,false)],
     ['Impacto',o=>o.imp==null?null:o.imp/n,v=>fmtSig(nR,v),v=>corV(v,false)],['Situação',o=>o.sit||'—',null,(v,o)=>o.sit==='S/ Carência'?'cr':'',true],
-    ['Carência',o=>carTxt(o),null,(v,o)=>o.free>0&&o.vida>o.free?'cr':'',true],
+    ['Carência',o=>carTxt(o),null,(v,o)=>o.sit==='S/ Carência'?'cr':'',true],
     ...(completo?[['Fonte',o=>o.nota?'nota da VW':o.previa?'prévia':'planilha ou cálculo',null,null,true]]:[])];
   return ctPlTab(L,cols,'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior). Valores em R$. Rem. = o R$/km que o Freightech paga de manutenção na placa; Real = custo do contrato ÷ km faturado; Impacto = ▲ × km faturado (positivo = contra nós). Situação: Recebe = o FT paga; C/ Carência = paga zero e a placa está na carência do FT; S/ Carência = paga zero com a carência do FT vencida (puxa para baixo a média da unidade que o mapa paga). Carência = meses que faltam ou há quanto venceu, pelo cadastro do FT. Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n,
     {g:o=>o.rk!=null&&o.ref!=null&&o.km/n>=300?o.rk-o.ref:null,v:o=>o.rk,r:o=>o.ref}); }
