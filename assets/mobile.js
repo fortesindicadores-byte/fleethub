@@ -288,9 +288,10 @@
     if(window.innerWidth<=860) return;
     if(!_tcCss){ _tcCss=true; var st=d.createElement('style'); st.id='topo-cabe-css';
       st.textContent='@media(min-width:861px){.top.tc{flex-wrap:nowrap!important;row-gap:0!important}'+
-        '.top.tc .filtros{flex-wrap:nowrap!important;min-width:0;row-gap:0!important}.top.tc .tit-wrap,.top.tc>h1{flex-shrink:0!important;min-width:0}'+
+        '.top.tc .filtros{flex-wrap:nowrap!important;flex:0 0 auto!important;margin-left:auto!important;min-width:0;row-gap:0!important}.top.tc .tit-wrap,.top.tc>h1{flex:0 0 auto!important;min-width:0}'+
         '.top.tc .ms-wrap,.top.tc .hfilter,.top.tc>button,.top.tc .acoes{flex-shrink:0}'+
         '.top.tc1 .ms-btn{padding-left:7px!important;padding-right:7px!important;gap:5px!important}.top.tc1 .ms-btn>svg:first-child{display:none!important}'+
+        '.top.tcs .tit-wrap{flex:0 1 auto!important}.top.tcs .tit-wrap>:not(h1):not(h2){overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}'+
         '.top.tc2 .ms-btn{font-size:11px!important;letter-spacing:0!important;padding-left:5px!important;padding-right:5px!important}.top.tc2 .filtros{gap:0!important}}';
       (d.head||d.documentElement).appendChild(st); }
     _tcMexendo=true;
@@ -300,12 +301,17 @@
       var fil=top.querySelector('.filtros'), grupo=fil?[fil]:[].slice.call(top.querySelectorAll(':scope>.hfilter,:scope>.ms-wrap'));
       if(!grupo.length) return;
       var tw=tit.closest('.tit-wrap')||tit;
-      top.classList.add('tc'); top.classList.remove('tc1','tc2');
-      grupo.forEach(function(g){ g.style.zoom=''; }); tw.style.zoom='';
+      top.classList.add('tc'); top.classList.remove('tc1','tc2','tcs');
+      grupo.forEach(function(g){ g.style.zoom=''; }); tw.style.zoom=''; tw.style.minWidth='';
+      var larg=function(e){ var r=d.createRange(); r.selectNodeContents(e); return Math.ceil(r.getBoundingClientRect().width/(parseFloat(tw.style.zoom)||1))+2; };
       var cabe=function(){
         var tr=top.getBoundingClientRect(), cs=getComputedStyle(top), lim=tr.right-parseFloat(cs.paddingRight)+1;
         if(top.scrollWidth>top.clientWidth+1) return false;
         if(fil&&fil.scrollWidth>fil.clientWidth+1) return false;
+        /* o texto do título (e do subtítulo) não pode passar por baixo dos filtros (Renan, 03/12/2026, print da unidade: "É sério que não adapta ao tamanho da tela?") */
+        var rg=d.createRange(); rg.selectNodeContents(top.classList.contains('tcs')?tit:tw); var trt=rg.getBoundingClientRect(), fl=Infinity;
+        grupo.forEach(function(g){ (g.matches('.filtros')?[].slice.call(g.children):[g]).forEach(function(e){ var r=e.getBoundingClientRect(); if(r.width&&r.left<fl) fl=r.left; }); });
+        if(trt.width&&fl<Infinity&&trt.right>fl-8) return false;
         var itens=top.querySelectorAll('.ms-wrap,.hfilter,:scope>button,:scope>a,.acoes>*');
         for(var i=0;i<itens.length;i++){ var r=itens[i].getBoundingClientRect(); if(r.width&&(r.right>lim||r.left<tr.left-1)) return false; }
         return true; };
@@ -315,8 +321,12 @@
         if(cabe()) return;
         top.classList.add('tc1'); if(cabe()) return;
         top.classList.add('tc2'); if(cabe()) return;
-        for(var z=.95;z>=.7;z-=.05){ grupo.forEach(function(g){ g.style.zoom=z.toFixed(2); }); if(cabe()) return; }
-        for(var t=.95;t>=.7;t-=.05){ tw.style.zoom=t.toFixed(2); if(cabe()) return; }
+        for(var z=.95;z>=.8;z-=.05){ grupo.forEach(function(g){ g.style.zoom=z.toFixed(2); }); if(cabe()) return; }
+        /* subtítulo comprido corta com reticências antes de o filtro ficar miúdo; o título fica inteiro */
+        top.classList.add('tcs'); tw.style.minWidth=larg(tit)+'px'; tw.title=(tw.textContent||'').replace(/\s+/g,' ').trim(); if(cabe()) return;
+        for(var z1=.75;z1>=.7;z1-=.05){ grupo.forEach(function(g){ g.style.zoom=z1.toFixed(2); }); if(cabe()) return; }
+        for(var t=.95;t>=.6;t-=.05){ tw.style.zoom=t.toFixed(2); tw.style.minWidth=larg(tit)+'px'; if(cabe()) return; }
+        for(var z2=.65;z2>=.5;z2-=.05){ grupo.forEach(function(g){ g.style.zoom=z2.toFixed(2); }); if(cabe()) return; }
       })();
       /* o que fica ao lado dos filtros (tema, ações) no mesmo centro deles (Renan, 02/12/2026: "Quando tiver filtros, alinhado aos filtros") */
       var bt=[]; grupo.forEach(function(g){ (g.matches('.filtros')?[].slice.call(g.querySelectorAll('.ms-btn,.hfilter,button')):[g]).forEach(function(e){ var r=e.getBoundingClientRect(); if(r.height) bt.push(r); }); });

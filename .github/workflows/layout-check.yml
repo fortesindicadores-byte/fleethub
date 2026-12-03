@@ -1,0 +1,41 @@
+name: Layout Check
+
+# Só leitura. Abre todos os painéis com os dados reais, visão por visão, em telas de notebook e monitor,
+# e acusa o que sai do lugar: rolagem lateral, texto transbordando, elemento saindo do card, do menu ou da tela.
+# O log traz só o painel, a visão e o seletor do elemento (nada de texto da tela).
+on:
+  workflow_dispatch:
+    inputs:
+      arqs:
+        description: 'painéis separados por vírgula (vazio = todos)'
+        required: false
+        default: ''
+      vp:
+        description: 'janelas (LxA separadas por vírgula)'
+        required: false
+        default: '1229x650,1366x768,1536x730,1920x1080'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Playwright
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm i --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Rodar
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          REAL: '1'
+          ARQS: ${{ github.event.inputs.arqs }}
+          VP: ${{ github.event.inputs.vp }}
+        run: node scripts/layout-adapta-teste.mjs || true

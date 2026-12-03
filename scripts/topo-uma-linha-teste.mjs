@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
   r.writeHead(200, { 'content-type': u.endsWith('.js') ? 'text/javascript' : u.endsWith('.css') ? 'text/css' : u.endsWith('.svg') ? 'image/svg+xml' : 'text/html' }); r.end(fs.readFileSync(f)); }).listen(0);
 const port = srv.address().port;
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-const VP = (process.env.VP || '1280x720,1366x768,1440x900,1536x730,1600x900,1920x1080').split(',').map(s => s.split('x').map(Number));
+const VP = (process.env.VP || '1024x640,1100x700,1229x650,1280x720,1366x768,1440x900,1536x730,1600x900,1920x1080').split(',').map(s => s.split('x').map(Number));
 let ok = 0, fail = 0; const falhas = [];
 for (const a of arqs) {
   const ctx = await b.newContext({ serviceWorkers: 'block' });
@@ -36,11 +36,16 @@ for (const a of arqs) {
       const caiu = rs.some(r => r.top >= tr.bottom - 2);
       const fora = rs.some(r => r.right > innerWidth + 1) || document.documentElement.scrollWidth > innerWidth + 1;
       const linhas = Math.max(...rs.map(r => r.bottom)) - Math.min(...rs.map(r => r.top)) > Math.max(...rs.map(r => r.height)) * 1.6;
-      return { n: itens.length, caiu, fora, linhas, fs: getComputedStyle(itens.find(e => e.classList.contains('ms-wrap')) ? top.querySelector('.ms-btn') || itens[0] : itens[0]).fontSize };
+      // o texto do título e do subtítulo não pode passar por baixo dos filtros (Renan, 03/12/2026)
+      const tw = tit.closest('.tit-wrap') || tit, rg = document.createRange(), tcs = top.classList.contains('tcs'); rg.selectNodeContents(tcs ? tit : tw);
+      let tt = rg.getBoundingClientRect(); if (tcs) { const bw = tw.getBoundingClientRect(); tt = { width: tt.width, right: tt.right, bottom: bw.bottom }; if (bw.right > Math.min(...rs.map(r => r.left)) + 1) tt.right = bw.right; }
+      const fl = Math.min(...rs.filter(r => r.top < tt.bottom).map(r => r.left));
+      const cobre = tt.width > 0 && isFinite(fl) && tt.right > fl - 2;
+      return { n: itens.length, caiu, fora, linhas, cobre, fs: getComputedStyle(itens.find(e => e.classList.contains('ms-wrap')) ? top.querySelector('.ms-btn') || itens[0] : itens[0]).fontSize };
     }).catch(e => ({ erro: e.message.slice(0, 80) }));
     if (!m || m.semTit || m.semFiltro || m.erro) { if (w === VP[0][0]) console.log(`  (sem topo medível) ${a} ${m ? JSON.stringify(m) : ''}`); break; }
-    const bom = !m.caiu && !m.fora && !m.linhas;
-    bom ? ok++ : (fail++, falhas.push(`${a} ${w}×${h}: ${m.caiu ? 'filtro abaixo do título ' : ''}${m.linhas ? 'duas linhas ' : ''}${m.fora ? 'sai da tela ' : ''}(${m.n} itens, ${m.fs})`));
+    const bom = !m.caiu && !m.fora && !m.linhas && !m.cobre;
+    bom ? ok++ : (fail++, falhas.push(`${a} ${w}×${h}: ${m.caiu ? 'filtro abaixo do título ' : ''}${m.linhas ? 'duas linhas ' : ''}${m.fora ? 'sai da tela ' : ''}${m.cobre ? 'filtro por cima do título ' : ''}(${m.n} itens, ${m.fs})`));
   }
   await ctx.close();
 }
