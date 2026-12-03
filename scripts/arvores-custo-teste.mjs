@@ -274,6 +274,10 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('clicar no card abre a explicação', !!pop && /Custo total|ROIC/.test(pop), pop);
   af('o clique no card não mexe na árvore', await pg.evaluate(() => document.querySelectorAll('#arv-custo .tn').length) === nAntes);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, `custo-${w}-${tema}-info.png`), clip: { x: Math.max(0, ib.x - 60), y: Math.max(0, ib.y - 160), width: 480, height: 360 } });
+  await pg.mouse.click(ib.x, ib.y); await pg.waitForTimeout(200);
+  af('clicar de novo no card fecha a explicação', await pg.evaluate(() => !document.getElementById('tn-pop').classList.contains('on')));
+  await pg.mouse.click(ib.x, ib.y); await pg.waitForTimeout(200); await pg.mouse.click(5, 5); await pg.waitForTimeout(200);
+  af('clicar em qualquer lugar fecha a explicação', await pg.evaluate(() => !document.getElementById('tn-pop').classList.contains('on')));
   await pg.keyboard.press('Escape');
   // balanço de massa: PIR Empurrada out/26, R$ 6.000 em Combustíveis sobre R$ 60 mil de remunerado e 30 mil km
   // → R$/km líquido = (60.000 − 6.000) ÷ 30.000 = 1,80 → 3.333 km de volta ao remunerado (a regra da Árvore de Combustível)

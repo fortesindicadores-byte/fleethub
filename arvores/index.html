@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040400">
+<meta name="build" content="202612040410">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -394,9 +394,9 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 .tn-t{font-size:12px;font-weight:500;color:var(--txt2);padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tn-v{font-size:22px;font-weight:800;color:var(--txt);padding:2px 0 3px;line-height:1.15;white-space:nowrap;}
 .tn-s{font-size:9.5px;font-weight:500;color:var(--txt3);padding:0 0 4px;margin-top:-2px;}
-#tn-pop{position:fixed;z-index:9999;display:none;max-width:340px;padding:12px 14px;background:var(--pop,#26262B);color:var(--txt);border:1px solid var(--card-brd);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:12px;line-height:1.5;}
+#tn-pop{position:fixed;z-index:9999;display:none;max-width:340px;padding:12px 14px;background:var(--pop,#26262B);color:var(--txt);border:1px solid var(--laranja);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:12px;line-height:1.5;}
 #tn-pop.on{display:block;} #tn-pop b{display:block;font-size:12.5px;margin-bottom:4px;} #tn-pop p{margin:0 0 6px;color:var(--txt2);} #tn-pop p:last-child{margin:0;}
-html.deck #tn-pop{border-color:var(--dk-brd);border-radius:0;}
+html.deck #tn-pop{border-color:var(--laranja);border-radius:0;}
 .tn table{width:100%;border-collapse:collapse;} .tn.bot .tn-v{display:none;}
 .tn table{margin-top:5px;} .tn td{font-size:10.5px;padding:4px 0;border-top:1px solid var(--linha);color:var(--txt2);white-space:nowrap;}
 .tn td.n{text-align:right;color:var(--txt);font-weight:700;}
@@ -907,14 +907,15 @@ const INFO={
   'Revisão do km por mapa (T2)':'Diferença do km por mapa do FT entre a 1ª e a 2ª quinzena, × metade dos mapas do mês.'
 };
 function infoDe(n){ if(n.info) return n.info; if(INFO[n.t]) return INFO[n.t];
-  if(n.kl==='conta') return 'Conta da DRE da frota. Real = o lançado; a referência é o remunerado (ou orçado, ou pago pelo FT). Abre em Km (volume) e R$/km (taxa), que somam o ▲ da conta.';
-  if(n.kl==='sinal') return 'Sinal: ajuda a achar a causa, mas não soma no ▲ do pai.';
+  if(/\bconta\b/.test(n.kl||'')) return 'Conta da DRE da frota. Real = o lançado; a referência é o remunerado (ou orçado, ou pago pelo FT). Abre em Km (volume) e R$/km (taxa), que somam o ▲ da conta.';
+  if(/\bsinal\b/.test(n.kl||'')) return 'Sinal: ajuda a achar a causa, mas não soma no ▲ do pai.';
   return ''; }
 function infoAbre(btn){ let p=document.getElementById('tn-pop');
   if(!p){ p=document.createElement('div'); p.id='tn-pop'; document.body.appendChild(p);
-    document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#tn-pop')) p.classList.remove('on'); });
+    // fecha com um clique em qualquer lugar (inclusive nele); clicar de novo no mesmo card só fecha (Renan, 03/12/2026)
+    document.addEventListener('pointerdown',()=>{ if(p.classList.contains('on')){ p._fechou=p._n; p.classList.remove('on'); } else p._fechou=null; },true);
     document.addEventListener('keydown',e=>{ if(e.key==='Escape') p.classList.remove('on'); }); }
-  const n=btn._no; p.innerHTML=`<b>${esc(n.t)}</b>`+infoDe(n).split('\n\n').map(t=>`<p>${esc(t)}</p>`).join('');
+  const n=btn._no; if(p._fechou===n){ p._fechou=null; return; } p._n=n; p.innerHTML=`<b>${esc(n.t)}</b>`+infoDe(n).split('\n\n').map(t=>`<p>${esc(t)}</p>`).join('');
   p.classList.add('on'); const r=btn.getBoundingClientRect(), w=p.offsetWidth, h=p.offsetHeight;
   let x=r.left, y=r.bottom+6; if(x+w>innerWidth-8) x=innerWidth-w-8; if(y+h>innerHeight-8) y=r.top-h-6; if(y<8) y=8;
   p.style.left=x+'px'; p.style.top=y+'px'; }
@@ -1540,6 +1541,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612040400"></script>
+<script src="../assets/build-check.js?v=202612040410"></script>
 </body>
 </html>
