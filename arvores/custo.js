@@ -333,7 +333,7 @@ function ctCombKids(px,vigs,filtro,K,R){
   const kml=ctNo({id:px+'|kml',t:'Km/L · eficiência',v:B.kmLReal==null?'—':br(B.kmLReal,2),s:'km ÷ litros (ERP) · rem. pela régua de litros',g:{ref:B.kmLRem,real:B.kmLReal,bom:true,fmt:x=>br(x,2),rot:'Rem. FT',imp:im(b&&b.efic),pp:pp(im(b&&b.efic))},
     rows:[['Km com abastecimento',fmtKmG(B.km/n)]],abv:(vv,ff)=>{ const x=ctCombAgg(vv,ff); return x?{ref:x.kmLRem,real:x.kmLReal,fmt:x2=>br(x2,2),bom:true}:null; },abp:ctPlKml},()=>ctKmlKids(px+'|kml',vigs,filtro,B));
   const out=[rsl,kml];
-  if(b&&b.dif!=null) out.push({id:px+'|dif',t:'Diferença DRE × bases',v:fmtSig(fmtR,b.dif/n),cls:corV(-b.dif,true),s:'o que preço e eficiência não explicam no R$/km',
+  if(b&&b.dif!=null&&(!ArvImpacto.ehAdmin||ArvImpacto.ehAdmin())) out.push({id:px+'|dif',t:'Diferença DRE × bases',v:fmtSig(fmtR,b.dif/n),cls:corV(-b.dif,true),s:'o que preço e eficiência não explicam no R$/km',
     rows:[['Lado remunerado',fmtSig(fmtR,b.difRem/n)],['Lado realizado',fmtSig(fmtR,b.difReal/n)],['R$/km pelas bases · rem.',r2(b.rkBaseRem)]]});
   return out; }
 function ctRslKids(px,vigs,filtro,B){
@@ -341,7 +341,7 @@ function ctRslKids(px,vigs,filtro,B){
   if(C&&P){ let lit=0,acima=0,litAc=0,anpS=0,anpL=0;
     C.forEach(r=>{ if(!vigs.includes(r.vig)||!filtro(r.op,r.uni)||!(r.lit>0)) return; const anp=ctPreco(P.A1,P.A2,r); if(!(anp>0)) return; const pr=r.tot/r.lit;
       lit+=r.lit; anpS+=anp*r.lit; anpL+=r.lit; if(pr>anp){ acima+=(pr-anp)*r.lit; litAc+=r.lit; } });
-    out.push(ctNo({abp:ctPlAnp,id:px+'|anp',t:'Preço pago × ANP',v:fmtR(acima/n),cls:acima>0?'cr':'',s:'o FT paga o menor dos dois; acima da ANP é nosso',
+    out.push(ctNo({abp:ctPlAnp,id:px+'|anp',t:'Preço pago × ANP',v:fmtR(acima/n),cls:acima>0?'cr':'',kl:'sinal',s:'sinal: litros comprados acima da ANP (não soma no R$/L)',
       rows:[['ANP média',fR3(anpL?anpS/anpL:null)],['R$/L pago',fR3(B.rsLReal)],['% dos litros acima da ANP',fmtP(lit?litAc/lit:null)]]})); }
   const unis=UNIS.filter(u=>OP_ORD.some(op=>filtro(op,u)));
   const api={}; let falta=false; vigs.forEach(v=>{ const a=CT.api[v]; if(a===undefined){ falta=true; ctLeApi(v); return; } (a||[]).forEach(r=>{ if(!unis.includes(r.unidade)) return; const s=r.sistema||'—', o=api[s]=api[s]||{l:0,v:0}; o.l+=+r.litros||0; o.v+=+r.valor||0; }); });

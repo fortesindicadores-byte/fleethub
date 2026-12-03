@@ -106,7 +106,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
     return json(T[t] ? filtra(T[t], u.searchParams) : []);
   });
   await pg.addInitScript(t0 => { sessionStorage.setItem('gem_hub', '1'); localStorage.setItem('bi_theme', t0);
-    localStorage.setItem('sb-lozwipoeacpvplgkrxkq-auth-token', JSON.stringify({ access_token: 'tok', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer', user: { id: 'u1', email: 'x@conlogsa.com.br', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} } })); }, tema);
+    localStorage.setItem('sb-lozwipoeacpvplgkrxkq-auth-token', JSON.stringify({ access_token: 'tok', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer', user: { id: 'u1', email: 'x@conlogsa.com.br', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} } })); localStorage.setItem('gem_perfil_u1', JSON.stringify({ is_admin: true })); }, tema);
   await pg.goto(BASE + '/arvores/index.html?estilo=' + (process.env.ESTILO || 'classico'), { waitUntil: 'domcontentloaded' });
   await pg.waitForFunction(() => /Freightech/.test(document.getElementById('titSub').textContent), null, { timeout: 20000 }).catch(() => {});
   const um = w === 1366;
@@ -156,21 +156,21 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('subtítulo diz a referência', /referência: remunerado, com o FT ao lado/.test(await pg.evaluate(() => document.getElementById('titSub').textContent)), await pg.evaluate(() => document.getElementById('titSub').textContent));
   // clique abre o pacote
   const clica = async (id, sel) => { const c = await pg.evaluate(([i, s]) => { const n = [...document.querySelectorAll('#arv-custo .tn')].find(x => x._no.id === i); const e = s ? n.querySelector(s) : n; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(10, r.height / 2) }; }, [id, sel]); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(250); };
-  await clica('p:C'); await pg.waitForTimeout(300); N = await nos();
+  await clica('p:C', '.tn-x'); await pg.waitForTimeout(300); N = await nos();
   af('clique no pacote abre as contas', N['c:COMB'] && N['c:COMB'].v === 'R$ 33 mil', JSON.stringify(Object.keys(N)));
   af('conta diesel: rem R$ 30.000 · ▲ +R$ 3.000 · FT R$ 23.184', N['c:COMB'] && N['c:COMB'].g.slice(0, 3).join('|') === 'R$ 30 mil|R$ 3.000|10,0%' && /Pago FT \(reconstr\.\)\|R\$ 23 mil\|Real com o Arla − FT\|\+R\$ 9.816/.test(N['c:COMB'].rows), JSON.stringify(N['c:COMB']));
-  await clica('p:C'); await pg.waitForTimeout(300); N = await nos(); af('clique de novo recolhe', !N['c:COMB'], JSON.stringify(Object.keys(N)));
+  await clica('p:C', '.tn-x'); await pg.waitForTimeout(300); N = await nos(); af('clique de novo recolhe', !N['c:COMB'], JSON.stringify(Object.keys(N)));
   // com zoom, abrir e recolher mantém a escala e o nó clicado no mesmo lugar
   const vista = () => pg.evaluate(() => { const tw = document.querySelector('#arv-custo .tw'), m = /scale\(([\d.]+)\)/.exec(tw.style.transform);
     const n = [...document.querySelectorAll('#arv-custo .tn')].find(x => x._no.id === 'p:C').getBoundingClientRect(); return { s: +m[1], x: Math.round(n.left), y: Math.round(n.top + n.height / 2) }; });
   const fit0 = await vista();
   await pg.click('#arv-custo .arv-zoom [data-z="+"]'); await pg.click('#arv-custo .arv-zoom [data-z="+"]'); await pg.waitForTimeout(150);
-  const z0 = await vista(); await clica('p:C'); await pg.waitForTimeout(300); const z1 = await vista();
+  const z0 = await vista(); await clica('p:C', '.tn-x'); await pg.waitForTimeout(300); const z1 = await vista();
   af('com zoom, abrir o + mantém a escala e o nó no lugar', Math.abs(z1.s - z0.s) < 1e-6 && Math.abs(z1.x - z0.x) <= 1 && Math.abs(z1.y - z0.y) <= 1 && z0.s > fit0.s * 1.5, JSON.stringify({ fit0, z0, z1 }));
-  await clica('p:C'); await pg.waitForTimeout(300); const z2 = await vista();
+  await clica('p:C', '.tn-x'); await pg.waitForTimeout(300); const z2 = await vista();
   af('com zoom, recolher também mantém', Math.abs(z2.s - z0.s) < 1e-6 && Math.abs(z2.x - z0.x) <= 1 && Math.abs(z2.y - z0.y) <= 1, JSON.stringify({ z0, z2 }));
   await pg.click('#arv-custo .arv-zoom [data-z="0"]'); await pg.waitForTimeout(150);
-  await clica('p:C'); await pg.waitForTimeout(300); const f1 = await vista(); await clica('p:C'); await pg.waitForTimeout(300);
+  await clica('p:C', '.tn-x'); await pg.waitForTimeout(300); const f1 = await vista(); await clica('p:C', '.tn-x'); await pg.waitForTimeout(300);
   af('sem zoom (Ajustar), abrir volta a caber inteira', Math.abs(f1.s - fit0.s) > 1e-6 || f1.s <= fit0.s + 1e-6, JSON.stringify({ fit0, f1 }));
   // Abrir tudo e Recolher, no canto do zoom
   await pg.click('#arv-custo .arv-zoom [data-x="tudo"]'); await espera(); await pg.waitForTimeout(500); N = await nos();
@@ -178,7 +178,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('Abrir tudo cabe a árvore inteira na tela', await pg.evaluate(() => { const a = document.getElementById('arv-custo').getBoundingClientRect(); return [...document.querySelectorAll('#arv-custo .tn')].every(n => { const r = n.getBoundingClientRect(); return r.top >= a.top - 1 && r.bottom <= a.bottom + 1; }); }));
   await pg.click('#arv-custo .arv-zoom [data-x="nada"]'); await pg.waitForTimeout(500); N = await nos();
   af('Recolher volta ao custo total com os pacotes', Object.keys(N).length === 5 && N['p:C'], JSON.stringify(Object.keys(N)));
-  await clica('p:C'); await pg.waitForTimeout(300);
+  await clica('p:C', '.tn-x'); await pg.waitForTimeout(300);
   af('o que está aberto não fica guardado no navegador', await pg.evaluate(() => localStorage.getItem('arvores_ct_abertos') === null));
   // combustível aberto até o fim
   await abre(['p:C', 'c:COMB', 'c:COMB|rk', 'c:COMB|rk|rsl', 'c:COMB|rk|kml', 'c:COMB|km']); await espera(); await pg.waitForTimeout(400); N = await nos();
@@ -261,16 +261,16 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('a barra de cima não encosta no zoom', enc);
   af('sem rolagem', await pg.evaluate(() => { const v = document.querySelector('.vw.on'); return v.scrollHeight - v.clientHeight; }) <= 1);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, `custo-${w}-${tema}.png`) });
-  // o "i" do nó abre a explicação sem abrir nem recolher o nó (Renan, 03/12/2026)
+  // clicar no card abre a explicação sem abrir nem recolher o nó; o + segue abrindo (Renan, 03/12/2026: "tire o i. Deixe as informações apenas clicando no card")
   const nAntes = await pg.evaluate(() => document.querySelectorAll('#arv-custo .tn').length);
-  const ib = await pg.evaluate(() => { const i = document.querySelector('#arv-custo .tn.raiz .tn-inf'); if (!i) return null; const cs=getComputedStyle(i); if(!i.getBoundingClientRect().width) return {d:cs.display,v:cs.visibility,html:i.closest('.tn').outerHTML.slice(-300)}; const r = i.getBoundingClientRect(), n = i.closest('.tn').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, dir: n.right - r.right, baixo: n.bottom - r.bottom }; });
-  af('nó tem o "i" no canto de baixo à direita', ib && ib.dir < 14 && ib.baixo < 12, JSON.stringify(ib));
-  if (ib) { await pg.mouse.click(ib.x, ib.y); await pg.waitForTimeout(250);
-    const pop = await pg.evaluate(() => { const p = document.getElementById('tn-pop'); return p && p.classList.contains('on') ? p.textContent.slice(0, 60) : null; });
-    af('clicar no "i" abre a explicação', !!pop && /Custo total|ROIC/.test(pop), pop);
-    af('o clique no "i" não mexe na árvore', await pg.evaluate(() => document.querySelectorAll('#arv-custo .tn').length) === nAntes);
-    if (SHOT) await pg.screenshot({ path: path.join(SHOT, `custo-${w}-${tema}-info.png`), clip: { x: Math.max(0, ib.x - 60), y: Math.max(0, ib.y - 160), width: 480, height: 360 } });
-    await pg.keyboard.press('Escape'); }
+  af('nó sem o ícone i', await pg.evaluate(() => !document.querySelector('#arv-custo .tn-inf')));
+  const ib = await pg.evaluate(() => { const v = document.querySelector('#arv-custo .tn.raiz .tn-v'); const r = v.getBoundingClientRect(); return { x: r.x + 20, y: r.y + r.height / 2 }; });
+  await pg.mouse.click(ib.x, ib.y); await pg.waitForTimeout(250);
+  const pop = await pg.evaluate(() => { const p = document.getElementById('tn-pop'); return p && p.classList.contains('on') ? p.textContent.slice(0, 60) : null; });
+  af('clicar no card abre a explicação', !!pop && /Custo total|ROIC/.test(pop), pop);
+  af('o clique no card não mexe na árvore', await pg.evaluate(() => document.querySelectorAll('#arv-custo .tn').length) === nAntes);
+  if (SHOT) await pg.screenshot({ path: path.join(SHOT, `custo-${w}-${tema}-info.png`), clip: { x: Math.max(0, ib.x - 60), y: Math.max(0, ib.y - 160), width: 480, height: 360 } });
+  await pg.keyboard.press('Escape');
   // balanço de massa: PIR Empurrada out/26, R$ 6.000 em Combustíveis sobre R$ 60 mil de remunerado e 30 mil km
   // → R$/km líquido = (60.000 − 6.000) ÷ 30.000 = 1,80 → 3.333 km de volta ao remunerado (a regra da Árvore de Combustível)
   const bm = await pg.evaluate(() => { const km0 = KM.slice(), fr0 = Object.assign({}, FRN), b0 = CT.bm;

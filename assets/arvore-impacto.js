@@ -94,7 +94,14 @@
   }
 
   const d_temKmDif = b => b.kmBase && b.kmReal && Math.abs(b.kmBase - b.kmReal) > 0.5;
-  function html(b) {
+  /* a Diferença DRE × bases só para admin (Renan, 03/12/2026: "Esse card, apenas admin… Pode confundir unidades"):
+     lê o perfil que o hub deixa em cache (gem_perfil_<uid>), sem ida ao banco */
+  function ehAdmin() {
+    try { const s = JSON.parse(localStorage.getItem('sb-lozwipoeacpvplgkrxkq-auth-token') || 'null'); const uid = s && s.user && s.user.id; if (!uid) return false;
+      const p = JSON.parse(localStorage.getItem('gem_perfil_' + uid) || 'null'); return !!(p && p.is_admin); } catch (e) { return false; }
+  }
+  function html(b, opt) {
+    const verDif = opt && opt.dif != null ? !!opt.dif : ehAdmin();
     if (!b || (!b.cRem && !b.cReal)) return '<div class="dg-vazio">Sem custo de combustível no recorte.</div>';
     const acima = b.dCusto >= 0;
     const cab = `<div class="dg-cab"><span class="dg-tit">Diagnóstico</span>`
@@ -110,7 +117,7 @@
         `Pagou R$ ${n2(b.pReal)}/L contra R$ ${n2(b.pRem)}/L remunerado (${dp > 0 ? 'mais caro' : dp < 0 ? 'mais barato' : 'igual'}) em ${int(b.litros)} L abastecidos`));
       its.push(item('Eficiência (Km/L)', b.efic,
         `Fez ${n2(b.eReal)} km/L contra ${n2(b.eRem)} remunerado (${pct(b.eReal, b.eRem)} ${de < 0 ? 'abaixo' : de > 0 ? 'acima' : ''}): ${int(b.litros - b.kmBase / b.eRem)} L ${de < 0 ? 'a mais' : 'a menos'} nos ${int(b.kmBase)} km da base de combustível`));
-      its.push(`<div class="dg-it dg-falta"><div class="dg-rot">Volume · R$/km</div><div class="dg-txt">A Dispersão de km ainda não tem km neste recorte: volume, R$/km e a diferença DRE × bases entram quando ela for atualizada</div></div>`);
+      its.push(`<div class="dg-it dg-falta"><div class="dg-rot">Volume · R$/km</div><div class="dg-txt">A Dispersão de km ainda não tem km neste recorte: volume e R$/km entram quando ela for atualizada</div></div>`);
       return cab + `<div class="dg-its">${its.join('')}</div>`;
     }
     its.push(item('Volume', b.vol,
@@ -125,7 +132,7 @@
         `Pagou R$ ${n2(b.pReal)}/L contra R$ ${n2(b.pRem)}/L remunerado (${dp > 0 ? 'mais caro' : dp < 0 ? 'mais barato' : 'igual'}) em ${int(b.litros)} L`));
       its.push(item('Eficiência (Km/L)', b.efic,
         `Fez ${n2(b.eReal)} km/L contra ${n2(b.eRem)} remunerado (${pct(b.eReal, b.eRem)} ${de < 0 ? 'abaixo' : de > 0 ? 'acima' : ''}): ${int(b.litros - b.kmBase / b.eRem)} L ${de < 0 ? 'a mais' : 'a menos'}`));
-      its.push(item('Diferença DRE × bases', b.dif,
+      if (verDif) its.push(item('Diferença DRE × bases', b.dif,
         `Realizado: a DRE lançou ${rs(b.cReal, true)} e os abastecimentos somam ${rs(b.custoBaseReal, true)} (${rs(b.difReal)}). `
         + `Remunerado${d_temKmDif(b) ? ' e km' : ''}: a DRE paga R$ ${n2(b.rkRem)}/km e as bases preveem R$ ${n2(b.rkBaseRem)}/km`
         + (d_temKmDif(b) ? `; a DRE usa ${int(b.kmReal)} km da Dispersão e as bases, ${int(b.kmBase)} km dos abastecimentos` : '')
@@ -134,5 +141,5 @@
     return cab + `<div class="dg-its">${its.join('')}</div>`;
   }
 
-  window.ArvImpacto = { calc, html, caixa, rs };
+  window.ArvImpacto = { calc, html, caixa, rs, ehAdmin };
 })();

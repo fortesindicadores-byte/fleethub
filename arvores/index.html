@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040140">
+<meta name="build" content="202612040210">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -394,8 +394,6 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 .tn-t{font-size:12px;font-weight:500;color:var(--txt2);padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tn-v{font-size:22px;font-weight:800;color:var(--txt);padding:2px 0 3px;line-height:1.15;white-space:nowrap;}
 .tn-s{font-size:9.5px;font-weight:500;color:var(--txt3);padding:0 0 4px;margin-top:-2px;}
-.tn-inf{position:absolute;right:4px;bottom:4px;width:10px;height:10px;display:flex;align-items:center;justify-content:center;color:var(--txt3);opacity:.7;cursor:pointer;z-index:2;}
-.tn-inf svg{width:10px;height:10px;display:block;} .tn-inf:hover{color:var(--laranja);opacity:1;}
 #tn-pop{position:fixed;z-index:9999;display:none;max-width:340px;padding:12px 14px;background:var(--pop,#26262B);color:var(--txt);border:1px solid var(--card-brd);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:12px;line-height:1.5;}
 #tn-pop.on{display:block;} #tn-pop b{display:block;font-size:12.5px;margin-bottom:4px;} #tn-pop p{margin:0 0 6px;color:var(--txt2);} #tn-pop p:last-child{margin:0;}
 html.deck #tn-pop{border-color:var(--dk-brd);border-radius:0;}
@@ -405,8 +403,9 @@ html.deck #tn-pop{border-color:var(--dk-brd);border-radius:0;}
 .tn td.cr{color:var(--vermelho)!important;font-weight:800;} .tn td.cg{color:var(--verde)!important;font-weight:800;}
 .tn-v.cr{color:var(--vermelho);} .tn-v.cg{color:var(--verde);}
 .tn.ab{cursor:pointer;transition:border-color .15s;} .tn.ab:hover{border-color:color-mix(in srgb,var(--laranja) 70%,transparent);}
-.tn.ab .tn-t::before{content:'';float:right;width:7px;height:7px;margin:2px 0 0 6px;border-right:2px solid var(--txt3);border-top:2px solid var(--txt3);transform:rotate(45deg);}
-.tn.ab:hover .tn-t::before{border-color:var(--laranja);}
+.tn-abre{float:right;width:18px;height:18px;margin:-3px -5px 0 6px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.tn-abre::before{content:'';width:7px;height:7px;margin-left:-3px;border-right:2px solid var(--txt3);border-top:2px solid var(--txt3);transform:rotate(45deg);}
+.tn-abre:hover::before{border-color:var(--laranja);}
 /* embaixo do número: Rem · ▲ · ▲ % · YTD %, uma por linha, só a seta pintada (Renan, 30/11/2026: "Quero mais direto… Restante tire tudo") */
 .tn-g{font-size:10px;font-weight:500;color:var(--txt3);line-height:1.6;}   /* a linha dos ▲ do tamanho e do tom do Rem, um pouco mais abaixo (Renan, 30/11/2026) */
 .tn-g>div{display:inline;white-space:nowrap;}
@@ -871,7 +870,14 @@ const INFO={
   'R$/L · preço':'Preço do diesel. R$ abastecido ÷ litros (ERP), contra o R$/L remunerado do FT (preço da operadora, limitado à ANP). O impacto = litros × (R$/L pago − R$/L remunerado). ▼ verde = compramos mais barato que o FT paga.',
   'Km/L · eficiência':'Consumo. Km rodado ÷ litros (ERP), contra o Km/L remunerado do FT (régua de litros esperados por projeto). O impacto = (litros gastos − litros que o FT previa para o km rodado) × R$/L remunerado. ▼ vermelho = fizemos menos km por litro que o FT paga.',
   'Diferença DRE × bases':'O que preço e eficiência não explicam. O R$/km da árvore sai da DRE (custo ÷ km); preço e eficiência saem das bases de abastecimento (ERP) e do FT. Os dois lados não fecham sozinhos, e a diferença aparece aqui.\n\nLado remunerado: o remunerado lançado na DRE por km é diferente do que as bases do FT preveem (R$/L rem ÷ Km/L rem). Ex.: o planejamento lançou o remunerado de outra forma, balanço de massa, km de outro mês.\n\nLado realizado: o custo lançado na DRE é diferente do que o ERP abasteceu (litros × R$/L pago). Ex.: nota de outro mês, estorno, Arla ou outro produto na conta, abastecimento fora do ERP.\n\n+ vermelho = custou a mais do que as bases explicam.',
-  'Preço pago × ANP':'Quanto pagamos acima da ANP. O FT paga o menor entre o preço da operadora e a ANP; o que passa da ANP é nosso.',
+  'Preço pago × ANP':'Sinal, não soma no R$/L de cima. Na média pagamos abaixo do remunerado, mas em parte dos litros (placa-mês) o preço passou da ANP: o FT paga no máximo a ANP, então esse pedaço é nosso. O valor = (R$/L pago − ANP) × litros, só nos litros acima da ANP. Clique no ⊞ para ver placa a placa.',
+  'NOPAT':'Lucro operacional depois do IR e CS: EBIT × (1 − 34%).',
+  'EBIT':'EBITDA ajustado menos a depreciação.',
+  'Capital líquido':'Valor de compra da frota própria no FT menos o que já depreciou pela idade. Locado fica fora (o aluguel já está no custo).',
+  'Em operação':'Capital dos equipamentos ativos no FT.',
+  'Parado ou inativo no FT':'Capital dos equipamentos parados ou inativos no FT. É capital sem receita: se sair, o ROIC sobe.',
+  'Demais custos':'Receita − EBITDA − custo da frota: pessoal, administrativo e o que não é frota.',
+  'Custos até o EBITDA':'Tudo o que separa a receita do EBITDA: a frota e os demais custos.',
   'Por sistema de abastecimento':'Litros e R$/L por sistema de abastecimento (Pró-Frotas, Gasola, SUMA), lidos das APIs. Serve para achar onde o preço está mais alto.',
   'Régua do FT (média simples)':'O FT paga o Km/L pela média simples das placas ativas do projeto. Aqui compara os litros pagos por essa média com os litros pelo Km/L do modelo de cada placa que rodou. + vermelho = a média simples nos paga menos do que o modelo das placas pediria.',
   'Placas abaixo do modelo':'Placas que fizeram Km/L mais de 15% abaixo do Km/L do próprio modelo. O valor = litros a mais × R$/L remunerado. Clique para ver placa a placa.',
@@ -904,9 +910,9 @@ function infoDe(n){ if(n.info) return n.info; if(INFO[n.t]) return INFO[n.t];
   return ''; }
 function infoAbre(btn){ let p=document.getElementById('tn-pop');
   if(!p){ p=document.createElement('div'); p.id='tn-pop'; document.body.appendChild(p);
-    document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#tn-pop,.tn-inf')) p.classList.remove('on'); });
+    document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#tn-pop')) p.classList.remove('on'); });
     document.addEventListener('keydown',e=>{ if(e.key==='Escape') p.classList.remove('on'); }); }
-  const n=btn.closest('.tn')._no; p.innerHTML=`<b>${esc(n.t)}</b>`+infoDe(n).split('\n\n').map(t=>`<p>${esc(t)}</p>`).join('');
+  const n=btn._no; p.innerHTML=`<b>${esc(n.t)}</b>`+infoDe(n).split('\n\n').map(t=>`<p>${esc(t)}</p>`).join('');
   p.classList.add('on'); const r=btn.getBoundingClientRect(), w=p.offsetWidth, h=p.offsetHeight;
   let x=r.left, y=r.bottom+6; if(x+w>innerWidth-8) x=innerWidth-w-8; if(y+h>innerHeight-8) y=r.top-h-6; if(y<8) y=8;
   p.style.left=x+'px'; p.style.top=y+'px'; }
@@ -929,14 +935,13 @@ function arvore(area,raiz,clica,opt){
   const tw=area.querySelector('.tw'), svg=tw.querySelector('svg'), zp=area.querySelector('.arv-zp');
   nos.forEach(n=>{ const el=document.createElement('div'); el.className='tn'+(n.raiz?' raiz':'')+(n.est?' est':'')+(clica&&n.ab?' ab':'')+(n.g?' '+gapCls(n.g):'')+(n.kl?' '+n.kl:''); el._no=n;
     const semG=!n.g;
-    el.innerHTML=`<div class="tn-t">${esc(n.t)}${n.tag||''}</div><div class="tn-v ${n.cls||''}"><span>${esc(n.v==null?'—':n.v)}</span></div>`+(semG&&n.s?`<div class="tn-s">${esc(n.s)}</div>`:'')
+    el.innerHTML=`<div class="tn-t">${clica&&n.ab&&!/\bctx\b/.test(n.kl||'')?'<span class="tn-abre" title="Abrir por unidade, projeto e mês"></span>':''}${esc(n.t)}${n.tag||''}</div><div class="tn-v ${n.cls||''}"><span>${esc(n.v==null?'—':n.v)}</span></div>`+(semG&&n.s?`<div class="tn-s">${esc(n.s)}</div>`:'')
       +(n.g?gapHtml(n.g,n.ytd):'')
-      +(semG&&n.rows&&n.rows.length?`<table>${n.rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`:'')
-      +(infoDe(n)?'<span class="tn-inf" title="O que é este número"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 11v8"/><path d="M12 5.5h.01"/></svg></span>':'');
+      +(semG&&n.rows&&n.rows.length?`<table>${n.rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`:'');
     // o que saiu do nó com gap (subtítulo, impacto, linhas) fica na dica
     const dica=[n.g&&n.s?n.s:'',gapDica(n.g),...(n.g&&n.rows?n.rows.map(r=>r[0]+': '+r[1]):[])].filter(Boolean);
     if(DECK){ const gg=el.querySelector('.tn-g'), mv=gg&&(gg.querySelector('div.p')||gg.querySelector('div.d')); if(mv){ mv.classList.add('dk'); const bb=mv.querySelector('b'); if(bb) bb.textContent=bb.textContent.replace(/^R\$\s*/,'').replace(/(\d+),(\d)\d+(\s|$)/,'$1,$2$3'); el.querySelector('.tn-v').appendChild(mv); } }   // no deck o Δ fica ao lado do número, sem R$ e com uma casa (Renan, 01/12/2026: "não precisa ter R$ no delta, diminua casa da vírgula. Faça caber")
-    if(clica&&n.ab) dica.push('Clique para abrir por unidade, projeto e mês'); if(n.dica) dica.push(n.dica); if(dica.length) el.title=dica.join('\n'); el.dataset.imp=gapDica(n.g); tw.appendChild(el); n.el=el; n.h=el.offsetHeight; });
+    if(clica&&n.ab) dica.push(infoDe(n)?'Clique no card para ver o que é este número':'Clique para abrir por unidade, projeto e mês'); if(n.dica) dica.push(n.dica); if(dica.length) el.title=dica.join('\n'); el.dataset.imp=gapDica(n.g); tw.appendChild(el); n.el=el; n.h=el.offsetHeight; });
   // altura: cada folha com a própria altura; o pai no meio dos filhos, sem invadir o vizinho.
   // Um nó com "grade" tem só folhas como filhos e elas podem quebrar em k colunas (a árvore
   // de gaps tem 10+ unidades: numa coluna só ficava alta, estreita e minúscula na tela)
@@ -1011,8 +1016,7 @@ function arvore(area,raiz,clica,opt){
   // arrastar (mouse) e pinça (dois dedos)
   const pts=new Map(); let ini=null, toque=null;
   area.addEventListener('pointerdown',e=>{ if(e.target.closest('.arv-zoom')) return;
-    if(e.target.closest('.tn-inf')){ e.stopPropagation(); infoAbre(e.target.closest('.tn-inf')); return; }
-    const no=e.target.closest('.tn'); toque=pts.size?null:{x:e.clientX,y:e.clientY,no:no&&no._no&&no._no.ab?no._no:null,alvo:e.target};
+    const no=e.target.closest('.tn'); toque=pts.size?null:{x:e.clientX,y:e.clientY,no:no&&no._no&&no._no.ab?no._no:null,el:no,alvo:e.target};
     area.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); area.classList.add('arrasta'); ini=null; },OP);
   area.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; const ant=pts.get(e.pointerId);
     if(pts.size===1){ T.x+=e.clientX-ant.x; T.y+=e.clientY-ant.y; if(!toque||Math.hypot(e.clientX-toque.x,e.clientY-toque.y)>=5) area._mexeu=true; pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); aplica(); return; }
@@ -1021,7 +1025,13 @@ function arvore(area,raiz,clica,opt){
     if(ini) zoom(d/ini,cx,cy); ini=d; },OP);
   const solta=e=>{ const t=toque; toque=null; pts.delete(e.pointerId); ini=null; if(!pts.size) area.classList.remove('arrasta');
     // clique (sem arrastar) num nó abre a abertura dele
-    if(e.type==='pointerup'&&t&&t.no&&clica&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<5){ area._anc=chaveNo(t.no); clica(t.no,t.alvo); } };
+    // clique no card abre a explicação do número; os botões do card (+/−, ⊞, ›) seguem abrindo e recolhendo
+    // (Renan, 03/12/2026: "tire o i. Deixe as informações apenas clicando no card")
+    if(e.type!=='pointerup'||!t||!t.el||Math.hypot(e.clientX-t.x,e.clientY-t.y)>=5) return;
+    const btn=t.alvo&&t.alvo.closest&&t.alvo.closest('.tn-x,.tn-tab,.tn-abre');
+    if(btn&&t.no&&clica){ area._anc=chaveNo(t.no); clica(t.no,t.alvo); return; }
+    if(t.el._no&&infoDe(t.el._no)){ infoAbre(t.el); return; }
+    if(t.no&&clica){ area._anc=chaveNo(t.no); clica(t.no,t.alvo); } };
   area.addEventListener('pointerup',solta,OP); area.addEventListener('pointercancel',solta,OP);
   ajusta(); area._ajusta=ajusta;
   // onde cada nó está na tela agora (para o próximo desenho manter a vista)
@@ -1499,13 +1509,13 @@ aplicaTema(localStorage.getItem('bi_theme')||'dark');
 initApp();
 </script>
 
-<script src="../assets/arvore-impacto.js?v=202611231600"></script>
+<script src="../assets/arvore-impacto.js?v=202612040210"></script>
 <script src="../assets/balanco-massa.js?v=202611231600"></script>
 <script src="../assets/rem-meta.js?v=202611232100"></script>
 <script src="../assets/carta-calc.js?v=202611231600"></script>
 <script src="../assets/estatistica.js?v=202611231600"></script>
 <script src="../assets/gerot-base.js?v=202611231600"></script>
-<script src="custo.js?v=202612031030"></script>
+<script src="custo.js?v=202612040210"></script>
 <script src="../assets/mobile.js?v=202612040120"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
@@ -1522,6 +1532,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612040140"></script>
+<script src="../assets/build-check.js?v=202612040210"></script>
 </body>
 </html>

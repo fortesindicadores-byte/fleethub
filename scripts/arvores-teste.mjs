@@ -82,7 +82,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
     return json(T[t] ? filtra(T[t], u.searchParams) : []);
   });
   await pg.addInitScript(t0 => { sessionStorage.setItem('gem_hub', '1'); localStorage.setItem('bi_theme', t0);
-    localStorage.setItem('sb-lozwipoeacpvplgkrxkq-auth-token', JSON.stringify({ access_token: 'tok', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer', user: { id: 'u1', email: 'x@conlogsa.com.br', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} } })); }, tema);
+    localStorage.setItem('sb-lozwipoeacpvplgkrxkq-auth-token', JSON.stringify({ access_token: 'tok', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer', user: { id: 'u1', email: 'x@conlogsa.com.br', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} } })); localStorage.setItem('gem_perfil_u1', JSON.stringify({ is_admin: true })); }, tema);
   await pg.goto(BASE + '/arvores/index.html' + '?estilo=' + (process.env.ESTILO || 'classico'), { waitUntil: 'domcontentloaded' });
   await pg.waitForFunction(() => /Freightech/.test(document.getElementById('titSub').textContent), null, { timeout: 20000 }).catch(() => {});
   const txt = id => pg.evaluate(i => document.getElementById(i).textContent.trim(), id);
@@ -117,7 +117,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   nr = await noR('ROIC anualizado'); af('raiz contra o IPCA 12m', nr && nr.g[0] === '4,5%' && nr.g[1] === '88,9 pp', JSON.stringify(nr));
   af('sem a faixa de maiores gaps e nota embaixo da árvore', await pg.evaluate(() => !document.querySelector('#vw-roic .gaps, #vw-roic .nota, #vw-km .gaps, #vw-km .nota')));
   // abertura de um nó do ROIC
-  const cR = await pg.evaluate(() => { const n = [...document.querySelectorAll('#arv-roic .tn.ab')].find(x => x.querySelector('.tn-t').textContent === 'Receita líquida'); const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 10 }; });
+  const cR = await pg.evaluate(() => { const n = [...document.querySelectorAll('#arv-roic .tn.ab')].find(x => x.querySelector('.tn-t').textContent === 'Receita líquida'); const r = n.querySelector('.tn-abre').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await pg.mouse.click(cR.x, cR.y); await pg.waitForTimeout(150);
   const AR = await pg.evaluate(() => ({ on: document.getElementById('ab-ov').classList.contains('on'), t: document.getElementById('ab-t').textContent, tr: [...document.querySelectorAll('#ab-tab tbody tr')].map(r => [...r.cells].map(x => x.textContent)) }));
   af('abertura da receita por unidade e projeto, pior primeiro', AR.on && AR.t === 'Receita líquida' && AR.tr[0][0] === 'CGR' && AR.tr[0][4] === '-R$ 100 mil', JSON.stringify(AR));
@@ -178,7 +178,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   af('km por viagem e placas no nó', /Por viagem\|102,3/.test(rot) && /Placas que rodaram\|2,0/.test(rot) && /Km por placa no mês\|11.000/.test(rot), rot);
   // abertura: clique no nó Km rodado
   await pg.click('#arv-km .arv-zoom button[data-z="0"]');
-  const clicaNo = t => pg.evaluate(t0 => { const n = [...document.querySelectorAll('#arv-km .tn.ab')].find(x => x.querySelector('.tn-t').textContent === t0); const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 12 }; }, t);
+  const clicaNo = t => pg.evaluate(t0 => { const n = [...document.querySelectorAll('#arv-km .tn.ab')].find(x => x.querySelector('.tn-t').textContent === t0); const r = n.querySelector('.tn-abre').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, t);
   let c = await clicaNo('Km rodado'); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(150);
   const ab = () => pg.evaluate(() => ({ on: document.getElementById('ab-ov').classList.contains('on'), t: document.getElementById('ab-t').textContent,
     q: [...document.querySelectorAll('#ab-q .dimb')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')),
