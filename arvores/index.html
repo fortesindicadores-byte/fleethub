@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040410">
+<meta name="build" content="202612040450">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -756,7 +756,9 @@ function capMes(vig){
         const loc=String(g('Empresa locadora','empresaLocadora')||'').replace(/^[^:]*:\s*/,'').trim();
         const proprio=!loc||/^CONLOG/.test(nu(loc));
         out.push({op,uni,tipo:d.tipo,placa:String(r.placa||g('Placa','placa')||'').toUpperCase(),ativo,compra,meses,loc,proprio,liq:compra*residual(meses),dep:compra*depMes(meses),
-          man:mv==null?null:numFT(mv),vida:numFT(g('manutencaoVidaMeses','Manutenção Vida Meses')),free:numFT(g('freeMaintenance','Free Maintenance'))});
+          man:mv==null?null:numFT(mv),
+          // o que o FT paga na placa nas contas da manutenção miúda: bottoms de R$/km e R$ por ativo da Árvore do Custo
+          car:numFT(g('Manutenção Carroceria R$/KM','manutencaoCarroceriaReaisPorKm')),lavKm:numFT(g('Lavagem por KM','lavagemPorKm')),lavMes:numFT(g('Lavagem','lavagem')),vida:numFT(g('manutencaoVidaMeses','Manutenção Vida Meses')),free:numFT(g('freeMaintenance','Free Maintenance'))});
       });
     }));
     CAP[vig]=out; return out;
@@ -895,7 +897,7 @@ const INFO={
   'Balanço de massa':'Viagens sem CT-e, cobradas depois (Empurradas). O valor lançado na DRE vira km remunerado, ao R$/km da conta.',
   'Leitura por km':'Conta mista: o mesmo ▲ lido pelo km (volume e R$/km). Não soma com a leitura por ativo.',
   'Leitura por ativo':'Conta mista: o mesmo ▲ lido pelos ativos (quantidade e R$ por ativo). Não soma com a leitura por km.',
-  'Fora da abertura em km':'Custo de chave sem km (Armazém) ou de mês sem a Dispersão de km. Não entra na abertura Km × R$/km.',
+  'Fora da abertura em km':'Parte do custo da conta que não dá para explicar por Km × R$/km, porque não tem km rodado: o Armazém (empilhadeira não roda km) e unidade ou projeto que não está na Dispersão de km no mês. O Km e o R$/km ao lado explicam o resto do custo; somando com este card, fecha o custo da conta.',
   'ROIC anualizado':'NOPAT do ano ÷ capital líquido da frota no FT (só o próprio; locado fica fora). Comparado com o IPCA de 12 meses.',
   'Margem NOPAT':'NOPAT ÷ receita líquida. NOPAT = EBIT × (1 − 34% de IR e CS).',
   'Giro do capital':'Receita anual ÷ capital líquido. ROIC = margem × giro.',
@@ -1524,7 +1526,7 @@ initApp();
 <script src="../assets/carta-calc.js?v=202611231600"></script>
 <script src="../assets/estatistica.js?v=202611231600"></script>
 <script src="../assets/gerot-base.js?v=202611231600"></script>
-<script src="custo.js?v=202612040400"></script>
+<script src="custo.js?v=202612040450"></script>
 <script src="../assets/mobile.js?v=202612040120"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
@@ -1541,6 +1543,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612040410"></script>
+<script src="../assets/build-check.js?v=202612040450"></script>
 </body>
 </html>

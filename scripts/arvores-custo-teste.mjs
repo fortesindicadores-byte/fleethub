@@ -54,6 +54,7 @@ const KML = [K1('ROTA - CGR', 'AAA1011', 12000, 4000, 24000, 3.2, 3.0), K1('ROTA
 const RSL = [{ unidade_benner: 'ROTA - CGR', vigencia_data_3: '2026-10-01', precooperadora: 5.8, precoanp: 6.0, tipocombustivelshared: 'tipoCombustivel: DIESEL S10' }];
 const FTM = [{ operacao: 'ROTA', unidade: 'CGR', vigencia: '2026-10', comb: 28000, manut: 9500, pneu: 1800, seguro: 900, km_teto: 25000 }];
 const CARTA = [['Motor', 3000, 'Oficina A'], ['Freios', 1000, 'Oficina B'], ['Motor', 500, 'Oficina A']].map(([grupo, valor, fornecedor], i) => ({ id: i + 1, unidade: 'CGR', vigencia: '2026-10', projeto: 'ROTA', conta: 'Manutenção de Veículos e Equipamentos', grupo, valor, fornecedor, equipamento: 'AAA1A11', nf: i < 2 ? 'NF' + i : '', rc: 'RC', oc: 'OC', data: '2026-10-05', created_at: '2026-10-05' }));
+CARTA.push({ id: 9, unidade: 'CGR', vigencia: '2026-10', projeto: 'ROTA', conta: 'Lavação de Veículos', grupo: 'Lavação', valor: 600, fornecedor: 'Lava Já', equipamento: 'AAA1A11', nf: 'NF9', rc: 'RC', oc: 'OC', data: '2026-10-06', created_at: '2026-10-06' });
 const ANOM = [{ ym: '2026-10', unidade: 'CGR', projeto: 'ROTA - CGR', situacao: 'erro', impacto_rs: 800, impacto_l: 130 }, { ym: '2026-10', unidade: 'CGR', projeto: 'ROTA - CGR', situacao: 'ajustado', impacto_rs: 200, impacto_l: 30 }];
 const GEROT = `window.GerotBase={FIL2COD:{'CDD RIO DE JANEIRO':'CGR','CDD GOIANIA':'GNA'},load:async()=>[
   {field:'sla',unit:'CDD RIO DE JANEIRO',vig:'10/2026',real:60,meta:75},{field:'prev',unit:'CDD RIO DE JANEIRO',vig:'10/2026',real:90,meta:100},
@@ -197,6 +198,9 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('o R$/L abre num card de maiores impactos com as placas em R$', N['c:COMB|rk|rsl|bot'] && N['c:COMB|rk|rsl|bot'].v === '' && /\+R\$/.test(N['c:COMB|rk|rsl|bot'].rows), JSON.stringify(N['c:COMB|rk|rsl|bot']));
   af('o Km/L abre num card de maiores impactos', !!N['c:COMB|rk|kml|bot'], JSON.stringify(Object.keys(N).filter(k => /bot$/.test(k))));
   af('Km remunerado e o Km não ganham maiores impactos (só o fim do galho)', !N['c:COMB|km|rem|bot'] && !N['c:COMB|km|bot'], JSON.stringify(Object.keys(N).filter(k => /km.*bot$/.test(k))));
+  await abre(['p:M','c:LAV','c:LAV|lk','c:LAV|la','c:LAV|lk|rk','c:LAV|la|ra']); await espera(); await pg.waitForTimeout(500); N = await nos();
+  af('Lavação: o R$/km abre em maiores impactos por placa', !!N['c:LAV|lk|rk|bot'] && /AAA1A11/.test(N['c:LAV|lk|rk|bot'].rows), JSON.stringify(Object.keys(N).filter(k => /LAV/.test(k))));
+  af('Lavação: o R$ por ativo abre em maiores impactos por placa', !!N['c:LAV|la|ra|bot'] && /AAA1A11/.test(N['c:LAV|la|ra|bot'].rows), JSON.stringify(N['c:LAV|la|ra|bot']));
   af('régua do FT -R$ 1.592', N['c:COMB|rk|kml|regua'] && N['c:COMB|rk|kml|regua'].v === '-R$ 1.592', JSON.stringify(N['c:COMB|rk|kml|regua']));
   af('abastecimento com erro: 1 em aberto', N['c:COMB|rk|kml|anom'] && N['c:COMB|rk|kml|anom'].v === '1 em aberto' && /Ajustadas pelas APIs\|1/.test(N['c:COMB|rk|kml|anom'].rows), JSON.stringify(N['c:COMB|rk|kml|anom']));
   af('km abre na composição (1ª viagem, recarga, noturna)', N['c:COMB|km|rem'] && N['c:COMB|km|real'], JSON.stringify(Object.keys(N).filter(k => /km\|/.test(k))));
