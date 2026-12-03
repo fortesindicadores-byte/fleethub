@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040900">
+<meta name="build" content="202612040930">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -485,6 +485,14 @@ html.deck .dimb.on,html.deck .dimb.on:hover{background:var(--laranja);background
 html.deck .tgl,html.deck .ab-q{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;flex-wrap:nowrap;}
 html.deck .tgl .dimb,html.deck .ab-q .dimb{white-space:nowrap;text-align:center;margin:0;}
 @media(max-width:860px){ html.deck .ab-q{display:flex;flex-wrap:wrap;} }
+/* abertura no padrão novo de tabela (Renan, 03/12/2026): caixa quadrada no fundo da página, tabela solta sem card atrás,
+   cabeçalho no tom do deck e filete entre as linhas */
+html.deck .ab-box{border-radius:0;background:var(--dk-bg);border:1px solid var(--dk-brd);box-shadow:0 24px 60px rgba(0,0,0,.45);}
+html.deck .ab-box .twrap{border:0;border-radius:0;background:none;}
+html.deck .ab-box table.dre thead th{background:var(--dk-cab);color:var(--dk-txt2);border:0;}
+html.deck .ab-box table.dre td{border:0;border-bottom:1px solid var(--dk-brd);background:none;}
+html.deck .ab-box table.dre tbody tr:hover td{background:var(--dk-card);}
+html.deck .ab-t{color:var(--dk-txt);} html.deck .ab-s,html.deck .ab-pe{color:var(--dk-txt3);}
 html.deck .dimb:focus,html.deck .dimb:focus-visible{outline:none;} html.deck .dimb:focus-visible{border-color:var(--laranja);}   /* sem o anel de foco do navegador: ele ficava por fora do botão e o toggle em foco parecia maior que o vizinho (Renan, 01/12/2026) */
 html.deck .vw-arv::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
   background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}   /* a linha grossa de volta (Renan, 01/12/2026: "volte o símbolo com linhas mais grossas") */   /* o símbolo em cinza, como o RF do slide */
@@ -1541,7 +1549,7 @@ initApp();
 <script src="../assets/carta-calc.js?v=202611231600"></script>
 <script src="../assets/estatistica.js?v=202611231600"></script>
 <script src="../assets/gerot-base.js?v=202611231600"></script>
-<script src="custo.js?v=202612040900"></script>
+<script src="custo.js?v=202612040930"></script>
 <script src="../assets/mobile.js?v=202612040630"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
@@ -1558,6 +1566,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612040900"></script>
+<script src="../assets/build-check.js?v=202612040930"></script>
 </body>
 </html>

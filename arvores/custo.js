@@ -619,35 +619,29 @@ function ctPlAnom(vv,ff){ if(!CT.anom) return {head:'',body:'',vazio:'Carregando
 /* Carta de Custos por placa: lançamentos, R$, maior grupo e fornecedor, R$/km (km do ERP) e, na manutenção, o R$/km que o FT paga */
 function ctPlFtMan(vv){ const M={}; vv.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(!e.placa||e.man==null) return; const o=M[ctMerc(e.placa)]=M[ctMerc(e.placa)]||{s:0,c:0,vida:0,free:0,ativo:false,placa:e.placa,uni:e.uni,op:e.op};
   o.s+=e.man; o.c++; o.vida=Math.max(o.vida,e.vida||0); o.free=Math.max(o.free,e.free||0); if(e.ativo) o.ativo=true; })); return M; }
-function ctPlContr(vv,ff){ if(!CT.contr) return {head:'',body:'',vazio:CT_ERR.contr?'Sem a leitura dos contratos: '+CT_ERR.contr:'Carregando os contratos…',pe:''};
-  const n=vv.length, G={};
+/* contrato do fabricante por placa, na lógica de sempre: R$/km Rem. (o da conta na unidade e projeto da placa, o mesmo do nó) ·
+   R$/km Real (custo do contrato ÷ km faturado) · ▲ · Impacto = ▲ × km faturado (Renan, 03/12/2026: "use sempre nossa lógica de Rem,
+   Real ▲ impacto (fonte pode manter)"). O pago do FT fica ao lado com a situação da placa: em carência o FT paga ZERO de manutenção
+   (o contrato do fabricante cobre a placa nova), por isso a maior parte das placas de contrato aparece com R$/km pago 0 */
+function ctPlContrDe(vv,ff,completo){ if(!CT.contr) return {head:'',body:'',vazio:CT_ERR.contr?'Sem a leitura dos contratos: '+CT_ERR.contr:'Carregando os contratos…',pe:''};
+  const n=vv.length, G={}, RF={};
   CT.contr.forEach(r=>{ if(!vv.includes(r.vig)||!(r.op?ff(r.op,r.uni):OP_ORD.some(op=>ff(op,r.uni)))) return;
     const k=ctMerc(r.placa)+'|'+r.uni, o=G[k]=G[k]||{placa:r.placa,modelo:r.modelo,uni:r.uni,op:r.op,tipo:r.tipo,contrato:r.contrato,km:0,kmN:0,custo:0,faixa:'',previa:false,nota:false};
     o.custo+=r.custo; if(r.km!=null){ o.km+=r.km; o.kmN++; } if(r.faixa) o.faixa=r.faixa; if(r.previa) o.previa=true; if(r.nota) o.nota=true; if(!o.contrato&&r.contrato) o.contrato=r.contrato; });
-  const ft=ctPlFtMan(vv), L=Object.values(G); L.forEach(o=>{ const f=ft[ctMerc(o.placa)]; if(f&&f.c) o.ft=f.s/f.c; });
-  const rk=o=>o.kmN&&o.km>0?o.custo/o.km:null;
-  return ctPlTab(L,[['Contrato',o=>o.contrato,null,null,true],['Tipo',o=>o.tipo,null,null,true],['Faixa',o=>o.faixa,null,null,true],
-    ['Km faturado',o=>o.kmN?o.km/n:null,fmtN],['Custo do contrato',o=>o.custo/n,fmtR],['R$/km do contrato',rk,fR2],['R$/km pago (FT)',o=>o.ft,fR2],
-    ['Contrato − pago',o=>o.ft==null||rk(o)==null?null:rk(o)-o.ft,v=>fmtSig(fR2,v),v=>corV(v,false)],['Fonte',o=>o.nota?'nota da VW':o.previa?'prévia':'planilha ou cálculo',null,null,true]],
-    'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior), a mesma base da Carta de Custos. R$/km pago = o campo de manutenção da placa no Freightech (o FT paga o menor entre BID e contrato). Do maior impacto (contrato − pago × km faturado) contra nós para o maior a favor.'+ctPorMes(n),null,o=>o.ft==null||rk(o)==null?null:(rk(o)-o.ft)*o.km/n); }
-/* R$/km do contrato por placa, com o impacto (Renan, 03/12/2026: "No contrato, quando abre, deve ter o R$/km por placa também. Com impacto"):
-   R$/km da placa = custo do contrato ÷ km faturado; a referência é o R$/km da conta na unidade e projeto da placa (o mesmo do nó);
-   impacto = (R$/km da placa − referência) × km faturado, positivo = contra nós */
-function ctPlRkContr(vv,ff){ if(!CT.contr) return {head:'',body:'',vazio:CT_ERR.contr?'Sem a leitura dos contratos: '+CT_ERR.contr:'Carregando os contratos…',pe:''};
-  const n=vv.length, G={}, RF={};
-  CT.contr.forEach(r=>{ if(!vv.includes(r.vig)||!(r.op?ff(r.op,r.uni):OP_ORD.some(op=>ff(op,r.uni)))) return;
-    const k=ctMerc(r.placa)+'|'+r.uni, o=G[k]=G[k]||{placa:r.placa,modelo:r.modelo,uni:r.uni,op:r.op,tipo:r.tipo,km:0,kmN:0,custo:0};
-    o.custo+=r.custo; if(r.km!=null){ o.km+=r.km; o.kmN++; } });
   const refDe=(op,u)=>{ const k=(op||'*')+'|'+u; if(k in RF) return RF[k];
     const K=ctKm(vv,(o,uu)=>uu===u&&(op?o===op:true)&&ff(o,uu),['CONT']);
     const ref=K?(CT_CMP==='ft'?null:K.cRef/K.rem):null; return RF[k]=ref>0?ref:null; };
   const ft=ctPlFtMan(vv), L=Object.values(G);
-  L.forEach(o=>{ o.rk=o.kmN&&o.km>0?o.custo/o.km:null; o.ref=refDe(o.op,o.uni); o.imp=o.rk!=null&&o.ref!=null?(o.rk-o.ref)*o.km:null; const f=ft[ctMerc(o.placa)]; if(f&&f.c) o.ft=f.s/f.c; });
-  return ctPlTab(L,[['Tipo',o=>o.tipo,null,null,true],['Km faturado',o=>o.kmN?o.km/n:null,fmtN],['Custo do contrato',o=>o.custo/n,fmtR],
-    ['R$/km da placa',o=>o.rk,fR2],[CT_REF_ROT()+' R$/km',o=>o.ref,fR2],['▲ R$/km',o=>o.rk==null||o.ref==null?null:o.rk-o.ref,v=>fmtSig(fR2,v),v=>corV(v,false)],
-    ['Impacto',o=>o.imp==null?null:o.imp/n,v=>fmtSig(fmtR,v),v=>corV(v,false)],['R$/km pago (FT)',o=>o.ft,fR2]],
-    `R$/km da placa = custo do contrato ÷ km faturado (o km é do mês anterior, na vigência da cobrança). ${CT_REF_ROT()} R$/km = o da conta Contratos do fabricante na unidade e projeto da placa, o mesmo do nó. Impacto = ▲ R$/km × km faturado (positivo = contra nós). Do maior impacto contra nós para o maior a favor.`+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n,
+  L.forEach(o=>{ o.rk=o.kmN&&o.km>0?o.custo/o.km:null; o.ref=refDe(o.op,o.uni); o.imp=o.rk!=null&&o.ref!=null?(o.rk-o.ref)*o.km:null;
+    const f=ft[ctMerc(o.placa)]; if(f&&f.c){ o.ft=f.s/f.c; o.sit=o.ft>0?'Recebendo':f.free>0&&f.vida<=f.free?'Em carência':'Zero fora da carência'; } });
+  const cols=[...(completo?[['Contrato',o=>o.contrato,null,null,true]]:[]),['Tipo',o=>o.tipo,null,null,true],...(completo?[['Faixa',o=>o.faixa,null,null,true]]:[]),
+    ['Km faturado',o=>o.kmN?o.km/n:null,fmtN],['Custo do contrato',o=>o.custo/n,fmtR],
+    [`R$/km ${CT_REF_ROT()}`,o=>o.ref,fR2],['R$/km Real',o=>o.rk,fR2],['▲',o=>o.rk==null||o.ref==null?null:o.rk-o.ref,v=>fmtSig(fR2,v),v=>corV(v,false)],
+    ['Impacto',o=>o.imp==null?null:o.imp/n,v=>fmtSig(fmtR,v),v=>corV(v,false)],['R$/km pago (FT)',o=>o.ft,fR2],['Situação no FT',o=>o.sit||'—',null,(v,o)=>o.sit==='Zero fora da carência'?'cr':'',true],
+    ...(completo?[['Fonte',o=>o.nota?'nota da VW':o.previa?'prévia':'planilha ou cálculo',null,null,true]]:[])];
+  return ctPlTab(L,cols,`Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior), a mesma base da Carta de Custos. R$/km ${CT_REF_ROT()} = o da conta Contratos do fabricante na unidade e projeto da placa, o mesmo do nó; R$/km Real = custo do contrato ÷ km faturado; Impacto = ▲ × km faturado (positivo = contra nós). R$/km pago (FT) = o campo de manutenção da placa no Freightech: em carência ele é zero (o fabricante cobre a placa nova). Do maior impacto contra nós para o maior a favor.`+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n,
     {g:o=>o.rk!=null&&o.ref!=null&&o.km/n>=300?o.rk-o.ref:null,v:o=>o.rk,r:o=>o.ref}); }
+const ctPlContr=(vv,ff)=>ctPlContrDe(vv,ff,true), ctPlRkContr=(vv,ff)=>ctPlContrDe(vv,ff,false);
 function ctPlCarta(vv,ff,ids,comFT){ const C=ctCarta(vv,ff,ids); if(!C) return {head:'',body:'',vazio:CT_ERR.carta?'Sem a leitura da Carta de Custos.':'Carregando a Carta de Custos…',pe:''};
   const n=vv.length, G={}; let sem=0;
   C.forEach(l=>{ if(!l.placa||!ctEhPlaca(l.placa)){ sem+=l.valor; return; } const k=ctMerc(l.placa)+'|'+l.uni, o=G[k]=G[k]||{placa:l.placa,uni:l.uni,op:l.op,n:0,v:0,g:{},f:{}}; o.n++; o.v+=l.valor; if(!o.op&&l.op) o.op=l.op;
