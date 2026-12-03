@@ -311,7 +311,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
     CT.contr = c0; if (f0) FRC[k].CONT = f0; else delete FRC[k].CONT;
     const d = document.createElement('table'); d.innerHTML = '<thead>' + r.head + '</thead><tbody>' + r.body + '</tbody>';
     return { th: [...d.querySelectorAll('th')].map(x => x.textContent), td: [...d.querySelectorAll('tbody td')].map(x => x.textContent) }; });
-  af('contrato: R$/km Rem. = o pago pelo FT na placa (0,40), Real 0,30, impacto -1.000', ctr.th.includes('Real') && ctr.th.includes('Rem.') && ctr.th.includes('Impacto') && ctr.td.includes('R$ 0,30') && ctr.td.includes('R$ 0,40') && ctr.td.some(x => /^-R\$ 1\.000$/.test(x)), JSON.stringify(ctr));
+  af('contrato: R$/km Rem. = o pago pelo FT na placa (0,40), Real 0,30, impacto -1.000', ctr.th.includes('Real') && ctr.th.includes('Rem.') && ctr.th.includes('Impacto') && ctr.td.includes('0,30') && ctr.td.includes('0,40') && ctr.td.some(x => /^-1\.000$/.test(x)) && ctr.th.includes('Carência') && !ctr.td.some(x => /R\$/.test(x)), JSON.stringify(ctr));
   if (um) {
     // Árvore de Combustível: o mesmo motor com ?raiz=comb, sem lateral e sem topo, filtros por postMessage
     await pg.goto(BASE + '/arvores/index.html?raiz=comb&estilo=deck', { waitUntil: 'domcontentloaded' });

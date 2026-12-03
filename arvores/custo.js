@@ -631,13 +631,18 @@ function ctPlContrDe(vv,ff,completo){ if(!CT.contr) return {head:'',body:'',vazi
     o.custo+=r.custo; if(r.km!=null){ o.km+=r.km; o.kmN++; } if(r.faixa) o.faixa=r.faixa; if(r.previa) o.previa=true; if(r.nota) o.nota=true; if(!o.contrato&&r.contrato) o.contrato=r.contrato; });
   const ft=ctPlFtMan(vv), L=Object.values(G);
   L.forEach(o=>{ o.rk=o.kmN&&o.km>0?o.custo/o.km:null; const f=ft[ctMerc(o.placa)]; o.ref=f&&f.c?f.s/f.c:null; o.imp=o.rk!=null&&o.ref!=null?(o.rk-o.ref)*o.km:null;
-    if(f&&f.c) o.sit=o.ref>0?'Recebe':f.free>0&&f.vida<=f.free?'Carência':'Zero'; });
+    if(f&&f.c){ o.vida=f.vida; o.free=f.free; o.sit=o.ref>0?'Recebe':f.free>0&&f.vida<=f.free?'C/ Carência':'S/ Carência'; } });
+  // sem "R$" nos valores para caber (Renan, 03/12/2026: "Não coloque nada com R$ na frente pra otimizar espaço")
+  const sR=f=>v=>String(f(v)).replace('R$ ',''), nR=sR(fmtR), n2=sR(fR2);
+  // carência da placa no FT: meses que faltam ou há quanto venceu (Renan: "se a placa está com carência e passou o período, estamos sendo impactados na média")
+  const carTxt=o=>o.free==null?'—':!(o.free>0)?'sem':o.vida<=o.free?'faltam '+fmtN(Math.max(0,Math.round(o.free-o.vida)))+' m':'venceu há '+fmtN(Math.round(o.vida-o.free))+' m';
   const cols=[...(completo?[['Contrato',o=>o.contrato,null,null,true]]:[]),['Tipo',o=>o.tipo,null,null,true],...(completo?[['Faixa',o=>o.faixa,null,null,true]]:[]),
-    ['Km',o=>o.kmN?o.km/n:null,fmtN],['Custo',o=>o.custo/n,fmtR],
-    ['Rem.',o=>o.ref,fR2],['Real',o=>o.rk,fR2],['▲',o=>o.rk==null||o.ref==null?null:o.rk-o.ref,v=>fmtSig(fR2,v),v=>corV(v,false)],
-    ['Impacto',o=>o.imp==null?null:o.imp/n,v=>fmtSig(fmtR,v),v=>corV(v,false)],['Situação',o=>o.sit||'—',null,(v,o)=>o.sit==='Zero'?'cr':'',true],
+    ['Km',o=>o.kmN?o.km/n:null,fmtN],['Custo',o=>o.custo/n,nR],
+    ['Rem.',o=>o.ref,n2],['Real',o=>o.rk,n2],['▲',o=>o.rk==null||o.ref==null?null:o.rk-o.ref,v=>fmtSig(n2,v),v=>corV(v,false)],
+    ['Impacto',o=>o.imp==null?null:o.imp/n,v=>fmtSig(nR,v),v=>corV(v,false)],['Situação',o=>o.sit||'—',null,(v,o)=>o.sit==='S/ Carência'?'cr':'',true],
+    ['Carência',o=>carTxt(o),null,(v,o)=>o.free>0&&o.vida>o.free?'cr':'',true],
     ...(completo?[['Fonte',o=>o.nota?'nota da VW':o.previa?'prévia':'planilha ou cálculo',null,null,true]]:[])];
-  return ctPlTab(L,cols,'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior). Rem. = o R$/km que o Freightech paga de manutenção na placa (zero na carência); Real = custo do contrato ÷ km faturado; Impacto = ▲ × km faturado (positivo = contra nós). Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n,
+  return ctPlTab(L,cols,'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior). Valores em R$. Rem. = o R$/km que o Freightech paga de manutenção na placa; Real = custo do contrato ÷ km faturado; Impacto = ▲ × km faturado (positivo = contra nós). Situação: Recebe = o FT paga; C/ Carência = paga zero e a placa está na carência do FT; S/ Carência = paga zero com a carência do FT vencida (puxa para baixo a média da unidade que o mapa paga). Carência = meses que faltam ou há quanto venceu, pelo cadastro do FT. Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n,
     {g:o=>o.rk!=null&&o.ref!=null&&o.km/n>=300?o.rk-o.ref:null,v:o=>o.rk,r:o=>o.ref}); }
 const ctPlContr=(vv,ff)=>ctPlContrDe(vv,ff,true), ctPlRkContr=(vv,ff)=>ctPlContrDe(vv,ff,false);
 function ctPlCarta(vv,ff,ids,comFT){ const C=ctCarta(vv,ff,ids); if(!C) return {head:'',body:'',vazio:CT_ERR.carta?'Sem a leitura da Carta de Custos.':'Carregando a Carta de Custos…',pe:''};
