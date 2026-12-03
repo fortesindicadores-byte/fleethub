@@ -369,8 +369,8 @@ function ctRslKids(px,vigs,filtro,B){
   // informações do preço contra o remunerado (Renan, 03/12/2026: "Pode ter infos e bottom")
   { const L=ctPlCons(vigs,filtro)||[]; let nAc=0,lAc=0,lR=0,aS=0,aL=0; L.forEach(o=>{ aS+=o.anpS; aL+=o.anpL; const r=ctPrRem(o); if(r==null||!(o.litR>0)) return; lR+=o.litR; if(o.totR/o.litR>r){ nAc++; lAc+=o.litR; } });
     out.push(ctNo({id:px+'|inf',semBot:true,t:'Informações adicionais',v:'',kl:'bot',s:'o preço pago contra o remunerado',
-      rows:[['Litros no mês',fmtN(B.lit/n)],['R$ abastecido no mês',fmtR(B.tot/n)],['R$/L pago · rem.',fR3(B.rsLReal)+' · '+fR3(B.rsLRem)],['ANP média',fR3(aL?aS/aL:null)],
-        ['Placas que pagaram acima do rem.',fmtN(nAc)+' de '+fmtN(L.filter(o=>o.litR>0).length)],['% dos litros acima do rem.',fmtP(lR?lAc/lR:null)]]})); }
+      rows:[['Litros no mês',fmtKmC(B.lit/n)],['R$ abastecido no mês',fmtR(B.tot/n)],['R$/L pago · rem.',fR3(B.rsLReal)+' · '+fR3(B.rsLRem)],['ANP média',fR3(aL?aS/aL:null)],
+        ['Placas acima do rem.',fmtN(nAc)+' de '+fmtN(L.filter(o=>o.litR>0).length)],['% dos litros acima do rem.',fmtP(lR?lAc/lR:null)]]})); }
   const unis=UNIS.filter(u=>OP_ORD.some(op=>filtro(op,u)));
   const api={}; let falta=false; vigs.forEach(v=>{ const a=CT.api[v]; if(a===undefined){ falta=true; ctLeApi(v); return; } (a||[]).forEach(r=>{ if(!unis.includes(r.unidade)) return; const s=r.sistema||'—', o=api[s]=api[s]||{l:0,v:0}; o.l+=+r.litros||0; o.v+=+r.valor||0; }); });
   const ss=Object.entries(api).sort((a,b)=>b[1].l-a[1].l);
@@ -384,7 +384,7 @@ function ctKmlKids(px,vigs,filtro,B){
   { const L=ctPlCons(vigs,filtro)||[]; let nAb=0,nT=0; L.forEach(o=>{ if(!(o.litEsp>0)) return; nT++; if(o.litB>o.litEsp) nAb++; });
     const litEsp=B.kmLRem?B.km/B.kmLRem:null;
     out.push(ctNo({id:px+'|inf',semBot:true,t:'Informações adicionais',v:'',kl:'bot',s:'o consumo contra o remunerado',
-      rows:[['Km com abastecimento',fmtN(B.km/n)],['Litros abastecidos · previstos',fmtN(B.lit/n)+' · '+(litEsp==null?'—':fmtN(litEsp/n))],['Litros a mais',litEsp==null?'—':fmtSig(fmtN,(B.lit-litEsp)/n)],
+      rows:[['Km com abastecimento',fmtKmC(B.km/n)],['Litros · previstos',fmtKmC(B.lit/n)+' · '+(litEsp==null?'—':fmtKmC(litEsp/n))],['Litros a mais',litEsp==null?'—':fmtSig(fmtKmC,(B.lit-litEsp)/n)],
         ['Km/L real · rem.',(B.kmLReal==null?'—':br(B.kmLReal,2))+' · '+(B.kmLRem==null?'—':br(B.kmLRem,2))],['Placas abaixo do rem.',fmtN(nAb)+' de '+fmtN(nT)]]})); }
   // a régua do FT (média simples das placas ativas do projeto) × o Km/L do modelo de cada placa que rodou
   let litMed=0, litMod=0; const proj={};
