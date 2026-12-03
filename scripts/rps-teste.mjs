@@ -194,7 +194,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   const dc = await pg.evaluate(() => ({ kp: document.getElementById('drK').innerText.replace(/\s+/g, ' '), bot: document.getElementById('drB').innerText.replace(/\s+/g, ' ') }));
   t(/Meta 2,00/i.test(dc.kp) && /MCC1A11/.test(dc.bot) && /1,78/.test(dc.bot), 'detalhe do consumo: meta do dia e as placas que abasteceram', dc);
   const dct = await pg.evaluate(() => { const tb = document.querySelector('#drB table'); if (!tb) return null; const tr = tb.querySelector('tbody tr'); return { cab: [...tb.querySelectorAll('th')].map(x => x.textContent), cel: [...tr.querySelectorAll('td')].map(x => [x.textContent, x.className]), trc: tr.className, n: tb.querySelectorAll('tbody tr:not(.mais)').length, tit: !!document.querySelector('#drB h5') }; });
-  t(dct && dct.cab.join('|') === 'Placa|Unidade|Rem|Real|▲|▲ %|Impacto' && !dct.tit, 'tabela do consumo só com Placa, (Unidade), Rem, Real, ▲, ▲% e Impacto, sem título em cima', dct && dct.cab);
+  t(dct && dct.cab.join('|') === 'Placa|Unidade|Rem|Real|Δ|Δ %|Impacto' && !dct.tit, 'tabela do consumo só com Placa, (Unidade), Rem, Real, Δ, Δ% e Impacto, sem título em cima', dct && dct.cab);
   t(dct && dct.cel.map(c => c[0]).join('|') === 'MCC1A11|MCC T1|2,00|1,78|−0,22|−11,1%|+300' && dct.n === 2, 'acumulado de 01 a 23/11: MCC1A11 800 km ÷ 450 L = 1,78 contra 2,00, impacto +300 (50 L × R$ 6/L), e a placa de 21–22/11 entra', dct && dct.cel);
   t(dct && !dct.trc && !dct.cel[0][1] && !dct.cel[1][1] && !dct.cel[2][1] && !dct.cel[3][1] && dct.cel[4][1] === 'cr' && dct.cel[5][1] === 'cr' && dct.cel[6][1] === 'cr', 'só ▲, ▲% e Impacto têm cor; a linha não pinta', dct);
   await pg.evaluate(() => fechaDr());

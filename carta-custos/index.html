@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1498,7 +1498,7 @@ function renderAcomp(){
      tela, o "Total Geral" embaixo (mesmo desenho da Carta antiga). A prévia do
      contrato é conta de Manutenção e só entra nesse bloco. */
   const pacs=pacsAtivos();
-  let h=`<thead><tr><th>Conta</th><th class="num">Orç</th><th class="num">Rem (tend.)</th><th class="num">Real</th><th class="num">▲ Orç</th><th class="num">▲ Rem</th><th class="num">Ating. Orç %</th><th class="num">Ating. Rem %</th></tr></thead><tbody>`;
+  let h=`<thead><tr><th>Conta</th><th class="num">Orç</th><th class="num">Rem (tend.)</th><th class="num">Real</th><th class="num">Δ Orç</th><th class="num">Δ Rem</th><th class="num">Ating. Orç %</th><th class="num">Ating. Rem %</th></tr></thead><tbody>`;
   let gR=0,gO=0,gRe=0,gHas=false;
   // a conta é a CC.resumoPacotes — a mesma que o Gestão à Vista mostra
   CC.resumoPacotes({pacs,rows:curRows(),comb:curComb(),previa:pacs.includes('Manutenção')&&!filtroDoc()?contratoPrevia():0,dre:DRE}).forEach(({pac,contas,tot})=>{
@@ -2082,6 +2082,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612040120"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 </body>
 </html>

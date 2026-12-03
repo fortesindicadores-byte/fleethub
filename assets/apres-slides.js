@@ -180,7 +180,7 @@
     '.tn.l{width:calc(276px*var(--k))}','.tn.l .tn-g{grid-template-columns:minmax(0,1fr) minmax(0,.92fr) minmax(0,1.3fr)}',
     '.tn-t{font-size:calc(12px*var(--k));font-weight:500;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.tn-v{font-size:calc(21px*var(--k));font-weight:800;padding:calc(2px*var(--k)) 0 calc(2px*var(--k));letter-spacing:-.3px;white-space:nowrap;display:flex;align-items:baseline;gap:8px}',
-    /* os ▲ nominal e % menores, ao lado do número, sem negrito e só a seta pintada (Renan, 30/11/2026) */
+    /* os Δ nominal e % menores, ao lado do número, sem negrito e só a seta pintada (Renan, 30/11/2026) */
     '.tn-d{font-size:calc(10.5px*var(--k));font-weight:500;letter-spacing:0;color:var(--txt2)}.tn-d i{font-style:normal;margin:0 2px 0 0}.tn-d u{text-decoration:none;color:var(--txt3);margin:0 5px}.tn-d i.cr{color:var(--vermelho)}.tn-d i.cg{color:var(--verde)}',
     '.tn-r{font-size:calc(9.5px*var(--k));font-weight:400;color:var(--txt3);line-height:1.45}',
     '.tn-r b{color:var(--txt3);font-weight:500}',
@@ -379,7 +379,7 @@
     return '<div class="card tb"' + (o.estilo ? ' style="' + o.estilo + '"' : '') + '>' + (o.titulo ? '<div class="t">' + esc(o.titulo) + (o.sub ? '<span>' + esc(o.sub) + '</span>' : '') + '</div>' : '') +
       '<table class="dre"><thead><tr>' + th + '</tr></thead><tbody>' + (tr || '<tr><td colspan="' + o.cols.length + '" class="nt">' + esc(o.vazio || 'Sem linhas') + '</td></tr>') + '</tbody></table></div>';
   }
-  /* nó da árvore: realizado grande, remunerado menor, e ▲ · ▲ % · YoY (ou Impacto) */
+  /* nó da árvore: realizado grande, remunerado menor, e Δ · Δ % · YoY (ou Impacto) */
   function no(n) {
     if (n.info) return '<div class="tn info' + (n.cls ? ' ' + n.cls : '') + '" data-no="' + esc(n.id) + '"' + (n.pai ? ' data-pai="' + esc(n.pai) + '"' : '') + '>' +
       '<div class="tn-t">' + esc(n.t) + '</div>' + (n.v != null ? '<div class="tn-v">' + n.v + '</div>' : '') + (n.sub ? '<div class="tn-r">' + esc(n.sub) + '</div>' : '') +

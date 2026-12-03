@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040710">
+<meta name="build" content="202612031600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Scorecard · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1385,7 +1385,7 @@ function renderEvolucao(rk,cands){
   const ksAtu=cands.map(vigKeyN);
   const rAnt=prev?faixa(prev.ks):dentro?lbl(vigKeyN(cands[0])):'Anterior';
   const rAtu=prev?faixa(ksAtu):dentro?lbl(vigKeyN(cands[cands.length-1])):'Atual';
-  head.innerHTML=`<tr><th class="p">#</th><th>Unidade</th><th>Tier</th><th class="n">${rAnt}</th><th class="n">${rAtu}</th><th class="n">▲ pts</th></tr>`;
+  head.innerHTML=`<tr><th class="p">#</th><th>Unidade</th><th>Tier</th><th class="n">${rAnt}</th><th class="n">${rAtu}</th><th class="n">Δ pts</th></tr>`;
   const ord=lista.slice().sort((a,b)=>b.d-a.d);
   const tem=new Set(ord.map(x=>x.uni));
   const sem=rk.filter(x=>!tem.has(x.uni));
@@ -1539,7 +1539,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>ScApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612040710"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

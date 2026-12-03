@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <title>Conferência de Locação · Fleet Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -341,7 +341,7 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
    (mesma regra do FCA Admin e do Acessos) */
 #vw-resumo .gr2{flex:1 1 0;height:auto;min-height:220px;max-height:none;}   /* o gráfico fica com a altura que sobra (Renan, 02/12/2026: "Feio e com espaço embaixo") */
 .gr2.um{grid-template-columns:1fr;}
-/* referências e ▲ na MESMA grade: as colunas batem entre as duas linhas */
+/* referências e Δ na MESMA grade: as colunas batem entre as duas linhas */
 .hgrid{display:grid;grid-template-columns:repeat(3,minmax(150px,max-content));gap:5px 26px;margin-top:2px;}
 .hgrid>div{min-width:0;}
 .hgrid span{display:block;font-size:9px;font-weight:700;color:var(--txt3);
@@ -399,7 +399,7 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 #vw-diag .kpi .km{margin-top:auto;padding-top:8px;}
 /* lado a lado (Renan, 18/08/2026). Para caber sem barra de rolagem
    horizontal, as duas tabelas ficam com as colunas que ele pediu (ativo,
-   unidade e os três valores com os três ▲) e a densidade um degrau menor. */
+   unidade e os três valores com os três Δ) e a densidade um degrau menor. */
 .duo{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;}
 .duo .tsec{padding:12px 12px 10px;}
 /* largura fixa: a tabela nunca estoura o card, então não nasce barra
@@ -1186,9 +1186,9 @@ function montaTela(){
             <div><span>Remunerado</span><b id="h-ft">—</b></div>
             <div><span>Prévia Vamos</span><b id="h-prev">—</b></div>
             <div></div>
-            <div><span>▲ Rem.<i>Faturado × Remunerado</i></span><b id="h-dff">—</b></div>
-            <div><span>▲ Prévia<i>Prévia × Remunerado</i></span><b id="h-dpf">—</b></div>
-            <div><span>▲ Fat. vs Prévia<i>Faturado × Prévia</i></span><b id="h-dfp">—</b></div>
+            <div><span>Δ Rem.<i>Faturado × Remunerado</i></span><b id="h-dff">—</b></div>
+            <div><span>Δ Prévia<i>Prévia × Remunerado</i></span><b id="h-dpf">—</b></div>
+            <div><span>Δ Fat. vs Prévia<i>Faturado × Prévia</i></span><b id="h-dfp">—</b></div>
           </div>
         </div>
       </div>
@@ -1605,8 +1605,8 @@ function pintaResumo(L){
   $('h-ft').textContent=brl(ft);
   $('h-prev').textContent=brl(pv);
   $('h-dpf').textContent=seta(dPF)+brl(dPF); $('h-dpf').className=cor(dPF);
-  põeD('h-dfp',dFP);   // ▲ Fat. vs Prévia
-  põeD('h-dff',dFF);   // ▲ Rem. (Faturado × Remunerado)
+  põeD('h-dfp',dFP);   // Δ Fat. vs Prévia
+  põeD('h-dff',dFF);   // Δ Rem. (Faturado × Remunerado)
   pintaCards(L,'');
   graficoMes(L);
 }
@@ -1771,7 +1771,7 @@ const naVamos = l => l.prev!=null || l.fat!=null;
 const noFt    = l => l.ft!=null;
 const universo = (L,lado) => L.filter(lado==='ft' ? noFt : naVamos);
 const rotLado  = lado => lado==='ft' ? 'Ver Vamos → FT' : 'Ver FT → Vamos';
-/* enquanto o Faturamento do mês não sobe, o ▲ Fat. vs Prévia não existe —
+/* enquanto o Faturamento do mês não sobe, o Δ Fat. vs Prévia não existe —
    mostrar o −Prévia ali só confunde (Renan, 18/08/2026) */
 const temFat = L => L.some(l=>l.fat!=null);
 
@@ -1787,11 +1787,11 @@ function agrupa(L,dim,lado){
     if(lado==='ft' ? noFt(l) : naVamos(l)){ (lado==='ft'?naVamos(l):noFt(l)) ? g.dentro++ : g.fora++; }
   });
   return Object.values(m).map(g=>({...g,
-    dnR:g.nFa-g.nFt, dnP:g.nPv-g.nFt, dnF:g.nFa-g.nPv,     // ▲ das quantidades
-    dR:g.fat-g.ft,   dP:g.prev-g.ft,  dF:g.fat-g.prev}));   // ▲ dos valores
+    dnR:g.nFa-g.nFt, dnP:g.nPv-g.nFt, dnF:g.nFa-g.nPv,     // Δ das quantidades
+    dR:g.fat-g.ft,   dP:g.prev-g.ft,  dF:g.fat-g.prev}));   // Δ dos valores
 }
 const sm=(r,c)=>r.reduce((a,x)=>a+x[c],0);
-/* ordem que o Renan fechou: Rem · Prévia · Faturado · ▲ Rem · ▲ Prévia · ▲ Fat vs Prévia */
+/* ordem que o Renan fechou: Rem · Prévia · Faturado · Δ Rem · Δ Prévia · Δ Fat vs Prévia */
 function colsDim(dim){
   return dim==='uni'
     ? [{rot:'Unidade',get:l=>esc(l.uni)},{rot:'Projeto',get:l=>esc(l.proj)}]
@@ -1909,10 +1909,10 @@ function pintaFin(L){
     {rot:'Rem.',num:1,get:l=>dim==='uni'?brl(l.ft):celRem(l),tot:r=>brl(sm(r,'ft'))},
     {rot:'Prévia',num:1,get:l=>brl(l.prev),tot:r=>brl(sm(r,'prev'))},
     {rot:'Faturado',num:1,get:l=>há?brl(l.fat):'—',tot:r=>há?brl(sm(r,'fat')):'—'},
-    {rot:'▲ Rem.',grp:'Fat × Rem',num:1,cls:l=>há?cor(l.dR):'mut',
+    {rot:'Δ Rem.',grp:'Fat × Rem',num:1,cls:l=>há?cor(l.dR):'mut',
      get:l=>há?seta(l.dR)+brl(l.dR):'—',tot:r=>há?brl(sm(r,'dR')):'—'},
-    {rot:'▲ Prévia',grp:'Prévia × Rem',num:1,cls:l=>cor(l.dP),get:l=>seta(l.dP)+brl(l.dP),tot:r=>brl(sm(r,'dP'))},
-    {rot:'▲ Fat. vs Prévia',num:1,cls:l=>há?cor(l.dF):'mut',
+    {rot:'Δ Prévia',grp:'Prévia × Rem',num:1,cls:l=>cor(l.dP),get:l=>seta(l.dP)+brl(l.dP),tot:r=>brl(sm(r,'dP'))},
+    {rot:'Δ Fat. vs Prévia',num:1,cls:l=>há?cor(l.dF):'mut',
      get:l=>há?seta(l.dF)+brl(l.dF):'—',tot:r=>há?brl(sm(r,'dF')):'—'},
   ]), rows, true);
 }
@@ -1927,11 +1927,11 @@ function colsDiag(há){
     {rot:'Prévia',num:1,get:l=>l.prev==null?'—':brl(l.prev),tot:r=>brl(r.reduce((a,l)=>a+(l.prev||0),0))},
     {rot:'Faturado',num:1,get:l=>(!há||l.fat==null)?'—':brl(l.fat),
      tot:r=>há?brl(r.reduce((a,l)=>a+(l.fat||0),0)):'—'},
-    {rot:'▲ Rem.',grp:'Fat × Rem',num:1,cls:l=>há?cor(dR(l)):'mut',
+    {rot:'Δ Rem.',grp:'Fat × Rem',num:1,cls:l=>há?cor(dR(l)):'mut',
      get:l=>há?seta(dR(l))+brl(dR(l)):'—',tot:r=>há?brl(r.reduce((a,l)=>a+dR(l),0)):'—'},
-    {rot:'▲ Prévia',grp:'Prévia × Rem',num:1,cls:l=>cor(l.dPF),get:l=>seta(l.dPF)+brl(l.dPF),
+    {rot:'Δ Prévia',grp:'Prévia × Rem',num:1,cls:l=>cor(l.dPF),get:l=>seta(l.dPF)+brl(l.dPF),
      tot:r=>brl(r.reduce((a,l)=>a+l.dPF,0))},
-    {rot:'▲ Fat. vs Prévia',num:1,cls:l=>(!há||l.fat==null)?'mut':cor(l.dFP),
+    {rot:'Δ Fat. vs Prévia',num:1,cls:l=>(!há||l.fat==null)?'mut':cor(l.dFP),
      get:l=>(!há||l.fat==null)?'—':seta(l.dFP)+brl(l.dFP),
      tot:r=>há?brl(r.reduce((a,l)=>a+(l.fat==null?0:l.dFP),0)):'—'},
   ];
@@ -1968,7 +1968,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612040120"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

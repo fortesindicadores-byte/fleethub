@@ -1121,7 +1121,7 @@ function cartaDo(f, ctx, pacCarta) {
 /* ── SEGUROS E LICENÇAS · ICMS · OUTROS — sem base operacional para cruzar:
    a causa é a conta que estourou, e a ação é conferir o lançamento ── */
 function diagOutros(f, ctx, D, causa, acao, base) {
-  f.contas.filter(c => c.ov > 0).forEach(c => causa('Lançamento / contábil', fin(c.real) ? `${c.conta}: real ${rs(c.real)} vs rem. ${rs(c.rem)}` : `${c.conta}: ${rs(c.ov)} acima do rem.`, c.ov));   // o ▲ e o % já estão no fato
+  f.contas.filter(c => c.ov > 0).forEach(c => causa('Lançamento / contábil', fin(c.real) ? `${c.conta}: real ${rs(c.real)} vs rem. ${rs(c.rem)}` : `${c.conta}: ${rs(c.ov)} acima do rem.`, c.ov));   // o Δ e o % já estão no fato
   const dSeg = f.pac === 'Seguros e licenças';
   const lanc = (ctx.carta[f.uni + '|' + f.vig] || []).filter(r => r.valor > 0 && f.contas.some(c => NK(r.conta) === c.ck));
   if (lanc.length) { const fo = somaPor(lanc.filter(r => r.fornecedor), r => r.fornecedor, r => r.valor); D.blocos.cartaFo = fo;

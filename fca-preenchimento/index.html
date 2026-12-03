@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <title>FCA</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1094,7 +1094,7 @@ function pushDRE(dre,fatos){
       const desvio=`<span class="dn">Desvio: </span><span class="val ${sev==='aten'?'am':''}">▲ ${brlFull} · ▲ -${Math.round(g.dpct)}%</span>`;
       const fato={vig,fato:g.pac,proj:g.niv,desvio,sev,origem:'Custos'};
       const causas=[];
-      // desdobramento por conta: ▲ estouros (maior→menor), depois ▼ savings (maior→menor)
+      // desdobramento por conta: Δ estouros (maior→menor), depois ▼ savings (maior→menor)
       const det=g.contas.map(o=>{const ov=o.rem-o.real,b=Math.abs(o.rem);return {conta:o.conta,ov,p:b>0?Math.round(Math.abs(ov)/b*100):null};}).filter(o=>Math.round(o.ov)!==0);
       det.sort((a,b)=>{const pa=a.ov>0,pb=b.ov>0;if(pa&&pb)return b.ov-a.ov;if(pa)return -1;if(pb)return 1;return a.ov-b.ov;});
       // AS CONTAS FICAM NO FATO, não na causa (Renan, 14/08/2026): o fato é o
@@ -1157,7 +1157,7 @@ function kmlCausasPorProj(kml){
   });
   return out;
 }
-// Dispersão de km (Painel KM) por projeto — 1ª linha da causa de Combustível: Rem | Real | ▲% | Impacto.
+// Dispersão de km (Painel KM) por projeto — 1ª linha da causa de Combustível: Rem | Real | Δ% | Impacto.
 function dispCausasPorProj(disp){
   const out={};
   const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
@@ -1238,7 +1238,7 @@ function isDriverCombust(fato){
 }
 // Projeto "limpo": corta no '-' (ex.: "AUTO SERVIÇO - CGR" → "AUTO SERVIÇO"). RPM já vem limpo.
 function projLabel(s){const t=String(s==null?'':s).replace(/\s*\(INATIVO\)\s*/gi,' ').replace(/\s+/g,' ').trim();if(!t)return '—';const i=t.indexOf('-');return i>=0?(t.substring(0,i).trim()||'—'):t;}
-// Formata o desvio (o Fato) como "▲ R$ nominal · ▲ %". Para desvios de custo (têm R$);
+// Formata o desvio (o Fato) como "Δ R$ nominal · Δ %". Para desvios de custo (têm R$);
 // RPM/atingimento (sem R$) fica como veio. Extrai os números do texto salvo.
 // Desvio com VÁRIAS LINHAS: a 1ª é o valor do pacote (fmtDesvio sabe formatar),
 // as demais são as contas — vão como estão. Sem isso a unidade não vê as contas
@@ -2240,7 +2240,7 @@ initApp();
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/build-check.js?v=202612040120"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

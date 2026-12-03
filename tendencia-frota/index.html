@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <title>Tendência R$/km &amp; R$/Equipamento — Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -220,10 +220,10 @@ body.light-mode .leg .l-rem{border-top-color:#000;}
     <!-- CMP 1: R$/km -->
     <div class="tbl-section">
       <div class="tbl-title">R$/km</div>
-      <div class="tbl-sub">▲ = remuneração do cenário − nosso Real (verde cobre com folga · vermelho não cobre)</div>
+      <div class="tbl-sub">Δ = remuneração do cenário − nosso Real (verde cobre com folga · vermelho não cobre)</div>
       <table>
         <thead><tr>
-          <th>Cenário</th><th class="num">Custo Fixo/mês</th><th class="num">R$/km</th><th class="num">▲ vs Conlog</th>
+          <th>Cenário</th><th class="num">Custo Fixo/mês</th><th class="num">R$/km</th><th class="num">Δ vs Conlog</th>
         </tr></thead>
         <tbody id="tb-cmp-rkm"></tbody>
       </table>
@@ -232,10 +232,10 @@ body.light-mode .leg .l-rem{border-top-color:#000;}
     <!-- CMP 2: R$/Equipamento -->
     <div class="tbl-section">
       <div class="tbl-title">R$/Equipamento <span style="font-weight:600;color:var(--text3);font-size:11px">· por ano</span></div>
-      <div class="tbl-sub">▲ = remuneração do cenário − nosso Real (verde cobre com folga · vermelho não cobre)</div>
+      <div class="tbl-sub">Δ = remuneração do cenário − nosso Real (verde cobre com folga · vermelho não cobre)</div>
       <table>
         <thead><tr>
-          <th>Cenário</th><th class="num">Custo Fixo/mês</th><th class="num">R$/Equip (ano)</th><th class="num">▲ vs Conlog</th>
+          <th>Cenário</th><th class="num">Custo Fixo/mês</th><th class="num">R$/Equip (ano)</th><th class="num">Δ vs Conlog</th>
         </tr></thead>
         <tbody id="tb-cmp-eq"></tbody>
       </table>
@@ -253,7 +253,7 @@ body.light-mode .leg .l-rem{border-top-color:#000;}
       <li><b>Δ</b> = Rem − Real. &nbsp; <b>Impacto</b> = Remunerado − Custo Total (custo acima/abaixo do remunerado). &nbsp; <b>Impacto Acum.</b> = soma corrente.</li>
       <li><b>Colchetes:</b> Contrato = 2020–2024 · Pós-contrato = 2025–2029 — o valor no colchete é a <b>média</b> do R$/km (ou R$/Equip.) Real do período.</li>
       <li><b>Comparativo OPTAS (período vencido 2025–2029):</b> <b>Conlog</b> = nosso custo Real de carroceria — R$/km ponderado do pós-contrato (Σ Custo ÷ Σ Km, do painel, sem capital). Cada cenário = <b>capital (REM K)</b> = % × R$ 170.000/carreta/mês <b>+ manutenção</b>, convertidos com <b>10.000 km/mês por carreta</b> (parâmetro referencial OPTAS). O <b>R$/Equipamento por carreta/ano</b> = R$/km × 12 × 10.000.</li>
-      <li><b>Cenários:</b> capital — Ambev 1,00% · Meio-termo 1,15% · Optas 1,33%; manutenção — Ambev 0,19 · Optas 0,25 · Meio-termo 0,22 (ponto médio). <b>▲</b> = remuneração do cenário − nosso Real (positivo = cobre com folga; negativo = não cobre). <i>Obs.: o nº de Equipamentos do painel é de outra unidade, por isso a conversão usa a km referencial, não a km/equip do painel.</i></li>
+      <li><b>Cenários:</b> capital — Ambev 1,00% · Meio-termo 1,15% · Optas 1,33%; manutenção — Ambev 0,19 · Optas 0,25 · Meio-termo 0,22 (ponto médio). <b>Δ</b> = remuneração do cenário − nosso Real (positivo = cobre com folga; negativo = não cobre). <i>Obs.: o nº de Equipamentos do painel é de outra unidade, por isso a conversão usa a km referencial, não a km/equip do painel.</i></li>
     </ul>
   </div>
 </main>
@@ -578,6 +578,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="../assets/mobile.js?v=202612040630"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/build-check.js?v=202612040120"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 </body>
 </html>

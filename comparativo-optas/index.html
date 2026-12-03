@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <title>Comparativo OPTAS — Carroceria</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -202,12 +202,12 @@ body.light-mode .leg .l-meio{border-top-color:#111;}
   <!-- TABELA 1: R$/km -->
   <div class="tbl-section">
     <div class="tbl-title">R$/km — ano a ano</div>
-    <div class="tbl-sub">NOSSA km de cada ano · Contrato 2020–24: 0,11 + 0,81% × R$ 203.086 ÷ km (igual nos 3) · Pós 2025–29: manut + REM K % × R$ 221.605 ÷ km · ▲ = cenário − Conlog · Imp. = impacto em R$ no ano (frota)</div>
+    <div class="tbl-sub">NOSSA km de cada ano · Contrato 2020–24: 0,11 + 0,81% × R$ 203.086 ÷ km (igual nos 3) · Pós 2025–29: manut + REM K % × R$ 221.605 ÷ km · Δ = cenário − Conlog · Imp. = impacto em R$ no ano (frota)</div>
     <table>
       <thead><tr>
         <th>Ano</th><th class="num">Conlog</th>
         <th class="num sep-l">Ambev</th><th class="num">Meio-termo</th><th class="num">Optas</th>
-        <th class="num sep-l">▲ Ambev</th><th class="num">▲ Meio</th><th class="num">▲ Optas</th>
+        <th class="num sep-l">Δ Ambev</th><th class="num">Δ Meio</th><th class="num">Δ Optas</th>
         <th class="num sep-l">Imp. Ambev</th><th class="num">Imp. Meio</th><th class="num">Imp. Optas</th>
       </tr></thead>
       <tbody id="tb-rkm"></tbody>
@@ -217,12 +217,12 @@ body.light-mode .leg .l-meio{border-top-color:#111;}
   <!-- TABELA 2: R$/Equipamento -->
   <div class="tbl-section">
     <div class="tbl-title">R$/Equipamento (por carreta/mês) — ano a ano</div>
-    <div class="tbl-sub">Por carreta/mês: capital + manutenção × nossa km · Conlog = Custo ÷ carretas·mês · ▲ = cenário − Conlog · Imp. = ▲ × carretas·mês do ano</div>
+    <div class="tbl-sub">Por carreta/mês: capital + manutenção × nossa km · Conlog = Custo ÷ carretas·mês · Δ = cenário − Conlog · Imp. = Δ × carretas·mês do ano</div>
     <table>
       <thead><tr>
         <th>Ano</th><th class="num">Conlog</th>
         <th class="num sep-l">Ambev</th><th class="num">Meio-termo</th><th class="num">Optas</th>
-        <th class="num sep-l">▲ Ambev</th><th class="num">▲ Meio</th><th class="num">▲ Optas</th>
+        <th class="num sep-l">Δ Ambev</th><th class="num">Δ Meio</th><th class="num">Δ Optas</th>
         <th class="num sep-l">Imp. Ambev</th><th class="num">Imp. Meio</th><th class="num">Imp. Optas</th>
       </tr></thead>
       <tbody id="tb-eq"></tbody>
@@ -232,7 +232,7 @@ body.light-mode .leg .l-meio{border-top-color:#111;}
   <!-- TABELA 3: Impacto financeiro -->
   <div class="tbl-section">
     <div class="tbl-title">Impacto financeiro — nossa frota (pós-contrato)</div>
-    <div class="tbl-sub">▲ por carreta/mês × nossas carretas·mês do ano = R$ que cada proposta remunera acima (verde) / abaixo (vermelho) do nosso custo real · 2025–2029</div>
+    <div class="tbl-sub">Δ por carreta/mês × nossas carretas·mês do ano = R$ que cada proposta remunera acima (verde) / abaixo (vermelho) do nosso custo real · 2025–2029</div>
     <table>
       <thead><tr>
         <th>Ano</th><th class="num">Carretas (méd.)</th><th class="num">Carretas·mês</th>
@@ -257,7 +257,7 @@ body.light-mode .leg .l-meio{border-top-color:#111;}
       <li><b>Pós-contrato (2025–2029)</b> — a linha divide-se nos 3 cenários: R$/carreta·mês = manutenção do cenário × nossa km + REM K % × <b>R$ 221.605</b> (valor médio atual). Ambev 1,00% + 0,19 · Meio-termo 1,15% + 0,22 · Optas 1,33% + 0,25.</li>
       <li><b>Valor da carreta (base do REM K):</b> aba <b>'Valor de Compra NF'</b> (planilha de remuneração, coluna <i>valorNfCompra</i>). <b>Valor médio atual = R$ 221.605</b> = média de <b>todos</b> os anos → usado no <b>pós-contrato (2025–2029)</b>. <b>Valor inicial = R$ 203.086</b> = média <b>excluindo 2025</b> → usado no <b>contrato (2020–2024)</b>.</li>
       <li><b>Conlog (nosso real):</b> do painel — R$/km = Custo Total ÷ Km; R$/carreta·mês = Custo Total ÷ carretas·mês. 2020–2025 realizado; 2026–2029 tendência (regressão linear dos drivers).</li>
-      <li><b>▲</b> = cenário − Conlog (positivo = remunera acima do nosso custo real; negativo = não cobre). <b>Imp. (R$)</b> = ▲/carreta·mês × carretas·mês do ano (frota real) — colunas nas tabelas; linhas de resumo mostram o acumulado do Contrato e do Pós.</li>
+      <li><b>Δ</b> = cenário − Conlog (positivo = remunera acima do nosso custo real; negativo = não cobre). <b>Imp. (R$)</b> = Δ/carreta·mês × carretas·mês do ano (frota real) — colunas nas tabelas; linhas de resumo mostram o acumulado do Contrato e do Pós.</li>
       <li><b>Break-even de capital:</b> % de capital que cada cenário precisaria (mantida a manutenção) para o R$/km igualar o nosso custo real médio do pós-contrato.</li>
     </ul>
   </div>
@@ -391,7 +391,7 @@ function renderTables(R){
   const S=R.scen, K=['ambev','meio','optas'];
   const sm=v=>(v>=0?'+':'−')+'R$ '+Math.round(Math.abs(v)).toLocaleString('pt-BR');
   const dRkm=v=>(v>=0?'+':'')+nf2(v);
-  // tabela genérica: valores dos 3 cenários + ▲×3 + Impacto (R$)×3, ano a ano + resumos Contrato/Pós
+  // tabela genérica: valores dos 3 cenários + Δ×3 + Impacto (R$)×3, ano a ano + resumos Contrato/Pós
   const build=(key,fmtV,dFmtV)=>{
     let h='';
     R.conlog.forEach((d,i)=>{
@@ -576,6 +576,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="../assets/mobile.js?v=202612040630"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/build-check.js?v=202612040120"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 </body>
 </html>

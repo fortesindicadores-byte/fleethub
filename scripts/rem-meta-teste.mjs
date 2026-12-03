@@ -127,7 +127,7 @@ console.log('══ 2 · Visão Financeira · Rem Meta × Rem DRE (admin, out/26
   await page.evaluate(() => { const w = document.getElementById('ms-vig'); w._sel = new Set(['2026-10']); if (w._render) w._render(''); atualizar(); });
   await abreVisao(page);
   let t = await tabela(page);
-  ok('título da visão e cabeçalho com mês e YTD', t.tit === 'Rem Meta × Rem DRE' && t.th.join('|') === 'COMPONENTE|REM META|REM DRE|▲|▲ %|REM META YTD|REM DRE YTD|▲ YTD|▲ YTD %', t.th.join('|'));
+  ok('título da visão e cabeçalho com mês e YTD', t.tit === 'Rem Meta × Rem DRE' && t.th.join('|') === 'COMPONENTE|REM META|REM DRE|Δ|Δ %|REM META YTD|REM DRE YTD|Δ YTD|Δ YTD %', t.th.join('|'));
   const linha = n => t.tr.find(r => r[0] === n) || [];
   const [m1] = await F(page, 435600), [d1, dd1] = await F(page, 451000), [, g1] = await F(page, 15400), [y1] = await F(page, 435600 + 25200 + 438000 / 315000 * 290000), [yd1] = await F(page, 479000);
   const comb = linha('Combustível e Arla');

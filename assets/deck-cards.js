@@ -1,6 +1,6 @@
 /* Layout novo ("deck"): nenhum número fora de card (Renan, 01/12/2026: "sem cards fora. deve estar em card com os deltas,
    de forma objetiva"). Troca o número grande solto (.fin-hero) e a fileira de cards (.kpis) de uma visão por UMA fileira de
-   cards no desenho da Visão Financeira: título, valor, uma linha pequena e os ▲ embaixo.
+   cards no desenho da Visão Financeira: título, valor, uma linha pequena e os Δ embaixo.
    Os cards só ESPELHAM o que o render do painel já escreve nos ids (MutationObserver): nada é recalculado, e os ids e o
    layout antigo (?estilo=classico) continuam como eram.
 

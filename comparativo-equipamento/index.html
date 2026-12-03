@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <title>Lifecycle da Carreta — R$/Equipamento</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -197,21 +197,21 @@ body.light-mode th.sep-l,body.light-mode td.sep-l{border-left-color:rgba(0,0,0,.
   <!-- TABELAS na mesma ordem dos gráficos, com colunas de impacto (R$) -->
   <div class="tbl-section">
     <div class="tbl-title">Com a taxa fixa <span style="font-weight:600;color:var(--text3);font-size:11px">· R$/carreta·mês · impacto em R$</span></div>
-    <div class="tbl-sub">Conlog vs remuneração total (manut × km + Rem. sobre Capital) · ▲ = cenário − Conlog · Imp. = ▲ × carretas·mês do ano · Acumulado = soma dos impactos (ciclo Ano 1–10)</div>
+    <div class="tbl-sub">Conlog vs remuneração total (manut × km + Rem. sobre Capital) · Δ = cenário − Conlog · Imp. = Δ × carretas·mês do ano · Acumulado = soma dos impactos (ciclo Ano 1–10)</div>
     <div class="tbl-scroll"><table><thead><tr>
       <th>Ano</th><th class="num">Conlog</th>
       <th class="num sep-l">Ambev</th><th class="num">Meio</th><th class="num">Optas</th>
-      <th class="num sep-l">▲ Amb</th><th class="num">▲ Meio</th><th class="num">▲ Opt</th>
+      <th class="num sep-l">Δ Amb</th><th class="num">Δ Meio</th><th class="num">Δ Opt</th>
       <th class="num sep-l">Imp. Amb</th><th class="num">Imp. Meio</th><th class="num">Imp. Opt</th>
     </tr></thead><tbody id="tb-geral"></tbody></table></div>
   </div>
   <div class="tbl-section">
     <div class="tbl-title">Só manutenção <span style="font-weight:600;color:var(--text3);font-size:11px">· sem a taxa fixa · R$/carreta·mês · impacto em R$</span></div>
-    <div class="tbl-sub">Conlog vs a manutenção de carroceria (R$/km × km) · ▲ = manut − Conlog · Imp. = ▲ × carretas·mês (a Rem. sobre Capital não entra aqui)</div>
+    <div class="tbl-sub">Conlog vs a manutenção de carroceria (R$/km × km) · Δ = manut − Conlog · Imp. = Δ × carretas·mês (a Rem. sobre Capital não entra aqui)</div>
     <div class="tbl-scroll"><table><thead><tr>
       <th>Ano</th><th class="num">Conlog</th>
       <th class="num sep-l">Ambev</th><th class="num">Meio</th><th class="num">Optas</th>
-      <th class="num sep-l">▲ Amb</th><th class="num">▲ Meio</th><th class="num">▲ Opt</th>
+      <th class="num sep-l">Δ Amb</th><th class="num">Δ Meio</th><th class="num">Δ Opt</th>
       <th class="num sep-l">Imp. Amb</th><th class="num">Imp. Meio</th><th class="num">Imp. Opt</th>
     </tr></thead><tbody id="tb-linha"></tbody></table></div>
   </div>
@@ -231,7 +231,7 @@ body.light-mode th.sep-l,body.light-mode td.sep-l{border-left-color:rgba(0,0,0,.
       <li><b>Duas óticas:</b> <b>com a taxa fixa</b> (remuneração total = manutenção × km + Rem. sobre Capital) e <b>sem a taxa fixa</b> (só a manutenção de carroceria, R$/km × km). A <b>Rem. sobre Capital</b> (taxa fixa) vai pra <b>receita</b> — impacta o AV, não a linha de custo de carroceria.</li>
       <li><b>Rem. sobre Capital (taxa fixa):</b> contrato 0,81% × R$ 203.086 (valor inicial) · extensão Ambev 1,00% · Meio-termo 1,15% · Optas 1,33% × R$ 221.605 (valor atual), por carreta·mês. É o juro por manter o capital na carreta em vez de vender e investir na <b>Selic</b> (referência editável: 14,25%/ano · Copom jun/2026). Manutenção: contrato 0,11 · extensão 0,19 / 0,22 / 0,25 R$/km.</li>
       <li><b>Valor da carreta:</b> aba <b>'Valor de Compra NF'</b> — valor médio atual <b>R$ 221.605</b> (média de tudo) na REM K do pós; valor inicial R$ 203.086 (média sem 2025) documentado como referência.</li>
-      <li><b>▲</b> = remuneração − Conlog por carreta·mês (verde paga · vermelho não paga). <b>Imp. (R$)</b> = ▲ × carretas·mês do ano. <b>Diagnóstico</b> = acumulado da extensão: positivo → o cenário paga a conta.</li>
+      <li><b>Δ</b> = remuneração − Conlog por carreta·mês (verde paga · vermelho não paga). <b>Imp. (R$)</b> = Δ × carretas·mês do ano. <b>Diagnóstico</b> = acumulado da extensão: positivo → o cenário paga a conta.</li>
       <li><b>Lifecycle</b> (análise da carreta): comprar nova custa R$ 5.430,80/carreta·mês (FINAME + manut); estender a vencida custa 3.600 (Ambev) a 4.761 (Optas) — estender é melhor para a Ambev do que comprar nova.</li>
     </ul>
   </div>
@@ -537,6 +537,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="../assets/mobile.js?v=202612040630"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/build-check.js?v=202612040120"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 </body>
 </html>

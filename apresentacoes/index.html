@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040210">
+<meta name="build" content="202612031600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -915,8 +915,8 @@ function sFin(inst){
   const leit=d>0&&pior&&pior.d>0?`<b>Custo ${FS.pct(Math.abs(dp))} acima do Rem.</b> ${esc(pior.p)} responde por ${nf(Math.min(100,pior.d/d*100))}% do desvio.`:d<=0?`<b>Custo ${FS.pct(Math.abs(dp||0))} abaixo do Rem.</b>`:'';
   const hero=`<div class="card hero" style="grid-row:1/3"><div class="rot">Realizado${ac?' · acumulado '+acumLb(VIG):''}</div><div class="v">${FS.brlc(M.real)}</div><div class="sub">Combustíveis, Manutenções, Pneus e demais contas da frota</div>
     <div class="hrem"><span class="rot">Remunerado</span><b>${FS.brlc(M.rem)}</b></div><div class="gr">
-    <div><span class="rot">▲ Rem</span>${kv(d,FS.brlc(Math.abs(d)))}<small>${d>0?'gastou a mais':'gastou a menos'}</small></div><div><span class="rot">▲ Rem %</span>${dp==null?'<b class="nt">—</b>':kv(d,FS.pct(Math.abs(dp)))}<small>sobre o Rem</small></div>
-    <div><span class="rot">▲ Rem YTD</span>${kv(dyv,FS.brlc(Math.abs(dyv)))}<small>${acumLb(VIG)}</small></div><div><span class="rot">▲ Rem YTD %</span>${dyp==null?'<b class="nt">—</b>':kv(dyv,FS.pct(Math.abs(dyp)))}<small>sobre o Rem do ano</small></div>
+    <div><span class="rot">Δ Rem</span>${kv(d,FS.brlc(Math.abs(d)))}<small>${d>0?'gastou a mais':'gastou a menos'}</small></div><div><span class="rot">Δ Rem %</span>${dp==null?'<b class="nt">—</b>':kv(d,FS.pct(Math.abs(dp)))}<small>sobre o Rem</small></div>
+    <div><span class="rot">Δ Rem YTD</span>${kv(dyv,FS.brlc(Math.abs(dyv)))}<small>${acumLb(VIG)}</small></div><div><span class="rot">Δ Rem YTD %</span>${dyp==null?'<b class="nt">—</b>':kv(dyv,FS.pct(Math.abs(dyp)))}<small>sobre o Rem do ano</small></div>
     <div class="gr2"><span class="rot">YoY</span>${A.real?kv(M.real-A.real,FS.pct(Math.abs(pct(M.real,A.real)))):'<b class="nt">—</b>'}<small>vs ${ac?acumLb(vA):mesLb(vA)}</small></div></div>
     ${leit?`<div class="leit">${leit}</div>`:''}</div>`;
   const corpo=`<div class="g2 fin-fpa" style="grid-template-columns:370px 1fr;grid-template-rows:1fr 1fr">${hero}
@@ -939,7 +939,7 @@ function sAHAV(inst){
   lin.push(linha('Custo da frota',C.rem,C.real,true,'tot'));
   if(EB.rem||EB.real) lin.push(linha('EBITDA',EB.rem,EB.real,false,'tot esc'));
   const ch=inst+'|'+VIG+(acumDe(inst)?'|acum':'')+'|ahav';
-  const corpo=`<div class="g2" style="grid-template-rows:1fr 1fr;height:100%">`+AS.tabela({cols:[{t:'Linha'},{t:'Rem',n:1},{t:'Real',n:1},{t:'▲',n:1},{t:'▲ %',n:1},{t:'AV rem.',n:1},{t:'AV real',n:1},{t:'▲ pp',n:1},{t:'Impacto',n:1}],linhas:lin}).replace('card tb','card tb alto')+AS.obs({chave:ch,texto:MOD.obs[ch]||'',baixo:1,dica:'▲ contra o Rem · AV = % da receita líquida · Impacto = ▲ pp × receita Real'})+'</div>';
+  const corpo=`<div class="g2" style="grid-template-rows:1fr 1fr;height:100%">`+AS.tabela({cols:[{t:'Linha'},{t:'Rem',n:1},{t:'Real',n:1},{t:'Δ',n:1},{t:'Δ %',n:1},{t:'AV rem.',n:1},{t:'AV real',n:1},{t:'Δ pp',n:1},{t:'Impacto',n:1}],linhas:lin}).replace('card tb','card tb alto')+AS.obs({chave:ch,texto:MOD.obs[ch]||'',baixo:1,dica:'Δ contra o Rem · AV = % da receita líquida · Impacto = Δ pp × receita Real'})+'</div>';
   return [sl({titulo:'Financeiro · AH e AV',corpo},inst,'AH e AV')];
 }
 /* Dispersão de km: o Resumo Gerencial do Painel KM com as 10 placas que mais rodaram acima */
@@ -950,7 +950,7 @@ function sKM(inst){
   const ac=acumDe(inst), M=s(R.filter(r=>noPer(inst,vkKm(r.vig)))), Y=s(R.filter(r=>r.vig.slice(3)===VIG.slice(0,4)&&+r.vig.slice(0,2)<=+VIG.slice(5,7))), d=M.real-M.rem, dp=pct(M.real,M.rem), dy=pct(Y.real,Y.rem);
   const v=[]; for(let m=1;m<=12;m++){ const x=s(R.filter(r=>r.vig===pad2(m)+'/'+VIG.slice(0,4))); v.push(x.real>0&&x.rem>0&&m<=+VIG.slice(5,7)?(x.real/x.rem-1)*100:null); }
   const hero=`<div class="card hero" style="grid-row:1/3"><div class="rot">Km rodado</div><div class="v">${nf(M.real)}</div><div class="sub">km ${ac?'de '+acumLb(VIG):'no mês'} · ${nf(M.via)} viagens</div><div class="gr">
-    <div><span class="rot">Km Rem</span><b>${nf(M.rem)}</b><small>com o balanço de massa</small></div><div><span class="rot">▲ Km</span>${kv(d,nf(Math.abs(d)))}<small>${d>0?'rodou a mais':'rodou a menos'}</small></div>
+    <div><span class="rot">Km Rem</span><b>${nf(M.rem)}</b><small>com o balanço de massa</small></div><div><span class="rot">Δ Km</span>${kv(d,nf(Math.abs(d)))}<small>${d>0?'rodou a mais':'rodou a menos'}</small></div>
     <div><span class="rot">Dispersão</span>${dp==null?'<b class="nt">—</b>':kv(dp,FS.pct(Math.abs(dp)))}<small>meta ${K.meta}%</small></div><div><span class="rot">Impacto</span>${kv(M.imp,FS.brlc(Math.abs(M.imp)))}<small>km × R$/km rem.</small></div>
     <div><span class="rot">Dispersão YTD</span>${dy==null?'<b class="nt">—</b>':kv(dy,FS.pct(Math.abs(dy)))}<small>${acumLb(VIG)}</small></div><div><span class="rot">Impacto YTD</span>${kv(Y.imp,FS.brlc(Math.abs(Y.imp)))}<small>${acumLb(VIG)}</small></div></div>
     ${M.bmKm>0?`<div class="leit" style="margin-bottom:6px"><b>Balanço de massa recomposto: +${nf(M.bmKm)} km</b>${M.bmR?' · '+FS.brlc(M.bmR):''} no km Rem ${ac?'do período':'do mês'}.</div>`:''}</div>`;
@@ -958,7 +958,7 @@ function sKM(inst){
   const topP=pl.slice().sort((a,b)=>b.pc-a.pc).slice(0,10), topI=pl.slice().sort((a,b)=>b.imp-a.imp).slice(0,10);
   const barras=(t,sub,ls,camp,fmt)=>ls.length?AS.grafico(t,sub+(ac?' · '+mesLb(VIG):''),{tipo:'barrasH',labels:ls.map(p=>p.placa),v:ls.map(p=>p[camp]),cores:ls.map(()=>'#FF0000'),fmt}):`<div class="card gc">${AS.vazio('Nenhuma placa acima do Rem no mês')}</div>`;
   /* T1 (Empurrada, Insumos): o remunerado é por CT-e, não por placa; as placas vêm da aba Km/L: as que mais rodaram e as de Km/L abaixo do remunerado */
-  let baixo=barras('Bottom 10 placas · ▲ %','km rodado acima do Rem',topP,'pc','pct')+barras('Bottom 10 placas · Impacto','valor do km a mais',topI,'imp','brl');
+  let baixo=barras('Bottom 10 placas · Δ %','km rodado acima do Rem',topP,'pc','pct')+barras('Bottom 10 placas · Impacto','valor do km a mais',topI,'imp','brl');
   const PU=D.ARV&&!D.ARV.erro?(D.ARV.placas||[]).filter(p=>passaP(inst,p.proj)):[];
   if(!pl.length&&PU.length){ const tk=PU.slice().sort((a,b)=>b.km-a.km).slice(0,10), te=PU.filter(p=>p.esp>0&&p.lit>p.esp).map(p=>Object.assign({},p,{placa:p.p,r:(p.lit-p.esp)*(p.pr||0)})).sort((a,b)=>b.r-a.r).slice(0,10);
     baixo=AS.grafico('Placas que mais rodaram','km no mês · o Rem da Empurrada é por CT-e, não por placa',{tipo:'barrasH',labels:tk.map(p=>p.p),v:tk.map(p=>p.km),cores:tk.map(()=>'#6B7280'),fmt:'int'})
@@ -1622,6 +1622,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612040630"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612040210"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 </body>
 </html>

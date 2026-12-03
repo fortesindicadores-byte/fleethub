@@ -122,7 +122,7 @@ console.log('1 · números');
   // Visão Matricial (era Conta × Unidade): Pacote OU Conta, Impacto OU ▲ %, calor em toda célula (Renan, 29/11/2026)
   await page.evaluate(() => setVw('matriz')); await page.waitForTimeout(150);
   const modo0 = await page.evaluate(() => [...document.querySelectorAll('.dim-mzm')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'));
-  ok('Visão Matricial: toggles ▲ · ▲ % · ▲ pp · Impacto, com Impacto de padrão', modo0 === '▲|▲ %|▲ pp|Impacto*', modo0);
+  ok('Visão Matricial: toggles Δ · Δ % · Δ pp · Impacto, com Impacto de padrão', modo0 === 'Δ|Δ %|Δ pp|Impacto*', modo0);
   await page.evaluate(() => setMzModo('brl')); await page.waitForTimeout(100);
   const lerMz = () => page.evaluate(() => { const t = document.getElementById('tbl-mz'); const head = [...t.querySelectorAll('thead th')].map(x => x.textContent);
     const linhas = [...t.querySelectorAll('tbody tr')].map(tr => ({ cls: tr.className, c: [...tr.children].map(td => td.textContent), bg: [...tr.children].map(td => td.style.background || ''), k: [...tr.children].map(td => td.className) }));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <title>Km/L · Eficiência de Combustível</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -1354,16 +1354,16 @@ function aggRows(rows){
   const rsLRem=sumKmP>0?sumPKm/sumKmP:null;
   return{remAvg,remMedio,remModelo,realWt,sumKm,sumLitros,rsLAvg,rsLRem};
 }
-// IMPACTO = o próprio ▲ da linha, virado em litros e depois em R$.
+// IMPACTO = o próprio Δ da linha, virado em litros e depois em R$.
 //
 //   litros do remunerado = KM ÷ Km/L REM      (o REM mostrado na linha)
 //   litros do realizado  = KM ÷ Km/L REAL     (= os litros de fato abastecidos)
 //   impacto              = (litros rem − litros real) × R$/L remunerado
 //
 // Por vir dos MESMOS dois números que a tela mostra, o sinal do impacto sempre
-// acompanha o sinal do ▲: real melhor que o remunerado = economia (verde),
+// acompanha o sinal do Δ: real melhor que o remunerado = economia (verde),
 // pior = perda (vermelho). Antes o impacto era a soma placa a placa e podia
-// sair com o sinal contrário ao ▲ da linha, porque o REM do agregado vem do
+// sair com o sinal contrário ao Δ da linha, porque o REM do agregado vem do
 // rem médio de cada projeto × mês (litros previstos), não do de cada placa.
 function calcImpacto(agg){
   if(!agg) return null;
@@ -1387,21 +1387,21 @@ function buildImpactoExport(active){
     base.push([_vigTxt(r[CL.vig]), r[CL.proj]||'', r[CL.placa]||'', r[CL.modelo]||'', r[CL.tipoVei]||'',
       _round(km,0), _round(lit,0), rem?_round(rem,2):'', remM?_round(remM,2):'', real?_round(real,2):'', rsLimp?_round(rsLimp,4):'', rsL?_round(rsL,4):'', _round(impMed,2), _round(impMod,2)]);
   });
-  // o número do painel: soma das unidades (cada uma com o ▲ dela em litros × R$/L)
+  // o número do painel: soma das unidades (cada uma com o Δ dela em litros × R$/L)
   const A=aggRows(active||[]); const impPainel=impactoSomaUni(active||[]);
   const memoria=[
     ['MEMÓRIA DE CÁLCULO — IMPACTO (Eficiência Km/L)'],[],
-    ['O impacto vem do ▲ da linha — o mesmo REM e o mesmo REAL que a tela mostra:'],
+    ['O impacto vem do Δ da linha — o mesmo REM e o mesmo REAL que a tela mostra:'],
     ['  litros do remunerado = KM ÷ Km/L REM'],
     ['  litros do realizado  = KM ÷ Km/L REAL'],
     ['  IMPACTO = ( litros do remunerado − litros do realizado ) × R$/L Remunerado'],[],
-    ['Por isso o sinal do impacto sempre acompanha o sinal do ▲:'],
+    ['Por isso o sinal do impacto sempre acompanha o sinal do Δ:'],
     ['  real melhor que o remunerado = economia (verde) · pior = perda (vermelho).'],[],
     ['Conta da visão ativa (', (remMode==='modelo'?'Km/L Rem Modelo':'Km/L Rem Médio'), '):'],
     ['  KM rodado:', _round(A.sumKm,0)],
     ['  Km/L REM:', A.remAvg?_round(A.remAvg,4):''],
     ['  Km/L REAL (Σkm ÷ Σlitros):', A.realWt?_round(A.realWt,4):''],
-    ['  ▲ (real − rem):', (A.realWt!=null&&A.remAvg!=null)?_round(A.realWt-A.remAvg,4):''],
+    ['  Δ (real − rem):', (A.realWt!=null&&A.remAvg!=null)?_round(A.realWt-A.remAvg,4):''],
     ['  litros do remunerado (KM ÷ REM):', A.remAvg?_round(A.sumKm/A.remAvg,0):''],
     ['  litros do realizado (Σ abastecido):', _round(A.sumLitros,0)],
     ['  R$/L Remunerado (ponderado pelo km):', A.rsLRem?_round(A.rsLRem,4):''],
@@ -1437,8 +1437,8 @@ function aggByKey(rows,keyFn){
   return Object.entries(m).map(([k,v])=>({k,agg:aggRows(v.rows)}));
 }
 // IMPACTO ACUMULADO = SOMA DAS UNIDADES (Renan, 13/08/2026).
-// Cada unidade tem o impacto do SEU ▲ (a régua dela); o total do painel é a
-// soma dessas parcelas — não o ▲ de um agregado gigante, cujo REM médio muda
+// Cada unidade tem o impacto do SEU Δ (a régua dela); o total do painel é a
+// soma dessas parcelas — não o Δ de um agregado gigante, cujo REM médio muda
 // quando os projetos se misturam e descolava o total da soma das partes.
 function impactoSomaUni(rows){
   let s=0,n=0;
@@ -1639,7 +1639,7 @@ function renderTable(active,ytd){
     html+=`<tr><td class="conta">${k}</td><td class="num">${kml(rem)}</td><td class="num">${kml(real)}</td><td class="num ${bad?'cr':'cg'}">${kmlD(delta)}</td><td class="num ${bad?'cr-t':'cg-t'}">${pctInt(deltaP)}</td><td class="num imp-cell" style="color:${imp<0?'var(--red)':'var(--green)'}">${imp!=null?fmtBrlD(imp):'—'}</td><td class="num sep-l ${badY?'cr':'cg'}">${deltaY!=null?kmlD(deltaY):'—'}</td><td class="num ${badY?'cr-t':'cg-t'}">${deltaPY!=null?pctInt(deltaPY):'—'}</td><td class="num imp-cell" style="color:${impY<0?'var(--red)':'var(--green)'}">${impY!=null?fmtBrlD(impY):'—'}</td></tr>`;
   });
 
-  // Totais — REM/REAL/▲ continuam do agregado; o IMPACTO é a SOMA das linhas
+  // Totais — REM/REAL/Δ continuam do agregado; o IMPACTO é a SOMA das linhas
   // exibidas (cada unidade/projeto com a régua dela), igual ao hero.
   const somaImp=arr=>{let s=0,n=0;arr.forEach(v=>{if(v!=null){s+=v;n++;}});return n>0?s:null;};
   const totA=aggRows(active),totY=aggRows(ytd);
@@ -1714,7 +1714,7 @@ function renderVeiTable(active,ytd){
     // placa sem o remunerado do modo escolhido (Rem modelo 0 = inativa) fica sem Δ.
     const rb=remMode==='modelo'?remM:rem;
     const delta=rb>0?real-rb:null,deltaP=rb>0?delta/Math.abs(rb)*100:null;
-    // mesmo cálculo do resumo, agora na placa: o ▲ dela em litros × R$/L remunerado.
+    // mesmo cálculo do resumo, agora na placa: o Δ dela em litros × R$/L remunerado.
     // Serve para ACHAR o veículo — a soma das placas não precisa dar o total da
     // unidade, porque lá o REM vem do rem de cada projeto × mês (ver memória de cálculo).
     const pRem=remPriceFor(r), rsLimp=(pRem!=null&&pRem>0)?pRem:rsL;
@@ -2147,7 +2147,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612040120"></script>
+<script src="../../assets/build-check.js?v=202612031600"></script>
 <script>DeckCards.auto(); togglesTopo();</script>
 </body>
 </html>

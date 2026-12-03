@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612041300">
+<meta name="build" content="202612031600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -385,7 +385,7 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tsvg{position:absolute;top:0;left:0;overflow:visible;pointer-events:none;}
 .tsvg path{fill:none;stroke:var(--txt4);stroke-width:1.4;opacity:.7;}
 /* nó no desenho do slide da árvore do ROIC (Renan, 30/11/2026: "Olhe essa árvore como ficou bonita, clean, objetiva. Quero nessa mesma linha… na árvore do roic"):
-   rótulo em caixa normal, número grande com a seta e o Δ% ao lado, a referência e o ▲ embaixo numa linha, sem a grade de três células e sem borda colorida */
+   rótulo em caixa normal, número grande com a seta e o Δ% ao lado, a referência e o Δ embaixo numa linha, sem a grade de três células e sem borda colorida */
 .tn{position:absolute;width:256px;transform:translateY(-50%);border-radius:0;overflow:hidden;padding:11px 14px 10px;
   background:var(--brilho), var(--side);border:1px solid var(--card-brd);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--luz-card), 0 2px 12px rgba(0,0,0,.3);}   /* a mesma sombra do nó da RPM (Renan, 30/11/2026) */
@@ -408,12 +408,12 @@ html.deck #tn-pop{border-color:var(--laranja);border-radius:0;}
 .tn-abre{float:right;width:18px;height:18px;margin:-3px -5px 0 6px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .tn-abre::before{content:'';width:7px;height:7px;margin-left:-3px;border-right:2px solid var(--txt3);border-top:2px solid var(--txt3);transform:rotate(45deg);}
 .tn-abre:hover::before{border-color:var(--laranja);}
-/* embaixo do número: Rem · ▲ · ▲ % · YTD %, uma por linha, só a seta pintada (Renan, 30/11/2026: "Quero mais direto… Restante tire tudo") */
-.tn-g{font-size:10px;font-weight:500;color:var(--txt3);line-height:1.6;}   /* a linha dos ▲ do tamanho e do tom do Rem, um pouco mais abaixo (Renan, 30/11/2026) */
+/* embaixo do número: Rem · Δ · Δ % · YTD %, uma por linha, só a seta pintada (Renan, 30/11/2026: "Quero mais direto… Restante tire tudo") */
+.tn-g{font-size:10px;font-weight:500;color:var(--txt3);line-height:1.6;}   /* a linha dos Δ do tamanho e do tom do Rem, um pouco mais abaixo (Renan, 30/11/2026) */
 .tn-g>div{display:inline;white-space:nowrap;}
 .tn-g>div.ref{display:block;font-size:10px;color:var(--txt3);overflow:hidden;text-overflow:ellipsis;}
 .tn-g>div.p::before,.tn-g>div.y::before{content:' · ';color:var(--txt3);margin:0 2px;}
-.tn-g>div.d{margin-top:6px;} .tn-g>div.d,.tn-g>div.p,.tn-g>div.y{line-height:1.3;}   /* ▲ · ▲ % · YTD lado a lado (Renan, 30/11/2026) */ .tn-g span{display:inline;font-size:inherit;font-weight:inherit;color:inherit;margin-right:4px;}
+.tn-g>div.d{margin-top:6px;} .tn-g>div.d,.tn-g>div.p,.tn-g>div.y{line-height:1.3;}   /* Δ · Δ % · YTD lado a lado (Renan, 30/11/2026) */ .tn-g span{display:inline;font-size:inherit;font-weight:inherit;color:inherit;margin-right:4px;}
 .tn-g i{font-style:normal;margin-right:4px;} .tn-g i.cr{color:var(--vermelho);} .tn-g i.cg{color:var(--verde);} .tn-g i.ca{color:var(--ambar);}
 .tn-g b{display:inline;font-size:inherit;font-weight:500;color:var(--txt3);}
 .tn-i{display:none;}
@@ -456,7 +456,12 @@ html.deck #tn-pop{border-color:var(--laranja);border-radius:0;}
 .ab-box table.dre th.num,.ab-box table.dre td.num{text-align:right;}
 /* a tabela da abertura se ajusta ao conteúdo (com fixed as colunas ficavam iguais: vão sobrando, texto encavalando e cortado) */
 .ab-box .twrap{overflow:auto;} .ab-box .twrap table.dre{table-layout:auto;} .ab-box table.dre th{white-space:nowrap!important;}
-.ab-box table.dre th{white-space:normal;line-height:1.25;vertical-align:bottom;padding:8px 9px;} .ab-box table.dre td{padding:8px 9px;white-space:nowrap;}
+.ab-box table.dre th{white-space:normal;line-height:1.25;vertical-align:bottom;padding:8px 7px;} .ab-box table.dre td{padding:8px 7px;white-space:nowrap;}
+/* negrito só na placa e do Δ em diante; modelo longo com reticências (Renan, 03/12/2026) */
+.ab-box table.dre td.nb{font-weight:400;} .ab-box table.dre td.b{font-weight:700;}
+.ab-box table.dre td.mdl{max-width:150px;overflow:hidden;text-overflow:ellipsis;}
+/* sem barra de rolagem lateral: se não couber, a tabela aperta 1 px e o espaço (Renan, 03/12/2026) */
+.ab-box table.dre.ap1 th,.ab-box table.dre.ap1 td{padding-left:5px;padding-right:5px;} .ab-box table.dre.ap2{font-size:10px;}
 .ab-pe{font-size:10px;color:var(--txt3);}
 .tn.est .tn-t::after{content:' · estimada';color:var(--ambar);font-weight:700;letter-spacing:.3px;text-transform:none;}
 .nota{flex:0 0 auto;font-size:10px;color:var(--txt3);line-height:1.5;}
@@ -766,7 +771,7 @@ function capMes(vig){
         const at=g('Ativo','ativo'), ap=g('ativoParado');
         const ativo=at!=null?simFT(at):ap!=null?simFT(ap):true;
         // manutenção que o FT paga na placa (Árvore do Custo): R$/km, vida e carência
-        const mv=g('Manutenção R$/KM','manutencaoReaisKm','Manutencao R$/KM','reaiskm');
+        const mv=d.tipo==='Cavalo'?g('reaiskm','manutencaoReaisKm'):g('Manutenção R$/KM','manutencaoReaisPorKm','manutencaoReaisKm','Manutencao R$/KM');
         // locado (Vamos, Athivalog, TB Green…) não é capital nosso: o aluguel já está no custo do DRE.
         // Sem o campo no FT, conta como próprio.
         const loc=String(g('Empresa locadora','empresaLocadora')||'').replace(/^[^:]*:\s*/,'').trim();
@@ -839,9 +844,9 @@ const GR={
 function gapDe(id,R){ const d=GR[id], o=d.g(R); if(o.imp===undefined&&o.real!=null&&o.ref!=null) o.imp=(o.real-o.ref)*(o.bom?1:-1);
   o.pp=d.pct?(o.real!=null&&o.ref!=null?o.real-o.ref:null):(o.imp!=null&&R.cap?o.imp*(1-IR)*12/R.cap:null); o.pct=!!d.pct; return o; }
 
-/* ── o gap no nó: referência (Rem./Orç./Teto/1ªQ), real, ▲, ▲% e o impacto em R$ por mês ──
+/* ── o gap no nó: referência (Rem./Orç./Teto/1ªQ), real, Δ, Δ% e o impacto em R$ por mês ──
    g = {ref, real, bom, fmt, rot, imp (R$/mês, + a favor), pp (ROIC), pct (valor em %), cols, pot (potencial, não é perda)} */
-const GAP_MIN=0.01;                       // abaixo de 1% de ▲ o nó não acende
+const GAP_MIN=0.01;                       // abaixo de 1% de Δ o nó não acende
 function gapD(g){ return g.real!=null&&g.ref!=null&&isFinite(g.real)&&isFinite(g.ref)?g.real-g.ref:null; }
 function gapP(g){ const d=gapD(g); return d==null||!g.ref?null:d/Math.abs(g.ref); }
 function gapLado(g){ const d=gapD(g); if(d==null||Math.abs(d)<1e-9) return 0; return (d>0)===g.bom?1:-1; }
@@ -849,14 +854,14 @@ function gapCls(g){ const l=gapLado(g), p=gapP(g), rel=g.pct?Math.abs(gapD(g)||0
   if(!rel||!l) return ''; if(g.pot) return 'gap-pot'; return l<0?'gap':'gap-ok'; }
 const fmtPP=v=>v==null||!isFinite(v)?'—':(v>0?'+':'')+br(v*100,1)+' pp';
 function fmtSig(f,v){ if(v==null||!isFinite(v)) return '—'; const t=f(v); return v>0&&!/^[+-]/.test(t)?'+'+t:t; }
-/* as linhas do gap: Rem · ▲ · ▲ % · YTD %, só a seta pintada; y = {ref, real} do acumulado do ano até o mês */
+/* as linhas do gap: Rem · Δ · Δ % · YTD %, só a seta pintada; y = {ref, real} do acumulado do ano até o mês */
 function gapTri(d,bom,pot){ const l=d==null||Math.abs(d)<1e-9?0:(d>0)===bom?1:-1; const c=l<0?(pot?'ca':'cr'):l>0?'cg':''; return `<i class="${c}">${d>0?'▲':d<0?'▼':''}</i>`; }
 function gapHtml(g,y){
   const f=g.fmt||fmtR, d=gapD(g), p=gapP(g);
   if(g.ref==null) return `<div class="tn-g"><div class="ref">Sem ${esc(g.rot?g.rot.replace(/\.$/,''):CMP_NOME())} para comparar</div></div>`;
   const abs=v=>Math.abs(v);
   // o impacto em R$ ao lado do Rem, entre colchetes, com a seta pintada como a do nó (Renan, 01/12/2026: "do lado do Rem… precisa ter impacto"); só a cópia deck mostra
-  // só do Km e do R$/km para baixo (unidade que não é R$ nem %: km, R$/km, R$/L, Km/L, R$ por ativo marcado com drv); nos nós em R$ e em % o ▲ já é o impacto (Renan, 01/12/2026)
+  // só do Km e do R$/km para baixo (unidade que não é R$ nem %: km, R$/km, R$/L, Km/L, R$ por ativo marcado com drv); nos nós em R$ e em % o Δ já é o impacto (Renan, 01/12/2026)
   const drv=g.drv||(g.fmt&&g.fmt!==fmtR&&!g.pct);
   const imp=drv&&!g.pot&&g.imp!=null&&isFinite(g.imp)&&Math.abs(g.imp)>=0.5?`<span class="imp">[${gapTri(d,g.bom,g.pot)} ${esc(fmtR(abs(g.imp)))}]</span>`:'';
   let h=`<div class="tn-g"><div class="ref"><span>${esc(g.rot||CMP_ROT())}</span><b>${esc(f(g.ref))}</b>${imp}</div>`
@@ -876,14 +881,14 @@ function ytdVigsDe(vigs){ const u=vigs[vigs.length-1]; if(!u) return []; return 
    esquerdo, apenas um I ou !, onde tu clica e abre informações… aquele Diferenças DRE x bases, nem eu sei explicar") ──
    Chave = o título do nó; o nó pode trazer a própria explicação em n.info. */
 const INFO={
-  'Custo total da frota':'Soma das contas da frota na DRE (aba Frota): Combustíveis, Manutenções, Pneus e as demais contas. Real = o que foi lançado; a referência é o remunerado (ou o orçado, ou o pago pelo FT, conforme o botão em cima). ▲ vermelho = gastamos mais que a referência.',
+  'Custo total da frota':'Soma das contas da frota na DRE (aba Frota): Combustíveis, Manutenções, Pneus e as demais contas. Real = o que foi lançado; a referência é o remunerado (ou o orçado, ou o pago pelo FT, conforme o botão em cima). Δ vermelho = gastamos mais que a referência.',
   'Combustíveis':'Pacote Combustíveis da DRE: diesel e Arla. Estorno de ICMS e ICMS crédito presumido ficam fora, como na Visão Financeira.',
   'Manutenções':'Pacote Manutenções da DRE: manutenção de veículos, contrato do fabricante, carroceria, materiais de oficina, lavação e personalização.',
   'Pneus':'Pacote Pneus da DRE: pneus novos e recapagens.',
   'Demais contas da frota':'O resto da DRE da frota: IPVA, seguros, ICMS e outras contas fixas.',
   'Km':'Volume. Quanto do desvio da conta vem de rodar mais (ou menos) do que o FT paga: (km rodado − km remunerado) × R$/km da referência. Km rodado acima do remunerado é custo que não volta.',
   'Km rodado':'Volume. Quanto do desvio vem de rodar mais (ou menos) do que o FT paga: (km rodado − km remunerado) × R$/km da referência.',
-  'R$/km':'Taxa. Quanto do desvio vem de gastar mais por km: (R$/km real − R$/km da referência) × km rodado. Km + R$/km somam o ▲ da conta.',
+  'R$/km':'Taxa. Quanto do desvio vem de gastar mais por km: (R$/km real − R$/km da referência) × km rodado. Km + R$/km somam o Δ da conta.',
   'Km remunerado':'O km que o FT paga: mapas rodados × km por mapa do FT, mais recargas e noturnas. Nas Empurradas entra também o km do balanço de massa.',
   'R$/L · preço':'Preço do diesel. R$ abastecido ÷ litros (ERP), contra o R$/L remunerado do FT (preço da operadora, limitado à ANP). O impacto = litros × (R$/L pago − R$/L remunerado). ▼ verde = compramos mais barato que o FT paga.',
   'Km/L · eficiência':'Consumo. Km rodado ÷ litros (ERP), contra o Km/L remunerado do FT (régua de litros esperados por projeto). O impacto = (litros gastos − litros que o FT previa para o km rodado) × R$/L remunerado. ▼ vermelho = fizemos menos km por litro que o FT paga.',
@@ -899,7 +904,7 @@ const INFO={
   'Por sistema de abastecimento':'Litros e R$/L por sistema de abastecimento (Pró-Frotas, Gasola, SUMA), lidos das APIs. Serve para achar onde o preço está mais alto.',
   'Régua do FT (média simples)':'O FT paga o Km/L pela média simples das placas ativas do projeto. Aqui compara os litros pagos por essa média com os litros pelo Km/L do modelo de cada placa que rodou. + vermelho = a média simples nos paga menos do que o modelo das placas pediria.',
   'Placas abaixo do modelo':'Placas que fizeram Km/L mais de 15% abaixo do Km/L do próprio modelo. O valor = litros a mais × R$/L remunerado. Clique para ver placa a placa.',
-  'Informações adicionais':'Números de apoio do card de cima: o realizado lado a lado com o remunerado. Não soma no ▲.',
+  'Informações adicionais':'Números de apoio do card de cima: o realizado lado a lado com o remunerado. Não soma no Δ.',
   'Bottom 5 · R$':'As 5 placas (ou unidades e projetos, quando a conta não tem placa) que mais pesam contra nós neste galho, em R$ por mês, pela mesma conta do card de cima. Clique no ⊞ para ver todas.',
   'Bottom 5 · R$/km':'As 5 placas com o R$/km mais acima da referência (o que o FT paga na placa ou o R$/km da conta na unidade e projeto), só placas com 300 km ou mais no mês. Mostra quem custa caro por km mesmo rodando pouco. Clique no ⊞ para ver todas.',
   'Maiores impactos':'As 5 placas que mais pesam contra nós neste galho, em R$ por mês, pela mesma conta do card de cima. Clique no ⊞ para ver todas, do maior impacto para o menor.',
@@ -913,8 +918,8 @@ const INFO={
   'Recarga':'Km das recargas: recargas × km por recarga que o FT paga.',
   'Noturna':'Km das noturnas: noturnas × km por noturna que o FT paga.',
   'Balanço de massa':'Viagens sem CT-e, cobradas depois (Empurradas). O valor lançado na DRE vira km remunerado, ao R$/km da conta.',
-  'Leitura por km':'Conta mista: o mesmo ▲ lido pelo km (volume e R$/km). Não soma com a leitura por ativo.',
-  'Leitura por ativo':'Conta mista: o mesmo ▲ lido pelos ativos (quantidade e R$ por ativo). Não soma com a leitura por km.',
+  'Leitura por km':'Conta mista: o mesmo Δ lido pelo km (volume e R$/km). Não soma com a leitura por ativo.',
+  'Leitura por ativo':'Conta mista: o mesmo Δ lido pelos ativos (quantidade e R$ por ativo). Não soma com a leitura por km.',
   'Fora da abertura em km':'Parte do custo da conta que não dá para explicar por Km × R$/km, porque não tem km rodado: o Armazém (empilhadeira não roda km) e unidade ou projeto que não está na Dispersão de km no mês. O Km e o R$/km ao lado explicam o resto do custo; somando com este card, fecha o custo da conta.',
   'ROIC anualizado':'NOPAT do ano ÷ capital líquido da frota no FT (só o próprio; locado fica fora). Comparado com o IPCA de 12 meses.',
   'Margem NOPAT':'NOPAT ÷ receita líquida. NOPAT = EBIT × (1 − 34% de IR e CS).',
@@ -927,8 +932,8 @@ const INFO={
   'Revisão do km por mapa (T2)':'Diferença do km por mapa do FT entre a 1ª e a 2ª quinzena, × metade dos mapas do mês.'
 };
 function infoDe(n){ if(n.info) return n.info; if(INFO[n.t]) return INFO[n.t];
-  if(/\bconta\b/.test(n.kl||'')) return 'Conta da DRE da frota. Real = o lançado; a referência é o remunerado (ou orçado, ou pago pelo FT). Abre em Km (volume) e R$/km (taxa), que somam o ▲ da conta.';
-  if(/\bsinal\b/.test(n.kl||'')) return 'Sinal: ajuda a achar a causa, mas não soma no ▲ do pai.';
+  if(/\bconta\b/.test(n.kl||'')) return 'Conta da DRE da frota. Real = o lançado; a referência é o remunerado (ou orçado, ou pago pelo FT). Abre em Km (volume) e R$/km (taxa), que somam o Δ da conta.';
+  if(/\bsinal\b/.test(n.kl||'')) return 'Sinal: ajuda a achar a causa, mas não soma no Δ do pai.';
   return ''; }
 function infoAbre(btn){ let p=document.getElementById('tn-pop');
   if(!p){ p=document.createElement('div'); p.id='tn-pop'; document.body.appendChild(p);
@@ -1074,7 +1079,7 @@ let _ra; window.addEventListener('resize',()=>{ clearTimeout(_ra); _ra=setTimeou
 const corV=(v,bom)=>v==null||!isFinite(v)||Math.abs(v)<1e-9?'':((v>0)===bom?'cg':'cr');
 /* pacote da frota aberto em volume e preço: km (Dispersão de km) × R$/km. Só as linhas com km
    (o Armazém não tem); nos meses da aba, o custo de Insumos vai para a Empurrada, como no R$/km do Painel KM.
-   Volume = (km rem − km rodado) × R$/km ref; R$/km = (R$/km ref − R$/km real) × km rodado: os dois somam o ▲ do custo */
+   Volume = (km rem − km rodado) × R$/km ref; R$/km = (R$/km ref − R$/km real) × km rodado: os dois somam o Δ do custo */
 function kmPac(vigs,filtro,pac){
   if(!KM) return null; const rf=CMP==='orc'?'orc':'rem';
   const L=KM.filter(r=>vigs.includes(r.vig)&&filtro(r.op,r.uni)); if(!L.length) return null;
@@ -1092,7 +1097,7 @@ function kidsPac(vigs,filtro,pac,R){
   const fora=R.fr[pac].real-K.cReal;
   return {rowsP:Math.abs(fora)>Math.max(1,Math.abs(R.fr[pac].real)*0.002)?[['Fora da abertura em km',fmtR(fora/n)]]:[],
     kids:[
-      {t:'Km rodado',v:fmtKmG(K.real),s:`volume · ▲ km × R$/km ${RL.toLowerCase()}`,g:{ref:K.rem,real:K.real,bom:false,fmt:fmtKmC,rot:'Km rem.',cols:['ref','d','p'],imp:iVol,pp:pp(iVol)},
+      {t:'Km rodado',v:fmtKmG(K.real),s:`volume · Δ km × R$/km ${RL.toLowerCase()}`,g:{ref:K.rem,real:K.real,bom:false,fmt:fmtKmC,rot:'Km rem.',cols:['ref','d','p'],imp:iVol,pp:pp(iVol)},
         rows:[['Viagens no mês',fmtN(K.viag/n)],['Km/viagem rem. · real',r1(dv(K.rem,K.viag))+' · '+r1(dv(K.real,K.viag))],['Km/ativo rem. · real',fmtN(dv(K.rem,K.frota))+' · '+fmtN(dv(K.real,K.frota))]]},
       {t:'R$/km',v:fR(rk),s:'custo ÷ km rodado',g:{ref:rkR,real:rk,bom:false,fmt:fR,rot:RL,imp:iPre,pp:pp(iPre)},
         rows:[[`R$/viagem ${RL.toLowerCase()} · real`,vg(K.cRef,K.cReal)],[`R$/ativo ${RL.toLowerCase()} · real`,at(K.cRef,K.cReal)],['Ativos (média)',fmtN(K.frota/n)]]}]}; }
@@ -1173,9 +1178,9 @@ function abreRoic(id){ if(!id||!ROIC_CTX) return; AB_KIND='roic'; AB_N=id; if(AB
   const hl=AB_Q==='up'?['Unidade','Projeto']:[AB_Q==='uni'?'Unidade':AB_Q==='proj'?'Projeto':'Mês'];
   let cols;
   if(roic) cols=[['Receita/mês',R=>R.rec/R.n,fmtR],['EBIT/mês',R=>R.ebit/R.n,fmtR,v=>corV(v,true)],['Capital',R=>R.cap,fmtR],['ROIC',R=>R.roic,fmtP,v=>corV(v,true)],
-    [`ROIC com o ${CMP_NOME()}`,R=>R.roicRef,fmtP],['▲ pp',R=>R.roic!=null&&R.roicRef!=null?R.roic-R.roicRef:null,fmtPP,v=>corV(v,true)],['% parado',R=>R.cap?R.par/R.cap:null,fmtP]];
-  else cols=[[RL,R=>gapDe(id,R).ref,fmtR],['Real',R=>gapDe(id,R).real,fmtR],['▲',R=>gapD(gapDe(id,R)),v=>fmtSig(fmtR,v),(v,R)=>{ const o=gapDe(id,R); return gapLado(o)<0?'cr':gapLado(o)>0?'cg':''; }],
-    ['▲%',R=>gapP(gapDe(id,R)),fmtPs,(v,R)=>{ const o=gapDe(id,R); return gapLado(o)<0?'cr':gapLado(o)>0?'cg':''; }],
+    [`ROIC com o ${CMP_NOME()}`,R=>R.roicRef,fmtP],['Δ pp',R=>R.roic!=null&&R.roicRef!=null?R.roic-R.roicRef:null,fmtPP,v=>corV(v,true)],['% parado',R=>R.cap?R.par/R.cap:null,fmtP]];
+  else cols=[[RL,R=>gapDe(id,R).ref,fmtR],['Real',R=>gapDe(id,R).real,fmtR],['Δ',R=>gapD(gapDe(id,R)),v=>fmtSig(fmtR,v),(v,R)=>{ const o=gapDe(id,R); return gapLado(o)<0?'cr':gapLado(o)>0?'cg':''; }],
+    ['Δ%',R=>gapP(gapDe(id,R)),fmtPs,(v,R)=>{ const o=gapDe(id,R); return gapLado(o)<0?'cr':gapLado(o)>0?'cg':''; }],
     ['Impacto R$/mês',R=>gapDe(id,R).imp,v=>fmtSig(fmtR,v),v=>corV(v,true)],['ROIC pp',R=>gapDe(id,R).pp,fmtPP,v=>corV(v,true)]];
   if(AB_Q!=='mes') G.sort(roic?(a,b)=>(a.R.roic??1e9)-(b.R.roic??1e9):(a,b)=>(gapDe(id,a.R).imp??0)-(gapDe(id,b.R).imp??0));
   const cel=(R,c)=>{ const v=c[1](R); return `<td class="num ${c[3]?c[3](v,R):''}">${esc(c[2](v))}</td>`; };
@@ -1347,8 +1352,8 @@ const dv=(a,b)=>b?a/b:null;
 const kmF=v=>fmtN(v), r1=v=>v==null||!isFinite(v)?'—':br(v,1), r2=v=>v==null||!isFinite(v)?'—':br(v,2);
 /* colunas da abertura de cada nó: [rótulo, conta sobre a soma S, formato, cor] */
 const AB={
-  disp:{t:'Dispersão de km',ord:S=>S.imp,cols:[['Km remunerado',S=>S.rem,kmF],['Km rodado',S=>S.real,kmF],['▲ km',S=>S.real-S.rem,v=>fmtSig(kmF,v),v=>corV(v,false)],['▲%',S=>dv(S.real-S.rem,S.rem),fmtPs,v=>corV(v,false)],
-    ['▲ por ativo',S=>dv(S.real-S.rem,S.frota),v=>fmtSig(kmF,v),v=>corV(v,false)],['R$/km rem.',S=>dv(S.custoRem,S.rem),r2],['Impacto R$/mês',S=>S.imp/S.n,v=>fmtSig(fmtR,v),v=>corV(v,true)]],placa:true},
+  disp:{t:'Dispersão de km',ord:S=>S.imp,cols:[['Km remunerado',S=>S.rem,kmF],['Km rodado',S=>S.real,kmF],['Δ km',S=>S.real-S.rem,v=>fmtSig(kmF,v),v=>corV(v,false)],['Δ%',S=>dv(S.real-S.rem,S.rem),fmtPs,v=>corV(v,false)],
+    ['Δ por ativo',S=>dv(S.real-S.rem,S.frota),v=>fmtSig(kmF,v),v=>corV(v,false)],['R$/km rem.',S=>dv(S.custoRem,S.rem),r2],['Impacto R$/mês',S=>S.imp/S.n,v=>fmtSig(fmtR,v),v=>corV(v,true)]],placa:true},
   real:{t:'Km rodado',cols:[['Km rodado',S=>S.real,kmF],['Ativos (média)',S=>S.frota/S.n,r1],['Km por ativo no mês',S=>dv(S.real,S.frota),kmF],['Viagens',S=>S.viag,kmF],['Km rodado por viagem',S=>dv(S.real,S.viag),r1],['Placas que rodaram',S=>S.plMes/S.n,r1],['Km por placa no mês',S=>dv(S.plKm,S.plMes),kmF]],placa:true},
   rem:{t:'Km remunerado',cols:[['Km remunerado',S=>S.rem,kmF],['Ativos (média)',S=>S.frota/S.n,r1],['Km rem. por ativo no mês',S=>dv(S.rem,S.frota),kmF],['Viagens',S=>S.viag,kmF],['Viagens por ativo no mês',S=>dv(S.viag,S.frota),r1],['Km rem. por viagem',S=>dv(S.rem,S.viag),r1]],placa:true},
   prim:{t:'Km da 1ª viagem',cols:[['Mapas rodados',S=>S.vPrim,kmF],['Km por mapa',S=>dv(S.kmPrim,S.vPrim),r1],['Km da 1ª viagem',S=>S.kmPrim,kmF],['Mapas por ativo no mês',S=>dv(S.vPrim,S.frota),r1],['% do km rem.',S=>dv(S.kmPrim,S.rem),fmtP]]},
@@ -1362,7 +1367,7 @@ let KM_CTX=null, AB_Q='up', AB_N=null, AB_KIND='km', AB_F=null, AB_FT='';
 // a árvore de km abre na composição (1ª viagem, recarga, noturna, teto, revisão); os gaps por unidade são a 2ª opção
 let KM_MODO=(()=>{ try{ return localStorage.getItem('arvores_km2')==='gap'?'gap':'comp'; }catch(e){ return 'comp'; } })();
 /* R$/km remunerado de cada linha da Dispersão: Combustíveis + Manutenções + Pneus remunerados da aba Frota ÷ km remunerado
-   (o mesmo R$/km do Painel KM); o impacto da linha é o ▲ km a esse R$/km, contra nós quando rodou mais que o remunerado */
+   (o mesmo R$/km do Painel KM); o impacto da linha é o Δ km a esse R$/km, contra nós quando rodou mais que o remunerado */
 function impactoKm(rows){
   const kmG={}, temIns=new Set(); rows.forEach(r=>{ const k=r.vig+'|'+r.op+'|'+r.uni; kmG[k]=(kmG[k]||0)+r.rem; if(r.op==='INS') temIns.add(r.vig+'|'+r.uni); });
   const cr=k=>{ const o=FR[k]; return o?['C','M','P'].reduce((a,p)=>a+(o[p]?o[p].rem:0),0):0; };
@@ -1459,7 +1464,7 @@ function abPlaca(F,rkDe,nm){
   const L=Object.values(G), n=nm||1;
   L.forEach(o=>{ o.d=o.mRem?o.realRem-o.rem:null; o.rk=rkDe?rkDe(o.op,o.uni):null; o.imp=o.d!=null&&o.rk!=null?o.d*o.rk/n:null; });
   if(rkDe) L.sort((a,b)=>(b.imp==null?-1e15:b.imp)-(a.imp==null?-1e15:a.imp)); else L.sort((a,b)=>b.real-a.real);
-  const head=`<tr><th>Placa</th><th>Unidade</th><th>Projeto</th><th class="num">Meses</th><th class="num">Km/mês</th><th class="num">Rem.</th><th class="num">Real</th><th class="num">▲</th><th class="num">▲%</th>${rkDe?'<th class="num">R$/km</th><th class="num">Impacto</th>':''}</tr>`;
+  const head=`<tr><th>Placa</th><th>Unidade</th><th>Projeto</th><th class="num">Meses</th><th class="num">Km/mês</th><th class="num">Rem.</th><th class="num">Real</th><th class="num">Δ</th><th class="num">Δ%</th>${rkDe?'<th class="num">R$/km</th><th class="num">Impacto</th>':''}</tr>`;
   const body=L.map(o=>{ const d=o.d;
     return `<tr><td class="conta">${esc(o.placa)}</td><td class="conta">${esc(o.uni)}</td><td class="conta">${esc(OPS[o.op])}</td><td class="num">${o.meses}</td><td class="num">${fmtN(o.real/o.meses)}</td>`
       +`<td class="num">${o.mRem?fmtN(o.rem):'—'}</td><td class="num">${fmtN(o.real)}</td><td class="num ${d==null?'':corV(d,false)}">${d==null?'—':fmtN(d)}</td><td class="num ${d==null?'':corV(d,false)}">${d==null||!o.rem?'—':fmtPs(d/o.rem)}</td>`
@@ -1551,7 +1556,7 @@ initApp();
 <script src="../assets/carta-calc.js?v=202611231600"></script>
 <script src="../assets/estatistica.js?v=202611231600"></script>
 <script src="../assets/gerot-base.js?v=202611231600"></script>
-<script src="custo.js?v=202612041300"></script>
+<script src="custo.js?v=202612031600"></script>
 <script src="../assets/mobile.js?v=202612040630"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
@@ -1568,6 +1573,14 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612041300"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
+<script>
+/* abertura sem barra lateral: aperta o espaço e depois 1 px de letra até caber */
+(function(){ const t=document.getElementById('ab-tab'); if(!t) return;
+  const cabe=()=>{ const w=t.parentElement; t.classList.remove('ap1','ap2'); if(w.scrollWidth<=w.clientWidth+1) return;
+    t.classList.add('ap1'); if(w.scrollWidth<=w.clientWidth+1) return; t.classList.add('ap2'); };
+  new MutationObserver(()=>requestAnimationFrame(cabe)).observe(t,{childList:true});
+  window.addEventListener('resize',()=>requestAnimationFrame(cabe)); })();
+</script>
 </body>
 </html>

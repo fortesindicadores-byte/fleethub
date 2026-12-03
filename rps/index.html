@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -769,7 +769,7 @@ function ultimaFoto(dia){ const mes=dia.slice(0,7); const ds=[...new Set(GD.filt
 function valSem(k,w){ if(k==='cons'){ const a=consAgg(semDias(w)); return a?a.v:null; }
   const ds=[0,1,2,3,4,5,6].map(i=>somaD(w,i)); const v=ds.map(d=>valDia(k,d)).filter(v=>v!=null); if(!v.length) return null;
   const it=indDe(k); if(k==='qg') return v.reduce((a,b)=>a+b,0); if(it&&it.qtd) return v[v.length-1]; return v.reduce((a,b)=>a+b,0)/v.length; }
-/* ── ▲ YTD: o acumulado DE VERDADE, ponderado, de janeiro até a semana (Renan, 30/11/2026: "no Ginfo tem acumulado… quero o
+/* ── Δ YTD: o acumulado DE VERDADE, ponderado, de janeiro até a semana (Renan, 30/11/2026: "no Ginfo tem acumulado… quero o
    acumulado de verdade, ponderado, de todos"). Cada indicador sai da base que tem o ano inteiro: Frota de Elite (o escopo
    'ano' que o robô lê do Ginfo, jan→mês, pelo GerotBase.acumFor), Termômetro (blitz), tabela fca (aderência), consumo
    automático (Km/L). O que só existe na foto diária (OS no prazo, alinhamento, milimetragem, calibragem, documentos, quebras)
@@ -983,17 +983,17 @@ function sGerot(inst){
   /* a semana fechada leva o nome dentro do cabeçalho (S45 · 01/11); a linha de cima só existe para a semana aberta, com o "fechar" (Renan, 29/11/2026: "Isso pode estar dentro do cabeçalho") */
   /* a semana aberta também: o nome dela fica no lugar do "Sem." e clicar fecha (Renan, 29/11/2026: "Aqui dentro") */
   const head1='';
-  const head2=`<tr class="h2"><th class="ind">Indicadores</th><th class="n">Meta</th><th class="n" title="Acumulado do mês (${mesLb}) até o último dia fechado">Real</th><th class="n b">▲ %</th><th class="n b" title="Acumulado de janeiro até a semana contra a meta, em % (passe o mouse no valor para ver a fonte)">▲ YTD %</th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:(c.fim?`<th class="dia sem sw ab" data-sem="${c.w}" title="Recolher os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">−</i></th>`:`<th class="dia sem sw" data-sem="${c.w}" title="Expandir os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">+</i></th>`)).join('')}</tr>`;
+  const head2=`<tr class="h2"><th class="ind">Indicadores</th><th class="n">Meta</th><th class="n" title="Acumulado do mês (${mesLb}) até o último dia fechado">Real</th><th class="n b">Δ %</th><th class="n b" title="Acumulado de janeiro até a semana contra a meta, em % (passe o mouse no valor para ver a fonte)">Δ YTD %</th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:(c.fim?`<th class="dia sem sw ab" data-sem="${c.w}" title="Recolher os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">−</i></th>`:`<th class="dia sem sw" data-sem="${c.w}" title="Expandir os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">+</i></th>`)).join('')}</tr>`;
   const cel=(k,c)=>{ const v=c.d?valDia(k,c.d):valSem(k,c.w), js=c.d&&v!=null?jusDe(k,c.d):[], cl=js.length?'j':clDe(k,v,c.d?metaDe(k,c.d):metaDe(k,null,c.w)), rt=rtAttr(k,c,v);
     return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}"${js.length?` title="${esc('Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '))}"`:rt.tit?` title="${rt.tit}"`:''}${v!=null&&c.d?` data-k="${k}" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="${k}" data-w="${c.w}"`:''}>${v==null?'':fmtV(k,v)}</td>`; };
-  /* ▲ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
+  /* Δ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
   const linha=x=>{ const r=valMes(x.k,mes), mt=x.cons?(()=>{ const a=consAgg(mesDias(mes)); return a?a.m:null; })():x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, ruim=x.qtd?dl>0:dl<0, tol=x.cons?0.005:0.05;
     const cDl=dl==null?'':Math.abs(dl)<tol||!ruim?'cg':'cr', cDp=dp==null?'':Math.abs(dp)<0.05||!ruim?'cg':'cr';
     const dk=r!=null?` data-k="${x.k}" data-w="${VIG}"`:'';
     const fD=d=>d==null?'—':x.cons?(d>0?'+':'')+nf(d,2):x.qtd?(d>0?'+':'')+nf(d,0):(d>0?'+':'')+nf(d,1)+' pp';
     const tDl=fD(dl);
     const yo=ytdDe(x.k), ry=yo?yo.v:null, my=x.cons?(yo?yo.m:null):x.meta, dy=ry==null||my==null?null:ry-my, ry2=x.qtd?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
-    const dyp=ry==null||!my?null:(ry/my-1)*100, fP=v=>v==null?'—':(v>0?'+':'')+nf(v,0)+'%';   // ▲ % e ▲ YTD % inteiros, em % (Renan, 30/11/2026); contagem (meta 0) segue em unidades
+    const dyp=ry==null||!my?null:(ry/my-1)*100, fP=v=>v==null?'—':(v>0?'+':'')+nf(v,0)+'%';   // Δ % e Δ YTD % inteiros, em % (Renan, 30/11/2026); contagem (meta 0) segue em unidades
     const fM=v=>v==null?'—':x.cons?nf(v,2):x.qtd?nf(v,0):nf(v,1)+'%';   // Meta e Real com 1 casa (Renan, 30/11/2026)
     return `<tr><td class="ind"${x.dica?` title="${esc(x.dica)}"`:''}>${esc(x.t)}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
       `<td class="n b ${cDp}"${dk} title="▲ ${esc(tDl)}">${fP(dp)}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))+(x.cons&&my!=null?' vs '+nf(my,2)+' rem.':'')+' · '+esc(yo.f)}">${x.qtd?fD(dy):fP(dyp)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
@@ -1032,11 +1032,11 @@ table.rps-mx th.sw{cursor:pointer}table.rps-mx th.sw small{display:block;font-we
 table.rps-mx th.dia.fora{opacity:.75}
 table.rps-mx td.ind,table.rps-mx th.ind{text-align:left;font-weight:700}
 table.rps-mx td.n,table.rps-mx th.n{text-align:center}table.rps-mx td.b,table.rps-mx th.b{font-weight:700}
-/* o bloco do acumulado (Indicadores até ▲ YTD) num cinza claro, para separar das semanas (Renan, 30/11/2026) */
-table.rps-mx tbody tr:not(.score) td.ind,table.rps-mx tbody tr:not(.score) td.n{background-color:rgba(15,23,42,.03)!important}body.escuro table.rps-mx tbody tr:not(.score) td.ind,body.escuro table.rps-mx tbody tr:not(.score) td.n{background-color:rgba(255,255,255,.035)!important}   /* acumulado centralizado como as semanas; Real e ▲ YTD em negrito (Renan, 30/11/2026) */
+/* o bloco do acumulado (Indicadores até Δ YTD) num cinza claro, para separar das semanas (Renan, 30/11/2026) */
+table.rps-mx tbody tr:not(.score) td.ind,table.rps-mx tbody tr:not(.score) td.n{background-color:rgba(15,23,42,.03)!important}body.escuro table.rps-mx tbody tr:not(.score) td.ind,body.escuro table.rps-mx tbody tr:not(.score) td.n{background-color:rgba(255,255,255,.035)!important}   /* acumulado centralizado como as semanas; Real e Δ YTD em negrito (Renan, 30/11/2026) */
 table.rps-mx td.v{font-weight:500}table.rps-mx td.v[data-k],table.rps-mx td.n[data-k]{cursor:pointer}table.rps-mx td.hl{background-image:linear-gradient(rgba(15,23,42,.16),rgba(15,23,42,.16))!important}body.escuro table.rps-mx td.hl{background-image:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12))!important}
 table.rps-mx td.sem{font-weight:500}
-/* sem negrito no corpo: Real, ▲, ▲ %, YTD e a semana da RPS em peso normal (Renan, 30/11/2026: "tire os negritos. fica meio agressivo"); só o nome do indicador e o cabeçalho ficam em negrito */
+/* sem negrito no corpo: Real, Δ, Δ %, YTD e a semana da RPS em peso normal (Renan, 30/11/2026: "tire os negritos. fica meio agressivo"); só o nome do indicador e o cabeçalho ficam em negrito */
 table.rps-mx td.sem.atual,table.rps-mx tr.score td.v.atual{font-weight:500}table.rps-mx tr.score td.v{font-weight:500}
 table.rps-mx td.cg{color:#00A000;background:rgba(0,179,0,.10)}table.rps-mx td.cy{color:#B07C00;background:rgba(233,164,0,.14)}table.rps-mx td.cr{color:#E00000;background:rgba(255,0,0,.10)}
 table.rps-mx td.n.cg,table.rps-mx td.n.cr,table.rps-mx td.n.cy{background:none}
@@ -1064,9 +1064,9 @@ body.escuro table.rps-mx td.n.cg,body.escuro table.rps-mx td.n.cr,body.escuro ta
 /* Score: só a fonte na cor da faixa; dias e Sem. com a mesma largura (Renan, 29/11/2026: "os dias tem que ter a mesma largura… proporcional") */
 table.rps-mx tr.score td.n.cg{color:#3BD13B!important}table.rps-mx tr.score td.n.cr{color:#FF6B6B!important}table.rps-mx tr.score td.v.cg{color:#3BD13B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.v.cr{color:#FF6B6B!important}
 table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(50px*var(--k));max-width:calc(50px*var(--k))}
-/* colunas repartidas: Indicadores 22%, Meta/Real/▲/▲%/YTD 5,6% cada, e as colunas de dados (semanas, dias e resultado) dividindo o resto por igual (Renan, 30/11/2026: "não parece distribuído igual os espaços das colunas com dados") */
+/* colunas repartidas: Indicadores 22%, Meta/Real/▲/Δ%/YTD 5,6% cada, e as colunas de dados (semanas, dias e resultado) dividindo o resto por igual (Renan, 30/11/2026: "não parece distribuído igual os espaços das colunas com dados") */
 table.rps-mx.fech{table-layout:fixed}table.rps-mx.fech col.ci{width:22%}table.rps-mx.fech col.ca{width:5.6%}table.rps-mx.fech th.dia,table.rps-mx.fech td.v{width:auto;min-width:0;max-width:none}
-/* TODA coluna de dado (Meta, Real, ▲, ▲ %, ▲ YTD, dias e semanas) com a MESMA largura, abertas ou fechadas (Renan, 30/11/2026: "Porque ainda não estão distribuídas iguais as larguras das colunas quando abro e fecho as semanas?"): Indicadores 150 px e cada coluna 46 px numa grade fixa de 100%; sobrando largura, o Chrome reparte a sobra na proporção; faltando (as 5 semanas abertas), a tabela cresce e o --k encolhe */
+/* TODA coluna de dado (Meta, Real, Δ, Δ %, Δ YTD, dias e semanas) com a MESMA largura, abertas ou fechadas (Renan, 30/11/2026: "Porque ainda não estão distribuídas iguais as larguras das colunas quando abro e fecho as semanas?"): Indicadores 150 px e cada coluna 46 px numa grade fixa de 100%; sobrando largura, o Chrome reparte a sobra na proporção; faltando (as 5 semanas abertas), a tabela cresce e o --k encolhe */
 table.rps-mx.abr{table-layout:fixed}table.rps-mx.abr col.ci{width:calc(150px*var(--k))}table.rps-mx.abr col.ca{width:calc(46px*var(--k))}table.rps-mx.abr th.dia,table.rps-mx.abr td.v{width:auto;min-width:0;max-width:none;padding-left:2px;padding-right:2px}table.rps-mx.abr td.ind{overflow:hidden;text-overflow:ellipsis}
 table.rps-mx th.sw i.pm{font-style:normal;font-weight:700;color:#F97316;margin-left:3px}
 `;
@@ -1075,7 +1075,7 @@ table.rps-mx th.sw i.pm{font-style:normal;font-weight:700;color:#F97316;margin-l
 let _dr=null, _drCh=null;
 const fmtMeta=x=>x.qtd?String(x.meta):x.meta+'%';
 function fotoDe(cod,dia){ return GD.find(r=>r.dia===dia&&r.unidade===cod); }
-/* clique na SEMANA (ou no Real/▲ do acumulado, que é a semana da RPS): o detalhe é da semana inteira e o gráfico
+/* clique na SEMANA (ou no Real/Δ do acumulado, que é a semana da RPS): o detalhe é da semana inteira e o gráfico
    mostra as semanas, não os dias (Renan, 29/11/2026: "quando clica na semana, deve ter todas semanas, não dias") */
 function abreDrill(k,dia,w){
   const SEM=!dia&&!!w;
@@ -1097,14 +1097,14 @@ function abreDrill(k,dia,w){
   /* bottom: a lista do próprio Gestão à Vista naquele dia (quebras: as do dia do lançamento) */
   let bot=[], tit='';
   if(k==='cons'){ tit='';
-    /* só Rem · Real · ▲ · ▲% · Impacto, com a cor só nas células de variação, e ACUMULADO no mês até o dia clicado:
+    /* só Rem · Real · Δ · Δ% · Impacto, com a cor só nas células de variação, e ACUMULADO no mês até o dia clicado:
        no dia 26 as piores placas do dia 1 ao 26 (Renan, 29/11/2026). Impacto = litros a mais que o remunerado previa × R$/L pago (positivo = contra nós) */
     const dAc=SEM?semDias(w).filter(d=>CONS[d]):Object.keys(CONS).filter(d=>d.slice(0,7)===dia.slice(0,7)&&d<=dia), usA=CODS.filter(c=>dAc.some(d=>CONS[d][c])), ac={}; dAc.forEach(d=>usA.forEach(c=>{ const u=CONS[d][c]; if(!u) return;
       Object.entries(u.pl).forEach(([p,o])=>{ const q=ac[c+'|'+p]=ac[c+'|'+p]||{c,p,km:0,lit:0,prev:0,val:0}; q.km+=o.km; q.lit+=o.lit; q.prev+=o.prev; q.val+=o.val||0; }); }));
     Object.values(ac).forEach(o=>{ const r=o.km/o.lit, m=o.km/o.prev, d=r-m, dp=(r/m-1)*100, pr=o.val>0?o.val/o.lit:null, im=pr!=null?(o.lit-o.prev)*pr:null;
       const sg=(v,cs)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),cs), cv=d>=0?'g':'r';
       const b={Placa:o.p}; if(usA.length>1) b.Unidade=o.c;
-      Object.assign(b,{Rem:nf(m,2),Real:nf(r,2),'▲':sg(d,2),'▲ %':sg(dp,1)+'%',Impacto:im==null?'—':(im>0?'+':im<0?'−':'')+FS.brl(Math.abs(im)),_r:r/m,_cc:{'▲':cv,'▲ %':cv,Impacto:im==null?'':im>0?'r':'g'}}); bot.push(b); });
+      Object.assign(b,{Rem:nf(m,2),Real:nf(r,2),'Δ':sg(d,2),'Δ %':sg(dp,1)+'%',Impacto:im==null?'—':(im>0?'+':im<0?'−':'')+FS.brl(Math.abs(im)),_r:r/m,_cc:{'Δ':cv,'Δ %':cv,Impacto:im==null?'':im>0?'r':'g'}}); bot.push(b); });
     bot.sort((a,b)=>a._r-b._r); }
   else if(k==='score'&&SEM){ tit='Indicadores da semana'; bot=IND.filter(i=>!i.qtd).map(i=>{ const c=clDe(i.k,valSem(i.k,w),metaDe(i.k,null,w)); return {Indicador:i.t,Real:fmtV(i.k,valSem(i.k,w)),Meta:metaTxt(i.k,null,w),_c:c,_cc:{Real:c}}; }).filter(r=>r.Real!=='—').sort((a,b)=>({r:0,y:1,g:2}[a._c]??3)-({r:0,y:1,g:2}[b._c]??3)); }
   else if(k==='score'){ tit='Indicadores do dia'; bot=IND.filter(i=>!i.qtd).map(i=>({Indicador:i.t,Real:fmtV(i.k,valDia(i.k,dia)),Meta:metaTxt(i.k,dia),_c:clDia(i.k,dia),_cc:{Real:clDia(i.k,dia)}})).filter(r=>r.Real!=='—').sort((a,b)=>({r:0,y:1,g:2}[a._c]??3)-({r:0,y:1,g:2}[b._c]??3)); }
@@ -1670,6 +1670,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612040630"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612040120"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 </body>
 </html>

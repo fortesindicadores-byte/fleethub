@@ -88,7 +88,7 @@ const brlFull=v=>v==null||!isFinite(v)?'—':(v<0?'-':'')+Math.round(Math.abs(v)
 // ATINGIMENTOS SEM CASA DECIMAL (Renan, 22/08/2026): o pct1 arredonda para
 // inteiro — o nome ficou pelo histórico de chamadas; pct0 é o mesmo formato.
 const pct1=v=>v==null||!isFinite(v)?'—':Math.round(v).toLocaleString('pt-BR')+'%';
-// variações (▲ %) sem casa decimal (Renan, 22/08/2026) — aderências seguem no pct1
+// variações (Δ %) sem casa decimal (Renan, 22/08/2026) — aderências seguem no pct1
 const pct0=v=>v==null||!isFinite(v)?'—':Math.round(v).toLocaleString('pt-BR')+'%';
 const clsPctMeta=(p,g=99.95,y=95)=>p==null?'mut':p>=g?'cg':p>=y?'cy':'cr';
 const avgA=a=>{const v=a.filter(x=>x!=null&&isFinite(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:null;};
@@ -749,8 +749,8 @@ function renderCustos(el,cod){
     <div class="hero-deltas">
       <div class="hero-delta"><span>Remunerado</span><b>${brl(tot.rem)}</b></div>
       <div class="hero-delta"><span>Orçado</span><b>${brl(tot.orc)}</b></div>
-      <div class="hero-delta"><span>▲ vs Orç.</span><b class="${dcls(dOrc)}">${brlFull(dOrc)} <small style="font-weight:600">(${pct0(pOrc)})</small></b></div>
-      <div class="hero-delta"><span>▲ vs Rem.</span><b class="${dcls(dRem)}">${brlFull(dRem)} <small style="font-weight:600">(${pct0(pRem)})</small></b></div>
+      <div class="hero-delta"><span>Δ vs Orç.</span><b class="${dcls(dOrc)}">${brlFull(dOrc)} <small style="font-weight:600">(${pct0(pOrc)})</small></b></div>
+      <div class="hero-delta"><span>Δ vs Rem.</span><b class="${dcls(dRem)}">${brlFull(dRem)} <small style="font-weight:600">(${pct0(pRem)})</small></b></div>
     </div>
   </div></div>`;
   // tabela agrupada: geral → por UNIDADE; unidade → por PROJETO (a Carta

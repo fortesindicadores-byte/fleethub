@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Painel KM · Seara · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -467,7 +467,7 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
         <div class="gr2">
           <div class="card gcard">
             <div class="gtit">Dispersão de KM %</div>
-            <div class="chart-leg"><span><i class="leg-sq"></i>▲ Rem %</span><span><i class="leg-dash"></i>Meta (10%)</span></div>
+            <div class="chart-leg"><span><i class="leg-sq"></i>Δ Rem %</span><span><i class="leg-dash"></i>Meta (10%)</span></div>
             <div class="gcv"><canvas id="chart-evolucao"></canvas></div>
           </div>
           <div class="card gcard">
@@ -1181,7 +1181,7 @@ function renderCharts(F) {
       labels: MONTHS,
       datasets:[
         {
-          type:'bar', label:'▲ REM %', data:deltaPctLine,
+          type:'bar', label:'Δ REM %', data:deltaPctLine,
           backgroundColor:realBarBg, borderColor:realBarBc, borderWidth:1, borderRadius:3, order:2
         },
         {
@@ -1469,7 +1469,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612040120"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -480,7 +480,7 @@ html.deck .cols>*{position:relative;z-index:1;}
 /* sem espelho nem card atrás de nada: tabelas, gráficos e KPIs direto no fundo (Renan, 01/12/2026: "SEM ESPELHOS ATRÁS… NEM ESPELHOS NEM CARDS") */
 html.deck .card,html.deck .kpi,html.deck .twrap{background:transparent;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
 /* cards do Resumo no MESMO desenho do nó da Árvore do deck (Renan, 01/12/2026: "no padrão do ppt os cards"): caixa quadrada com filete,
-   rótulo 13 px, número 24 px na cor do texto (nunca vermelho), o ▲ Δ% pequeno ao lado, e a referência embaixo em cinza */
+   rótulo 13 px, número 24 px na cor do texto (nunca vermelho), o Δ Δ% pequeno ao lado, e a referência embaixo em cinza */
 html.deck .kpi{padding:12px 16px 12px;background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;} html.deck .kpis{gap:12px;}
 html.deck .kpi .kl{font-size:13px;font-weight:500;color:var(--dk-txt2);text-transform:none;letter-spacing:0;}
 html.deck .kpi .kv{display:inline-block;font-size:24px;font-weight:800;color:var(--dk-txt)!important;margin-top:3px;vertical-align:baseline;}
@@ -488,7 +488,7 @@ html.deck .kpi .dk-ao,html.deck .kpi.dk-d .km{display:inline-block;vertical-alig
 html.deck .kpi .dk-ao.cr,html.deck .kpi .km b[style*=vermelho]{color:var(--dk-ruim)!important;} html.deck .kpi .dk-ao.cg,html.deck .kpi .km b[style*=verde]{color:var(--dk-bom)!important;}
 html.deck .kpi.dk-d .km b{font-weight:600;}
 html.deck .kpi .km{margin-top:4px;font-size:11px;font-weight:500;color:var(--dk-txt3);} html.deck .kpi .km b{font-weight:600;color:var(--dk-txt3);} html.deck .kpi .km .dk-ref{color:var(--dk-txt3);font-weight:500;}
-/* os quatro cards do Resumo (Renan, 01/12/2026: "Receita: o valor realizado abaixo maior, abaixo bem menor os ▲s. Depois Custo nominal, Análise vertical e Ebitda") */
+/* os quatro cards do Resumo (Renan, 01/12/2026: "Receita: o valor realizado abaixo maior, abaixo bem menor os Δs. Depois Custo nominal, Análise vertical e Ebitda") */
 html.deck #vw-resumo .fin-hero,html.deck #vw-resumo .kpis{display:none;}
 html.deck .dkc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:0 0 auto;margin:0;}   /* o vão até os gráficos é o gap:12px do .vw, igual ao dos cards; margem aqui dobrava (Renan, 01/12/2026) */
 html.deck .dkc .c{background:var(--dk-card);border:1px solid var(--dk-brd);padding:16px 20px 14px;min-width:0;height:clamp(150px,19.5vh,200px);display:flex;flex-direction:column;}
@@ -800,9 +800,9 @@ html.deck .fct-kpis .kpi .km{margin-top:auto;}
                 <button class="dimb dim-mzn" data-dim="conta" onclick="setMzNivel('conta')">Conta</button>
               </div>
               <div class="dims">
-                <button class="dimb dim-mzm" data-dim="brl" onclick="setMzModo('brl')">▲</button>
-                <button class="dimb dim-mzm" data-dim="pct" onclick="setMzModo('pct')">▲ %</button>
-                <button class="dimb dim-mzm" data-dim="pp" onclick="setMzModo('pp')">▲ pp</button>
+                <button class="dimb dim-mzm" data-dim="brl" onclick="setMzModo('brl')">Δ</button>
+                <button class="dimb dim-mzm" data-dim="pct" onclick="setMzModo('pct')">Δ %</button>
+                <button class="dimb dim-mzm" data-dim="pp" onclick="setMzModo('pp')">Δ pp</button>
                 <button class="dimb dim-mzm on" data-dim="imp" onclick="setMzModo('imp')">Impacto</button>
               </div>
               <div class="dims">
@@ -1738,8 +1738,8 @@ function renderAnalise(rows, bodyId, vsOrc, dim){
   html+=`<tr class="total"><td class="conta">Total</td><td class="num">${fmt(totRef)}</td><td class="num">${fmt(totReal)}</td>`+
     `<td class="num ${bTot?'cr':'cg'}">${fmt(totD)}</td><td class="num ${bTot?'cr-t':'cg-t'}">${pctInt(totDPct)}</td>`+
     `<td class="num sep-l">${totAvRef.toFixed(2)}%</td><td class="num">${totAvReal.toFixed(2)}%</td>`+
-    // no total o ▲ pp é o peso do custo na receita: |AV real| − |AV ref|; custo pesando menos = negativo e verde, e o
-    // impacto segue a mesma cor (Renan, 02/12/2026: "Está errado as condicionais. No total apenas. Se meu % é menor, ▲ é - e verde")
+    // no total o Δ pp é o peso do custo na receita: |AV real| − |AV ref|; custo pesando menos = negativo e verde, e o
+    // impacto segue a mesma cor (Renan, 02/12/2026: "Está errado as condicionais. No total apenas. Se meu % é menor, Δ é - e verde")
     `<td class="num ${totPp<0?'cr':'cg'}">${pp(Math.abs(totAvReal)-Math.abs(totAvRef))}</td><td class="num sep-l ${totPp<0?'cr':'cg'}">${fmt(totImp)}</td></tr>`;
   const eb=aggEbitda(lastF||null);
   if(eb){
@@ -1884,7 +1884,7 @@ const ptBracket={afterDatasetsDraw(chart){
   const tick=26, y=chart.chartArea.top-22, ctx=chart.ctx;   // a perna do colchete um pouco maior (Renan, 01/12/2026)
   ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.3;
   ctx.beginPath(); ctx.moveTo(xL,y+tick); ctx.lineTo(xL,y); ctx.lineTo(xR,y); ctx.lineTo(xR,y+tick); ctx.stroke();
-  // "▲ Rem. ▲ 396 mil · Δ % ▲ 7,6%": a seta na cor do gap, o resto na cor do texto (Renan: "só ▲ Rem!")
+  // "Δ Rem. ▲ 396 mil · Δ % ▲ 7,6%": a seta na cor do gap, o resto na cor do texto (Renan: "só Δ Rem!")
   const partes=[['500 12px Montserrat,sans-serif',col,b.rot+' '],['800 15px Montserrat,sans-serif',b.cor,b.tri+' '],['800 15px Montserrat,sans-serif',col,b.v+'   '],['500 12px Montserrat,sans-serif',col,'Δ % '],['800 15px Montserrat,sans-serif',b.cor,b.tri+' '],['800 15px Montserrat,sans-serif',col,b.p]];
   let w=0; partes.forEach(q=>{ ctx.font=q[0]; w+=ctx.measureText(q[2]).width; });
   let x=(xL+xR)/2-w/2; ctx.textAlign='left'; ctx.textBaseline='bottom';
@@ -1946,7 +1946,7 @@ function mzDados(f, RK, col){
   const colDe=col==='proj'?r=>getNv3Prefix(r[C.nv3]):r=>getUniLabel(r[C.nv3]);
   const M={}, cols=new Set(), REC={};
   rows.forEach(r=>{ const c=colDe(r); if(!c) return;
-    /* a receita de cada coluna: a régua do ▲ pp e do Impacto (Δ pp × receita realizada), como na AH e AV */
+    /* a receita de cada coluna: a régua do Δ pp e do Impacto (Δ pp × receita realizada), como na AH e AV */
     if(r[C.cta]==='Receita Líquida'){ const q=REC[c]=REC[c]||{ref:0,real:0}; q.ref+=Math.abs(+r[C[RK]]||0); q.real+=Math.abs(+r[C.real]||0); return; }
     const a=-(+r[C[RK]]||0), b=-(+r[C.real]||0); if(!a&&!b) return; cols.add(c);
     const pc=(M[pacNome(r)]=M[pacNome(r)]||{}), ct=(pc[ctaNome(r)]=pc[ctaNome(r)]||{}), y=(ct[c]=ct[c]||{ref:0,real:0}); y.ref+=a; y.real+=b; });
@@ -1954,13 +1954,13 @@ function mzDados(f, RK, col){
 }
 /* número da matriz: inteiro com ponto de milhar (20.000 · 850.000) e "mi" a partir de 1 milhão (Renan, 29/11/2026) */
 const mzNum=v=>Math.abs(v)>=1e6?(v/1e6).toFixed(2).replace('.',',')+' mi':Math.round(v).toLocaleString('pt-BR');
-/* VISÃO MATRICIAL (Renan, 29/11/2026): ▲ (R$) · ▲ % · ▲ pp (AV real − AV ref, sobre a receita) · Impacto (Δ pp × receita realizada, o padrão).
+/* VISÃO MATRICIAL (Renan, 29/11/2026): Δ (R$) · Δ % · Δ pp (AV real − AV ref, sobre a receita) · Impacto (Δ pp × receita realizada, o padrão).
    Célula pintada não leva seta (a cor já diz); a coluna e a linha Total, que não são pintadas, levam ▲/▼ com só a seta colorida.
    As linhas abrem ranqueadas pelo Total, do pior para o melhor. */
 function renderMatriz(){
   const f=lastF, body=$('body-mz'); if(!f||VW!=='matriz'||!body) return;
   const Q=mzDados(f,mzRef,mzCol), M=Q.M, REC=Q.REC, MD=mzModo;
-  /* ▲ pp e Impacto dependem da receita: coluna sem receita no recorte (ex.: unidade só com custo) fica fora, em vez de uma coluna inteira de "–" */
+  /* Δ pp e Impacto dependem da receita: coluna sem receita no recorte (ex.: unidade só com custo) fica fora, em vez de uma coluna inteira de "–" */
   const semRec=(MD==='pp'||MD==='imp')?Q.cols.filter(c=>!(REC[c]&&REC[c].real&&REC[c].ref)):[];  /* sem receita realizada OU sem receita de referência (ex.: CAB) */
   const cols=Q.cols.filter(c=>!semRec.includes(c));
   const RT=cols.reduce((a,c)=>{ const q=REC[c]; if(q){ a.ref+=q.ref; a.real+=q.real; } return a; },{ref:0,real:0});
@@ -1978,8 +1978,8 @@ function renderMatriz(){
   $('head-mz').innerHTML='<tr><th>'+(mzNivel==='pac'?'PACOTE':'CONTA')+'</th>'+cols.map(c=>`<th class="num">${c}</th>`).join('')+'<th class="num sep-l">TOTAL</th></tr>';
   const pacs=PAC_ORD_MZ.filter(p=>M[p]).concat(Object.keys(M).filter(p=>!PAC_ORD_MZ.includes(p)));
   if(!pacs.length||!cols.length){ body.innerHTML=`<tr><td colspan="${cols.length+2}" style="text-align:center;color:var(--txt3);padding:28px 12px">Nada no recorte.</td></tr>`; set('pe-mz',''); return; }
-  /* AMARELO = dentro da tolerância (Renan, 29/11/2026): ▲ % até 5%; ▲ e Impacto até 5% do volume da referência
-     da célula; ▲ pp até 2% do AV da referência (AV de 10% do remunerado → até 0,2 pp) */
+  /* AMARELO = dentro da tolerância (Renan, 29/11/2026): Δ % até 5%; Δ e Impacto até 5% do volume da referência
+     da célula; Δ pp até 2% do AV da referência (AV de 10% do remunerado → até 0,2 pp) */
   const tolDe=x=>{ if(!x) return null; if(MD==='pct') return 5; if(MD==='pp'){ const b=av(x,'ref'); return b==null?null:Math.abs(b)*0.02; } return Math.abs(x.ref)*0.05; };
   const calor=(x,m)=>{ const v=val(x), t=x?txt(x):'–'; if(t==='–') return '<td class="num mz0">–</td>';
     const tl=tolDe(x); if(tl!=null&&Math.abs(v)<=tl) return `<td class="num mzc" style="background:rgba(233,164,0,.42)">${t}</td>`;
@@ -2005,8 +2005,8 @@ function renderMatriz(){
   body.innerHTML=h;
   const isAc=!f.vig||!f.vig.length, per=isAc?'até o último mês com realizado':f.vig.length<=3?f.vig.slice().sort().map(lbVig).join(', '):f.vig.length+' meses';
   const rn=refNome(mzRef).toLowerCase();
-  const como={brl:`▲ = realizado − ${rn}, em R$`,pct:`▲ % = realizado ÷ ${rn} − 1`,pp:`▲ pp = AV do realizado − AV do ${rn} (custo ÷ receita líquida)`,imp:`Impacto = ▲ pp × receita líquida realizada, em R$`}[MD];
-  set('pe-mz', `${como}, de cada ${mzNivel==='pac'?'pacote':'conta'} em cada ${mzCol==='proj'?'projeto':'unidade'} (${per}). Vermelho quando gastou mais, verde quando gastou menos, amarelo dentro da tolerância (${MD==='pp'?'até 2% do AV da referência':MD==='pct'?'até 5%':'até 5% da referência'}); quanto mais forte o fundo, maior o desvio. Linhas do pior para o melhor pelo Total.${semRec.length?` Sem receita no recorte, fora do ▲ pp e do Impacto: ${semRec.join(', ')}.`:''}`);
+  const como={brl:`Δ = realizado − ${rn}, em R$`,pct:`Δ % = realizado ÷ ${rn} − 1`,pp:`Δ pp = AV do realizado − AV do ${rn} (custo ÷ receita líquida)`,imp:`Impacto = Δ pp × receita líquida realizada, em R$`}[MD];
+  set('pe-mz', `${como}, de cada ${mzNivel==='pac'?'pacote':'conta'} em cada ${mzCol==='proj'?'projeto':'unidade'} (${per}). Vermelho quando gastou mais, verde quando gastou menos, amarelo dentro da tolerância (${MD==='pp'?'até 2% do AV da referência':MD==='pct'?'até 5%':'até 5% da referência'}); quanto mais forte o fundo, maior o desvio. Linhas do pior para o melhor pelo Total.${semRec.length?` Sem receita no recorte, fora do Δ pp e do Impacto: ${semRec.join(', ')}.`:''}`);
 }
 function toggleMzRef(){ mzRef=mzRef==='rem'?'orc':'rem'; set('ref-mz-v',refAbr(mzRef)); renderMatriz(); }
 function setMzNivel(n){ mzNivel=n; document.querySelectorAll('.dim-mzn').forEach(b=>b.classList.toggle('on',b.dataset.dim===n)); renderMatriz(); }
@@ -2017,7 +2017,7 @@ function setMzCol(c){ mzCol=c; document.querySelectorAll('.dim-mzc').forEach(b=>
 /* ════════════════════════════════════════════════════════════════════════════
    REM META × REM DRE (Renan, 18/11/2026: "uma visão de gaps da composição do
    remunerado: Rem Meta (o que deveríamos ter recebido pelos mapas × FT) × Rem
-   DRE, ▲ e ▲%, mês e YTD, no padrão de tabela"; feito em 23/11). Só admin (o
+   DRE, Δ e Δ%, mês e YTD, no padrão de tabela"; feito em 23/11). Só admin (o
    Freightech é de admin). A conta mora em assets/rem-meta.js e é a mesma do
    "Pago FT" da Árvore do Custo; aqui entra só o remunerado da aba Frota.
    ════════════════════════════════════════════════════════════════════════════ */
@@ -2080,8 +2080,8 @@ function rmCalc(f, dim){
 function renderRemMeta(){
   const body=$('body-rm'), head=$('head-rm'), pe=$('pe-rm'); if(!body) return;
   const rot={comp:['COMPONENTE'],uni:['UNIDADE'],proj:['PROJETO'],uniproj:['UNIDADE','PROJETO']}[rmDim];
-  head.innerHTML='<tr>'+rot.map(t=>`<th>${t}</th>`).join('')+'<th class="num">REM META</th><th class="num">REM DRE</th><th class="num">▲</th><th class="num">▲ %</th>'+
-    '<th class="num sep-l">REM META YTD</th><th class="num">REM DRE YTD</th><th class="num">▲ YTD</th><th class="num">▲ YTD %</th></tr>';
+  head.innerHTML='<tr>'+rot.map(t=>`<th>${t}</th>`).join('')+'<th class="num">REM META</th><th class="num">REM DRE</th><th class="num">Δ</th><th class="num">Δ %</th>'+
+    '<th class="num sep-l">REM META YTD</th><th class="num">REM DRE YTD</th><th class="num">Δ YTD</th><th class="num">Δ YTD %</th></tr>';
   const nc=rot.length+8, msg=t=>{ body.innerHTML=`<tr><td colspan="${nc}" style="text-align:center;color:var(--txt3);padding:28px 12px;white-space:normal">${t}</td></tr>`; pe.textContent=''; };
   if(!RM){ if(RM_ERR) return msg('Não deu para montar o Rem Meta: '+RM_ERR); rmCarrega(); return msg('Carregando o Freightech e o km remunerado…'); }
   const Q=rmCalc(lastF||getF(), rmDim), sel=Q.sel, ytd=Q.ytd;
@@ -2100,7 +2100,7 @@ function renderRemMeta(){
   if(Q.fora.length) av.push('Fora por falta de Freightech ou de km remunerado: '+Q.fora.map(lb).join(', ')+'.');
   if(RM.erros&&RM.erros.bm) av.push('Balanço de massa sem leitura ('+RM.erros.bm+'): as Empurradas ficam sem o km recomposto.');
   if(Q.vanNaRota) av.push('A Van que o DRE lança dentro da Rota entra na Rota.');
-  pe.textContent=`Mês: ${per(sel)} · YTD: ${per(ytd)}. Rem Meta = R$/km de cada componente no Freightech × km remunerado (mapas do 2art e CT-e nos meses importados, aba Dispersão de km nos outros; Empurradas com o km do balanço de massa), mais seguro, IPVA e lavação fixa do mês no Freightech. É reconstruído, não é a fatura. ▲ = Rem DRE − Rem Meta; a diferença fica a confirmar com o planejamento (composição do remunerado, imposto). Fora da comparação: Armazém (o Freightech não abre a empilhadeira por conta), Seara, Terceiros, Corporativo e as contas sem componente no Freightech (materiais de oficina, personalização, ICMS).`+(av.length?' '+av.join(' '):'');
+  pe.textContent=`Mês: ${per(sel)} · YTD: ${per(ytd)}. Rem Meta = R$/km de cada componente no Freightech × km remunerado (mapas do 2art e CT-e nos meses importados, aba Dispersão de km nos outros; Empurradas com o km do balanço de massa), mais seguro, IPVA e lavação fixa do mês no Freightech. É reconstruído, não é a fatura. Δ = Rem DRE − Rem Meta; a diferença fica a confirmar com o planejamento (composição do remunerado, imposto). Fora da comparação: Armazém (o Freightech não abre a empilhadeira por conta), Seara, Terceiros, Corporativo e as contas sem componente no Freightech (materiais de oficina, personalização, ICMS).`+(av.length?' '+av.join(' '):'');
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -2827,7 +2827,7 @@ function gerarApresentacao(){
   const liga=(id,dst,cor)=>{ const src=$(id); if(!src){ dst.textContent='—'; return; }
     const f=()=>{ dst.textContent=cor?src.textContent.replace(/^\+\s*/,'▲ ').replace(/^[-−]\s*/,'▼ '):src.textContent; if(cor){ const sc=src.style.color||'', cl=src.className||''; dst.className=(/vermelho/.test(sc)||/\bcr\b/.test(cl))?'cr':(/verde/.test(sc)||/\bcg\b/.test(cl))?'cg':''; } };
     const o=new MutationObserver(f); o.observe(src,{childList:true,characterData:true,subtree:true,attributes:true}); OBS.push(o); f(); };
-  // cada card: título, id do valor, extra (margem) e, por referência, {s:[rótulo, id] em cima, d:[ids dos ▲] embaixo}
+  // cada card: título, id do valor, extra (margem) e, por referência, {s:[rótulo, id] em cima, d:[ids dos Δ] embaixo}
   const CARDS=[
     {t:'Receita líquida',v:'h-real',rem:{s:['YoY','h-yoy'],d:['h-drem']},orc:{s:['YoY','h-yoy'],d:['h-dorc']}},
     {t:'Custo nominal',v:'c-real',rem:{s:['Rem.','c-rem'],d:['c-drem-v','c-drem-p']},orc:{s:['Orç.','c-orc'],d:['c-dorc-v','c-dorc-p']}},
@@ -2849,6 +2849,6 @@ function gerarApresentacao(){
   const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
-<script src="../assets/build-check.js?v=202612040120"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 </body>
 </html>

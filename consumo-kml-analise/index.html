@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <title>Km/L · Análise do Impacto</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -561,7 +561,7 @@ table.dre.tbl-det thead th{font-size:8.5px;white-space:normal;line-height:1.25;v
           </div>
         </div>
         <div class="tnota det-memo">
-          <b>Memória de cálculo:</b>&nbsp; Impacto = ▲ Km/L × Litros abastecido × R$/km Rem &nbsp;·&nbsp; ▲ Km/L = Km/L Real − Km/L Rem &nbsp;·&nbsp; R$/km Rem = R$/L Rem ÷ Km/L Rem &nbsp;·&nbsp; calculado e somado <b>por placa</b> (na linha agregada a multiplicação direta é aproximada; o exato é por placa)
+          <b>Memória de cálculo:</b>&nbsp; Impacto = Δ Km/L × Litros abastecido × R$/km Rem &nbsp;·&nbsp; Δ Km/L = Km/L Real − Km/L Rem &nbsp;·&nbsp; R$/km Rem = R$/L Rem ÷ Km/L Rem &nbsp;·&nbsp; calculado e somado <b>por placa</b> (na linha agregada a multiplicação direta é aproximada; o exato é por placa)
         </div>
       </section>
 
@@ -1438,7 +1438,7 @@ function renderCharts(f){
 // ── TABELA RESUMO ──
 const _intBR=v=>(v==null||!isFinite(v))?'—':Math.round(v).toLocaleString('pt-BR');
 const _sigBR=v=>(v==null||!isFinite(v))?'—':(v>0?'+':'')+Math.round(v).toLocaleString('pt-BR');
-// células da fórmula: Litros abastecido · R$/km Rem (efetivo)  → Impacto = ▲Km/L × Litros × R$/km Rem
+// células da fórmula: Litros abastecido · R$/km Rem (efetivo)  → Impacto = ΔKm/L × Litros × R$/km Rem
 function chainCells(lit,rkmRem){
   const rkm=(rkmRem!=null&&isFinite(rkmRem))?rkmRem.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
   return `<td class="num sep-l">${_intBR(lit)}</td><td class="num">${rkm}</td>`;
@@ -1686,7 +1686,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612040120"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040120">
+<meta name="build" content="202612031600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Painel KM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -556,7 +556,7 @@ body.vidro .cg,body.vidro .cg-t{color:#6EE7A8!important;}
         <div class="gr2">
           <div class="card gcard">
             <div class="gtit">Dispersão de KM %</div>
-            <div class="chart-leg"><span><i class="leg-sq"></i>▲ Rem %</span><span><i class="leg-dash"></i>Meta (5%)</span></div>
+            <div class="chart-leg"><span><i class="leg-sq"></i>Δ Rem %</span><span><i class="leg-dash"></i>Meta (5%)</span></div>
             <div class="gcv"><canvas id="chart-evolucao"></canvas></div>
           </div>
           <div class="card gcard">
@@ -608,7 +608,7 @@ body.vidro .cg,body.vidro .cg-t{color:#6EE7A8!important;}
             <thead><tr>
               <th>Unidade</th><th>Projeto</th>
               <th class="num sep-imp">Km Rodado</th><th class="num">Km 1ªQ</th><th class="num">Km 2ªQ</th>
-              <th class="num sep-imp">▲ Revisão</th><th class="num">▲ Rodado</th>
+              <th class="num sep-imp">Δ Revisão</th><th class="num">Δ Rodado</th>
             </tr></thead>
             <tbody id="tbl-rv-body"><tr><td class="loading" colspan="7">Carregando…</td></tr></tbody>
             <tfoot id="tbl-rv-foot"></tfoot>
@@ -936,7 +936,7 @@ const chaveRs = (vig, uni, proj) => vig+'|'+_semInativo(uni).toUpperCase()+'|'+_
 /* PLACAS (Renan, 10/09/2026: "use essa base Abertura para criar uma visão
    Placas no painel km, começa de agosto para frente"). A aba "Abertura" da
    Base Dispersão de km traz UMA LINHA POR PLACA: UNIDADE · MÊS · PROJETO ·
-   Placa · Remunerado · Real · ▲ · R$/km · Impacto BRL. R$/km e Impacto são
+   Placa · Remunerado · Real · Δ · R$/km · Impacto BRL. R$/km e Impacto são
    OS DA ABA (texto "R$ 2,70" / "-R$ 281,46"), não a taxa dos pacotes que o
    painel calcula por chave — a aba já traz o valor pronto, então a visão mostra
    o que está lá. A unidade vem em três grafias ("CDD CUIABÁ", "Cuiába - MT",
@@ -1573,7 +1573,7 @@ function render() {
      Km Rodado = km rodado na 1ª quinzena (ERP, diesel, hodômetro entre abastecimentos espalhado
                  pelos dias entre um e outro) − km pago de recarga e noturna na 1ª quinzena, ÷ mapas da 1ª quinzena
      Km 1ªQ / Km 2ªQ = km por viagem que o FT paga em cada quinzena (remun_viagem, da importação do 2artd)
-     ▲ Revisão = Km 2ªQ − Km 1ªQ · ▲ Rodado = Km Rodado − Km 1ªQ
+     Δ Revisão = Km 2ªQ − Km 1ªQ · Δ Rodado = Km Rodado − Km 1ªQ
    A placa vai para o projeto em que fez mais mapas no mês (dispersao_placa_viagem); fora dela, o da OS.
    Só meses importados (2artd); as tabelas são de admin. */
 const RV_T2 = { 'Rota':'ROTA', 'Van':'ROTA (VAN)', 'Auto Serviço':'AUTO SERVIÇO' };
@@ -1963,7 +1963,7 @@ function renderCharts(F) {
       labels: MONTHS,
       datasets:[
         {
-          type:'bar', label:'▲ REM %', data:deltaPctLine,
+          type:'bar', label:'Δ REM %', data:deltaPctLine,
           backgroundColor:realBarBg, borderColor:realBarBc, borderWidth:1, borderRadius:3, order:2
         },
         {
@@ -2404,6 +2404,6 @@ DeckCards.monta('vw-balanco',[
   {t:'R$ recuperado', v:'bm-val', s:['Km recuperado','bm-km']},
   {kpi:'bm-share'}, {kpi:'bm-taxa'}, {kpi:'bm-unis'}, {kpi:'bm-vigs'}]);
 </script>
-<script src="../assets/build-check.js?v=202612040120"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 </body>
 </html>

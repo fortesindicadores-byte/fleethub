@@ -1,6 +1,6 @@
 /* ============================================================
    Rem Meta — o que deveríamos ter recebido pelos mapas × Freightech
-   (Renan, 18/11/2026: "Rem Meta × Rem DRE, ▲ e ▲%, mês e YTD"; feito em 23/11).
+   (Renan, 18/11/2026: "Rem Meta × Rem DRE, Δ e Δ%, mês e YTD"; feito em 23/11).
 
    É a MESMA conta do "Pago FT (reconstr.)" da Árvore do Custo (arvores/custo.js,
    que usa o `pago` daqui): por operação × unidade × mês,
