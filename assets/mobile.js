@@ -338,7 +338,13 @@
     });
     setTimeout(function(){ _tcMexendo=false; },0);
   }
-  function agendaTopo(){ if(_tcMexendo) return; clearTimeout(_tcAgenda); _tcAgenda=setTimeout(function(){ try{ topoCabe(); }catch(e){} },60); }
+  /* unidade no subtítulo embaixo do título = a sigla (Renan, 03/12/2026: "unidades quando aparecerem abaixo dos títulos podem ser siglas (no exemplo CGR)… em todos painéis") */
+  var SUB_UNI=[['BLC','(?:BALNE[AÁ]RIO\\s+)?CAMBORI[UÚ]|ITAJA[IÍ](?:\\s+SC)?'],['CGR','CAMPO\\s+GRANDE(?:\\s+RJ)?|RIO\\s+DE\\s+JANEIRO'],['FLP','FLORIAN[OÓ]POLIS|FLORIPA|PALHO[CÇ]A'],
+    ['GRL','GUARULHOS'],['NFR','NOVA\\s+FRIBURGO'],['PLT','PELOTAS'],['RON','RONDON[OÓ]POLIS'],['MCC','MACACU'],['PIR','PIRA[IÍÌ]'],['CBA','CUIAB[AÁ]'],['GOI','GOI[AÂ]NIA'],['ANH','ANHANGUERA']]
+    .map(function(x){ return [x[0],new RegExp('(?<![\\p{L}])(?:(?:CDD|CDI|CD)\\s+)?(?:'+x[1]+')(?![\\p{L}])','giu')]; });
+  function siglaSub(){ d.querySelectorAll('.tit-sub,#titSub').forEach(function(el){
+    var w=d.createTreeWalker(el,4), ns=[], x; while((x=w.nextNode())) ns.push(x); ns.forEach(function(n){ var t=n.nodeValue, o=t; SUB_UNI.forEach(function(x){ t=t.replace(x[1],x[0]); }); if(t!==o) n.nodeValue=t; }); }); }
+  function agendaTopo(){ if(_tcMexendo) return; clearTimeout(_tcAgenda); _tcAgenda=setTimeout(function(){ try{ siglaSub(); }catch(e){} try{ topoCabe(); }catch(e){} },60); }
   function start(){
     try{ agendaTopo(); new MutationObserver(agendaTopo).observe(d.documentElement,{childList:true,subtree:true,characterData:true});
       window.addEventListener('resize',agendaTopo); window.addEventListener('load',agendaTopo);
