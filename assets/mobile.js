@@ -248,6 +248,8 @@
     var st=d.createElement('style'); st.id='menu-como-hub';
     st.textContent='@media(min-width:861px){'+
       '.side:not(.mini){width:281px!important;flex-basis:281px!important}'+
+      /* notebook: um pouco mais estreita (Renan, 03/12/2026: "No notebook, fora da tela, fica meio grande… bem pouquinho") */
+      '}@media(min-width:861px) and (max-width:1680px){.side:not(.mini){width:262px!important;flex-basis:262px!important}}@media(min-width:861px){'+
       /* as cores do texto são as do menu do hub (os tokens de cada painel variam) */
       '.side .s-item,.side .s-sair{color:#B8B4AC}.side .s-item:hover,.side .s-item.on,.side .s-item.active{color:#F2EFE8}'+
       '.side .s-sec{color:#77736C}.side .s-top b{color:#F2EFE8}.side .s-user b{color:#F2EFE8}.side .s-user i{color:#77736C}'+
