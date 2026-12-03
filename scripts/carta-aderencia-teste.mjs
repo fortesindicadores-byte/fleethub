@@ -65,13 +65,13 @@ for(const [w,h] of [[1366,768],[1600,900],[1920,1080]]){
     t(/1 aguardando/.test(r.cards[0][2])&&/4 sem NF/.test(r.cards[3][2]),'rodapé dos cards');
     t(r.semGrafico,'sem o gráfico "Onde o processo está"');
     t(Math.abs(r.tabW-r.vwW)<=2,'tabela com a largura toda da visão');
-    t(r.rows[0][8]==='50.0%'&&r.rows[1][8]==='75.0%','aderência média por linha (ROTA 8/16, APOIO 6/8): '+r.rows.map(x=>x[8]));
-    t(JSON.stringify(r.cls[0])===JSON.stringify(['ca','cr','cr','cr'])&&JSON.stringify(r.cls[1])===JSON.stringify(['cg','cg','cr','cr']),'etapas coloridas pelas faixas do FCA: '+JSON.stringify(r.cls));
-    t(r.pill.length===3&&/255, 82, 82/.test(r.pill[0])&&/244, 161, 0/.test(r.pill[1])&&/255, 82, 82/.test(r.pill[2]),'Aderência com fundo pintado (50 crítico · 75 atenção · total 58,3 crítico): '+r.pill);
+    t(r.rows[0][8]==='75.0%'&&r.rows[1][8]==='50.0%','aderência média por linha, da maior para a menor (APOIO 6/8, ROTA 8/16): '+r.rows.map(x=>x[8]));
+    t(JSON.stringify(r.cls[1])===JSON.stringify(['ca','cr','cr','cr'])&&JSON.stringify(r.cls[0])===JSON.stringify(['cg','cg','cr','cr']),'etapas coloridas pelas faixas do FCA: '+JSON.stringify(r.cls));
+    t(r.pill.length===3&&/244, 161, 0/.test(r.pill[0])&&/255, 82, 82/.test(r.pill[1])&&/255, 82, 82/.test(r.pill[2]),'Aderência com fundo pintado (75 atenção · 50 crítico · total 58,3 crítico): '+r.pill);
     t(/< 70%/.test(r.faixas)&&/≥ 85%/.test(r.faixas),'legenda das faixas acima da tabela');
     t(r.tot[8]==='58.3%','aderência média do total = 14/24 → '+r.tot[8]);
-    t(r.rows.length===2&&r.rows[0][0]==='ROTA'&&r.rows[0][1]==='4','tabela por projeto (uma unidade): '+JSON.stringify(r.rows));
-    t(r.rows[1][0]==='APOIO'&&r.rows[1][6]==='50.0%','APOIO: NF 1 de 2');
+    t(r.rows.length===2&&r.rows[1][0]==='ROTA'&&r.rows[1][1]==='4','tabela por projeto (uma unidade): '+JSON.stringify(r.rows));
+    t(r.rows[0][0]==='APOIO'&&r.rows[0][6]==='50.0%','APOIO: NF 1 de 2');
     t(r.tot[0]==='Total'&&r.tot[1]==='6'&&r.tot[7]===(4*0+1000).toLocaleString('pt-BR'),'total: 6 lanç., sem NF R$ 1.000 → '+r.tot);
   }
   t(r.vwScroll<=1&&r.bodyScroll<=1,tag+': sem rolagem (visão '+r.vwScroll+', página '+r.bodyScroll+')');

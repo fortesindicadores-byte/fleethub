@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612031500">
+<meta name="build" content="202612031520">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1657,7 +1657,8 @@ function renderAderencia(rows){
   const multi=curBases().length>1, chave=multi?'unidade':'projeto';
   const grupos=new Map();
   lanc.forEach(r=>{ const k=(multi?UNIT_BASE(r.unidade):r.projeto)||'—'; if(!grupos.has(k)) grupos.set(k,[]); grupos.get(k).push(r); });
-  const linhas=[...grupos.entries()].map(([k,rs])=>[k,adConta(rs)]).sort((a,b)=>b[1].n-a[1].n);
+  const linhas=[...grupos.entries()].map(([k,rs])=>[k,adConta(rs)])
+    .sort((a,b)=>((adMedia(b[1])??-1)-(adMedia(a[1])??-1))||(b[1].n-a[1].n));   // sempre pela aderência, da maior para a menor (Renan, 03/12/2026)
   const cel=(a,n)=>{ const p=adPct(a,n); return `<td class="num ${adCls(p)}">${pct(p)}</td>`; };
   const tr=(nome,x,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="conta">${esc(nome)}</td>`+
     `<td class="num">${x.n.toLocaleString('pt-BR')}</td><td class="num">${fmt(x.val)}</td>`+
@@ -2076,6 +2077,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612031500"></script>
+<script src="../assets/build-check.js?v=202612031520"></script>
 </body>
 </html>
