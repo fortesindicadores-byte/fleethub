@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612032345">
+<meta name="build" content="202612040000">
 <title>Planner Corporativo</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -449,6 +449,12 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;}
   .hn{font-size:clamp(32px,min(4.843vh,2.396vw),46px);}
   .kpi b{font-size:clamp(18px,min(2.737vh,1.355vw),26px);}
 }
+/* layout novo: card do Kanban no padrão do deck (quadrado, translúcido, filete, sem sombra) e iniciais sem laranja */
+html.deck article.card{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html.deck article.card:hover{border-color:rgba(249,115,22,.55)!important;}
+html.deck article.card .cass span{color:var(--dk-txt)!important;font-weight:700;}
+html.deck article.card .ctit{color:var(--dk-txt2)!important;}
+html.deck article.card .av{background:none!important;border:1px solid var(--dk-brd);color:var(--dk-txt2)!important;box-shadow:none!important;}
 </style>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
 <link rel="stylesheet" href="../assets/deck.css?v=202612032345">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
@@ -1263,7 +1269,7 @@ iniciar();
 <script>FcaBusca.init(function(){ if(typeof render==='function') render(); });</script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612032345"></script>
+<script src="../assets/build-check.js?v=202612040000"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
