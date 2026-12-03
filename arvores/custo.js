@@ -634,10 +634,10 @@ function ctPlContrDe(vv,ff,completo){ if(!CT.contr) return {head:'',body:'',vazi
     if(f&&f.c) o.sit=o.ref>0?'Recebendo':f.free>0&&f.vida<=f.free?'Em carência':'Zero fora da carência'; });
   const cols=[...(completo?[['Contrato',o=>o.contrato,null,null,true]]:[]),['Tipo',o=>o.tipo,null,null,true],...(completo?[['Faixa',o=>o.faixa,null,null,true]]:[]),
     ['Km faturado',o=>o.kmN?o.km/n:null,fmtN],['Custo do contrato',o=>o.custo/n,fmtR],
-    ['R$/km Rem.',o=>o.ref,fR2],['R$/km Real',o=>o.rk,fR2],['▲',o=>o.rk==null||o.ref==null?null:o.rk-o.ref,v=>fmtSig(fR2,v),v=>corV(v,false)],
+    ['Rem.',o=>o.ref,fR2],['Real',o=>o.rk,fR2],['▲',o=>o.rk==null||o.ref==null?null:o.rk-o.ref,v=>fmtSig(fR2,v),v=>corV(v,false)],
     ['Impacto',o=>o.imp==null?null:o.imp/n,v=>fmtSig(fmtR,v),v=>corV(v,false)],['Situação no FT',o=>o.sit||'—',null,(v,o)=>o.sit==='Zero fora da carência'?'cr':'',true],
     ...(completo?[['Fonte',o=>o.nota?'nota da VW':o.previa?'prévia':'planilha ou cálculo',null,null,true]]:[])];
-  return ctPlTab(L,cols,'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior). R$/km Rem. = o que o Freightech paga de manutenção na placa (zero na carência); R$/km Real = custo do contrato ÷ km faturado; Impacto = ▲ × km faturado (positivo = contra nós). Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n,
+  return ctPlTab(L,cols,'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior). Rem. = o R$/km que o Freightech paga de manutenção na placa (zero na carência); Real = custo do contrato ÷ km faturado; Impacto = ▲ × km faturado (positivo = contra nós). Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n,
     {g:o=>o.rk!=null&&o.ref!=null&&o.km/n>=300?o.rk-o.ref:null,v:o=>o.rk,r:o=>o.ref}); }
 const ctPlContr=(vv,ff)=>ctPlContrDe(vv,ff,true), ctPlRkContr=(vv,ff)=>ctPlContrDe(vv,ff,false);
 function ctPlCarta(vv,ff,ids,comFT){ const C=ctCarta(vv,ff,ids); if(!C) return {head:'',body:'',vazio:CT_ERR.carta?'Sem a leitura da Carta de Custos.':'Carregando a Carta de Custos…',pe:''};
