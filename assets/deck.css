@@ -66,10 +66,12 @@ html.deck .kpi .km b{font-weight:600;}
    título · valor · linha pequena · ▲ embaixo (Renan, 01/12/2026: "sem cards fora. deve estar em card com os deltas, de forma objetiva") */
 html.deck .dk-fora{display:none!important;}
 html.deck .dkc{display:grid;gap:12px;flex:0 0 auto;margin:0;}
+html.deck .dkc .c>*{flex-shrink:0;}   /* título nunca encolhe (a lista comprida cortava o título por cima) */
 html.deck .dkc .c{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;padding:16px 20px 14px;min-width:0;height:var(--dk-card-h);display:flex;flex-direction:column;overflow:hidden;}
 html.deck .dkc .t,html.deck .dkc .kpi .kl{font-size:13px;font-weight:500;color:var(--dk-txt2);text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html.deck .dkc .v,html.deck .dkc .kpi .kv{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-size:30px;font-weight:800;color:var(--dk-txt);line-height:1.1;padding:4px 0 3px;margin:0;white-space:nowrap;}
 html.deck .dkc .kpi .kv.kvn{display:block;overflow:hidden;text-overflow:ellipsis;}
+html.deck .dkc .kpi .kv.kvn .dk-num{margin-left:.35em;font-size:.55em;font-weight:700;}
 html.deck .dkc .s,html.deck .dkc .kpi .km{font-size:11px;color:var(--dk-txt3);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html.deck .dkc .kpi .km{margin-top:auto;padding-top:8px;}
 html.deck .dkc .s b{font-weight:600;color:var(--dk-txt2);}
