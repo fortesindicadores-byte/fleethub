@@ -251,10 +251,20 @@ function ctNo(o,kidsFn){
   o.ab=o.ab||(kidsFn||o.abv||o.abp?'x':null); o.kl=((o.kl||'')+' ctx').trim();
   if(o.abv&&o.g&&CT_YTD&&CT_YTD.vigs.length>1){ try{ const yy=o.abv(CT_YTD.vigs,CT_YTD.filtro); if(yy&&yy.ref!=null&&yy.real!=null) o.ytd={ref:yy.ref,real:yy.real}; }catch(e){} }
   const tab=o.abv||o.abp?`<span class="tn-tab" title="${o.abv?'Abrir por unidade, projeto e mês'+(o.abp?', e por placa':''):'Abrir por placa'}">⊞</span>`:'';
-  if(kidsFn){ if(CT_TUDO) CT_AB.add(o.id); const on=CT_AB.has(o.id); o.temKids=true; o.tag=`<span class="tn-x">${on?'−':'+'}</span>`+tab; if(on){ o.kids=kidsFn().filter(Boolean); if(!o.kids.length) delete o.kids; } }
+  // o fim de cada galho com dado por placa ganha um card "Maiores impactos" (as 4 placas que mais pesam contra nós, em R$),
+  // aberto pelo + como os outros (Renan, 03/12/2026: "Deve ir abrindo até chegar na placa, não dentro dos cards… Deve sempre
+  // checar em bottoms… E sempre focado no impacto financeiro"). Não entra no custo total, no pacote, na conta e nas lentes,
+  // nem repete a lista que um filho já mostra (Km × Km rodado)
+  const podeBot=!o.semBot&&o.abp&&CT_CTX&&!/\b(tot|pac|conta|lente)\b/.test(o.kl);
+  const topDe=()=>{ if(o._topF!==undefined) return o._topF; let t=null; try{ const r=o.abp(CT_CTX.vigs,CT_CTX.filtro); if(r&&r.top&&r.top.length) t=r.top; }catch(e){} return o._topF=t; };
+  if(!kidsFn&&podeBot&&topDe()) kidsFn=()=>[];
+  if(kidsFn){ if(CT_TUDO) CT_AB.add(o.id); const on=CT_AB.has(o.id); o.temKids=true; o.tag=`<span class="tn-x">${on?'−':'+'}</span>`+tab;
+    if(on){ o.kids=kidsFn().filter(Boolean);
+      if(podeBot){ const t=topDe(), j=t&&JSON.stringify(t); if(t&&!o.kids.some(k=>k._topF&&JSON.stringify(k._topF)===j)) o.kids.push(ctBotNo(o,t)); }
+      if(!o.kids.length) delete o.kids; } }
   else o.tag=tab;
-  if(o.abp&&CT_CTX&&!o.bot){ try{ const r=o.abp(CT_CTX.vigs,CT_CTX.filtro); if(r&&r.top&&r.top.length) o.bot=r.top; }catch(e){} }
   return o; }
+function ctBotNo(o,t){ return ctNo({id:o.id+'|bot',semBot:true,t:'Maiores impactos',v:fmtR(t.soma),cls:'cr',s:'placas contra nós, em R$ por mês',rows:t.map(x=>[x[0],x[1],'cr']),abp:o.abp}); }
 
 /* ═════ galho do km (composição: Dispersão de km, a mesma conta da Árvore de Km) ═════ */
 function ctKmKids(px,vigs,filtro,K){
@@ -273,8 +283,8 @@ function ctKmKids(px,vigs,filtro,K){
   if(S.kmSea>0) remK.push({id:px+'|sea',t:'Seara · km dos CT-es',v:fmtKm(S.kmSea),s:'aba Remunerado da Seara (por placa e mês)',rows:[['CT-es',fmtN(S.vSea)],['Km por CT-e',S.vSea?br(S.kmSea/S.vSea,1):'—']]});
   const outros=S.rem-S.kmPrim-S.kmRec-S.kmNot-S.kmSea; if(Math.abs(outros)>Math.max(1,S.rem*0.002)) remK.push({id:px+'|out',t:'Outros no remunerado',v:fmtKm(outros),s:'o que a Dispersão soma além de 1ª, recarga e noturna'});
   return [
-    ctNo({id:px+'|rem',t:'Km remunerado',v:fmtKm(S.rem+(K?K.bm:0)),s:'o que o FT paga',rows:[['Ativos (média)',fmtN(S.frota/n)],['Por ativo no mês',fmtN(dv(S.rem,S.frota))],['Viagens por ativo no mês',r1(dv(S.viag,S.frota))],['Km por viagem',r1(dv(S.rem,S.viag))]],abp:ctPlKm},()=>remK),
-    ctNo({id:px+'|real',abp:(vv,ff)=>ctPlKm(vv,ff,K&&K.ids),t:'Km rodado',v:fmtKm(S.real),s:'hodômetro do diesel (ERP) e a Dispersão',rows:[['Por ativo no mês',fmtN(dv(S.real,S.frota))],['Por viagem',r1(dv(S.real,S.viag))],['Placas que rodaram',S.plMes?r1(S.plMes/n):'—'],['Km por placa no mês',fmtN(dv(S.plKm,S.plMes))]]})];
+    ctNo({id:px+'|rem',semBot:true,t:'Km remunerado',v:fmtKm(S.rem+(K?K.bm:0)),s:'o que o FT paga',rows:[['Ativos (média)',fmtN(S.frota/n)],['Por ativo no mês',fmtN(dv(S.rem,S.frota))],['Viagens por ativo no mês',r1(dv(S.viag,S.frota))],['Km por viagem',r1(dv(S.rem,S.viag))]],abp:ctPlKm},()=>remK),
+    ctNo({id:px+'|real',abp:(vv,ff)=>ctPlKm(vv,ff,K&&K.ids),t:'Km rodado',v:fmtKm(S.real),s:'hodômetro do diesel (ERP) e a Dispersão',rows:[['Por ativo no mês · rem.',fmtN(dv(S.real,S.frota))+' · '+fmtN(dv(S.rem,S.frota))],['Por viagem · rem.',r1(dv(S.real,S.viag))+' · '+r1(dv(S.rem,S.viag))],['Placas que rodaram · ativos',(S.plMes?r1(S.plMes/n):'—')+' · '+fmtN(S.frota/n)],['Km por placa no mês',fmtN(dv(S.plKm,S.plMes))]]})];
 }
 
 /* ═════ volume × taxa de uma conta variável ═════ */
@@ -463,7 +473,8 @@ const br2=v=>br(v,2);
    "Isso deveria ter em todos os indicadores finais das árvores. A última granularidade com o bottom 3 ou 4… E sempre
    focado no impacto financeiro" · "isso que importa na abertura") */
 const CT_BOT=4;
-function ctTopImp(L,imp){ return L.map(o=>({o,v:imp(o)})).filter(x=>x.v!=null&&isFinite(x.v)&&x.v>=0.5).sort((a,b)=>b.v-a.v).slice(0,CT_BOT).map(x=>[x.o.placa||'(sem placa)',fmtSig(fmtR,x.v)]); }
+function ctTopImp(L,imp){ const P=L.map(o=>({o,v:imp(o)})).filter(x=>x.v!=null&&isFinite(x.v)&&x.v>=0.5).sort((a,b)=>b.v-a.v);
+  const t=P.slice(0,CT_BOT).map(x=>[x.o.placa||'(sem placa)',fmtSig(fmtR,x.v)]); t.soma=P.reduce((a,x)=>a+x.v,0); return t; }
 function ctPlTab(L,cols,pe,ord,imp){
   if(imp) L=L.slice().sort((a,b)=>{ const x=imp(a), y=imp(b); return (y==null?-1e15:y)-(x==null?-1e15:x); });
   else if(ord) L=L.slice().sort((a,b)=>ord(b)-ord(a));

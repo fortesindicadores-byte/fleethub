@@ -193,7 +193,10 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('diferença DRE × bases -R$ 7.151', N['c:COMB|rk|dif'] && N['c:COMB|rk|dif'].v === '-R$ 7.151', JSON.stringify(N['c:COMB|rk|dif']));
   af('preço acima da ANP R$ 700', N['c:COMB|rk|rsl|anp'] && N['c:COMB|rk|rsl|anp'].v === 'R$ 700', JSON.stringify(N['c:COMB|rk|rsl|anp']));
   af('placas abaixo do modelo -R$ 3.744 (BBB e a van)', N['c:COMB|rk|kml|plab'] && N['c:COMB|rk|kml|plab'].v === '-R$ 3.744', JSON.stringify(N['c:COMB|rk|kml|plab']));
-  af('conta diesel mostra as placas de maior impacto (R$ pelo rem. × abastecido)', N['c:COMB'] && N['c:COMB'].bot === 'BBB2B22|+R$ 4.641|AAA1011|+R$ 2.250|VAN0A01|+R$ 607', JSON.stringify(N['c:COMB']));
+  af('nenhum card com a lista de placas dentro', !Object.values(N).some(x => x.bot), '');
+  af('o R$/L abre num card de maiores impactos com as placas em R$', N['c:COMB|rk|rsl|bot'] && /^R\$/.test(N['c:COMB|rk|rsl|bot'].v) && /\+R\$/.test(N['c:COMB|rk|rsl|bot'].rows), JSON.stringify(N['c:COMB|rk|rsl|bot']));
+  af('o Km/L abre num card de maiores impactos', !!N['c:COMB|rk|kml|bot'], JSON.stringify(Object.keys(N).filter(k => /bot$/.test(k))));
+  af('Km remunerado e o Km não ganham maiores impactos (só o fim do galho)', !N['c:COMB|km|rem|bot'] && !N['c:COMB|km|bot'], JSON.stringify(Object.keys(N).filter(k => /km.*bot$/.test(k))));
   af('régua do FT -R$ 1.592', N['c:COMB|rk|kml|regua'] && N['c:COMB|rk|kml|regua'].v === '-R$ 1.592', JSON.stringify(N['c:COMB|rk|kml|regua']));
   af('abastecimento com erro: 1 em aberto', N['c:COMB|rk|kml|anom'] && N['c:COMB|rk|kml|anom'].v === '1 em aberto' && /Ajustadas pelas APIs\|1/.test(N['c:COMB|rk|kml|anom'].rows), JSON.stringify(N['c:COMB|rk|kml|anom']));
   af('km abre na composição (1ª viagem, recarga, noturna)', N['c:COMB|km|rem'] && N['c:COMB|km|real'], JSON.stringify(Object.keys(N).filter(k => /km\|/.test(k))));
