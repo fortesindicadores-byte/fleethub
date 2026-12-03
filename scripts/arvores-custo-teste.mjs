@@ -279,6 +279,17 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
     CT.bm = { '10/2026|EMPURRADA - PIR': { COMBUSTIVEIS: 6000 } }; ctRecompoe(); const r = CT_BM['2026-10|PIR'];
     KM.length = 0; km0.forEach(x => KM.push(x)); Object.keys(FRN).forEach(k => delete FRN[k]); Object.assign(FRN, fr0); CT.bm = b0; ctRecompoe(); return r; });
   af('balanço de massa: 3.333 km a R$ 1,80', bm && Math.abs(bm.km - 3333.33) < 1 && Math.abs(bm.valor - 6000) < 0.01, JSON.stringify(bm));
+  // contrato do fabricante por placa: R$/km da placa × o R$/km rem da conta na unidade e projeto, com o impacto (Renan, 03/12/2026)
+  // CGR Rota out/26: rem CONT R$ 3.000 dividido com a Van pelo km (20.700 ÷ 22.700) → R$ 2.735,68 ÷ 20.700 km = R$ 0,1322/km;
+  // placa AAA1A11 com R$ 3.000 em 10.000 km faturados = R$ 0,30/km → impacto (0,30 − 0,1322) × 10.000 = R$ 1.678
+  const ctr = await pg.evaluate(() => { const c0 = CT.contr, k = '2026-10|ROTA|CGR', f0 = FRC[k] && FRC[k].CONT;
+    CT.contr = [{ vig: '2026-10', vigKm: '2026-09', uni: 'CGR', op: 'ROTA', placa: 'AAA1A11', modelo: 'VW', tipo: 'Variável', contrato: 'V1', km: 10000, custo: 3000, taxa: 0.3, faixa: '1', previa: false, nota: true }];
+    (FRC[k] = FRC[k] || {}).CONT = { real: 3000, rem: 3000, orc: 3000 };
+    const r = ctPlRkContr(['2026-10'], (o, u) => passa(o, u));
+    CT.contr = c0; if (f0) FRC[k].CONT = f0; else delete FRC[k].CONT;
+    const d = document.createElement('table'); d.innerHTML = '<thead>' + r.head + '</thead><tbody>' + r.body + '</tbody>';
+    return { th: [...d.querySelectorAll('th')].map(x => x.textContent), td: [...d.querySelectorAll('tbody td')].map(x => x.textContent) }; });
+  af('contrato: R$/km da placa com o rem e o impacto', ctr.th.includes('R$/km da placa') && ctr.th.includes('Impacto') && ctr.td.includes('R$ 0,30') && ctr.td.includes('R$ 0,13') && ctr.td.some(x => /^\+R\$ 1\.678$/.test(x)), JSON.stringify(ctr));
   af('sem erro na página', !errs.length, errs.join(' | '));
   await ctx.close();
 }

@@ -555,6 +555,23 @@ function ctPlContr(vv,ff){ if(!CT.contr) return {head:'',body:'',vazio:CT_ERR.co
     ['Km faturado',o=>o.kmN?o.km/n:null,fmtN],['Custo do contrato',o=>o.custo/n,fmtR],['R$/km do contrato',rk,fR2],['R$/km pago (FT)',o=>o.ft,fR2],
     ['Contrato − pago',o=>o.ft==null||rk(o)==null?null:rk(o)-o.ft,v=>fmtSig(fR2,v),v=>corV(v,false)],['Fonte',o=>o.nota?'nota da VW':o.previa?'prévia':'planilha ou cálculo',null,null,true]],
     'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior), a mesma base da Carta de Custos. R$/km pago = o campo de manutenção da placa no Freightech (o FT paga o menor entre BID e contrato). Da placa que mais custou para a que menos custou.'+ctPorMes(n),o=>o.custo); }
+/* R$/km do contrato por placa, com o impacto (Renan, 03/12/2026: "No contrato, quando abre, deve ter o R$/km por placa também. Com impacto"):
+   R$/km da placa = custo do contrato ÷ km faturado; a referência é o R$/km da conta na unidade e projeto da placa (o mesmo do nó);
+   impacto = (R$/km da placa − referência) × km faturado, positivo = contra nós */
+function ctPlRkContr(vv,ff){ if(!CT.contr) return {head:'',body:'',vazio:CT_ERR.contr?'Sem a leitura dos contratos: '+CT_ERR.contr:'Carregando os contratos…',pe:''};
+  const n=vv.length, G={}, RF={};
+  CT.contr.forEach(r=>{ if(!vv.includes(r.vig)||!(r.op?ff(r.op,r.uni):OP_ORD.some(op=>ff(op,r.uni)))) return;
+    const k=ctMerc(r.placa)+'|'+r.uni, o=G[k]=G[k]||{placa:r.placa,modelo:r.modelo,uni:r.uni,op:r.op,tipo:r.tipo,km:0,kmN:0,custo:0};
+    o.custo+=r.custo; if(r.km!=null){ o.km+=r.km; o.kmN++; } });
+  const refDe=(op,u)=>{ const k=(op||'*')+'|'+u; if(k in RF) return RF[k];
+    const K=ctKm(vv,(o,uu)=>uu===u&&(op?o===op:true)&&ff(o,uu),['CONT']);
+    const ref=K?(CT_CMP==='ft'?null:K.cRef/K.rem):null; return RF[k]=ref>0?ref:null; };
+  const ft=ctPlFtMan(vv), L=Object.values(G);
+  L.forEach(o=>{ o.rk=o.kmN&&o.km>0?o.custo/o.km:null; o.ref=refDe(o.op,o.uni); o.imp=o.rk!=null&&o.ref!=null?(o.rk-o.ref)*o.km:null; const f=ft[ctMerc(o.placa)]; if(f&&f.c) o.ft=f.s/f.c; });
+  return ctPlTab(L,[['Tipo',o=>o.tipo,null,null,true],['Km faturado',o=>o.kmN?o.km/n:null,fmtN],['Custo do contrato',o=>o.custo/n,fmtR],
+    ['R$/km da placa',o=>o.rk,fR2],[CT_REF_ROT()+' R$/km',o=>o.ref,fR2],['▲ R$/km',o=>o.rk==null||o.ref==null?null:o.rk-o.ref,v=>fmtSig(fR2,v),v=>corV(v,false)],
+    ['Impacto',o=>o.imp==null?null:o.imp/n,v=>fmtSig(fmtR,v),v=>corV(v,false)],['R$/km pago (FT)',o=>o.ft,fR2]],
+    `R$/km da placa = custo do contrato ÷ km faturado (o km é do mês anterior, na vigência da cobrança). ${CT_REF_ROT()} R$/km = o da conta Contratos do fabricante na unidade e projeto da placa, o mesmo do nó. Impacto = ▲ R$/km × km faturado (positivo = contra nós). Do maior impacto contra nós para o maior a favor.`+ctPorMes(n),o=>o.imp==null?-1e15:o.imp); }
 function ctPlCarta(vv,ff,ids,comFT){ const C=ctCarta(vv,ff,ids); if(!C) return {head:'',body:'',vazio:CT_ERR.carta?'Sem a leitura da Carta de Custos.':'Carregando a Carta de Custos…',pe:''};
   const n=vv.length, G={}; let sem=0;
   C.forEach(l=>{ if(!l.placa){ sem+=l.valor; return; } const k=ctMerc(l.placa)+'|'+l.uni, o=G[k]=G[k]||{placa:l.placa,uni:l.uni,op:l.op,n:0,v:0,g:{},f:{}}; o.n++; o.v+=l.valor; if(!o.op&&l.op) o.op=l.op;
@@ -595,7 +612,7 @@ function ctNoConta(id,vigs,filtro,R){
   base.s=sKm;
   return ctNo(base,()=>{
     if(d.q==='fix') return ctNoAtivo(px,vigs,filtro,[id],d.ft)||[{id:px+'|sem',t:'Sem ativos no FT',v:'—'}];
-    if(d.q==='mis'){ const vk=ctNoKm(px+'|lk',vigs,filtro,[id],R,null,d.ft), va=ctNoAtivo(px+'|la',vigs,filtro,[id],d.ft);
+    if(d.q==='mis'){ const vk=ctNoKm(px+'|lk',vigs,filtro,[id],R,null,d.ft,id==='CONT'?ctPlRkContr:null), va=ctNoAtivo(px+'|la',vigs,filtro,[id],d.ft);
       return [vk?ctNo({id:px+'|lk',t:'Leitura por km',v:'',s:'as duas leituras explicam o mesmo ▲ (não somam)',kl:'lente'},()=>vk.kids):null,
         va?ctNo({id:px+'|la',t:'Leitura por ativo',v:'',s:'as duas leituras explicam o mesmo ▲ (não somam)',kl:'lente'},()=>va):null]; }
     const taxa=d.q==='comb'?((K,p)=>ctCombKids(p,vigs,filtro,K,R)):d.q==='manut'?((K,p)=>ctManKids(p,vigs,filtro,['MANV','CONT'],K)):d.q==='pneu'?((K,p)=>ctPneuKids(p,vigs,filtro,['PNEU','RECAP'],K)):null;
