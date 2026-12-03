@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612040030">
+<meta name="build" content="202612040040">
 <title>Planner Corporativo</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -454,14 +454,14 @@ html.deck article.card{background:var(--dk-card)!important;border:1px solid var(
 html.deck article.card:hover{border-color:rgba(249,115,22,.55)!important;}
 html.deck article.card .cass span{color:var(--dk-txt)!important;font-weight:700;}
 html.deck article.card .ctit{color:var(--dk-txt2)!important;}
-/* Gantt solto, como as tabelas do layout novo: sem card atrás, cabeçalho quadrado no tom do deck */
-html.deck .gantt{background:transparent!important;border:0!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+/* Gantt é gráfico em forma de tabela: card quadrado do deck, cabeçalho no tom do deck (Renan, 03/12/2026) */
+html.deck .gantt{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 html.deck .gantt .ghead{background:var(--dk-cab)!important;}
 html.deck .gantt .grow{border-bottom-color:var(--dk-brd);}
 html.deck article.card .av{background:none!important;border:1px solid var(--dk-brd);color:var(--dk-txt2)!important;box-shadow:none!important;}
 </style>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
-<link rel="stylesheet" href="../assets/deck.css?v=202612040030">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612040040">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612032330"></script>
 </head>
@@ -1273,7 +1273,7 @@ iniciar();
 <script>FcaBusca.init(function(){ if(typeof render==='function') render(); });</script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612040030"></script>
+<script src="../assets/build-check.js?v=202612040040"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

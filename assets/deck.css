@@ -217,7 +217,7 @@ html.deck .kcard .fk-n{color:var(--dk-txt)!important;font-weight:700!important;}
 html.deck .kcard .kav{background:none!important;border:1px solid var(--dk-brd)!important;color:var(--dk-txt2)!important;}
 html.deck .kcard .kcard-meta,html.deck .kcard .fk-in{border-color:var(--dk-brd)!important;}
 /* Gantt solto, como tabela: sem card atrás, cabeçalho quadrado no tom do deck, etiqueta em texto */
-html.deck .gv-wrap{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0 0 6px!important;}
+html.deck .gv-wrap{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0 0 6px!important;}
 html.deck .gv-scroll{padding:0!important;}
 html.deck .gv-months,html.deck .gv-head-label{background:var(--dk-cab);padding-top:9px!important;padding-bottom:9px!important;}
 html.deck .gv-tag{background:none!important;border:0!important;padding:0!important;color:var(--dk-txt2)!important;}
