@@ -176,6 +176,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   // Abrir tudo e Recolher, no canto do zoom
   await pg.click('#arv-custo .arv-zoom [data-x="tudo"]'); await espera(); await pg.waitForTimeout(500); N = await nos();
   af('Abrir tudo abre todos os nós', N['c:COMB|rk|kml|plab'] && N['c:MANV|rk|ind|resp|sla'] && Object.keys(N).length > 60, Object.keys(N).length);
+  { const k = Object.keys(N).find(x => /\|ind\|prev\|prev\|bot$/.test(x)); af('indicador fora da meta abre nas piores unidades', k && /CGR/.test(N[k].rows) && /meta/.test(N[k].rows), JSON.stringify(Object.keys(N).filter(x => /ind.*bot$/.test(x)))); }
   af('Abrir tudo cabe a árvore inteira na tela', await pg.evaluate(() => { const a = document.getElementById('arv-custo').getBoundingClientRect(); return [...document.querySelectorAll('#arv-custo .tn')].every(n => { const r = n.getBoundingClientRect(); return r.top >= a.top - 1 && r.bottom <= a.bottom + 1; }); }));
   await pg.click('#arv-custo .arv-zoom [data-x="nada"]'); await pg.waitForTimeout(500); N = await nos();
   af('Recolher volta ao custo total com os pacotes', Object.keys(N).length === 5 && N['p:C'], JSON.stringify(Object.keys(N)));

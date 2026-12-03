@@ -237,7 +237,7 @@ function ctAtivos(vigs,filtro){ let at=0,op=0,par=0,idade=0,n=0; const nv=vigs.l
 
 /* ── formatos ── */
 const fR2=v=>v==null||!isFinite(v)?'—':'R$ '+br(v,2), fR3=v=>v==null||!isFinite(v)?'—':'R$ '+br(v,3);
-function ctFmtInd(f){ return f==='pct'?(v=>v==null||!isFinite(v)?'—':br(v,1)+'%'):f==='time'?(v=>v==null||!isFinite(v)?'—':br(v/3600,1)+' h'):f==='mm'?(v=>v==null||!isFinite(v)?'—':br(v,1)+' mm'):(v=>v==null||!isFinite(v)?'—':br(v,1)); }
+function ctFmtInd(f){ return f==='pct'?(v=>v==null||!isFinite(v)?'—':br(v,1)+'%'):f==='time'?(v=>v==null||!isFinite(v)?'—':br(v/3600,1)+' h'):f==='mm'?(v=>v==null||!isFinite(v)?'—':br(v,1)+' mm'):f==='count'?(v=>v==null||!isFinite(v)?'—':br(v,Math.abs(v-Math.round(v))<1e-9?0:1)):(v=>v==null||!isFinite(v)?'—':br(v,1)); }
 /* linhas do FT no nó: o pago e a diferença */
 function ctFtRows(ft,real,n,rot){ if(ft==null||!isFinite(ft)) return [];
   const d=(real-ft)/n, P=CT_PAGO;
@@ -400,8 +400,18 @@ function ctKmlKids(px,vigs,filtro,B){
 /* ═════ indicadores (Gerot · Ginfo · Carta), com a ligação de cada um com o desvio do pacote nas unidades ═════ */
 function ctIndAgg(field,vigs,filtro){ if(!CT.ger) return null;
   const L=CT.ger.filter(x=>x.field===field&&vigs.includes(x.vig)&&x.ops.some(op=>filtro(op,x.uni))); if(!L.length) return null;
-  const real=L.reduce((a,x)=>a+x.real,0)/L.length, ms=L.filter(x=>x.meta!=null);
-  return {real,meta:ms.length?ms.reduce((a,x)=>a+x.meta,0)/ms.length:null,n:L.length}; }
+  // contagem (OS vencida, saída com OS crítica): soma das unidades no mês, não a média (Renan, 03/12/2026: "Não é a quantidade?")
+  const cont=(CT_IND[field]||{}).fmt==='count', div=cont?vigs.length:L.length, ms=L.filter(x=>x.meta!=null);
+  const real=L.reduce((a,x)=>a+x.real,0)/div;
+  return {real,meta:ms.length?ms.reduce((a,x)=>a+x.meta,0)/(cont?vigs.length:ms.length):null,n:L.length,L}; }
+/* as unidades mais longe da meta no indicador (o ramo de baixo do indicador, como os maiores impactos das contas) */
+function ctIndBot(px,field,A){ const d=CT_IND[field], f=ctFmtInd(d.fmt), cont=d.fmt==='count', G={};
+  A.L.forEach(x=>{ const o=G[x.uni]=G[x.uni]||{s:0,m:0,nm:0,c:0}; o.s+=x.real; o.c++; if(x.meta!=null){ o.m+=x.meta; o.nm++; } });
+  const L=Object.entries(G).map(([u,o])=>{ const real=cont?o.s/A.nv:o.s/o.c, meta=o.nm?(cont?o.m/A.nv:o.m/o.nm):null;
+    const gap=meta==null?null:(d.dir==='higher'?meta-real:real-meta); return {u,real,meta,gap}; })
+    .filter(x=>x.gap!=null&&x.gap>1e-9).sort((a,b)=>b.gap-a.gap).slice(0,5);
+  if(!L.length) return null;
+  return ctNo({id:px+'|bot',semBot:true,t:'Piores unidades',v:'',kl:'bot',s:'as mais longe da meta'+(cont?', em quantidade':''),rows:L.map(x=>[x.u,f(x.real)+(x.meta!=null?' · meta '+f(x.meta):''),'cr'])}); }
 /* r de Pearson entre o indicador e o desvio do pacote, unidade × mês (todos os meses e unidades: a rede) */
 function ctLiga(field,pac){
   _ctRedes=_ctRedes||{}; const k=field+'|'+pac; if(_ctRedes[k]!==undefined) return _ctRedes[k];
@@ -418,12 +428,21 @@ function ctLigaTxt(field,pac){ const L=ctLiga(field,pac), d=CT_IND[field]; if(!L
   return `ligação ${f} com o desvio${certo?'':' (sentido contrário)'}${L.p<0.05?'':' · pode ser acaso'}`; }
 function ctNoInd(px,field,vigs,filtro,pac){ const d=CT_IND[field], A=ctIndAgg(field,vigs,filtro), f=ctFmtInd(d.fmt);
   if(!A) return {id:px+'|'+field,t:d.t,v:CT.ger?'sem dado':CT_ERR.ger?'sem leitura':'carregando…',kl:'sinal'};
+  A.nv=vigs.length; const bot=ctIndBot(px+'|'+field,field,A);
   return ctNo({id:px+'|'+field,t:d.t,v:f(A.real),kl:'sinal',s:ctLigaTxt(field,pac),g:A.meta!=null?{ref:A.meta,real:A.real,bom:d.dir==='higher',rot:'Meta',fmt:f,cols:['ref','d']}:null,
-    abv:(vv,ff)=>{ const x=ctIndAgg(field,vv,ff); return x?{ref:x.meta,real:x.real,fmt:f,bom:d.dir==='higher',ind:true}:null; }}); }
+    abv:(vv,ff)=>{ const x=ctIndAgg(field,vv,ff); return x?{ref:x.meta,real:x.real,fmt:f,bom:d.dir==='higher',ind:true}:null; }},bot?()=>[bot]:null); }
 function ctFam(px,t,s,fields,vigs,filtro,pac,extra){ return ctNo({id:px,t,v:'',s,kl:'fam'},()=>[...fields.map(f=>ctNoInd(px,f,vigs,filtro,pac)),...(extra||[])]); }
 /* Carta de Custos no recorte, nas contas pedidas */
 function ctCarta(vigs,filtro,ids){ if(!CT.carta) return null;
   return CT.carta.filter(l=>vigs.includes(l.vig)&&(!ids||ids.includes(l.cta))&&(l.op?filtro(l.op,l.uni):OP_ORD.some(op=>filtro(op,l.uni)))); }
+/* nome longo (fornecedor) abreviado para caber na linha do card; o nome inteiro fica na tabela do ⊞ */
+const CT_ABV=[[/\b(LTDA|EIRELI|ME|EPP|S\.?\/?A)\b\.?/g,''],[/\bSERVI[CÇ]OS?\b/g,'SERV.'],[/\bSERVICE\b/g,'SERV.'],[/\bCOM[EÉ]RCIO\b/g,'COM.'],[/\bTRANSPORTES?\b/g,'TRANSP.'],
+  [/\bMANUTEN[CÇ][AÃ]O\b/g,'MANUT.'],[/\bDISTRIBUIDORA\b/g,'DIST.'],[/\bAUTOMOTIVOS?\b/g,'AUTOM.'],[/\bPE[CÇ]AS\b/g,'PÇS'],[/\bVE[IÍ]CULOS\b/g,'VEÍC.'],[/\bCAMINH[OÕ]ES\b/g,'CAM.'],
+  [/\bIND[UÚ]STRIA\b/g,'IND.'],[/\bEQUIPAMENTOS\b/g,'EQUIP.'],[/\bMEC[AÂ]NICA\b/g,'MEC.'],[/\bRETIFICA\b/g,'RET.'],[/\bBRASIL\b/g,'BR'],[/\b(DE|DA|DO|DOS|DAS|E)\b/g,'']];
+const ctAbrev=(t,max=18)=>{ let x=String(t||''); if(x.length<=max) return x; const u=x.toUpperCase()===x;
+  if(u) CT_ABV.forEach(([r,b])=>{ x=x.replace(r,b); }); x=x.replace(/\s+/g,' ').trim();
+  if(x.length>max){ const w=x.split(' '); while(w.length>1&&w.join(' ').length>max) w.pop(); x=w.join(' '); if(x.length>max) x=x.slice(0,max-1)+'.'; }
+  return x; };
 const pl=(n,um,mais)=>fmtN(n)+' '+(Math.round(n)===1?um:mais);
 const ctTop=(L,k,n)=>{ const g={}; L.forEach(l=>{ g[l[k]]=(g[l[k]]||0)+l.valor; }); return Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,n); };
 function ctCartaKids(px,vigs,filtro,ids,nome){ const n=vigs.length, L=ctCarta(vigs,filtro,ids);
@@ -431,9 +450,9 @@ function ctCartaKids(px,vigs,filtro,ids,nome){ const n=vigs.length, L=ctCarta(vi
   const tot=L.reduce((a,l)=>a+l.valor,0); if(!L.length) return [{id:px+'|carta',t:'Carta de Custos',v:'sem lançamento',s:'nada lançado no recorte'}];
   const pct=v=>tot?' ('+br(v/tot*100,0)+'%)':'';
   const abp=(vv,ff)=>ctPlCarta(vv,ff,ids,nome==='manutenção');
-  return [ctNo({abp,id:px+'|grp',t:'Por grupo',v:fmtR(tot/n),s:`${nome} lançado na Carta`,rows:ctTop(L,'grupo',6).map(([g,v])=>[g,fmtR(v/n)+pct(v)])}),
+  return [ctNo({abp,id:px+'|grp',t:'Por grupo',v:fmtR(tot/n),s:`${nome} lançado na Carta`,rows:ctTop(L,'grupo',6).map(([g,v])=>[ctAbrev(g,22),fmtR(v/n)+pct(v)])}),
     ctNo({abp,id:px+'|pla',t:'Por placa',v:pl(new Set(L.map(l=>l.placa).filter(Boolean)).size,'placa','placas'),s:'as que mais custaram',rows:ctTop(L.filter(l=>l.placa),'placa',6).map(([p,v])=>[p,fmtR(v/n)+pct(v)])}),
-    ctNo({abp,id:px+'|for',t:'Por fornecedor',v:pl(new Set(L.map(l=>l.forn)).size,'fornecedor','fornecedores'),s:'concentração e preço',rows:ctTop(L,'forn',5).map(([f,v])=>[f,fmtR(v/n)+pct(v)])})]; }
+    ctNo({abp,id:px+'|for',t:'Por fornecedor',v:pl(new Set(L.map(l=>l.forn)).size,'fornecedor','fornecedores'),s:'concentração e preço',rows:ctTop(L,'forn',5).map(([f,v])=>[ctAbrev(f),fmtR(v/n)+pct(v)])})]; }
 /* pago pelo FT na manutenção, placa a placa: carência (FT paga zero), BID/contrato e zero fora da carência */
 function ctManFT(px,vigs,filtro,K){ let car=0,rec=0,zero=0,soma=0,nv=vigs.length,tem=false;
   vigs.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(!filtro(e.op,e.uni)||!e.ativo||e.man==null) return; tem=true;
