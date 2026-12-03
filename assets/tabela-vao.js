@@ -55,7 +55,10 @@
     // sem número) não ganha vão nenhum
     var S=w.reduce(function(a,b){return a+b;},0), R=[]; for(var j2=0;j2<n;j2++) if(w[j2]>3) R.push(j2);
     if(R.length<2){ t._dkSig=sig; return; }
-    var G=Math.floor((W-S)/(R.length-1)), fr=R[0], lr=R[R.length-1];
+    // a coluna da posição (#) fica colada no nome ao lado, com um vão curto fixo (Renan, 03/12/2026: "Unidade mais pra esquerda")
+    var fr=R[0], lr=R[R.length-1], hr=t.tHead&&t.tHead.rows.length?t.tHead.rows[t.tHead.rows.length-1]:null;
+    var pos=R.length>2&&hr&&hr.cells.length===n&&/^#$|^pos\.?$/i.test((hr.cells[fr].textContent||'').trim()), PG=12;
+    var G=pos?Math.floor((W-S-PG)/(R.length-2)):Math.floor((W-S)/(R.length-1));
     if(!(G>=MIN)){ t._dkSig=sig; return; }
     var cols=[].slice.call(t.querySelectorAll(':scope>colgroup'));
     var id='v'+(++NID); t.setAttribute('data-dkv',id);
@@ -63,7 +66,8 @@
     t._dkVao={w:t.style.width, l:t.style.tableLayout, cols:cols, st:null};
     cols.forEach(function(c){ c.remove(); });
     var cg=d.createElement('colgroup'); cg.setAttribute('data-dkv','');
-    w.forEach(function(x,j){ var real=x>3, pl=real&&j>fr?G/2:0, pr=real&&j<lr?G/2:0, c=d.createElement('col');
+    var seg=R.length>1?R[1]:-1;
+    w.forEach(function(x,j){ var real=x>3, pl=real&&j>fr?(pos&&j===seg?PG/2:G/2):0, pr=real&&j<lr?(pos&&j===fr?PG/2:G/2):0, c=d.createElement('col');
       c.style.width=(x+pl+pr)+'px'; tot+=x+pl+pr; cg.appendChild(c);
       css+='html.deck table[data-dkv="'+id+'"]>*>tr>*:nth-child('+(j+1)+'){padding-left:'+pl+'px!important;padding-right:'+pr+'px!important}'; });
     t.insertBefore(cg, t.firstChild);
