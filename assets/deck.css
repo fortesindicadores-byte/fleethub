@@ -88,6 +88,12 @@ html.deck .dkc .ch .v{display:block;overflow:hidden;text-overflow:ellipsis;}
 html.deck .dkc .ch .v small{font-size:.5em;font-weight:600;color:var(--dk-txt3);margin-left:4px;}
 html.deck .dkc .ch .li{margin-top:auto;padding-top:6px;display:grid;grid-template-columns:1fr;gap:2px 14px;font-size:11px;color:var(--dk-txt3);font-weight:500;}
 html.deck .dkc .ch .li.dois{grid-template-columns:1fr 1fr;}
+html.deck .dkc .ch .li.par{grid-template-columns:auto auto;justify-content:start;gap:0;font-size:clamp(10.5px,.64vw,12.5px);}
+html.deck .dkc .ch .li.par .col{display:flex;flex-direction:column;gap:3px;min-width:0;padding-right:clamp(8px,.7vw,16px);}
+html.deck .dkc .ch .li.par .col+.col{border-left:1px solid var(--dk-brd);padding:0 0 0 clamp(8px,.7vw,16px);}
+html.deck .dkc .ch .li.par .col>div{justify-content:flex-start;gap:4px;}
+html.deck .dkc .ch .li.par b{overflow:visible;}
+html.deck .dkc .ch .li.par .col>div>span::after{content:':';}
 html.deck .dkc .ch .li>div{display:flex;justify-content:space-between;gap:8px;min-width:0;white-space:nowrap;}
 html.deck .dkc .ch .li span{overflow:hidden;text-overflow:ellipsis;}
 html.deck .dkc .ch .li b{font-weight:600;color:var(--dk-txt);overflow:hidden;text-overflow:ellipsis;}
@@ -193,3 +199,24 @@ html.deck .adv-tsec{background:transparent!important;border:0!important;border-r
 html.deck table.adv-table thead th{border-radius:0!important;background:var(--dk-cab)!important;}
 html.deck table.adv-table tr.pre-total td{background:var(--dk-cab)!important;}
 html.deck .adv-pct{background:none!important;padding:0!important;border-radius:0!important;min-width:0!important;color:var(--c,var(--dk-txt))!important;}
+
+/* Resumo do FCA (aderencia-view): a legenda das faixas fica fora do layout novo (a cor já está no farol) */
+html.deck .adv-faixas{display:none!important;}
+
+/* Kanban do FCA no padrão do deck: sem etiquetas pintadas (a origem vira texto), rótulos em caixa normal, número da ação
+   e iniciais do responsável sem laranja (Renan, 03/12/2026: "Isso é nosso padrão de card?") */
+html.deck .fa-kc .korg,html.deck .kcard .korg{background:none!important;border:0!important;padding:0!important;color:var(--dk-txt2)!important;font-size:inherit!important;font-weight:600!important;}
+html.deck .kcard .kcard-top{color:var(--dk-txt3)!important;}
+html.deck .kcard .kcard-fato{color:var(--dk-txt)!important;font-weight:700!important;}
+html.deck .kcard .kl{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;color:var(--dk-txt3)!important;font-size:11px!important;}
+html.deck .kcard .kcard-desvio,html.deck .kcard .kcard-causa{font-weight:500!important;color:var(--dk-txt2)!important;}
+html.deck .kcard .kcard-ac{color:var(--dk-txt)!important;}
+html.deck .kcard .fk-n{color:var(--dk-txt)!important;font-weight:700!important;}
+html.deck .kcard .kav{background:none!important;border:1px solid var(--dk-brd)!important;color:var(--dk-txt2)!important;}
+html.deck .kcard .kcard-meta,html.deck .kcard .fk-in{border-color:var(--dk-brd)!important;}
+/* Gantt solto, como tabela: sem card atrás, cabeçalho quadrado no tom do deck, etiqueta em texto */
+html.deck .gv-wrap{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0 0 6px!important;}
+html.deck .gv-scroll{padding:0!important;}
+html.deck .gv-months,html.deck .gv-head-label{background:var(--dk-cab);padding-top:9px!important;padding-bottom:9px!important;}
+html.deck .gv-tag{background:none!important;border:0!important;padding:0!important;color:var(--dk-txt2)!important;}
+html.deck .adv-gcard{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}

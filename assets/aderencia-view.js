@@ -220,12 +220,14 @@
   function html(opts) {
     const comTabela = !(opts && opts.tabela === false);
     return `<div class="adv">
-      <div class="adv-hero">
-        <div class="adv-hlbl">Aderência Total</div>
-        <div class="adv-hval" data-adv="total">—</div>
-        <div class="adv-hdel">
+      <div class="adv-hero fin-hero">
+        <div class="adv-hb">
+        <div class="adv-hlbl hlbl">Aderência Total</div>
+        <div class="adv-hval hval" data-adv="total">—</div>
+        <div class="adv-hdel hdel">
           <div>Aderência ao Prazo<b data-adv="prazo">—</b></div>
           <div>Aderência à Conclusão<b data-adv="concl">—</b></div>
+        </div>
         </div>
         <div class="adv-faixas">
           <span><i style="background:var(--band-red,#FF5252)"></i>&lt; 70% — Crítico</span>
@@ -234,13 +236,13 @@
         </div>
       </div>
 
-      <div class="adv-kpis">
-        <div class="adv-kpi"><div class="kl">Total de Ações</div><div class="kv" data-adv="k-tt">—</div><div class="km" data-adv="m-tt">—</div></div>
-        <div class="adv-kpi k-verde"><div class="kl">Concluídas</div><div class="kv" data-adv="k-concl">—</div><div class="km" data-adv="m-concl">—</div></div>
-        <div class="adv-kpi k-ambar"><div class="kl">Em Andamento</div><div class="kv" data-adv="k-andam">—</div><div class="km" data-adv="m-andam">—</div></div>
-        <div class="adv-kpi k-vermelho"><div class="kl">Não Iniciadas</div><div class="kv" data-adv="k-nini">—</div><div class="km" data-adv="m-nini">—</div></div>
-        <div class="adv-kpi k-verde"><div class="kl">No Prazo</div><div class="kv" data-adv="k-nop">—</div><div class="km" data-adv="m-nop">—</div></div>
-        <div class="adv-kpi k-vermelho"><div class="kl">Fora do Prazo</div><div class="kv" data-adv="k-venc">—</div><div class="km" data-adv="m-venc">—</div></div>
+      <div class="kpi adv-kpis kpis">
+        <div class="kpi adv-kpi"><div class="kl">Total de Ações</div><div class="kv" data-adv="k-tt">—</div><div class="km" data-adv="m-tt">—</div></div>
+        <div class="kpi adv-kpi k-verde"><div class="kl">Concluídas</div><div class="kv" data-adv="k-concl">—</div><div class="km" data-adv="m-concl">—</div></div>
+        <div class="kpi adv-kpi k-ambar"><div class="kl">Em Andamento</div><div class="kv" data-adv="k-andam">—</div><div class="km" data-adv="m-andam">—</div></div>
+        <div class="kpi adv-kpi k-vermelho"><div class="kl">Não Iniciadas</div><div class="kv" data-adv="k-nini">—</div><div class="km" data-adv="m-nini">—</div></div>
+        <div class="kpi adv-kpi k-verde"><div class="kl">No Prazo</div><div class="kv" data-adv="k-nop">—</div><div class="km" data-adv="m-nop">—</div></div>
+        <div class="kpi adv-kpi k-vermelho"><div class="kl">Fora do Prazo</div><div class="kv" data-adv="k-venc">—</div><div class="km" data-adv="m-venc">—</div></div>
       </div>
 
       <div class="adv-gr2">

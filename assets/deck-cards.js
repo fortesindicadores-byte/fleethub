@@ -73,11 +73,16 @@
       const its=dl?[...dl.children].filter(x=>x.style.display!=='none'&&(x.textContent||'').trim()):[];
       const txt=n=>{ if(n.nodeType!==1) return n.textContent; const c=n.cloneNode(true); c.querySelectorAll('i').forEach(i=>i.remove()); return c.textContent; };   /* o <i> do .hgrid é a explicação do rótulo: vai para a dica */
       if(its.length&&!semLista){
-        h+='<div class="li">'+its.map(it=>{
-          const b=it.querySelector('b'); const rot=b?[...it.childNodes].filter(n=>n!==b).map(txt).join('').trim():''; const dica=[...it.querySelectorAll('i')].map(i=>i.textContent).join(' ');
-          return '<div'+(dica?' title="'+dica.replace(/"/g,'&quot;')+'"':'')+'><span>'+(b?rot:it.innerHTML)+'</span>'+(b?b.outerHTML:'')+'</div>'; }).join('')+'</div>';
+        const linha=(it,tira)=>{
+          const b=it.querySelector('b'); let rot=b?[...it.childNodes].filter(n=>n!==b).map(txt).join('').trim():''; const dica=[...it.querySelectorAll('i')].map(i=>i.textContent).join(' ');
+          if(tira) rot=rot.replace(/^(Impacto)\s+YTD$/i,'$1');
+          return '<div'+(dica?' title="'+dica.replace(/"/g,'&quot;')+'"':'')+'><span>'+(b?rot:it.innerHTML)+'</span>'+(b?b.outerHTML:'')+'</div>'; };
+        /* mês e YTD lado a lado, com um filete entre eles (Renan, 03/12/2026: "separe esses dois, deixe um do lado") */
+        const ehY=it=>/\bYTD\b/i.test(it.textContent||''), ytd=its.filter(ehY), mes=its.filter(it=>!ehY(it));
+        if(ytd.length&&mes.length) h+='<div class="li par"><div class="col">'+mes.map(it=>linha(it)).join('')+'</div><div class="col">'+ytd.map(it=>linha(it,true)).join('')+'</div></div>';
+        else h+='<div class="li">'+its.map(it=>linha(it)).join('')+'</div>';
       }
-      h=h.replace(/\sid="[^"]*"/g,'');   /* cópia sem id: senão o getElementById do painel acha a cópia (que vem antes) e não o original */
+      h=h.replace(/\s(id|data-adv)="[^"]*"/g,'');   /* cópia sem id: senão o getElementById do painel acha a cópia (que vem antes) e não o original */
       if(el._h!==h){ el._h=h; el.innerHTML=h; requestAnimationFrame(()=>cabe(el)); }
     };
     new MutationObserver(pinta).observe(hero||bl0,{childList:true,characterData:true,subtree:true,attributes:true}); pinta();
@@ -96,7 +101,7 @@
     const el=document.createElement('div'); el.className='c ch';
     const pinta=()=>{ const b=it.querySelector('b'); const rot=b?[...it.childNodes].filter(n=>n!==b).map(n=>n.textContent).join('').trim():it.textContent;
       const h='<div class="t">'+rot+'</div><div class="v'+(b&&/\b(cr|cg|cy|ca)\b/.test(b.className)?' '+b.className.match(/\b(cr|cg|cy|ca)\b/)[1]:'')+'"'+(b&&b.getAttribute('style')?' style="'+b.getAttribute('style').replace(/"/g,'&quot;')+'"':'')+(b&&b.title?' title="'+b.title.replace(/"/g,'&quot;')+'"':'')+'>'+(b?b.innerHTML:'—')+'</div>';
-      const hh=h.replace(/\sid="[^"]*"/g,''); if(el._h!==hh){ el._h=hh; el.innerHTML=hh; } el.style.display=it.style.display==='none'?'none':''; };
+      const hh=h.replace(/\s(id|data-adv)="[^"]*"/g,''); if(el._h!==hh){ el._h=hh; el.innerHTML=hh; } el.style.display=it.style.display==='none'?'none':''; };
     new MutationObserver(pinta).observe(it,{childList:true,characterData:true,subtree:true,attributes:true}); pinta();
     return el;
   }
