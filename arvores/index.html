@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612041010">
+<meta name="build" content="202612041030">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -462,8 +462,8 @@ html.deck #tn-pop{border-color:var(--laranja);border-radius:0;}
 .vazio{color:var(--txt3);text-align:center;padding:40px 10px;font-size:12.5px;}
 @media(max-width:860px){ .arv-area{height:70vh;} .kpis{height:auto;} }
 /* ── ?estilo=deck · cópia no desenho do slide da consultoria (Renan, 30/11/2026: "Faça uma versão da árvore, cópia, igual isso aqui. Tudo igual, mas com menu lateral (sem espelho)… meu logo fleethub, e aquele RF grande no fundo, meu símbolo fleethub… visão clara também") ── */
-html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:rgba(255,255,255,.045);--dk-brd:rgba(255,255,255,.10);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cobre:#F97316;--dk-lig:#5C5A56;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;}
-html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#E8E7E1;--dk-card:rgba(28,27,25,.055);--dk-brd:rgba(15,23,42,.12);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cobre:#F97316;--dk-lig:#B9B6AF;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
+html.deck{--dk-cab:#2A2A2A;--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:rgba(255,255,255,.045);--dk-brd:rgba(255,255,255,.10);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cobre:#F97316;--dk-lig:#5C5A56;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;}
+html.deck body.claro{--dk-cab:#E1DFD9;--dk-bg:#F3F2EE;--dk-side:#E8E7E1;--dk-card:rgba(28,27,25,.055);--dk-brd:rgba(15,23,42,.12);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cobre:#F97316;--dk-lig:#B9B6AF;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
 html.deck body{background:var(--dk-bg);} html.deck body::after{display:none;}
 html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app::before{display:none;}
 html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}
@@ -489,7 +489,7 @@ html.deck .tgl .dimb,html.deck .ab-q .dimb{white-space:nowrap;text-align:center;
    cabeçalho no tom do deck e filete entre as linhas */
 html.deck .ab-box{border-radius:0;background:var(--dk-bg);border:1px solid var(--dk-brd);box-shadow:0 24px 60px rgba(0,0,0,.45);}
 html.deck .ab-box .twrap{border:0;border-radius:0;background:none;}
-html.deck .ab-box table.dre thead th{background:var(--dk-cab);color:var(--dk-txt2);border:0;}
+html.deck .ab-box table.dre thead th{background:var(--dk-cab);color:var(--dk-txt2);border:0;position:sticky;top:0;z-index:3;}
 html.deck .ab-box table.dre td{border:0;border-bottom:1px solid var(--dk-brd);background:none;}
 html.deck .ab-box table.dre tbody tr:hover td{background:var(--dk-card);}
 html.deck .ab-t{color:var(--dk-txt);} html.deck .ab-s,html.deck .ab-pe{color:var(--dk-txt3);}
@@ -1566,6 +1566,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612041010"></script>
+<script src="../assets/build-check.js?v=202612041030"></script>
 </body>
 </html>
