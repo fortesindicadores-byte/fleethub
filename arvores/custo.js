@@ -624,22 +624,20 @@ function ctPlFtMan(vv){ const M={}; vv.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(!
    Real ▲ impacto (fonte pode manter)"). O pago do FT fica ao lado com a situação da placa: em carência o FT paga ZERO de manutenção
    (o contrato do fabricante cobre a placa nova), por isso a maior parte das placas de contrato aparece com R$/km pago 0 */
 function ctPlContrDe(vv,ff,completo){ if(!CT.contr) return {head:'',body:'',vazio:CT_ERR.contr?'Sem a leitura dos contratos: '+CT_ERR.contr:'Carregando os contratos…',pe:''};
-  const n=vv.length, G={}, RF={};
+  // R$/km Rem. = o que o FT paga de manutenção na PLACA (Renan, 03/12/2026: "traga apenas R$/km Rem, com o FT. Não invente um remunerado")
+  const n=vv.length, G={};
   CT.contr.forEach(r=>{ if(!vv.includes(r.vig)||!(r.op?ff(r.op,r.uni):OP_ORD.some(op=>ff(op,r.uni)))) return;
     const k=ctMerc(r.placa)+'|'+r.uni, o=G[k]=G[k]||{placa:r.placa,modelo:r.modelo,uni:r.uni,op:r.op,tipo:r.tipo,contrato:r.contrato,km:0,kmN:0,custo:0,faixa:'',previa:false,nota:false};
     o.custo+=r.custo; if(r.km!=null){ o.km+=r.km; o.kmN++; } if(r.faixa) o.faixa=r.faixa; if(r.previa) o.previa=true; if(r.nota) o.nota=true; if(!o.contrato&&r.contrato) o.contrato=r.contrato; });
-  const refDe=(op,u)=>{ const k=(op||'*')+'|'+u; if(k in RF) return RF[k];
-    const K=ctKm(vv,(o,uu)=>uu===u&&(op?o===op:true)&&ff(o,uu),['CONT']);
-    const ref=K?(CT_CMP==='ft'?null:K.cRef/K.rem):null; return RF[k]=ref>0?ref:null; };
   const ft=ctPlFtMan(vv), L=Object.values(G);
-  L.forEach(o=>{ o.rk=o.kmN&&o.km>0?o.custo/o.km:null; o.ref=refDe(o.op,o.uni); o.imp=o.rk!=null&&o.ref!=null?(o.rk-o.ref)*o.km:null;
-    const f=ft[ctMerc(o.placa)]; if(f&&f.c){ o.ft=f.s/f.c; o.sit=o.ft>0?'Recebendo':f.free>0&&f.vida<=f.free?'Em carência':'Zero fora da carência'; } });
+  L.forEach(o=>{ o.rk=o.kmN&&o.km>0?o.custo/o.km:null; const f=ft[ctMerc(o.placa)]; o.ref=f&&f.c?f.s/f.c:null; o.imp=o.rk!=null&&o.ref!=null?(o.rk-o.ref)*o.km:null;
+    if(f&&f.c) o.sit=o.ref>0?'Recebendo':f.free>0&&f.vida<=f.free?'Em carência':'Zero fora da carência'; });
   const cols=[...(completo?[['Contrato',o=>o.contrato,null,null,true]]:[]),['Tipo',o=>o.tipo,null,null,true],...(completo?[['Faixa',o=>o.faixa,null,null,true]]:[]),
     ['Km faturado',o=>o.kmN?o.km/n:null,fmtN],['Custo do contrato',o=>o.custo/n,fmtR],
-    [`R$/km ${CT_REF_ROT()}`,o=>o.ref,fR2],['R$/km Real',o=>o.rk,fR2],['▲',o=>o.rk==null||o.ref==null?null:o.rk-o.ref,v=>fmtSig(fR2,v),v=>corV(v,false)],
-    ['Impacto',o=>o.imp==null?null:o.imp/n,v=>fmtSig(fmtR,v),v=>corV(v,false)],['R$/km pago (FT)',o=>o.ft,fR2],['Situação no FT',o=>o.sit||'—',null,(v,o)=>o.sit==='Zero fora da carência'?'cr':'',true],
+    ['R$/km Rem.',o=>o.ref,fR2],['R$/km Real',o=>o.rk,fR2],['▲',o=>o.rk==null||o.ref==null?null:o.rk-o.ref,v=>fmtSig(fR2,v),v=>corV(v,false)],
+    ['Impacto',o=>o.imp==null?null:o.imp/n,v=>fmtSig(fmtR,v),v=>corV(v,false)],['Situação no FT',o=>o.sit||'—',null,(v,o)=>o.sit==='Zero fora da carência'?'cr':'',true],
     ...(completo?[['Fonte',o=>o.nota?'nota da VW':o.previa?'prévia':'planilha ou cálculo',null,null,true]]:[])];
-  return ctPlTab(L,cols,`Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior), a mesma base da Carta de Custos. R$/km ${CT_REF_ROT()} = o da conta Contratos do fabricante na unidade e projeto da placa, o mesmo do nó; R$/km Real = custo do contrato ÷ km faturado; Impacto = ▲ × km faturado (positivo = contra nós). R$/km pago (FT) = o campo de manutenção da placa no Freightech: em carência ele é zero (o fabricante cobre a placa nova). Do maior impacto contra nós para o maior a favor.`+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n,
+  return ctPlTab(L,cols,'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior). R$/km Rem. = o que o Freightech paga de manutenção na placa (zero na carência); R$/km Real = custo do contrato ÷ km faturado; Impacto = ▲ × km faturado (positivo = contra nós). Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n,
     {g:o=>o.rk!=null&&o.ref!=null&&o.km/n>=300?o.rk-o.ref:null,v:o=>o.rk,r:o=>o.ref}); }
 const ctPlContr=(vv,ff)=>ctPlContrDe(vv,ff,true), ctPlRkContr=(vv,ff)=>ctPlContrDe(vv,ff,false);
 function ctPlCarta(vv,ff,ids,comFT){ const C=ctCarta(vv,ff,ids); if(!C) return {head:'',body:'',vazio:CT_ERR.carta?'Sem a leitura da Carta de Custos.':'Carregando a Carta de Custos…',pe:''};
