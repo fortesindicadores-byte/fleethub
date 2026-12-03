@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612032330">
+<meta name="build" content="202612032345">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Disponibilidade · Frota do Dia</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -344,9 +344,11 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;}
   .s-hero .hv{font-size:clamp(21px,min(3.158vh,1.563vw),30px);}
 }
 html.deck .top .dk-topo{flex:0 0 auto;margin-left:12px;}
+/* gráficos e calendário do Resumo em card, como na Visão Financeira */
+html.deck .cols .tab-wrap.res-graf,html.deck .cols .tab-wrap.res-cal{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;box-shadow:none!important;}
 </style>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
-<link rel="stylesheet" href="../assets/deck.css?v=202612032330">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612032345">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612032330"></script>
 </head>
@@ -1067,6 +1069,8 @@ async function renderResumo(){
   });
   const primDia=new Date(calY,calM,1).getDay(), nDiasMes=new Date(calY,calM+1,0).getDate();
   const semanas=Math.ceil((primDia+nDiasMes)/7);
+  /* layout novo: nenhum número fora de card, a fileira de cards da Visão Financeira (Renan, 03/12/2026) */
+  const DK_RES=document.documentElement.classList.contains('deck')&&innerWidth>860;
   const mesNome=new Date(calY,calM,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
   const ehMesDeHoje=calY===hj.getFullYear()&&calM===hj.getMonth();
   const cels=[...Array(primDia)].map(()=>'<div></div>')
@@ -1079,13 +1083,18 @@ async function renderResumo(){
   $('cols').innerHTML=`
   <div class="res-wrap">
     <!-- HERO — só o número, com meta e sonho ABAIXO dele -->
-    <div class="res-hero">
+    ${DK_RES?`<div class="dkc" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div class="c"><div class="t">Disponibilidade total</div><div class="v" style="color:${clsDisp(pctTot)}">${p1(pctTot)}</div><div class="d">Meta ${META_DISP}% · Sonho ${SONHO_DISP}%</div></div>
+      <div class="c"><div class="t">Ativos</div><div class="v">${fmtMil(tot.a/(tot.d.size||1))}</div><div class="d">média por dia · ${tot.d.size} ${tot.d.size===1?'dia':'dias'}</div></div>
+      <div class="c"><div class="t">Indisponíveis</div><div class="v">${fmtMil(tot.i/(tot.d.size||1))}</div><div class="d">média por dia</div></div>
+      <div class="c"><div class="t">Pior projeto</div><div class="v" style="color:${clsDisp(projs[0]?projs[0].p:null)}">${projs[0]?esc(projs[0].k):'—'}</div><div class="d">${projs[0]&&projs[0].p!=null?projs[0].p.toFixed(0)+'% de disponibilidade':''}</div></div>
+    </div>`:`<div class="res-hero">
       <div>
         <div class="rlbl">Disponibilidade Total</div>
         <div class="res-big">${p1(pctTot)}<span class="dfarol" style="background:${clsDisp(pctTot)}"></span></div>
         ${metaSonho()}
       </div>
-    </div>
+    </div>`}
     <div class="res-cols">
       <div class="res-esq">
         <div class="tab-wrap res-graf">
@@ -1840,7 +1849,7 @@ iniciar();
 <!-- exportação padrão do Fleet Hub: botão direito na tabela, no
      gráfico ou no card → Excel · PNG · PNG com fundo transparente -->
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612032330"></script>
+<script src="../assets/build-check.js?v=202612032345"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
