@@ -10,7 +10,7 @@
    Só no layout novo (html.deck), acima de 860 px e fora de iframe. Tabela que não cabe nem com vão mínimo fica como
    o painel desenhou; data-vao="0" na tabela desliga. Carregado pelo assets/mobile.js. */
 (function(){
-  var d=document, MIN=14;
+  var d=document, MIN=14, NID=0;
   if(window.__tabelaVao) return; window.__tabelaVao=true;
   function liga(){ return d.documentElement.classList.contains('deck') && window.innerWidth>860 && window.top===window.self; }
   var st=d.createElement('style'); st.id='tabela-vao-css';
@@ -18,7 +18,7 @@
     'html.deck table.dk-mede{width:max-content!important;min-width:0!important;max-width:none!important;table-layout:auto!important}'+
     'html.deck table.dk-mede>*>tr>th,html.deck table.dk-mede>*>tr>td{padding-left:0!important;padding-right:0!important;width:auto!important;min-width:0!important;max-width:none!important}'+
     'html.deck table.dk-vao{min-width:0!important;max-width:none!important;table-layout:fixed!important}'+
-    'html.deck table.dk-vao>*>tr>th,html.deck table.dk-vao>*>tr>td{padding-left:var(--dkv)!important;padding-right:var(--dkv)!important;width:auto!important;min-width:0!important;max-width:none!important}}';
+    'html.deck table.dk-vao>*>tr>th,html.deck table.dk-vao>*>tr>td{width:auto!important;min-width:0!important;max-width:none!important}}';
   (d.head||d.documentElement).appendChild(st);
 
   function nCols(t){ var m=0; for(var i=0;i<t.rows.length;i++){ var s=0, c=t.rows[i].cells; for(var j=0;j<c.length;j++) s+=c[j].colSpan||1; if(s>m) m=s; } return m; }
@@ -33,7 +33,7 @@
   }
   function desfaz(t){
     if(!t._dkVao) return;
-    var o=t._dkVao; t.classList.remove('dk-vao'); t.style.width=o.w; t.style.tableLayout=o.l; t.style.removeProperty('--dkv');
+    var o=t._dkVao; t.classList.remove('dk-vao'); t.style.width=o.w; t.style.tableLayout=o.l; t.style.removeProperty('--dkv'); if(o.st) o.st.remove(); t.removeAttribute('data-dkv');
     var nossa=t.querySelector(':scope>colgroup[data-dkv]'); if(nossa) nossa.remove();
     o.cols.forEach(function(c){ t.insertBefore(c, t.firstChild); });
     t._dkVao=null;
@@ -50,15 +50,25 @@
     t.classList.add('dk-mede');
     var w=[]; for(var j=0;j<n;j++) w.push(Math.ceil(ref.cells[j].getBoundingClientRect().width)+1);
     t.classList.remove('dk-mede');
-    var S=w.reduce(function(a,b){return a+b;},0), G=Math.floor((W-S)/n);
+    // o vão fica SÓ entre as colunas: a 1ª coluna encosta na esquerda e a última na direita (Renan, 03/12/2026:
+    // "Porque não está que nem todas as tabelas, primeira coluna a esquerda?"), e coluna vazia (faixa de cor, #
+    // sem número) não ganha vão nenhum
+    var S=w.reduce(function(a,b){return a+b;},0), R=[]; for(var j2=0;j2<n;j2++) if(w[j2]>3) R.push(j2);
+    if(R.length<2){ t._dkSig=sig; return; }
+    var G=Math.floor((W-S)/(R.length-1)), fr=R[0], lr=R[R.length-1];
     if(!(G>=MIN)){ t._dkSig=sig; return; }
     var cols=[].slice.call(t.querySelectorAll(':scope>colgroup'));
-    t._dkVao={w:t.style.width, l:t.style.tableLayout, cols:cols};
+    var id='v'+(++NID); t.setAttribute('data-dkv',id);
+    var css='', tot=0;
+    t._dkVao={w:t.style.width, l:t.style.tableLayout, cols:cols, st:null};
     cols.forEach(function(c){ c.remove(); });
     var cg=d.createElement('colgroup'); cg.setAttribute('data-dkv','');
-    w.forEach(function(x){ var c=d.createElement('col'); c.style.width=(x+G)+'px'; cg.appendChild(c); });
+    w.forEach(function(x,j){ var real=x>3, pl=real&&j>fr?G/2:0, pr=real&&j<lr?G/2:0, c=d.createElement('col');
+      c.style.width=(x+pl+pr)+'px'; tot+=x+pl+pr; cg.appendChild(c);
+      css+='html.deck table[data-dkv="'+id+'"]>*>tr>*:nth-child('+(j+1)+'){padding-left:'+pl+'px!important;padding-right:'+pr+'px!important}'; });
     t.insertBefore(cg, t.firstChild);
-    t.style.setProperty('--dkv',(G/2)+'px'); t.style.width=(S+G*n)+'px'; t.style.tableLayout='fixed'; t.classList.add('dk-vao');
+    var st2=d.createElement('style'); st2.setAttribute('data-dkv',id); st2.textContent='@media(min-width:861px){'+css+'}'; (d.head||d.documentElement).appendChild(st2); t._dkVao.st=st2;
+    t.style.width=tot+'px'; t.style.tableLayout='fixed'; t.classList.add('dk-vao');
     t._dkSig=assin(t);
   }
   var ag=0, obs=null;

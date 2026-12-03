@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040050">
+<meta name="build" content="202612040120">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -394,6 +394,11 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 .tn-t{font-size:12px;font-weight:500;color:var(--txt2);padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tn-v{font-size:22px;font-weight:800;color:var(--txt);padding:2px 0 3px;line-height:1.15;white-space:nowrap;}
 .tn-s{font-size:9.5px;font-weight:500;color:var(--txt3);padding:0 0 4px;margin-top:-2px;}
+.tn.inf{padding-bottom:24px;} .tn-inf{position:absolute;left:8px;bottom:5px;width:14px;height:14px;border-radius:50%;border:1px solid var(--txt3);color:var(--txt3);font:italic 700 9.5px/12px Georgia,serif;text-align:center;cursor:pointer;z-index:2;}
+.tn-inf:hover{color:var(--laranja);border-color:var(--laranja);}
+#tn-pop{position:fixed;z-index:9999;display:none;max-width:340px;padding:12px 14px;background:var(--pop,#26262B);color:var(--txt);border:1px solid var(--card-brd);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:12px;line-height:1.5;}
+#tn-pop.on{display:block;} #tn-pop b{display:block;font-size:12.5px;margin-bottom:4px;} #tn-pop p{margin:0 0 6px;color:var(--txt2);} #tn-pop p:last-child{margin:0;}
+html.deck #tn-pop{border-color:var(--dk-brd);border-radius:0;}
 .tn table{width:100%;border-collapse:collapse;}
 .tn table{margin-top:5px;} .tn td{font-size:10.5px;padding:4px 0;border-top:1px solid var(--linha);color:var(--txt2);white-space:nowrap;}
 .tn td.n{text-align:right;color:var(--txt);font-weight:700;}
@@ -850,6 +855,61 @@ function gapDica(g){ if(!g) return ''; const temI=g.imp!=null&&isFinite(g.imp), 
 /* vigências do acumulado do ano até o último mês do recorte */
 function ytdVigsDe(vigs){ const u=vigs[vigs.length-1]; if(!u) return []; return VIGS.filter(v=>v.slice(0,4)===u.slice(0,4)&&v<=u).sort(); }
 
+/* ── "i" no canto de baixo de cada nó: o que o número significa (Renan, 03/12/2026: "um ícone pequeno, no canto inferior
+   esquerdo, apenas um I ou !, onde tu clica e abre informações… aquele Diferenças DRE x bases, nem eu sei explicar") ──
+   Chave = o título do nó; o nó pode trazer a própria explicação em n.info. */
+const INFO={
+  'Custo total da frota':'Soma das contas da frota na DRE (aba Frota): Combustíveis, Manutenções, Pneus e as demais contas. Real = o que foi lançado; a referência é o remunerado (ou o orçado, ou o pago pelo FT, conforme o botão em cima). ▲ vermelho = gastamos mais que a referência.',
+  'Combustíveis':'Pacote Combustíveis da DRE: diesel e Arla. Estorno de ICMS e ICMS crédito presumido ficam fora, como na Visão Financeira.',
+  'Manutenções':'Pacote Manutenções da DRE: manutenção de veículos, contrato do fabricante, carroceria, materiais de oficina, lavação e personalização.',
+  'Pneus':'Pacote Pneus da DRE: pneus novos e recapagens.',
+  'Demais contas da frota':'O resto da DRE da frota: IPVA, seguros, ICMS e outras contas fixas.',
+  'Km':'Volume. Quanto do desvio da conta vem de rodar mais (ou menos) do que o FT paga: (km rodado − km remunerado) × R$/km da referência. Km rodado acima do remunerado é custo que não volta.',
+  'Km rodado':'Volume. Quanto do desvio vem de rodar mais (ou menos) do que o FT paga: (km rodado − km remunerado) × R$/km da referência.',
+  'R$/km':'Taxa. Quanto do desvio vem de gastar mais por km: (R$/km real − R$/km da referência) × km rodado. Km + R$/km somam o ▲ da conta.',
+  'Km remunerado':'O km que o FT paga: mapas rodados × km por mapa do FT, mais recargas e noturnas. Nas Empurradas entra também o km do balanço de massa.',
+  'R$/L · preço':'Preço do diesel. R$ abastecido ÷ litros (ERP), contra o R$/L remunerado do FT (preço da operadora, limitado à ANP). O impacto = litros × (R$/L pago − R$/L remunerado). ▼ verde = compramos mais barato que o FT paga.',
+  'Km/L · eficiência':'Consumo. Km rodado ÷ litros (ERP), contra o Km/L remunerado do FT (régua de litros esperados por projeto). O impacto = (litros gastos − litros que o FT previa para o km rodado) × R$/L remunerado. ▼ vermelho = fizemos menos km por litro que o FT paga.',
+  'Diferença DRE × bases':'O que preço e eficiência não explicam. O R$/km da árvore sai da DRE (custo ÷ km); preço e eficiência saem das bases de abastecimento (ERP) e do FT. Os dois lados não fecham sozinhos, e a diferença aparece aqui.\n\nLado remunerado: o remunerado lançado na DRE por km é diferente do que as bases do FT preveem (R$/L rem ÷ Km/L rem). Ex.: o planejamento lançou o remunerado de outra forma, balanço de massa, km de outro mês.\n\nLado realizado: o custo lançado na DRE é diferente do que o ERP abasteceu (litros × R$/L pago). Ex.: nota de outro mês, estorno, Arla ou outro produto na conta, abastecimento fora do ERP.\n\n+ vermelho = custou a mais do que as bases explicam.',
+  'Preço pago × ANP':'Quanto pagamos acima da ANP. O FT paga o menor entre o preço da operadora e a ANP; o que passa da ANP é nosso.',
+  'Por sistema de abastecimento':'Litros e R$/L por sistema de abastecimento (Pró-Frotas, Gasola, SUMA), lidos das APIs. Serve para achar onde o preço está mais alto.',
+  'Régua do FT (média simples)':'O FT paga o Km/L pela média simples das placas ativas do projeto. Aqui compara os litros pagos por essa média com os litros pelo Km/L do modelo de cada placa que rodou. + vermelho = a média simples nos paga menos do que o modelo das placas pediria.',
+  'Placas abaixo do modelo':'Placas que fizeram Km/L mais de 15% abaixo do Km/L do próprio modelo. O valor = litros a mais × R$/L remunerado. Clique para ver placa a placa.',
+  'Abastecimento com erro':'Placa-mês com Km/L fora de ±35% do modelo, da tela Correção de Anomalias de Combustível. Em aberto = ainda não tratado.',
+  'Condução (DriverPro)':'Nota média da condução (DriverPro), ponderada pelo km. Só onde há telemetria com motorista identificado.',
+  'Ativos':'Equipamentos no FT no mês (média), com operando, parados e idade média.',
+  'R$ por ativo':'Custo do mês ÷ ativos, contra a referência por ativo. Usado nas contas fixas.',
+  'Teto da 1ª viagem (T2)':'O máximo de km de 1ª viagem que o FT pagaria no T2 (Rota, Van e AS): 25 mapas por ativo no mês × ativos × km por mapa. O ▼ % é quanto o km de 1ª viagem que rodamos ficou abaixo desse teto. Mapa que não rodou é variável que não recebemos.',
+  'Rodado da 1ª viagem':'Quanto rodamos de verdade nos mapas de 1ª viagem, para comparar com o km que o FT paga por mapa. Falta dado: o hodômetro de saída e de chegada do mapa (2art) vem sem preenchimento, então ainda não dá para medir. Enquanto isso, vale o km previsto pelo Roadshow, que aparece no nó 1ª viagem (Roadshow previu · por mapa).',
+  '1ª viagem':'Km da 1ª viagem: mapas rodados × km por mapa que o FT paga. Roadshow previu = km que o roteirizador calculou para os mesmos mapas; FT paga = km por mapa do FT nos mesmos mapas.',
+  'Recarga':'Km das recargas: recargas × km por recarga que o FT paga.',
+  'Noturna':'Km das noturnas: noturnas × km por noturna que o FT paga.',
+  'Balanço de massa':'Viagens sem CT-e, cobradas depois (Empurradas). O valor lançado na DRE vira km remunerado, ao R$/km da conta.',
+  'Leitura por km':'Conta mista: o mesmo ▲ lido pelo km (volume e R$/km). Não soma com a leitura por ativo.',
+  'Leitura por ativo':'Conta mista: o mesmo ▲ lido pelos ativos (quantidade e R$ por ativo). Não soma com a leitura por km.',
+  'Fora da abertura em km':'Custo de chave sem km (Armazém) ou de mês sem a Dispersão de km. Não entra na abertura Km × R$/km.',
+  'ROIC anualizado':'NOPAT do ano ÷ capital líquido da frota no FT (só o próprio; locado fica fora). Comparado com o IPCA de 12 meses.',
+  'Margem NOPAT':'NOPAT ÷ receita líquida. NOPAT = EBIT × (1 − 34% de IR e CS).',
+  'Giro do capital':'Receita anual ÷ capital líquido. ROIC = margem × giro.',
+  'Receita líquida':'Receita líquida da DRE (estrutura 31).',
+  'EBITDA ajustado':'EBITDA ajustado da DRE (estrutura 350).',
+  'Depreciação':'Depreciação da DRE do ERP (estrutura 351); sem ela, a estimada pelo FT.',
+  'Dispersão de km':'Km rodado − km remunerado. Positivo = rodamos mais do que o FT paga.',
+  'Mapas que não rodaram (T2)':'Mapas possíveis (25 por ativo) menos os rodados, ao km por mapa. É variável que não recebemos.',
+  'Revisão do km por mapa (T2)':'Diferença do km por mapa do FT entre a 1ª e a 2ª quinzena, × metade dos mapas do mês.'
+};
+function infoDe(n){ if(n.info) return n.info; if(INFO[n.t]) return INFO[n.t];
+  if(n.kl==='conta') return 'Conta da DRE da frota. Real = o lançado; a referência é o remunerado (ou orçado, ou pago pelo FT). Abre em Km (volume) e R$/km (taxa), que somam o ▲ da conta.';
+  if(n.kl==='sinal') return 'Sinal: ajuda a achar a causa, mas não soma no ▲ do pai.';
+  return ''; }
+function infoAbre(btn){ let p=document.getElementById('tn-pop');
+  if(!p){ p=document.createElement('div'); p.id='tn-pop'; document.body.appendChild(p);
+    document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#tn-pop,.tn-inf')) p.classList.remove('on'); });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape') p.classList.remove('on'); }); }
+  const n=btn.closest('.tn')._no; p.innerHTML=`<b>${esc(n.t)}</b>`+infoDe(n).split('\n\n').map(t=>`<p>${esc(t)}</p>`).join('');
+  p.classList.add('on'); const r=btn.getBoundingClientRect(), w=p.offsetWidth, h=p.offsetHeight;
+  let x=r.left, y=r.bottom+6; if(x+w>innerWidth-8) x=innerWidth-w-8; if(y+h>innerHeight-8) y=r.top-h-6; if(y<8) y=8;
+  p.style.left=x+'px'; p.style.top=y+'px'; }
 /* ── desenho genérico de árvore: nó = {t, v, s, cls, rows:[[rótulo, valor, classe]], kids, raiz, est} ──
    Cada folha ocupa a própria altura (não a do maior nó), o espaço entre as colunas cresce para
    ocupar a largura da área, e dentro dela dá para dar zoom (roda do mouse, botões, pinça) e
@@ -871,7 +931,9 @@ function arvore(area,raiz,clica,opt){
     const semG=!n.g;
     el.innerHTML=`<div class="tn-t">${esc(n.t)}${n.tag||''}</div><div class="tn-v ${n.cls||''}"><span>${esc(n.v==null?'—':n.v)}</span></div>`+(semG&&n.s?`<div class="tn-s">${esc(n.s)}</div>`:'')
       +(n.g?gapHtml(n.g,n.ytd):'')
-      +(semG&&n.rows&&n.rows.length?`<table>${n.rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`:'');
+      +(semG&&n.rows&&n.rows.length?`<table>${n.rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`:'')
+      +(infoDe(n)?'<i class="tn-inf" title="O que é este número">i</i>':'');
+    if(infoDe(n)) el.classList.add('inf');
     // o que saiu do nó com gap (subtítulo, impacto, linhas) fica na dica
     const dica=[n.g&&n.s?n.s:'',gapDica(n.g),...(n.g&&n.rows?n.rows.map(r=>r[0]+': '+r[1]):[])].filter(Boolean);
     if(DECK){ const gg=el.querySelector('.tn-g'), mv=gg&&(gg.querySelector('div.p')||gg.querySelector('div.d')); if(mv){ mv.classList.add('dk'); const bb=mv.querySelector('b'); if(bb) bb.textContent=bb.textContent.replace(/^R\$\s*/,'').replace(/(\d+),(\d)\d+(\s|$)/,'$1,$2$3'); el.querySelector('.tn-v').appendChild(mv); } }   // no deck o Δ fica ao lado do número, sem R$ e com uma casa (Renan, 01/12/2026: "não precisa ter R$ no delta, diminua casa da vírgula. Faça caber")
@@ -950,6 +1012,7 @@ function arvore(area,raiz,clica,opt){
   // arrastar (mouse) e pinça (dois dedos)
   const pts=new Map(); let ini=null, toque=null;
   area.addEventListener('pointerdown',e=>{ if(e.target.closest('.arv-zoom')) return;
+    if(e.target.closest('.tn-inf')){ e.stopPropagation(); infoAbre(e.target.closest('.tn-inf')); return; }
     const no=e.target.closest('.tn'); toque=pts.size?null:{x:e.clientX,y:e.clientY,no:no&&no._no&&no._no.ab?no._no:null,alvo:e.target};
     area.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); area.classList.add('arrasta'); ini=null; },OP);
   area.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; const ant=pts.get(e.pointerId);
@@ -1444,7 +1507,7 @@ initApp();
 <script src="../assets/estatistica.js?v=202611231600"></script>
 <script src="../assets/gerot-base.js?v=202611231600"></script>
 <script src="custo.js?v=202612031030"></script>
-<script src="../assets/mobile.js?v=202612040050"></script>
+<script src="../assets/mobile.js?v=202612040120"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -1460,6 +1523,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612040050"></script>
+<script src="../assets/build-check.js?v=202612040120"></script>
 </body>
 </html>

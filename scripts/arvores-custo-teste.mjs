@@ -261,6 +261,16 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('a barra de cima não encosta no zoom', enc);
   af('sem rolagem', await pg.evaluate(() => { const v = document.querySelector('.vw.on'); return v.scrollHeight - v.clientHeight; }) <= 1);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, `custo-${w}-${tema}.png`) });
+  // o "i" do nó abre a explicação sem abrir nem recolher o nó (Renan, 03/12/2026)
+  const nAntes = await pg.evaluate(() => document.querySelectorAll('#arv-custo .tn').length);
+  const ib = await pg.evaluate(() => { const i = document.querySelector('#arv-custo .tn.raiz .tn-inf'); if (!i) return null; const cs=getComputedStyle(i); if(!i.getBoundingClientRect().width) return {d:cs.display,v:cs.visibility,html:i.closest('.tn').outerHTML.slice(-300)}; const r = i.getBoundingClientRect(), n = i.closest('.tn').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, esq: r.left - n.left, baixo: n.bottom - r.bottom }; });
+  af('nó tem o "i" no canto de baixo à esquerda', ib && ib.esq < 14 && ib.baixo < 12, JSON.stringify(ib));
+  if (ib) { await pg.mouse.click(ib.x, ib.y); await pg.waitForTimeout(250);
+    const pop = await pg.evaluate(() => { const p = document.getElementById('tn-pop'); return p && p.classList.contains('on') ? p.textContent.slice(0, 60) : null; });
+    af('clicar no "i" abre a explicação', !!pop && /Custo total|ROIC/.test(pop), pop);
+    af('o clique no "i" não mexe na árvore', await pg.evaluate(() => document.querySelectorAll('#arv-custo .tn').length) === nAntes);
+    if (SHOT) await pg.screenshot({ path: path.join(SHOT, `custo-${w}-${tema}-info.png`), clip: { x: Math.max(0, ib.x - 60), y: Math.max(0, ib.y - 160), width: 480, height: 360 } });
+    await pg.keyboard.press('Escape'); }
   // balanço de massa: PIR Empurrada out/26, R$ 6.000 em Combustíveis sobre R$ 60 mil de remunerado e 30 mil km
   // → R$/km líquido = (60.000 − 6.000) ÷ 30.000 = 1,80 → 3.333 km de volta ao remunerado (a regra da Árvore de Combustível)
   const bm = await pg.evaluate(() => { const km0 = KM.slice(), fr0 = Object.assign({}, FRN), b0 = CT.bm;
