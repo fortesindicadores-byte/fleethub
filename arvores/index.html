@@ -394,8 +394,8 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 .tn-t{font-size:12px;font-weight:500;color:var(--txt2);padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tn-v{font-size:22px;font-weight:800;color:var(--txt);padding:2px 0 3px;line-height:1.15;white-space:nowrap;}
 .tn-s{font-size:9.5px;font-weight:500;color:var(--txt3);padding:0 0 4px;margin-top:-2px;}
-.tn.inf{padding-bottom:20px;} .tn-inf{position:absolute;right:9px;bottom:6px;width:12px;height:12px;display:flex;align-items:center;justify-content:center;color:var(--txt3);opacity:.7;cursor:pointer;z-index:2;}
-.tn-inf svg{width:12px;height:12px;display:block;} .tn-inf:hover{color:var(--laranja);opacity:1;}
+.tn-inf{position:absolute;right:4px;bottom:4px;width:10px;height:10px;display:flex;align-items:center;justify-content:center;color:var(--txt3);opacity:.7;cursor:pointer;z-index:2;}
+.tn-inf svg{width:10px;height:10px;display:block;} .tn-inf:hover{color:var(--laranja);opacity:1;}
 #tn-pop{position:fixed;z-index:9999;display:none;max-width:340px;padding:12px 14px;background:var(--pop,#26262B);color:var(--txt);border:1px solid var(--card-brd);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:12px;line-height:1.5;}
 #tn-pop.on{display:block;} #tn-pop b{display:block;font-size:12.5px;margin-bottom:4px;} #tn-pop p{margin:0 0 6px;color:var(--txt2);} #tn-pop p:last-child{margin:0;}
 html.deck #tn-pop{border-color:var(--dk-brd);border-radius:0;}
@@ -933,7 +933,6 @@ function arvore(area,raiz,clica,opt){
       +(n.g?gapHtml(n.g,n.ytd):'')
       +(semG&&n.rows&&n.rows.length?`<table>${n.rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`:'')
       +(infoDe(n)?'<span class="tn-inf" title="O que é este número"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 11v8"/><path d="M12 5.5h.01"/></svg></span>':'');
-    if(infoDe(n)) el.classList.add('inf');
     // o que saiu do nó com gap (subtítulo, impacto, linhas) fica na dica
     const dica=[n.g&&n.s?n.s:'',gapDica(n.g),...(n.g&&n.rows?n.rows.map(r=>r[0]+': '+r[1]):[])].filter(Boolean);
     if(DECK){ const gg=el.querySelector('.tn-g'), mv=gg&&(gg.querySelector('div.p')||gg.querySelector('div.d')); if(mv){ mv.classList.add('dk'); const bb=mv.querySelector('b'); if(bb) bb.textContent=bb.textContent.replace(/^R\$\s*/,'').replace(/(\d+),(\d)\d+(\s|$)/,'$1,$2$3'); el.querySelector('.tn-v').appendChild(mv); } }   // no deck o Δ fica ao lado do número, sem R$ e com uma casa (Renan, 01/12/2026: "não precisa ter R$ no delta, diminua casa da vírgula. Faça caber")
