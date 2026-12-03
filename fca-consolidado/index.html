@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612031800">
+<meta name="build" content="202612031900">
 <title>FCA · Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -835,7 +835,7 @@ table.adv-table tr.pre-total td{background:var(--cabec);font-weight:800;border-t
 <script src="../assets/fca-auto.js?v=202611260050"></script>
 <script src="../assets/fca-tabela.js?v=202610201330"></script>
 <script src="../assets/fca-caixa.js?v=202610170015"></script>
-<link rel="stylesheet" href="../assets/deck.css?v=202612031530">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612031900">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612031800"></script>
 </head>
@@ -1309,10 +1309,10 @@ function preenchHTML(rows){
 function chipStatusRel(st){
   st=String(st||'').trim();
   if(!st)return '<span style="color:var(--txt3)">—</span>';
-  if(/conclu/i.test(st))return `<span class="chip" style="background:rgba(59,179,59,.85);color:#06210a">${esc(st)}</span>`;
-  if(/andamento/i.test(st))return `<span class="chip" style="background:rgba(244,161,0,.9);color:#241900">${esc(st)}</span>`;
-  if(/cancel/i.test(st))return `<span class="chip" style="background:rgba(120,120,120,.5);color:#fff">${esc(st)}</span>`;
-  if(/n[ãa]o inici/i.test(st))return `<span class="chip" style="background:rgba(227,52,52,.85);color:#2a0606">${esc(st)}</span>`;
+  if(/conclu/i.test(st))return `<span class="chip" style="background:rgba(59,179,59,.85);color:#06210a;--c:var(--verde,#3BB33B)">${esc(st)}</span>`;
+  if(/andamento/i.test(st))return `<span class="chip" style="background:rgba(244,161,0,.9);color:#241900;--c:var(--ambar,#F4A100)">${esc(st)}</span>`;
+  if(/cancel/i.test(st))return `<span class="chip" style="background:rgba(120,120,120,.5);color:#fff;--c:var(--txt3)">${esc(st)}</span>`;
+  if(/n[ãa]o inici/i.test(st))return `<span class="chip" style="background:rgba(227,52,52,.85);color:#2a0606;--c:var(--vermelho,#FF5252)">${esc(st)}</span>`;
   return `<span class="chip" style="background:rgba(148,163,184,.25);color:var(--txt)">${esc(st)}</span>`;
 }
 function relatorioHTML(vis){
@@ -1675,7 +1675,7 @@ initApp();
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/build-check.js?v=202612031800"></script>
+<script src="../assets/build-check.js?v=202612031900"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

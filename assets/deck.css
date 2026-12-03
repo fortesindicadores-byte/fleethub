@@ -150,3 +150,17 @@ html.deck .hdel .cg,html.deck .hdel b[style*=verde],html.deck .kpi .cg,html.deck
 html.deck body,html.deck body.claro{--cabec:var(--dk-cab);}
 /* amarelo das tabelas mais forte no tema claro (Renan, 02/12/2026: "dentro da tabela a cor do amarelo na visão clara ficou meio apagada") */
 html.deck body.claro table{--ambar:#B37D00;--amber:#B37D00;}
+/* Tabelas soltas, sem card atrás, e nada de caixa dentro da tabela (Renan, 03/12/2026: "porra de card dentro de tabela,
+   tudo desengonçado" · FCA "adapte a tabela pra nova visão" · Indisponibilidade): pílula/etiqueta vira texto na cor dela,
+   campo de digitar vira só um filete embaixo. */
+html.deck .rel-section{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html.deck table.rel thead th{background:var(--dk-cab)!important;border-radius:0!important;}
+html.deck table td .pill,html.deck table td .tag,html.deck table td .chip,html.deck table td .badge{background:none!important;border:0!important;padding:0!important;border-radius:0!important;box-shadow:none!important;}
+html.deck table td [style*="--c:"],html.deck body.claro table td .tag{color:var(--c)!important;}
+html.deck table td input:not([type=checkbox]):not([type=radio]),html.deck table td select{background:transparent!important;border:0!important;border-bottom:1px solid var(--dk-brd)!important;border-radius:0!important;box-shadow:none!important;}
+html.deck .tab-wrap{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html.deck table.tab thead th{background:var(--dk-cab)!important;}
+html.deck table.tab td{border-bottom:1px solid var(--dk-brd);}
+/* tabela solta (Renan, 03/12/2026: "card atrás?"): o card que só envolve a tabela não tem fundo nem borda.
+   Exceção: tabela ao lado de gráfico (mesma grade de um .gcard) fica no card. */
+html.deck :is(.tbl-section,.card.tsec):not(:is(.g-row,.gr2,.gr3,.orc-grid,.adh-tables,.saude-chart-row,.mx-grid2) > *):not(:has(~ .gcard)):not(.gcard ~ *){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding-left:0!important;padding-right:0!important;}

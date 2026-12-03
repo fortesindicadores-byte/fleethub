@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031800">
+<meta name="build" content="202612031900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -379,7 +379,7 @@ body.claro .ind-yellow{color:#b45309;}
 /* ── 3 · Evolução Temporal + Distribuição dos Pesos, lado a lado como antes ── */
 .pesos-chart-row{flex:1;min-height:0;display:flex;gap:12px;}
 .pesos-chart-row .chart-card{flex:1;min-width:0;}
-.peso-box{flex:0 0 300px;min-width:0;display:flex;flex-direction:column;padding:14px 16px 12px;}
+.peso-box{flex:0 0 400px;min-width:0;display:flex;flex-direction:column;padding:14px 16px 12px;}
 .peso-title{font-size:12px;font-weight:800;color:var(--laranja);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
 .peso-grid{display:flex;flex-direction:column;flex:1;min-height:0;}
 .peso-item{font-size:12.5px;color:var(--txt2);display:flex;justify-content:space-between;align-items:center;flex:1;padding:0 6px;border-bottom:1px solid var(--linha);}
@@ -542,7 +542,7 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
-<link rel="stylesheet" href="../assets/deck.css?v=202612031530">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612031900">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612031800"></script>
 </head>
@@ -708,7 +708,7 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
             <div class="chart-header">
               <div>
                 <div class="chart-title" style="display:none">Evolução Temporal</div>
-                <div class="chart-sub">Média mensal por indicador · Meta 85%</div>
+                <div class="chart-sub">Média mensal por indicador · metas 85% e 95% tracejadas</div>
               </div>
               <div class="ind-selector" id="ind-selector"></div>
             </div>
@@ -1304,7 +1304,7 @@ function renderChart() {
   const barColor = avgByMonth.map((val, i) => {
     const vig = vigByMonthPos[i];
     const selected = !filtroAtivo || (vig && selVig.includes(vig));
-    const alpha = selected ? '.85' : '.18';
+    const alpha = !filtroAtivo ? '.65' : selected ? '.85' : '.2';   /* desenho do Km/L mensal (Renan, 03/12/2026: "Gráfico mais limpo") */
     if (val == null) return `rgba(100,100,100,${alpha})`;
     if (val >= 95)   return `rgba(59,179,59,${alpha})`;
     if (val >= 85)   return `rgba(250,204,21,${alpha})`;
@@ -1344,7 +1344,7 @@ function renderChart() {
           backgroundColor: barColor,
           borderColor: barBorder,
           borderWidth: 1,
-          borderRadius: 4,
+          borderRadius: 3,
           order: 3,
           datalabels: {
             display: (ctx) => {
@@ -1352,7 +1352,7 @@ function renderChart() {
               return avgByMonth[ctx.dataIndex] != null && (!filtroAtivo || (vig && selVig.includes(vig)));
             },
             color: isLight ? '#1a1a1a' : '#F1F5F9',
-            font: {family:'Montserrat', size:15, weight:'700'},
+            font: {family:'Montserrat', size:12, weight:'700'},
             formatter: v => v != null ? v.toFixed(1) : '',
             anchor: 'end', align: 'end', offset: 2,
           },
@@ -1362,11 +1362,11 @@ function renderChart() {
           data: meta85,
           type: 'line',
           borderColor: metaClr,
-          borderWidth: 2,
-          borderDash: [5, 3],
+          borderWidth: 1.5,
+          borderDash: [4, 4],
           tension: 0,
           fill: false,
-          pointRadius: 4,
+          pointRadius: 0,
           pointBackgroundColor: metaClr,
           pointBorderColor: metaClr,
           pointBorderWidth: 1,
@@ -1378,11 +1378,11 @@ function renderChart() {
           data: meta98,
           type: 'line',
           borderColor: metaClr,
-          borderWidth: 2,
-          borderDash: [5, 3],
+          borderWidth: 1.5,
+          borderDash: [4, 4],
           tension: 0,
           fill: false,
-          pointRadius: 4,
+          pointRadius: 0,
           pointBackgroundColor: metaClr,
           pointBorderColor: metaClr,
           pointBorderWidth: 1,
@@ -1395,12 +1395,12 @@ function renderChart() {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: {labels: {color: isLight?'#1a1a1a':'#F1F5F9', font:{family:'Montserrat',size:10}, boxWidth:12, padding:16}},
+        legend: {display:false},
         tooltip,
         datalabels: {display: false},
       },
       scales: {
-        x: {grid:{color:gridC}, ticks:{color:tickC, font:{family:'Montserrat',size:13}}},
+        x: {grid:{display:false}, ticks:{color:tickC, font:{family:'Montserrat',size:12}}},
         y: {
           grid: {color:gridC},
           ticks: {color:tickC, font:{family:'Montserrat',size:10}, callback: v => v+'%'},
@@ -1679,7 +1679,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612031800"></script>
+<script src="../assets/build-check.js?v=202612031900"></script>
 <script>
 /* layout novo: a Pontuação Total Média vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */

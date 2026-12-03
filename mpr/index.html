@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031800">
+<meta name="build" content="202612031900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>MPR — Monthly Performance Review</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -294,6 +294,19 @@ body.claro .sml[type=date]{color-scheme:light;}
   font-family:inherit;font-size:9.5px;font-weight:800;color:var(--txt2);letter-spacing:.6px;text-transform:uppercase;text-decoration:none;white-space:nowrap;}
 .pe-volta a:hover{background:var(--hover);color:var(--txt);}
 .pe-volta svg{width:12px;height:12px;stroke:currentColor;fill:none;}
+</style>
+<link rel="stylesheet" href="../assets/deck.css?v=202612031900">   <!-- layout novo do portal (Renan, 03/12/2026: "alguns ainda fora"); o antigo fica em ?estilo=classico -->
+<script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
+<style>
+/* layout novo: sem moldura, tabela solta e quadrada, campos sem caixa, marca d'água */
+@media(min-width:861px){ html.deck .app{position:absolute;inset:0;background:transparent;} }
+html.deck .card.tsec{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;}
+html.deck .twrap{border:0;border-radius:0;background:transparent;}
+html.deck .tsub{display:none;}
+html.deck table.mpr td{border-color:var(--dk-brd);}
+html.deck table.mpr td textarea,html.deck table.mpr td input{background:transparent;border:0;border-bottom:1px solid var(--dk-brd);border-radius:0;box-shadow:none;}
+html.deck .pe-volta a{border-radius:0;}
+html.deck .tool{border-radius:0;}
 </style>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
 </head>
@@ -662,7 +675,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.ms-wrap'))document.
 const NCOLS=1+1+1+1+12+4;   // uni, plan, ano, ytd, 12, 4 campos (sem LE FY)
 function valCard(ind,num,pts,kind,extra){
   if(num==null&&pts==null)return `<span class="cell v-na ${extra||''}">—</span>`;
-  if(extra&&extra.indexOf('tot')>=0){const hex=bandValHex(ind,num,pts,kind);if(hex)return `<span class="cell pill" style="background:${hex}">${fmtKind(num,kind)}</span>`;}
+  if(extra&&extra.indexOf('tot')>=0){const hex=bandValHex(ind,num,pts,kind);if(hex)return `<span class="cell pill" style="background:${hex};--c:${hex}">${fmtKind(num,kind)}</span>`;}
   return `<span class="cell ${bandVal(ind,num,pts,kind)} ${extra||''}">${fmtKind(num,kind)}</span>`;
 }
 function colgroup(){
@@ -832,6 +845,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612031800"></script>
+<script src="../assets/build-check.js?v=202612031900"></script>
 </body>
 </html>

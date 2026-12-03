@@ -1,5 +1,5 @@
 // GERADO por scripts/app-catalogo.mjs a partir do CLUSTERS do hub — não editar à mão.
-// 63 painéis em 9 grupos. Regerar quando o hub mudar.
+// 62 painéis em 9 grupos. Regerar quando o hub mudar.
 window.GEM_CATALOGO = {
  "ordem": [
   "Administração",
@@ -852,20 +852,6 @@ window.GEM_CATALOGO = {
    "vig": "elite",
    "gav": false,
    "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/></svg>"
-  },
-  {
-   "id": "fca-gerencial",
-   "nome": "Aderência ao FCA",
-   "desc": "Aderência ao prazo e à conclusão por unidade e projeto.",
-   "href": "fca-gerencial/",
-   "cluster": "Resultados",
-   "adm": false,
-   "dono": false,
-   "modo": "resumo",
-   "rdz": "atualizar",
-   "vig": "ms-vig",
-   "gav": false,
-   "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/></svg>"
   },
   {
    "id": "painel-metas",
