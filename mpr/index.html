@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612032345">
+<meta name="build" content="202612040020">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>MPR — Monthly Performance Review</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -304,6 +304,12 @@ html.deck .card.tsec{background:transparent;border:0;border-radius:0;box-shadow:
 html.deck .twrap{border:0;border-radius:0;background:transparent;}
 html.deck .tsub{display:none;}
 html.deck table.mpr td{border-color:var(--dk-brd);}
+/* meses e YTD estreitos, a sobra vai para Causa e Ação (Renan, 03/12/2026); soma 100% */
+@media(min-width:861px){
+  html.deck col.c-uni{width:9.6%;} html.deck col.c-plan{width:3.6%;} html.deck col.c-ano{width:3%;} html.deck col.c-val{width:3.6%;}
+  html.deck col.c-mes{width:3%;} html.deck col.c-causa,html.deck col.c-acao{width:13.6%;}
+  html.deck col.c-resp{width:8.4%;} html.deck col.c-prazo{width:8.6%;}
+}
 html.deck table.mpr td textarea,html.deck table.mpr td input{background:transparent;border:0;border-bottom:1px solid var(--dk-brd);border-radius:0;box-shadow:none;}
 html.deck .pe-volta a{border-radius:0;}
 html.deck .tool{border-radius:0;}
@@ -330,6 +336,10 @@ html.deck .tool{border-radius:0;}
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
       <div class="acoes">
+        <button class="tool" onclick="expandeTudo(true)" title="Abrir todas as unidades de todas as GEOs">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg>Expandir tudo</button>
+        <button class="tool" onclick="expandeTudo(false)" title="Fechar todas as GEOs">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20l5-5 5 5M7 4l5 5 5-5"/></svg>Recolher tudo</button>
         <div id="pdf-slot"></div>
         <button class="tool" onclick="exportExcel()" title="Exportar para Excel">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="19"/><line x1="15" y1="13" x2="9" y2="19"/></svg>Excel</button>
@@ -725,7 +735,8 @@ function render(){
   const kpiSel=new Set(getMsValues('ms-kpi')), geoSel=new Set(getMsValues('ms-geo')), uniSel=new Set(getMsValues('ms-uni')), tierSel=getMsValues('ms-tier');
   const ts=tierSel.length?new Set(tierSel):null;                                   // tier filtrado (cascata)
   const inds=INDS.filter(i=>!kpiSel.size||kpiSel.has(indShort(i)));
-  let h=`<table class="mpr">${colgroup()}<tbody>`;
+  ALLGEO=[];
+  let h=`<table class="mpr" data-vao="0">${colgroup()}<tbody>`;
   let any=false;
   inds.forEach(ind=>{
     // só GEOs/unidades que TÊM esse indicador no(s) tier(s) filtrado(s)
@@ -737,7 +748,7 @@ function render(){
     h+=`<tr class="kpi-row"><td colspan="${NCOLS}"><span class="kpi-name">${indShort(ind)}</span><span class="kpi-dir">${dir}</span></td></tr>`;
     h+=headerRow();
     geos.forEach(g=>{
-      const us=geoUnits[g];
+      const us=geoUnits[g]; ALLGEO.push(ind+'||'+g);
       h+=group(ind,g,'GEO:'+g,true,(m)=>geoMonth(ind,us,m,ts),()=>acumGeo(ind,us,ts));
       if(EXPANDED.has(ind+'||'+g)){
         us.forEach(u=>{
@@ -751,6 +762,9 @@ function render(){
   h+='</tbody></table>';
   document.getElementById('tbl').innerHTML=any?h:'<div class="loading">Nenhum dado para os filtros selecionados.</div>';
 }
+var ALLGEO=[];
+/* Expandir tudo / Recolher tudo (Renan, 03/12/2026) */
+function expandeTudo(abre){ if(abre) ALLGEO.forEach(id=>EXPANDED.add(id)); else EXPANDED.clear(); render(); }
 function toggleGeo(ind,geo){const id=ind+'||'+geo;if(EXPANDED.has(id))EXPANDED.delete(id);else EXPANDED.add(id);render();}
 
 // ── exportar para Excel (.xls via HTML) — mesmas colunas do painel, respeita os filtros ──
@@ -845,6 +859,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612032345"></script>
+<script src="../assets/build-check.js?v=202612040020"></script>
 </body>
 </html>
