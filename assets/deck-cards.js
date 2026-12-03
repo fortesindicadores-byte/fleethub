@@ -183,5 +183,26 @@
     if(!main&&ds.length){ const d0=ds.shift(); const sp=d0.querySelector('span'), b=d0.querySelector('b'), sm=d0.querySelector('small'); main=cMain(sp?sp.innerHTML:'',b,sm?sm.innerHTML:''); }
     const g=linha(main,ds); box.innerHTML=''; box.appendChild(g);
   }
-  window.DeckCards={monta,auto,fileira};
+  /* Farol nos cards (Renan, 03/12/2026: "em qualquer card, farol com cor, não fonte"): o número grande de todo card do
+     layout novo fica na cor do texto, e a cor que o painel deu a ele vira uma bolinha ao lado. */
+  function farois(){
+    if(!document.documentElement.classList.contains('deck')) return;
+    document.querySelectorAll('.dkc .c > .v, .dkc .kpi > .kv, .kpis .kpi > .kv, .kpis.k4 .kpi .kv').forEach(el=>{
+      el.classList.remove('dk-far');
+      const m=getComputedStyle(el).color.match(/\d+(\.\d+)?/g); if(!m) return;
+      const [r,g,b]=m.map(Number), sat=Math.max(r,g,b)-Math.min(r,g,b);
+      if(sat>70&&!(r>200&&g>90&&g<160&&b<60)){ el.style.setProperty('--far','rgb('+r+','+g+','+b+')'); el.classList.add('dk-far'); }   /* laranja da marca não é farol */
+    });
+  }
+  let _fAg=0, _fObs=null;
+  function agendaFarol(){ if(_fAg) return; _fAg=setTimeout(()=>{ _fAg=0; if(_fObs) _fObs.disconnect(); try{ farois(); }catch(e){} if(_fObs){ _fObs.takeRecords(); _fObs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style']}); } },150); }
+  function ligaFarol(){
+    if(!document.documentElement.classList.contains('deck')||_fObs) return;
+    const st=document.createElement('style'); st.textContent='html.deck .dk-far{color:var(--dk-txt)!important;-webkit-text-fill-color:var(--dk-txt);}'+
+      'html.deck .dk-far::after{content:"";display:inline-block;width:.3em;height:.3em;min-width:9px;min-height:9px;border-radius:50%;background:var(--far);margin-left:.3em;vertical-align:.18em;}';
+    document.head.appendChild(st);
+    _fObs=new MutationObserver(agendaFarol); agendaFarol();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ligaFarol); else ligaFarol();
+  window.DeckCards={monta,auto,fileira,farois};
 })();
