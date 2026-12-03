@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031800">
+<meta name="build" content="202612031830">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Gestão de Pneus · Fleet Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -355,7 +355,12 @@ button,input,select,textarea{font-family:'Montserrat',-apple-system,sans-serif;}
 .g-row{flex:2.4 1 0;min-height:180px;max-height:56vh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
 .g-row.um{grid-template-columns:minmax(0,1fr);}
 .g-row.pr3{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));max-height:none;}
-.g-row.pr3>.card:last-child{grid-column:1 / -1;}
+/* Calibragem Mensal e Alta e Baixa empilhados à esquerda, a tabela por unidade à direita (Renan, 03/12/2026) */
+.g-row.pr3>.card:nth-child(1){grid-column:1;grid-row:1;} .g-row.pr3>.card:nth-child(2){grid-column:1;grid-row:2;}
+.g-row.pr3>.card.pr-uni{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;min-height:0;}
+.g-row.pr3>.card.pr-uni .twrap{flex:1 1 auto;min-height:0;overflow:auto;}
+#tblCalibUnidade td:first-child{font-weight:700;}
+@media(max-width:860px){ .g-row.pr3>.card{grid-column:auto!important;grid-row:auto!important;} }
 .saude-chart-row{flex:2.4 1 0;min-height:200px;max-height:58vh;display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:12px;}
 
 /* pesos da Saúde */
@@ -423,6 +428,7 @@ table.dre td.empty{text-align:center;color:var(--txt3);padding:28px;}
 #vw-pressao .saude-cards{flex:0 0 auto;height:clamp(104px,15vh,150px);max-height:none;min-height:0;}
 
 /* Orçamento: total + tabela à esquerda, os dois gráficos empilhados à direita */
+.orc-cards{display:none;} html.deck .orc-cards{display:grid;}
 .orc-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
 #orcTable thead th{white-space:normal;vertical-align:bottom;}
 .orc-grid>.tsec{min-width:0;}
@@ -1090,14 +1096,12 @@ tr.detail-row td{padding:10px 16px 14px;}
             </div>
             <div class="gcv"><canvas id="chartDesvioMensal"></canvas></div>
           </div>
-          <div class="card gcard">
-            <div class="card-title gtit">Calibragem por Unidade (% pressão OK)</div>
-            <div class="chart-legend">
-              <span class="lg-item"><span class="lg-dot" style="background:var(--green)"></span> ≥ 98%</span>
-              <span class="lg-item"><span class="lg-dot" style="background:var(--yellow)"></span> 85% a 98%</span>
-              <span class="lg-item"><span class="lg-dot" style="background:var(--red-soft)"></span> &lt; 85%</span>
-            </div>
-            <div class="gcv"><canvas id="chartCalibUnidade"></canvas></div>
+          <div class="card tsec pr-uni">
+            <div class="card-title gtit">Calibragem por Unidade</div>
+            <div class="twrap"><table class="dre" id="tblCalibUnidade" data-no-sort>
+              <thead><tr><th>UNIDADE</th><th class="num">AFERIDOS</th><th class="num">PRESSÃO OK</th><th class="num">BAIXA</th><th class="num">ALTA</th><th class="num">% OK</th></tr></thead>
+              <tbody id="tbodyCalibUnidade"></tbody>
+            </table></div>
           </div>
         </div>
       </section>
@@ -1380,6 +1384,12 @@ tr.detail-row td{padding:10px 16px 14px;}
             <div class="adh-label">Investimento Total — Próximos 12 meses</div>
             <div class="adh-value" id="orcTotal">—</div>
           </div>
+        </div>
+        <div class="saude-cards orc-cards">
+          <div class="saude-card"><div class="sc-label">Recapes</div><div class="sc-value" id="orcKRec">—</div><div class="sc-sub" id="orcKRecS">—</div></div>
+          <div class="saude-card"><div class="sc-label">Pneus novos</div><div class="sc-value" id="orcKNov">—</div><div class="sc-sub" id="orcKNovS">—</div></div>
+          <div class="saude-card"><div class="sc-label">Média por mês</div><div class="sc-value" id="orcKMed">—</div><div class="sc-sub">investimento médio nos 12 meses</div></div>
+          <div class="saude-card"><div class="sc-label">Mês mais caro</div><div class="sc-value" id="orcKPico">—</div><div class="sc-sub" id="orcKPicoS">—</div></div>
         </div>
 
         <div class="orc-grid">
@@ -2217,6 +2227,12 @@ function renderOrcamento() {
 
   // Investimento total (fora do card)
   document.getElementById('orcTotal').textContent = num(totalGeral);
+  { const st=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+    st('orcKRec', num(totRSr)); st('orcKRecS', num(totR)+' recapes');
+    st('orcKNov', num(totRSn)); st('orcKNovS', num(totN)+' pneus novos');
+    st('orcKMed', num(rows.length?totalGeral/rows.length:0));
+    const pico=rows.reduce((a,r)=>!a||r.totalMes>a.totalMes?r:a,null);
+    st('orcKPico', pico?num(pico.totalMes):'—'); st('orcKPicoS', pico?(pico.label||pico.rot||'')+'':'—'); }
 
   // Tabela DRE limpa — meses nas linhas, totalizador embaixo (sem acumulado)
   const td = (v, bold) => `<td style="text-align:right${bold ? ';font-weight:700' : ''}">${v}</td>`;
@@ -4013,34 +4029,19 @@ function renderPressao() {
 }
 
 function renderCalibUnidadeChart(tires) {
-  if (!document.getElementById('chartCalibUnidade')) return;
-  const isLight = document.body.classList.contains('claro');
-  const gridColor = isLight ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.06)';
-  const tickColor = isLight ? '#444444' : '#94A3B8';
-  const clusterColor = (p, a) => p >= 98 ? `rgba(59,179,59,${a})` : p >= 85 ? `rgba(243,156,18,${a})` : `rgba(255,102,102,${a})`;
+  /* tabela por unidade, da pior para a melhor (era gráfico de barras; Renan, 03/12/2026) */
+  const tb = document.getElementById('tbodyCalibUnidade'); if (!tb) return;
   const por = {};
-  tires.forEach(t => { const u = t.unidade || '—'; (por[u] = por[u] || { ok: 0, tot: 0 }); por[u].tot++; if (!t.pressaoNOK) por[u].ok++; });
-  const arr = Object.entries(por).map(([u, o]) => ({ u, pct: o.tot ? parseFloat((o.ok / o.tot * 100).toFixed(1)) : 0 })).sort((a, b) => a.pct - b.pct);
-  const labels = arr.map(a => a.u), pcts = arr.map(a => a.pct);
-  destroyChart('chartCalibUnidade');
-  if (!labels.length) return;
-  charts.chartCalibUnidade = new Chart(document.getElementById('chartCalibUnidade'), {
-    type: 'bar',
-    data: { labels, datasets: [{ label: 'Calibragem', data: pcts,
-      backgroundColor: pcts.map(p => clusterColor(p, 0.7)), borderColor: pcts.map(p => clusterColor(p, 1)), borderWidth: 1.5, borderRadius: 3,
-      datalabels: { anchor: 'end', align: 'end', offset: 2, color: isLight ? '#111' : '#fff', font: { family: 'Montserrat', size: 12, weight: '700' }, formatter: v => Math.round(v) + '%' } }] },
-    plugins: [ChartDataLabels],
-    options: {
-      responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } },
-      plugins: { legend: { display: false },
-        tooltip: { backgroundColor: '#141B26', titleColor: '#F97316', bodyColor: '#F1F5F9', borderColor: '#1E2D40', borderWidth: 1, titleFont: { family: 'Montserrat' }, bodyFont: { family: 'Montserrat' },
-          callbacks: { title: items => items[0].label, label: ctx => 'Calibragem: ' + ctx.parsed.y.toFixed(1).replace('.', ',') + '%' } } },
-      scales: {
-        y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Montserrat', size: 10 }, callback: v => v + '%' } },
-        x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'Montserrat', size: 11 }, maxRotation: 45, minRotation: 45, autoSkip: false } }
-      }
-    }
-  });
+  tires.forEach(t => { const u = t.unidade || '—'; const o = (por[u] = por[u] || { ok: 0, tot: 0, baixa: 0, alta: 0 }); o.tot++;
+    if (!t.pressaoNOK) o.ok++; if (t.desvioPressao < -10) o.baixa++; if (t.desvioPressao > 10) o.alta++; });
+  const arr = Object.entries(por).map(([u, o]) => ({ u, ...o, pct: o.tot ? o.ok / o.tot * 100 : 0 })).sort((a, b) => a.pct - b.pct || b.tot - a.tot);
+  const cor = p => p >= 98 ? 'var(--green)' : p >= 85 ? 'var(--yellow)' : 'var(--red-soft)';
+  const n = v => Number(v).toLocaleString('pt-BR');
+  if (!arr.length) { tb.innerHTML = '<tr><td colspan="6" class="empty">Sem aferição no recorte</td></tr>'; return; }
+  const T = arr.reduce((a, x) => ({ tot: a.tot + x.tot, ok: a.ok + x.ok, baixa: a.baixa + x.baixa, alta: a.alta + x.alta }), { tot: 0, ok: 0, baixa: 0, alta: 0 });
+  const tp = T.tot ? T.ok / T.tot * 100 : 0;
+  tb.innerHTML = arr.map(x => `<tr><td>${String(x.u).replace(/[<>&]/g,"")}</td><td class="num">${n(x.tot)}</td><td class="num">${n(x.ok)}</td><td class="num">${n(x.baixa)}</td><td class="num">${n(x.alta)}</td><td class="num" style="color:${cor(x.pct)};font-weight:700">${fmtBR(x.pct)}%</td></tr>`).join('')
+    + `<tr class="total"><td>Total</td><td class="num">${n(T.tot)}</td><td class="num">${n(T.ok)}</td><td class="num">${n(T.baixa)}</td><td class="num">${n(T.alta)}</td><td class="num" style="color:${cor(tp)};font-weight:700">${fmtBR(tp)}%</td></tr>`;
 }
 
 function filtrarPressao() {
@@ -5136,7 +5137,17 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612031800"></script>
-<script>DeckCards.auto();</script>
+<script src="../assets/build-check.js?v=202612031830"></script>
+<script>
+/* no layout novo o número grande e os cards dos painéis de Pneus entram na fileira de cards do padrão (Renan, 03/12/2026:
+   "Cards fora do padrão"): as classes próprias da página ganham as do padrão (fin-hero/hval/hdel, kpis/kpi/kl/kv/km) */
+if(document.documentElement.classList.contains('deck')){
+  const ad=(sel,c)=>document.querySelectorAll(sel).forEach(e=>e.classList.add(c));
+  ad('.adh-hero','fin-hero'); ad('.adh-hero .adh-label','hlbl'); ad('.adh-hero .adh-value','hval'); ad('.adh-hero .adh-deltas','hdel');
+  ad('.adh-hero-left > .chart-legend','hsub');
+  ad('.saude-cards','kpis'); ad('.saude-card','kpi'); ad('.saude-card .sc-label','kl'); ad('.saude-card .sc-value','kv'); ad('.saude-card .sc-sub','km');
+}
+DeckCards.auto();
+</script>
 </body>
 </html>

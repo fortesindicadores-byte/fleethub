@@ -188,7 +188,7 @@ const IDS = ('saudeScore saudePneus saudeVeiculos scMM scMMSub scVida scVidaSub 
   'dsgHeroVal dsgDeltaG dsgDeltaY dsgDeltaR dsgCardN dsgCardNSub dsgCardMed dsgCardMdn dsgCardMelhor dsgCardMelhorSub dsgCardPior dsgCardPiorSub thDsgDrill ' +
   'orcTotal orcNota').split(' ');
 const TBODIES = 'tbodySaudeRanking tbodyAdhMM tbodyAdhCalib tbodyMM tbodyPressao tbodyCpk tbodyPrev tbodyDsg orcTable eixosPior eixosSugestao eixosTexto eixosCompat'.split(' ');
-const CHARTS = 'chartSaudeMensal chartMensal chartUnidade chartMMMensal chartAmpMensal chartPressaoMensal chartDesvioMensal chartCalibUnidade chartPrevMensal chartDsgMensal chartOrcRecapes chartOrcNovos'.split(' ');
+const CHARTS = 'chartSaudeMensal chartMensal chartUnidade chartMMMensal chartAmpMensal chartPressaoMensal chartDesvioMensal chartPrevMensal chartDsgMensal chartOrcRecapes chartOrcNovos'.split(' ');
 const leNumeros = ({ IDS, TBODIES, CHARTS }) => {
   const out = {};
   // texto + a cor que o JS pinta inline (orcNota: a cor vinha do style fixo do HTML antigo, só o texto conta)
