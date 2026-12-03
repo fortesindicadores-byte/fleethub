@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040210">
+<meta name="build" content="202612040900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvore de Combustível · BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -423,6 +423,10 @@ body.claro .kpi-card{box-shadow:var(--luz-card), 0 6px 16px rgba(15,23,42,.10);}
   #v-impPreco{font-size:clamp(22px,min(3.369vh,1.667vw),32px);}
   #v-impVolume{font-size:clamp(22px,min(3.369vh,1.667vw),32px);}
 }
+
+/* a árvore nova (a Árvore do Custo partindo de Combustíveis), só fora de iframe: o Check de Metas e o app seguem lendo a antiga */
+html.arv-nova #treeWrap,html.arv-nova #arvDiag{display:none!important;}
+#arvNova{width:100%;height:100%;border:0;display:block;background:transparent;}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script>window.__gvizDispBanco=false;/* este painel junta set/26+ da dispersao_km por conta própria (fetchDispBanco/indexaDispTudo): sem isto o shim poria o mês na aba e ele entraria duas vezes ou sem o detalhe por placa */</script>
@@ -1621,7 +1625,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612040210"></script>
+<script src="../../assets/build-check.js?v=202612040900"></script>
 <style>
 /* layout novo: nós da árvore quadrados, translúcidos, com filete de 1 px, sem brilho nem sombra (o desenho do /arvores/) */
 html.deck .tree-wrap .kpi-card,html.deck .kpi-card{border-radius:0;background:var(--dk-card);border:1px solid var(--dk-brd);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
@@ -1648,5 +1652,30 @@ html.deck .impact-box{border-radius:0;background:var(--dk-card);border:1px solid
 html.deck .dg-tit{text-transform:none;letter-spacing:0;font-size:12px;}
 </style>
 <script>DeckCards.auto();</script>
+<script>
+/* Árvore de Combustível no desenho da Árvore do Custo (Renan, 03/12/2026: "Coloque a árvore de combustível pra cá"):
+   o motor é o mesmo da página Árvores (/arvores/?raiz=comb, num iframe da mesma origem, sem lateral nem topo);
+   os filtros continuam os desta página e vão para lá a cada mudança. Dentro de iframe (Check de Metas, app) e com
+   ?estilo=classico fica a árvore antiga, que é a que eles fotografam. */
+(function(){
+  const q=new URLSearchParams(location.search); if(window.top!==window.self||q.get('estilo')==='classico'||q.get('arvore')==='antiga') return;
+  document.documentElement.classList.add('arv-nova');
+  const area=document.getElementById('arvArea'); if(!area) return;
+  const fr=document.createElement('iframe'); fr.id='arvNova'; fr.title='Árvore de Combustível';
+  fr.src='../../arvores/?raiz=comb&estilo=deck'; area.appendChild(fr);
+  const nu=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
+  const OP=p=>{ p=nu(p); return /^(ROTA|UDC)$/.test(p)?'ROTA':/^(ROTA \(VAN\)|VAN)$/.test(p)?'VAN':p==='AUTO SERVICO'?'AS':/^EMPURRADA/.test(p)?'EMP':p==='INSUMOS'?'INS':p==='APOIO'?'ARM':/DISTRIBUICAO URBANA/.test(p)?'SEA':null; };
+  const vigIso=v=>{ const m=String(v||'').match(/^(\d{1,2})\/(\d{4})$/); return m?m[2]+'-'+m[1].padStart(2,'0'):null; };
+  function filtros(){ const f=typeof getFilters==='function'?getFilters():{ano:[],vigencia:[],unidade:[],nivel3:[]};
+    let vigs=f.vigencia.map(vigIso).filter(Boolean);
+    if(!vigs.length&&f.ano.length&&typeof allRows!=='undefined') vigs=[...new Set(allRows.map(r=>String(r.vigencia)).filter(v=>f.ano.includes(v.slice(-4))).map(vigIso).filter(Boolean))];
+    return {gem:'arvcomb-filtro',vigs:vigs.sort(),unis:f.unidade.map(u=>nu(u)==='GOI'?'GNA':nu(u)),ops:[...new Set(f.nivel3.map(OP).filter(Boolean))]}; }
+  let pronto=false; const manda=()=>{ if(pronto&&fr.contentWindow) fr.contentWindow.postMessage(filtros(),'*'); };
+  window.addEventListener('message',e=>{ if(e.source===fr.contentWindow&&e.data&&e.data.gem==='arvcomb-pronto'){ pronto=true; manda(); } });
+  const of=window.onFilterChange; if(typeof of==='function') window.onFilterChange=function(){ const r=of.apply(this,arguments); manda(); return r; };
+  // o tema da página vale lá dentro também (a chave bi_theme é a mesma; o iframe relê ao trocar)
+  new MutationObserver(()=>{ try{ const d=fr.contentDocument; if(d&&d.body) d.body.classList.toggle('claro',document.body.classList.contains('claro')); }catch(e){} }).observe(document.body,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body>
 </html>

@@ -24,7 +24,7 @@
 
 /* ── estado ── */
 let CT_CMP=(()=>{ try{ const v=localStorage.getItem('arvores_ct_cmp'); return v==='orc'||v==='ft'?v:'rem'; }catch(e){ return 'rem'; } })();
-let CT_ROIC=(()=>{ try{ return localStorage.getItem('arvores_ct_roic')==='1'; }catch(e){ return false; } })();
+let CT_ROIC=(()=>{ try{ if(new URLSearchParams(location.search).get('raiz')==='comb') return false; return localStorage.getItem('arvores_ct_roic')==='1'; }catch(e){ return false; } })();
 // o que está aberto vale só enquanto a página está aberta: entrar de novo começa do custo total com os pacotes
 // (Renan, 21/11/2026: "Deve sempre voltar do início, ou ter um expandir e recolher tudo")
 const CT_AB=new Set(['tot']); let CT_TUDO=false;
@@ -264,7 +264,7 @@ function ctNo(o,kidsFn){
       // (Renan, 03/12/2026: "não faz sentido abrir ainda os bottoms… Ideal vir do indicador final"); quem conta é filho com ▲ contra uma referência (sinal, informação e composição não contam)
       const folha=!o.kids.some(k=>k.g&&k.g.ref!=null&&!/\bbot\b/.test(k.kl||''));
       if(podeBot&&folha){ const t=topDe(), j=t&&JSON.stringify(t); if(t&&!o.kids.some(k=>k._topF&&JSON.stringify(k._topF)===j)){
-        if(o._top2F) o.kids.unshift(ctNo({id:o.id+'|bot2',semBot:true,t:'Bottom 5 · R$/km',v:'',kl:'bot',s:'R$/km da placa contra a referência',rows:o._top2F.map(x=>[x[0],x[1],'cr']),abp:o.abp}));
+        if(o._top2F) o.kids.unshift(ctNo({id:o.id+'|bot2',semBot:true,t:'Bottom 5 · R$/km',v:'',kl:'bot',s:'R$/km da placa · impacto em R$ por mês',rows:o._top2F.map(x=>[x[0],x[1],'cr',x[2]]),abp:o.abp}));
         o.kids.unshift(ctBotNo(o,t)); } }
       if(!o.kids.length) delete o.kids; } }
   else o.tag=tab;
@@ -521,8 +521,9 @@ const CT_BOT=5;
 function ctTopImp(L,imp){ const P=L.map(o=>({o,v:imp(o)})).filter(x=>x.v!=null&&isFinite(x.v)&&x.v>=0.5).sort((a,b)=>b.v-a.v);
   const t=P.slice(0,CT_BOT).map(x=>[x.o.placa||'(sem placa)',fmtSig(fmtR,x.v)]); t.soma=P.reduce((a,x)=>a+x.v,0); return t; }
 /* o 2º bottom das taxas: as 5 placas com o R$/km mais acima da referência (Renan, 03/12/2026: "Bottom 5 R$/km e bottom 5 R$") */
-function ctTopTaxa(L,tx){ const P=L.map(o=>({o,g:tx.g(o)})).filter(x=>x.g!=null&&isFinite(x.g)&&x.g>=0.005).sort((a,b)=>b.g-a.g);
-  return P.slice(0,CT_BOT).map(x=>[x.o.placa||'(sem placa)',fR2(tx.v(x.o))+' · ref. '+fR2(tx.r(x.o))]); }
+// linha: placa · R$/km da placa (na cor do texto) · impacto em R$ (o que importa; a referência é a do projeto, já no card de cima)
+function ctTopTaxa(L,tx,imp){ const P=L.map(o=>({o,g:tx.g(o)})).filter(x=>x.g!=null&&isFinite(x.g)&&x.g>=0.005).sort((a,b)=>b.g-a.g);
+  return P.slice(0,CT_BOT).map(x=>{ const i=imp?imp(x.o):null; return [x.o.placa||'(sem placa)',i!=null&&isFinite(i)?fmtSig(fmtR,i):'—',fR2(tx.v(x.o))]; }); }
 const ctEhPlaca=p=>/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(ctMerc(p));
 function ctPlTab(L,cols,pe,ord,imp,tx){
   if(imp) L=L.slice().sort((a,b)=>{ const x=imp(a), y=imp(b); return (y==null?-1e15:y)-(x==null?-1e15:x); });
@@ -532,7 +533,7 @@ function ctPlTab(L,cols,pe,ord,imp,tx){
   const body=L.map(o=>`<tr><td class="conta">${esc(o.placa||'(sem placa)')}</td>${mod?`<td class="conta">${esc(o.modelo||'—')}</td>`:''}<td class="conta">${esc(o.uni||'—')}</td><td class="conta">${esc(OPS[o.op]||'—')}</td>`
     +cols.map(c=>{ const v=c[1](o); if(c[4]) return `<td class="conta ${c[3]?c[3](v,o):''}">${esc(v==null||v===''?'—':v)}</td>`;
       const ok=v!=null&&isFinite(v); return `<td class="num ${ok&&c[3]?c[3](v,o):''}">${ok?esc(c[2](v)):'—'}</td>`; }).join('')+'</tr>').join('');
-  const t2=tx?ctTopTaxa(L,tx):null;
+  const t2=tx?ctTopTaxa(L,tx,imp):null;
   return {head,body,pe:`${n} ${n===1?'placa':'placas'}. `+(pe||''),top:imp?ctTopImp(L,imp):null,top2:t2&&t2.length?t2:null}; }
 const ctPorMes=n=>n>1?' Quantidades e R$ por mês (média do recorte).':'';
 /* consumo por placa (aba Km/L do ERP e as placas da Seara): km, litros, R$, remunerado do projeto, do modelo e ANP */
@@ -768,7 +769,8 @@ async function renderCusto(){
   { const sea=ctSea(), temSea=sea&&filtro('SEA','ANG')&&Object.keys(sea.ft).some(k=>vigs.includes(k.split('|')[0])); CT_PAGO=!temSea?'FT':ctSoSea(filtro)?'Seara':'FT e Seara'; }
   CT_CTX={vigs,per,rev,filtro}; CT_YTD={vigs:ytdVigsDe(vigs),filtro};
   const cm=CMP; if(CT_CMP!=='ft') CMP=CT_CMP; const R=roicDe(vigs,filtro); CMP=cm;
-  const raiz=ctRaiz(vigs,filtro,R);
+  const raiz=EMB?ctNoPac('C',vigs,filtro,R):ctRaiz(vigs,filtro,R);
+  if(!raiz){ area.innerHTML='<div class="vazio">Sem custo de combustível no recorte.</div>'; return; } if(EMB) raiz.raiz=true;
   const bc=$('ct-bc'); if(bc){ const C=ctCusto(vigs,filtro,null), n=R.n;
     bc.innerHTML=`<span class="bci" title="EBITDA ${esc(fmtR(R.ebd/n))} no mês">ROIC ${esc(fmtP(R.roic))}</span><span class="sep">›</span><span class="bci on">Custo ${esc(fmtR(C.real/n))}</span>`
       +`<button class="dimb${CT_ROIC?' on':''}" type="button" id="ct-roic">${CT_ROIC?'Recolher o ROIC':'Até o ROIC'}</button>`; }
@@ -780,10 +782,10 @@ async function renderCusto(){
   arvore(area,top,(no,alvo)=>{
     if(alvo&&alvo.closest&&alvo.closest('.tn-tab')&&(no.abv||no.abp)){ ctAbre(no); return; }
     if(no.temKids){ if(CT_AB.has(no.id)) [...CT_AB].forEach(k=>{ if(k===no.id||k.startsWith(no.id+'|')) CT_AB.delete(k); }); else CT_AB.add(no.id); ctGuardaAb(); renderCusto(); return; }
-    if(no.abv||no.abp) ctAbre(no); },{manter:true,extra:[['tudo','Abrir tudo','Abrir todos os nós da árvore'],['nada','Recolher','Voltar ao custo total com os pacotes']],
+    if(no.abv||no.abp) ctAbre(no); },{manter:true,extra:[['tudo','Abrir tudo','Abrir todos os nós da árvore'],['nada','Recolher',EMB?'Voltar ao custo de combustível':'Voltar ao custo total com os pacotes']],
     acao:async k=>{ area._mexeu=false;
       if(k==='tudo'){ CT_TUDO=true; try{ await renderCusto(); } finally{ CT_TUDO=false; } }
-      else { CT_AB.clear(); CT_AB.add('tot'); renderCusto(); } }});
+      else { CT_AB.clear(); CT_AB.add(EMB?'p:C':'tot'); renderCusto(); } }});
   if(AB_KIND==='custo'&&AB_N&&$('ab-ov').classList.contains('on')&&CT_AB_NO) ctAbre(CT_AB_NO);
 }
 

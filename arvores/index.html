@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040800">
+<meta name="build" content="202612040900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -399,7 +399,7 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 html.deck #tn-pop{border-color:var(--laranja);border-radius:0;}
 .tn table{width:100%;border-collapse:collapse;} .tn.bot .tn-v{display:none;}
 .tn table{margin-top:5px;} .tn td{font-size:10.5px;padding:4px 0;border-top:1px solid var(--linha);color:var(--txt2);white-space:nowrap;}
-.tn td.n{text-align:right;color:var(--txt);font-weight:700;}
+.tn td.n{text-align:right;color:var(--txt);font-weight:700;} .tn td.m{text-align:right;}
 /* o valor nunca é cortado: o rótulo é quem encolhe (com reticências) quando a linha não cabe no card */
 .tn td:first-child{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;} .tn td+td{padding-left:8px;}
 .tn td.cr{color:var(--vermelho)!important;font-weight:800;} .tn td.cg{color:var(--verde)!important;font-weight:800;}
@@ -469,6 +469,7 @@ html.deck .app{inset:0;border:0;border-radius:0;box-shadow:none;} html.deck .app
 html.deck .side{background:var(--dk-side);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--dk-brd);}
 html.deck body.claro .side{--hover:rgba(15,23,42,.07);border-right:1px solid var(--dk-brd);}   /* no claro a lateral é um cinza claro quente, um degrau abaixo da página (Renan, 01/12/2026: "algo claro que fique legal") */
 html.deck .board{position:relative;}
+html.emb .side,html.emb .board>.top,html.emb #ct-bc,html.emb .deck-foot{display:none!important;} html.emb .board{padding-top:6px!important;}
 html.deck .top{padding:24px 28px 6px;align-items:flex-start;}
 html.deck .top h1{font-size:35px;font-weight:600;letter-spacing:-.6px;color:var(--dk-txt);line-height:1.1;}
 html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--dk-cobre);margin-top:12px;}
@@ -600,6 +601,9 @@ let sb=null;
 /* ── utilitários ── */
 const set=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=v;};
 const $=id=>document.getElementById(id);
+/* ?raiz=comb: a Árvore do Custo partindo de Combustíveis, dentro da Árvore de Combustível (Renan, 03/12/2026:
+   "Coloque a árvore de combustível pra cá"). Sem lateral e sem topo: os filtros são os da página de fora, que manda por postMessage */
+const EMB=new URLSearchParams(location.search).get('raiz')==='comb'; if(EMB) document.documentElement.classList.add('emb');
 const _EST=new URLSearchParams(location.search).get('estilo'), DECK=_EST!=='classico'&&(window.top===window.self||_EST==='deck');   /* dentro de iframe (app do celular, Check de Metas) fica o desenho antigo, que é o que eles leem */ if(DECK) document.documentElement.classList.add('deck');   /* o desenho novo é o oficial (Renan, 01/12/2026: "A árvore nova a partir de agora é a oficial"); o antigo fica em ?estilo=classico */   // cópia no desenho do slide (30/11/2026)
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const br=(n,d=0)=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -946,7 +950,7 @@ function arvore(area,raiz,clica,opt){
     const semG=!n.g;
     el.innerHTML=`<div class="tn-t">${clica&&n.ab&&!/\bctx\b/.test(n.kl||'')?'<span class="tn-abre" title="Abrir por unidade, projeto e mês"></span>':''}${esc(n.t)}${n.tag||''}</div><div class="tn-v ${n.cls||''}"><span>${esc(n.v==null?'—':n.v)}</span></div>`+(semG&&n.s?`<div class="tn-s">${esc(n.s)}</div>`:'')
       +(n.g?gapHtml(n.g,n.ytd):'')
-      +(semG&&n.rows&&n.rows.length?`<table>${n.rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`:'');
+      +(semG&&n.rows&&n.rows.length?`<table>${n.rows.map(r=>`<tr><td>${esc(r[0])}</td>${r[3]!=null?`<td class="m">${esc(r[3])}</td>`:''}<td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`:'');
     // o que saiu do nó com gap (subtítulo, impacto, linhas) fica na dica
     const dica=[n.g&&n.s?n.s:'',gapDica(n.g),...(n.g&&n.rows?n.rows.map(r=>r[0]+': '+r[1]):[])].filter(Boolean);
     if(DECK){ const gg=el.querySelector('.tn-g'), mv=gg&&(gg.querySelector('div.p')||gg.querySelector('div.d')); if(mv){ mv.classList.add('dk'); const bb=mv.querySelector('b'); if(bb) bb.textContent=bb.textContent.replace(/^R\$\s*/,'').replace(/(\d+),(\d)\d+(\s|$)/,'$1,$2$3'); el.querySelector('.tn-v').appendChild(mv); } }   // no deck o Δ fica ao lado do número, sem R$ e com uma casa (Renan, 01/12/2026: "não precisa ter R$ no delta, diminua casa da vírgula. Faça caber")
@@ -1474,7 +1478,7 @@ async function initApp(){
   const nome=(session.user.user_metadata&&session.user.user_metadata.name)||session.user.email.split('@')[0];
   set('quem',nome); set('av',String(nome).trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase());
   const {data:prof}=await sb.from('fca_profiles').select('is_admin').eq('user_id',session.user.id).maybeSingle();
-  if(!(prof&&prof.is_admin)){ gate('Apenas administradores','Este painel é restrito. Fale com o administrador do portal.'); return; }
+  if(!EMB&&!(prof&&prof.is_admin)){ gate('Apenas administradores','Este painel é restrito. Fale com o administrador do portal.'); return; }
   try{ await carregaDRE(); }catch(e){ gate('Erro ao carregar o DRE',esc((e&&e.message)||e)); return; }
   // vigência: só meses com receita realizada, do mais recente; abre no último mês com o DRE do ERP
   const comRec={}; Object.entries(DRE).forEach(([k,o])=>{ const v=k.split('|')[0]; comRec[v]=(comRec[v]||0)+Math.abs(o.rec); });
@@ -1484,8 +1488,15 @@ async function initApp(){
   buildMs('ms-vig',VIGS,()=>{ _vigAuto=false; render(); },vigRot); $('ms-vig')._sel=new Set([abre]); $('ms-vig')._render('');
   buildMs('ms-uni',UNIS,render);
   buildMs('ms-op',OP_ORD,render,v=>OPS[v]);
+  if(EMB){ CT_AB.clear(); CT_AB.add('p:C'); VW='custo'; embFiltro(window._embF); setVw('custo'); try{ parent.postMessage({gem:'arvcomb-pronto'},'*'); }catch(e){} return; }
   render();
 }
+/* filtros vindos da Árvore de Combustível: vigências (AAAA-MM), unidades e projetos (códigos da página) */
+function embFiltro(f){ if(!f||!VIGS.length) return; window._embF=f;
+  const v=(f.vigs||[]).filter(x=>VIGS.includes(x)), u=(f.unis||[]).filter(x=>UNIS.includes(x)), o=(f.ops||[]).filter(x=>OP_ORD.includes(x));
+  $('ms-vig')._sel=new Set(v.length?v:[VIGS[0]]); _vigAuto=false; $('ms-uni')._sel=new Set(u); $('ms-op')._sel=new Set(o);
+  ['ms-vig','ms-uni','ms-op'].forEach(id=>$(id)._render&&$(id)._render('')); }
+window.addEventListener('message',e=>{ const d=e.data; if(!EMB||!d||d.gem!=='arvcomb-filtro') return; window._embF=d; if(!VIGS.length) return; embFiltro(d); render(); });
 function recarregar(){ if(window.ctLimpa) ctLimpa(); Object.keys(CAP_P).forEach(k=>delete CAP_P[k]); Object.keys(CAP).forEach(k=>delete CAP[k]); KM=null; KM_P=null; REV={}; KMPL=null;
   set('titSub','Carregando…'); carregaDRE().then(render).catch(e=>set('titSub','Erro ao recarregar: '+((e&&e.message)||e))); }
 
@@ -1530,7 +1541,7 @@ initApp();
 <script src="../assets/carta-calc.js?v=202611231600"></script>
 <script src="../assets/estatistica.js?v=202611231600"></script>
 <script src="../assets/gerot-base.js?v=202611231600"></script>
-<script src="custo.js?v=202612040800"></script>
+<script src="custo.js?v=202612040900"></script>
 <script src="../assets/mobile.js?v=202612040630"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
@@ -1547,6 +1558,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612040800"></script>
+<script src="../assets/build-check.js?v=202612040900"></script>
 </body>
 </html>

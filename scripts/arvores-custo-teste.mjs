@@ -203,7 +203,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('Lavação: o R$/km abre em maiores impactos por placa', !!N['c:LAV|lk|rk|bot'] && /AAA1A11/.test(N['c:LAV|lk|rk|bot'].rows), JSON.stringify(Object.keys(N).filter(k => /LAV/.test(k))));
   { const b = await pg.evaluate(() => { const x = ctUniBot('t', ['2026-10'], () => true, ['LAV'], null, 'km'); return x && x.rows.map(r => r.join('|')).join(';'); });
     af('sem placa, o R$/km abre nas unidades e projetos contra nós', /CGR · Rota\|\+R\$/.test(b || ''), b); }
-  af('R$/km abre nos dois bottoms: Bottom 5 · R$ e Bottom 5 · R$/km (lavação, nas duas leituras)', ['c:LAV|lk|rk', 'c:LAV|la|ra'].every(k => N[k + '|bot'] && N[k + '|bot'].t === 'Bottom 5 · R$' && N[k + '|bot2'] && N[k + '|bot2'].t === 'Bottom 5 · R$/km' && /ref\./.test(N[k + '|bot2'].rows)), JSON.stringify(Object.keys(N).filter(k => /bot2?$/.test(k))));
+  af('R$/km abre nos dois bottoms: Bottom 5 · R$ e Bottom 5 · R$/km (lavação, nas duas leituras)', ['c:LAV|lk|rk', 'c:LAV|la|ra'].every(k => N[k + '|bot'] && N[k + '|bot'].t === 'Bottom 5 · R$' && N[k + '|bot2'] && N[k + '|bot2'].t === 'Bottom 5 · R$/km' && /R\$ 0,\d\d/.test(N[k + '|bot2'].rows)), JSON.stringify(Object.keys(N).filter(k => /bot2?$/.test(k))));
   af('R$/km do diesel não abre bottom (abre em R$/L e Km/L, que têm os bottoms)', !N['c:COMB|rk|bot'] && !N['c:COMB|rk|bot2'], JSON.stringify(Object.keys(N).filter(k => /^c:COMB\|rk\|bot/.test(k))));
   af('Lavação: o R$ por ativo abre em maiores impactos por placa', !!N['c:LAV|la|ra|bot'] && /AAA1A11/.test(N['c:LAV|la|ra|bot'].rows), JSON.stringify(N['c:LAV|la|ra|bot']));
   af('régua do FT -R$ 1.592', N['c:COMB|rk|kml|regua'] && N['c:COMB|rk|kml|regua'].v === '-R$ 1.592', JSON.stringify(N['c:COMB|rk|kml|regua']));
@@ -312,6 +312,16 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
     const d = document.createElement('table'); d.innerHTML = '<thead>' + r.head + '</thead><tbody>' + r.body + '</tbody>';
     return { th: [...d.querySelectorAll('th')].map(x => x.textContent), td: [...d.querySelectorAll('tbody td')].map(x => x.textContent) }; });
   af('contrato: R$/km da placa com o rem e o impacto', ctr.th.includes('R$/km da placa') && ctr.th.includes('Impacto') && ctr.td.includes('R$ 0,30') && ctr.td.includes('R$ 0,13') && ctr.td.some(x => /^\+R\$ 1\.678$/.test(x)), JSON.stringify(ctr));
+  if (um) {
+    // Árvore de Combustível: o mesmo motor com ?raiz=comb, sem lateral e sem topo, filtros por postMessage
+    await pg.goto(BASE + '/arvores/index.html?raiz=comb&estilo=deck', { waitUntil: 'domcontentloaded' });
+    await pg.waitForFunction(() => [...document.querySelectorAll('#arv-custo .tn')].length > 1, null, { timeout: 20000 }).catch(() => {});
+    await pg.evaluate(() => window.postMessage({ gem: 'arvcomb-filtro', vigs: ['2026-10'], unis: ['CGR'], ops: ['ROTA'] }, '*')); await pg.waitForTimeout(800);
+    const E = await pg.evaluate(() => ({ raiz: (document.querySelector('#arv-custo .tn.raiz') || {})._no?.id, side: getComputedStyle(document.querySelector('.side')).display, top: getComputedStyle(document.querySelector('.board>.top')).display,
+      ids: [...document.querySelectorAll('#arv-custo .tn')].map(n => n._no.id), uni: [...document.getElementById('ms-uni')._sel], op: [...document.getElementById('ms-op')._sel] }));
+    af('Árvore de Combustível: a árvore começa em Combustíveis, sem lateral nem topo', E.raiz === 'p:C' && E.side === 'none' && E.top === 'none' && !E.ids.includes('tot') && E.ids.includes('c:COMB'), JSON.stringify(E));
+    af('Árvore de Combustível: os filtros da página chegam por postMessage', E.uni.join() === 'CGR' && E.op.join() === 'ROTA', JSON.stringify(E));
+  }
   af('sem erro na página', !errs.length, errs.join(' | '));
   await ctx.close();
 }

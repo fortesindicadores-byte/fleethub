@@ -166,7 +166,12 @@ if (ANTIGO) {
   A = { r: await percorre(a.page), errs: a.errs, gv: await a.page.evaluate(() => window.__GV) };
   await a.ctx.close();
 }
-const n = await abre(browser, 'index.html');
+{ // fora de iframe, a árvore nova (o motor das Árvores com ?raiz=comb) ocupa a área; a antiga fica escondida
+  const v = await abre(browser, 'index.html', { w: 1366, h: 768 });
+  const I = await v.page.evaluate(() => { const f = document.getElementById('arvNova'), t = document.getElementById('treeWrap'); return { src: f && f.getAttribute('src'), h: f ? f.getBoundingClientRect().height : 0, w: f ? f.getBoundingClientRect().width : 0, velha: t ? getComputedStyle(t).display : '' }; });
+  af('árvore nova: o iframe do motor das Árvores ocupa a área e a antiga some', I.src && /arvores\/\?raiz=comb/.test(I.src) && I.h > 400 && I.w > 800 && I.velha === 'none', JSON.stringify(I));
+  await v.ctx.close(); }
+const n = await abre(browser, 'index.html?arvore=antiga');
 const N = { r: await percorre(n.page), errs: n.errs, gv: await n.page.evaluate(() => window.__GV) };
 af('novo: zero erro de página', N.errs.length === 0, N.errs[0] || '');
 af('novo: leu as cinco abas', ['Frota', 'Dispersão de km', 'Km/L', 'R$/L', 'Balanço de Massa'].every(x => N.gv.includes(x)), N.gv.join(' · '));
@@ -191,12 +196,12 @@ if (A) {
 await n.ctx.close();
 // o banco do balanço sem resposta (login do hub vencido devolve a lista vazia): nada de cair na aba
 { const LER = () => { const lb = document.querySelector('#card-recomp .card-label'); return { lb: lb.textContent, t: lb.title, km: document.getElementById('v-bmKm').textContent.trim(), val: document.getElementById('v-bmValor').textContent.trim() }; };
-  const z = await abre(browser, 'index.html', { semBM: true });
+  const z = await abre(browser, 'index.html?arvore=antiga', { semBM: true });
   await z.page.evaluate(SEL, { id: 'ms-uni', v: ['PIR'] });
   const e = await z.page.evaluate(LER);
   af('banco sem resposta e sem leitura anterior: caixa avisa e não recompõe pela aba', /sem resposta do banco/.test(e.lb) && e.km === '—' && e.val === '—', JSON.stringify(e));
   await z.ctx.close();
-  const c = await abre(browser, 'index.html');
+  const c = await abre(browser, 'index.html?arvore=antiga');
   await c.page.unroute('**/rest/v1/balanco_massa*');
   await c.page.route('**/rest/v1/balanco_massa*', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' }));
   await c.page.reload({ waitUntil: 'load' });
@@ -212,7 +217,7 @@ console.log('\n══ 1b · set/26 da Dispersão do banco entra na árvore; ago/
 { const BL = (vigencia, unidade, projeto, km_rem, km_real) => ({ vigencia, unidade, projeto, km_rem, km_real, frota_ativa: 10, viagens_prim: 300, viagens_rec: 20, viagens_not: 10, viagens_mapa_aberto: 5 });
   const DB = [BL('2026-08', 'GRL', 'Rota', 999999, 999999), BL('2026-09', 'GRL', 'Rota', 57838, 62416),
     BL('2026-09', 'PIR', 'Empurrada - 28 Palets', 150000, 160000), BL('2026-09', 'PIR', 'Empurrada - Insumos', 10000, 12000)];
-  const b = await abre(browser, 'index.html', { dispBanco: DB });
+  const b = await abre(browser, 'index.html?arvore=antiga', { dispBanco: DB });
   af('com o banco: zero erro de página', b.errs.length === 0, b.errs[0] || '');
   const vigs = await b.page.evaluate(() => [...document.querySelectorAll('#ms-vig [data-v]')].map(e => e.dataset.v));
   af('09/2026 aparece no filtro de vigência', vigs.includes('09/2026'), vigs.join(' '));
@@ -242,7 +247,7 @@ console.log('\n══ 1c · "Todas as vigências" soma só os anos que o filtro 
     A25['Dispersão de km'].rows.push([D(y, m), 'CBA', 'ROTA - CBA', 500000, 600000, 100, 8, 5, 3]);
     A25.Frota.rows.push([D(y, m), -900000, -880000, -950000, 'ROTA - CBA', 'Combustíveis Veiculos e Equipamentos']);
     A25['Km/L'].rows.push([D(y, m), 'AMBEV', 'ROTA - CBA', 3.3, 2.0, 600000, 300000, 2000000, 'DIESEL S10']); });
-  const c = await abre(browser, 'index.html', { abas: A25 });
+  const c = await abre(browser, 'index.html?arvore=antiga', { abas: A25 });
   af('com linhas de 2024/2025 na aba: zero erro de página', c.errs.length === 0, c.errs[0] || '');
   const anos = await c.page.evaluate(() => [...new Set([...document.querySelectorAll('#ms-ano [data-v]')].map(e => e.dataset.v))]);
   af('o filtro de ano lista só 2026', anos.join(',') === '2026', anos.join(','));
@@ -286,7 +291,7 @@ const medeCasca = () => {
 };
 for (const [w, h] of [[1600, 900], [1366, 768]]) for (const tema of ['dark', 'light']) {
   console.log(`\n══ 2 · casca ${w}×${h} · ${tema === 'light' ? 'claro' : 'escuro'}`);
-  const s = await abre(browser, 'index.html', { w, h, tema });
+  const s = await abre(browser, 'index.html?arvore=antiga', { w, h, tema });
   const m = await s.page.evaluate(medeCasca);
   af('zero erro de página', s.errs.length === 0, s.errs[0] || '');
   af('a página não rola', !m.pagRola);
@@ -336,7 +341,7 @@ for (const [w, h] of [[1600, 900], [1366, 768]]) for (const tema of ['dark', 'li
 /* ── celular ── */
 {
   console.log('\n══ 2b · celular 390×844');
-  const s = await abre(browser, 'index.html', { w: 390, h: 844 });
+  const s = await abre(browser, 'index.html?arvore=antiga', { w: 390, h: 844 });
   const m = await s.page.evaluate(() => {
     const wrap = document.getElementById('treeWrap'), cards = [...document.querySelectorAll('.tree > div')];
     return { trans: getComputedStyle(wrap).transform, larg: Math.max(...cards.map(c => c.getBoundingClientRect().right)),
@@ -353,7 +358,7 @@ for (const [w, h] of [[1600, 900], [1366, 768]]) for (const tema of ['dark', 'li
 /* ── 3. o /check-metas/: slide da árvore do MCC T2 (ROTA), janela do iframe ── */
 {
   console.log('\n══ 3 · /check-metas/ (iframe 1760×990, tema claro)');
-  const s = await abre(browser, 'index.html', { w: 1760, h: 990, tema: 'light' });
+  const s = await abre(browser, 'index.html?arvore=antiga', { w: 1760, h: 990, tema: 'light' });
   // o /check-metas/ injeta o html2canvas no iframe quando o painel ainda não o carregou (garanteH2C)
   if (H2C_SRC) await s.page.addScriptTag({ content: H2C_SRC });
   const r = await s.page.evaluate(async (CMH) => {
