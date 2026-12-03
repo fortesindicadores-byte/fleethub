@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612031930">
+<meta name="build" content="202612032000">
 <title>Árvore de Combustível Seara · BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1211,7 +1211,7 @@ function trocaTema(){ aplicaTema(document.body.classList.contains('claro')?'dark
 aplicaTema(localStorage.getItem('bi_theme')||'dark');
 </script>
 <script src="../../../assets/seara-bench-modelo.js?v=202610140010"></script>
-<script src="../../../assets/mobile.js?v=202612031800"></script>
+<script src="../../../assets/mobile.js?v=202612032000"></script>
 <script src="../../../assets/arvore-impacto.js?v=202610140030"></script>
 <script src="../../../assets/modo-tv.js?v=202611261200"></script>
 <script src="../../../assets/ctrlk.js"></script>
@@ -1228,12 +1228,29 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../../assets/build-check.js?v=202612031930"></script>
+<script src="../../../assets/build-check.js?v=202612032000"></script>
 <style>
 /* layout novo: nós da árvore quadrados, translúcidos, com filete de 1 px, sem brilho nem sombra (o desenho do /arvores/) */
 html.deck .tree-wrap .kpi-card,html.deck .kpi-card{border-radius:0;background:var(--dk-card);border:1px solid var(--dk-brd);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
 html.deck .card-label,html.deck .impact-label{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--dk-txt2);}
 html.deck .kpi-table th{background:var(--dk-cab);font-weight:700;}
+/* nó no formato novo de árvore, o do /arvores/ (Renan, 03/12/2026: "Essa árvore poderia estar igual ao novo formato e padrão de
+   árvore"): rótulo, o Real grande com o Δ% ao lado, e embaixo "Rem · Δ". Só os nós de 4 colunas (Rem · Real · Δ · Δ%);
+   Recomposição e Decomposição seguem em tabela. */
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card){padding:14px 16px 12px;}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table thead{display:none;}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table,html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table tbody{display:block;}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table tr{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:3px;margin-top:6px;}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table tr::after{content:"";order:3;flex-basis:100%;height:0;}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .card-label{padding:0;}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table td{display:block;width:auto!important;min-width:0;flex:0 0 auto;padding:0;border:0;background:none;text-align:left;white-space:nowrap;}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table td:nth-child(1){order:4;font-size:11.5px;font-weight:500;color:var(--dk-txt3);}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table td:nth-child(1)::before{content:"Rem ";}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table td:nth-child(2){order:1;font-size:22px;font-weight:700;color:var(--dk-txt);letter-spacing:-.3px;}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table td:nth-child(3){order:5;font-size:11.5px;font-weight:600;}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table td:nth-child(3)::before{content:"· Δ ";color:var(--dk-txt3);font-weight:500;}
+html.deck .kpi-card:not(.recomp-card):not(.decomp-card) .kpi-table td:nth-child(4){order:2;font-size:13px;font-weight:700;}
+html.deck .recomp-card .kpi-table td,html.deck .decomp-card .kpi-table td{background:none;}
 html.deck .impact-box{border-radius:0;background:var(--dk-card);border:1px solid var(--dk-brd);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
 html.deck .dg-tit{text-transform:none;letter-spacing:0;font-size:12px;}
 </style>
