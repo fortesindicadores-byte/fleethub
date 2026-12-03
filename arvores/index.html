@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612041030">
+<meta name="build" content="202612041100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -454,6 +454,8 @@ html.deck #tn-pop{border-color:var(--laranja);border-radius:0;}
 .ab-x:hover{color:var(--txt);}
 .ab-box .twrap{flex:1 1 auto;min-height:0;}
 .ab-box table.dre th.num,.ab-box table.dre td.num{text-align:right;}
+/* a tabela da abertura se ajusta ao conteúdo (com fixed as colunas ficavam iguais: vão sobrando, texto encavalando e cortado) */
+.ab-box .twrap{overflow:auto;} .ab-box .twrap table.dre{table-layout:auto;} .ab-box table.dre th{white-space:nowrap!important;}
 .ab-box table.dre th{white-space:normal;line-height:1.25;vertical-align:bottom;padding:8px 9px;} .ab-box table.dre td{padding:8px 9px;white-space:nowrap;}
 .ab-pe{font-size:10px;color:var(--txt3);}
 .tn.est .tn-t::after{content:' · estimada';color:var(--ambar);font-weight:700;letter-spacing:.3px;text-transform:none;}
@@ -1457,10 +1459,10 @@ function abPlaca(F,rkDe,nm){
   const L=Object.values(G), n=nm||1;
   L.forEach(o=>{ o.d=o.mRem?o.realRem-o.rem:null; o.rk=rkDe?rkDe(o.op,o.uni):null; o.imp=o.d!=null&&o.rk!=null?o.d*o.rk/n:null; });
   if(rkDe) L.sort((a,b)=>(b.imp==null?-1e15:b.imp)-(a.imp==null?-1e15:a.imp)); else L.sort((a,b)=>b.real-a.real);
-  const head=`<tr><th>Placa</th><th>Unidade</th><th>Projeto</th><th class="num">Meses</th><th class="num">Km rodado</th><th class="num">Km por mês</th><th class="num">Km remunerado</th><th class="num">Dispersão km</th><th class="num">% sobre o rem.</th>${rkDe?'<th class="num">R$/km ref.</th><th class="num">Impacto</th>':''}</tr>`;
+  const head=`<tr><th>Placa</th><th>Unidade</th><th>Projeto</th><th class="num">Meses</th><th class="num">Km/mês</th><th class="num">Rem.</th><th class="num">Real</th><th class="num">▲</th><th class="num">▲%</th>${rkDe?'<th class="num">R$/km</th><th class="num">Impacto</th>':''}</tr>`;
   const body=L.map(o=>{ const d=o.d;
-    return `<tr><td class="conta">${esc(o.placa)}</td><td class="conta">${esc(o.uni)}</td><td class="conta">${esc(OPS[o.op])}</td><td class="num">${o.meses}</td><td class="num">${fmtN(o.real)}</td><td class="num">${fmtN(o.real/o.meses)}</td>`
-      +`<td class="num">${o.mRem?fmtN(o.rem):'—'}</td><td class="num ${d==null?'':corV(d,false)}">${d==null?'—':fmtN(d)}</td><td class="num ${d==null?'':corV(d,false)}">${d==null||!o.rem?'—':fmtPs(d/o.rem)}</td>`
+    return `<tr><td class="conta">${esc(o.placa)}</td><td class="conta">${esc(o.uni)}</td><td class="conta">${esc(OPS[o.op])}</td><td class="num">${o.meses}</td><td class="num">${fmtN(o.real/o.meses)}</td>`
+      +`<td class="num">${o.mRem?fmtN(o.rem):'—'}</td><td class="num">${fmtN(o.real)}</td><td class="num ${d==null?'':corV(d,false)}">${d==null?'—':fmtN(d)}</td><td class="num ${d==null?'':corV(d,false)}">${d==null||!o.rem?'—':fmtPs(d/o.rem)}</td>`
       +(rkDe?`<td class="num">${o.rk==null?'—':'R$ '+br(o.rk,2)}</td><td class="num ${o.imp==null?'':corV(o.imp,false)}">${o.imp==null?'—':esc(fmtSig(fmtR,o.imp))}</td>`:'')+`</tr>`; }).join('');
   const top=rkDe?L.filter(o=>o.imp!=null&&o.imp>=0.5).slice(0,5).map(o=>[o.placa,fmtSig(fmtR,o.imp)]):null;
   return {head,body,top,pe:`${L.length} placa(s). Km rodado da aba Km/L do consumo; km remunerado por placa só nos meses em que a lista de placas da Dispersão está no banco (a dispersão compara os mesmos meses).`+(rkDe?' Impacto = dispersão km × R$/km de referência da conta na unidade e projeto da placa (positivo = contra nós), por mês.':'')};
@@ -1549,7 +1551,7 @@ initApp();
 <script src="../assets/carta-calc.js?v=202611231600"></script>
 <script src="../assets/estatistica.js?v=202611231600"></script>
 <script src="../assets/gerot-base.js?v=202611231600"></script>
-<script src="custo.js?v=202612041010"></script>
+<script src="custo.js?v=202612041100"></script>
 <script src="../assets/mobile.js?v=202612040630"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
@@ -1566,6 +1568,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612041030"></script>
+<script src="../assets/build-check.js?v=202612041100"></script>
 </body>
 </html>

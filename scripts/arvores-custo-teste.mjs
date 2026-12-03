@@ -231,7 +231,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   // nó que só existe por placa (Carta por placa): abre direto na Placa, com o km do ERP casado pela placa em Mercosul
   await clica('c:MANV|rk|gas|pla', '.tn-tab');
   const P2 = await lerAb(); if (um) console.log(JSON.stringify(P2));
-  af('Carta por placa: abre só com a quebra Placa, com grupo, fornecedor e o km da placa', P2.on && P2.q.join('|') === 'Placa*' && P2.th.includes('Maior grupo') && P2.th.includes('R$/km pago (FT)') && P2.tr.length === 1 && P2.tr[0][0] === 'AAA1A11' && P2.tr[0].includes('R$ 4.500') && P2.tr[0].includes('Motor') && P2.tr[0].includes('Oficina A') && P2.tr[0].includes('12.000'), JSON.stringify(P2));
+  af('Carta por placa: abre só com a quebra Placa, com grupo, fornecedor e o km da placa', P2.on && P2.q.join('|') === 'Placa*' && P2.th.includes('Grupo') && P2.th.includes('Rem.') && P2.th.includes('Impacto') && P2.tr.length === 1 && P2.tr[0][0] === 'AAA1A11' && P2.tr[0].includes('R$ 4.500') && P2.tr[0].includes('Motor') && P2.tr[0].includes('Oficina A') && P2.tr[0].includes('12.000'), JSON.stringify(P2));
   await pg.keyboard.press('Escape');
   await clica('c:MANV|rk', '.tn-tab'); await pg.waitForTimeout(150);
   const P3 = await lerAb();
@@ -240,7 +240,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   await pg.keyboard.press('Escape');
   await clica('c:MANV|rk|ftp', '.tn-tab'); await pg.waitForTimeout(150);
   const P4 = await lerAb(); if (um) console.log(JSON.stringify(P4));
-  af('R$/km pago (FT): placa a placa com a situação', P4.q.join('|') === 'Placa*' && P4.th.includes('Situação') && P4.tr.length >= 1 && P4.tr.every(r => /Recebendo|Em carência|Zero fora da carência/.test(r.join('|'))), JSON.stringify(P4));
+  af('R$/km pago (FT): placa a placa com a situação', P4.q.join('|') === 'Placa*' && P4.th.includes('Situação') && P4.tr.length >= 1 && P4.tr.every(r => /Recebe|Carência|Zero/.test(r.join('|'))), JSON.stringify(P4));
   await pg.keyboard.press('Escape');
   if (um) console.log(JSON.stringify(Object.fromEntries(Object.entries(N).filter(([k]) => /^c:MANV/.test(k)).map(([k, x]) => [k, [x.v, x.g.join(' '), x.s]]))));
   af('manutenção abaixo do remunerado fica verde', N['c:MANV'] && /gap-ok/.test(N['c:MANV'].cls), N['c:MANV'] && N['c:MANV'].cls);
