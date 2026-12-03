@@ -212,7 +212,7 @@ function ctKm(vigs,filtro,ids){
   if(!KM) return null; const rf=ctRf();
   const L=KM.filter(r=>vigs.includes(r.vig)&&filtro(r.op,r.uni)); if(!L.length) return null;
   const temIns=new Set(KM.filter(r=>r.op==='INS').map(r=>r.vig+'|'+r.uni)), ch=new Set();
-  const K={rem:0,real:0,bm:0,bmV:0,viag:0,frota:0,cReal:0,cRef:0,cRem:0,L};
+  const K={rem:0,real:0,bm:0,bmV:0,viag:0,frota:0,cReal:0,cRef:0,cRem:0,L,ids};
   L.forEach(r=>{ K.rem+=r.rem; K.real+=r.real; K.viag+=r.vPrim+r.vRec+r.vNot+(r.vSea||0); K.frota+=r.frota; ch.add(r.vig+'|'+r.op+'|'+r.uni); });
   const vu=new Set(); ch.forEach(k=>{ const [v,op,u]=k.split('|'); if(op==='EMP'&&!vu.has(v+u)){ vu.add(v+u); const b=CT_BM[v+'|'+u]; if(b){ K.bm+=b.km; K.bmV+=b.valor; } } });
   K.rem+=K.bm;
@@ -253,6 +253,7 @@ function ctNo(o,kidsFn){
   const tab=o.abv||o.abp?`<span class="tn-tab" title="${o.abv?'Abrir por unidade, projeto e mês'+(o.abp?', e por placa':''):'Abrir por placa'}">⊞</span>`:'';
   if(kidsFn){ if(CT_TUDO) CT_AB.add(o.id); const on=CT_AB.has(o.id); o.temKids=true; o.tag=`<span class="tn-x">${on?'−':'+'}</span>`+tab; if(on){ o.kids=kidsFn().filter(Boolean); if(!o.kids.length) delete o.kids; } }
   else o.tag=tab;
+  if(o.abp&&CT_CTX&&!o.bot){ try{ const r=o.abp(CT_CTX.vigs,CT_CTX.filtro); if(r&&r.top&&r.top.length) o.bot=r.top; }catch(e){} }
   return o; }
 
 /* ═════ galho do km (composição: Dispersão de km, a mesma conta da Árvore de Km) ═════ */
@@ -273,7 +274,7 @@ function ctKmKids(px,vigs,filtro,K){
   const outros=S.rem-S.kmPrim-S.kmRec-S.kmNot-S.kmSea; if(Math.abs(outros)>Math.max(1,S.rem*0.002)) remK.push({id:px+'|out',t:'Outros no remunerado',v:fmtKm(outros),s:'o que a Dispersão soma além de 1ª, recarga e noturna'});
   return [
     ctNo({id:px+'|rem',t:'Km remunerado',v:fmtKm(S.rem+(K?K.bm:0)),s:'o que o FT paga',rows:[['Ativos (média)',fmtN(S.frota/n)],['Por ativo no mês',fmtN(dv(S.rem,S.frota))],['Viagens por ativo no mês',r1(dv(S.viag,S.frota))],['Km por viagem',r1(dv(S.rem,S.viag))]],abp:ctPlKm},()=>remK),
-    ctNo({id:px+'|real',abp:ctPlKm,t:'Km rodado',v:fmtKm(S.real),s:'hodômetro do diesel (ERP) e a Dispersão',rows:[['Por ativo no mês',fmtN(dv(S.real,S.frota))],['Por viagem',r1(dv(S.real,S.viag))],['Placas que rodaram',S.plMes?r1(S.plMes/n):'—'],['Km por placa no mês',fmtN(dv(S.plKm,S.plMes))]]})];
+    ctNo({id:px+'|real',abp:(vv,ff)=>ctPlKm(vv,ff,K&&K.ids),t:'Km rodado',v:fmtKm(S.real),s:'hodômetro do diesel (ERP) e a Dispersão',rows:[['Por ativo no mês',fmtN(dv(S.real,S.frota))],['Por viagem',r1(dv(S.real,S.viag))],['Placas que rodaram',S.plMes?r1(S.plMes/n):'—'],['Km por placa no mês',fmtN(dv(S.plKm,S.plMes))]]})];
 }
 
 /* ═════ volume × taxa de uma conta variável ═════ */
@@ -283,7 +284,7 @@ function ctNoKm(px,vigs,filtro,ids,R,taxaKids,ftC,plRk){
   const iVol=rkR!=null?-(K.real-K.rem)*rkR/n:null, iPre=rkR!=null?-(rk-rkR)*K.real/n:null;
   const kmNo=ctNo({id:px+'|km',t:'Km',v:fmtKmG(K.real),s:`volume · ▲ km × R$/km ${CT_REF_ROT().toLowerCase()}`,g:{ref:K.rem,real:K.real,bom:false,fmt:fmtKmC,rot:'Km rem.',cols:['ref','d','p'],imp:iVol,pp:iVol==null?null:pp(iVol)},
     rows:[['Viagens no mês',fmtN(K.viag/n)],['Km/viagem rem. · real',r1(dv(K.rem,K.viag))+' · '+r1(dv(K.real,K.viag))],...(K.bm?[['Balanço de massa no rem.',fmtKmG(K.bm)]]:[])],
-    abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); return k?{ref:k.rem,real:k.real,fmt:fmtKmC,bom:false,rotRef:'Km rem.',rotReal:'Km rodado',km:true}:null; },abp:ctPlKm},()=>ctKmKids(px+'|km',vigs,filtro,K));
+    abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); return k?{ref:k.rem,real:k.real,fmt:fmtKmC,bom:false,rotRef:'Km rem.',rotReal:'Km rodado',km:true}:null; },abp:(vv,ff)=>ctPlKm(vv,ff,ids)},()=>ctKmKids(px+'|km',vigs,filtro,K));
   const rkNo=ctNo({id:px+'|rk',t:'R$/km',v:fR2(rk),s:'custo ÷ km rodado',g:{ref:rkR,real:rk,bom:false,fmt:fR2,rot:CT_REF_ROT(),imp:iPre,pp:iPre==null?null:pp(iPre)},
     rows:[[`R$/viagem ${CT_REF_ROT().toLowerCase()} · real`,K.viag&&ref!=null?fmtR(ref/K.viag).replace('R$ ','')+' · '+fmtR(K.cReal/K.viag).replace('R$ ',''):'—'],[`R$/ativo ${CT_REF_ROT().toLowerCase()} · real`,K.frota&&ref!=null?fmtR(ref/K.frota).replace('R$ ','')+' · '+fmtR(K.cReal/K.frota).replace('R$ ',''):'—']],
     abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); if(!k) return null; const rf=CT_CMP==='ft'?(ftC?ctFT(vv,ff,ftC):null):k.cRef; return {ref:rf!=null?rf/k.rem:null,real:k.cReal/k.real,fmt:fR2,bom:false}; },abp:plRk||undefined},taxaKids?()=>taxaKids(K,px+'|rk'):null);
@@ -457,14 +458,21 @@ function ctPneuKids(px,vigs,filtro,ids,K){ const n=vigs.length;
    Cada nó leva abp(vigs, filtro) → {head, body, pe}. cols = [título, o=>valor, formato, classe(v,o), texto?] */
 const ctMerc=p=>{ const D=window.DispersaoKm; return D&&D.merc?D.merc(p):String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,''); };
 const br2=v=>br(v,2);
-function ctPlTab(L,cols,pe,ord){
-  if(ord) L=L.slice().sort((a,b)=>ord(b)-ord(a));
+/* imp (opcional) = impacto em R$ por mês da linha, positivo = contra nós: a tabela passa a ir do maior impacto
+   contra nós para o maior a favor e devolve as 4 placas de maior impacto (top), que o card mostra (Renan, 03/12/2026:
+   "Isso deveria ter em todos os indicadores finais das árvores. A última granularidade com o bottom 3 ou 4… E sempre
+   focado no impacto financeiro" · "isso que importa na abertura") */
+const CT_BOT=4;
+function ctTopImp(L,imp){ return L.map(o=>({o,v:imp(o)})).filter(x=>x.v!=null&&isFinite(x.v)&&x.v>=0.5).sort((a,b)=>b.v-a.v).slice(0,CT_BOT).map(x=>[x.o.placa||'(sem placa)',fmtSig(fmtR,x.v)]); }
+function ctPlTab(L,cols,pe,ord,imp){
+  if(imp) L=L.slice().sort((a,b)=>{ const x=imp(a), y=imp(b); return (y==null?-1e15:y)-(x==null?-1e15:x); });
+  else if(ord) L=L.slice().sort((a,b)=>ord(b)-ord(a));
   const mod=L.some(o=>o.modelo), n=L.length;
   const head=`<tr><th>Placa</th>${mod?'<th>Modelo</th>':''}<th>Unidade</th><th>Projeto</th>${cols.map(c=>`<th${c[4]?'':' class="num"'}>${esc(c[0])}</th>`).join('')}</tr>`;
   const body=L.map(o=>`<tr><td class="conta">${esc(o.placa||'(sem placa)')}</td>${mod?`<td class="conta">${esc(o.modelo||'—')}</td>`:''}<td class="conta">${esc(o.uni||'—')}</td><td class="conta">${esc(OPS[o.op]||'—')}</td>`
     +cols.map(c=>{ const v=c[1](o); if(c[4]) return `<td class="conta ${c[3]?c[3](v,o):''}">${esc(v==null||v===''?'—':v)}</td>`;
       const ok=v!=null&&isFinite(v); return `<td class="num ${ok&&c[3]?c[3](v,o):''}">${ok?esc(c[2](v)):'—'}</td>`; }).join('')+'</tr>').join('');
-  return {head,body,pe:`${n} ${n===1?'placa':'placas'}. `+(pe||'')}; }
+  return {head,body,pe:`${n} ${n===1?'placa':'placas'}. `+(pe||''),top:imp?ctTopImp(L,imp):null}; }
 const ctPorMes=n=>n>1?' Quantidades e R$ por mês (média do recorte).':'';
 /* consumo por placa (aba Km/L do ERP e as placas da Seara): km, litros, R$, remunerado do projeto, do modelo e ANP */
 function ctPlCons(vigs,filtro){ const C=ctConsRows(); if(!C) return null; const P=CT.rsl, G={};
@@ -482,33 +490,37 @@ const ctSemCons=()=>({head:'',body:'',vazio:CT_ERR.cons?'Sem a leitura do consum
 function ctPlRsl(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length, d=o=>ctPrRem(o)==null?null:o.totR/o.litR-ctPrRem(o);
   return ctPlTab(L.filter(o=>o.lit>0),[['Litros',o=>o.lit/n,fmtN],['R$/L rem.',ctPrRem,fR3],['R$/L real',ctPrReal,fR3],['▲',d,v=>fmtSig(fR3,v),v=>corV(v,false)],
     ['▲%',o=>d(o)==null?null:d(o)/ctPrRem(o),fmtPs,v=>corV(v,false)],['Impacto R$',o=>o.litR>0?(o.totR-o.rxl)/n:null,v=>fmtSig(fmtR,v),v=>corV(v,false)]],
-    'R$/L real = R$ abastecido ÷ litros de diesel (ERP). Impacto = (R$/L real − R$/L remunerado) × litros. Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),o=>o.litR>0?o.totR-o.rxl:-1e15); }
+    'R$/L real = R$ abastecido ÷ litros de diesel (ERP). Impacto = (R$/L real − R$/L remunerado) × litros. Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),null,o=>o.litR>0?(o.totR-o.rxl)/n:null); }
 function ctPlKml(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length;
   const real=o=>o.lit>0?o.km/o.lit:null, mais=o=>o.litEsp>0?o.litB-o.litEsp:null, imp=o=>mais(o)==null?null:mais(o)*(ctPrRem(o)||ctPrReal(o)||0);
   return ctPlTab(L.filter(o=>o.lit>0||o.km>0),[['Km',o=>o.km/n,fmtN],['Litros',o=>o.lit/n,fmtN],['Km/L rem.',ctKmlRem,br2],['Km/L modelo',o=>o.litMod>0?o.kmM/o.litMod:null,br2],['Km/L real',real,br2],
     ['▲%',o=>ctKmlRem(o)&&real(o)!=null?real(o)/ctKmlRem(o)-1:null,fmtPs,v=>corV(v,true)],['Litros a mais',o=>mais(o)==null?null:mais(o)/n,v=>fmtSig(fmtN,v),v=>corV(v,false)],
     ['Impacto R$',o=>imp(o)==null?null:imp(o)/n,v=>fmtSig(fmtR,v),v=>corV(v,false)]],
-    'Km/L rem. = o remunerado do projeto da placa (FT; na Seara, o da própria placa). Litros a mais = litros abastecidos − km ÷ Km/L rem.; impacto ao R$/L remunerado. Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),o=>imp(o)==null?-1e15:imp(o)); }
+    'Km/L rem. = o remunerado do projeto da placa (FT; na Seara, o da própria placa). Litros a mais = litros abastecidos − km ÷ Km/L rem.; impacto ao R$/L remunerado. Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),null,o=>imp(o)==null?null:imp(o)/n); }
 function ctPlAnp(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length;
   return ctPlTab(L.filter(o=>o.anpL>0),[['Litros',o=>o.anpL/n,fmtN],['ANP',o=>o.anpS/o.anpL,fR3],['R$/L pago',o=>o.anpT/o.anpL,fR3],['▲',o=>(o.anpT-o.anpS)/o.anpL,v=>fmtSig(fR3,v),v=>corV(v,false)],
-    ['R$ acima da ANP',o=>o.acima/n,fmtR,v=>v>0?'cr':'']],'O FT paga o menor entre o nosso preço e a ANP: o que passa da ANP fica conosco. Só os abastecimentos acima da ANP somam.'+ctPorMes(n),o=>o.acima); }
+    ['R$ acima da ANP',o=>o.acima/n,fmtR,v=>v>0?'cr':'']],'O FT paga o menor entre o nosso preço e a ANP: o que passa da ANP fica conosco. Só os abastecimentos acima da ANP somam.'+ctPorMes(n),null,o=>o.acima/n); }
 function ctPlAbaixo(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length, pr=o=>ctPrRem(o)||ctPrReal(o)||0;
   return ctPlTab(L.filter(o=>o.abN>0),[['Meses abaixo',o=>o.abN,fmtN],['Km',o=>o.abKm/n,fmtN],['Km/L modelo',o=>o.abKm/o.abEsp,br2],['Km/L real',o=>o.abKm/o.abLit,br2],['▲%',o=>o.abEsp/o.abLit-1,fmtPs,()=>'cr'],
     ['Litros a mais',o=>(o.abLit-o.abEsp)/n,fmtN,()=>'cr'],['R$',o=>(o.abLit-o.abEsp)*pr(o)/n,fmtR,()=>'cr']],
-    'Só os meses em que a placa gastou mais de 15% acima do Km/L do próprio modelo. R$ ao R$/L remunerado.'+ctPorMes(n),o=>o.abLit-o.abEsp); }
+    'Só os meses em que a placa gastou mais de 15% acima do Km/L do próprio modelo. R$ ao R$/L remunerado.'+ctPorMes(n),null,o=>(o.abLit-o.abEsp)*pr(o)/n); }
 /* Combustíveis em R$ (conta e pacote) e em R$/km, placa a placa */
 function ctPlComb(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length;
   const rem=o=>o.litEsp>0&&ctPrRem(o)?o.litEsp*ctPrRem(o)*(o.km/o.kmB):null, d=o=>rem(o)==null?null:o.tot-rem(o);
   return ctPlTab(L.filter(o=>o.tot>0),[['Km',o=>o.km/n,fmtN],['Litros',o=>o.lit/n,fmtN],['R$ pelo rem.',o=>rem(o)==null?null:rem(o)/n,fmtR],['R$ abastecido',o=>o.tot/n,fmtR],
     ['▲',o=>d(o)==null?null:d(o)/n,v=>fmtSig(fmtR,v),v=>corV(v,false)],['▲%',o=>d(o)==null||!rem(o)?null:d(o)/rem(o),fmtPs,v=>corV(v,false)],['Km/L real',o=>o.lit>0?o.km/o.lit:null,br2],['R$/L real',ctPrReal,fR3]],
-    'R$ abastecido = diesel no ERP (com impostos; a DRE é líquida e o Arla não tem placa). R$ pelo rem. = km ÷ Km/L remunerado × R$/L remunerado. Do maior ▲ contra nós para o maior a favor.'+ctPorMes(n),o=>d(o)==null?-1e15:d(o)); }
+    'R$ abastecido = diesel no ERP (com impostos; a DRE é líquida e o Arla não tem placa). R$ pelo rem. = km ÷ Km/L remunerado × R$/L remunerado. Do maior ▲ contra nós para o maior a favor.'+ctPorMes(n),null,o=>d(o)==null?null:d(o)/n); }
 function ctPlRkComb(vv,ff){ const L=ctPlCons(vv,ff); if(!L) return ctSemCons(); const n=vv.length;
   const rem=o=>ctKmlRem(o)&&ctPrRem(o)?ctPrRem(o)/ctKmlRem(o):null, real=o=>o.km>0&&o.tot>0?o.tot/o.km:null, d=o=>rem(o)==null||real(o)==null?null:real(o)-rem(o);
   return ctPlTab(L.filter(o=>o.km>0),[['Km',o=>o.km/n,fmtN],['R$/km rem.',rem,fR2],['R$/km real',real,fR2],['▲',d,v=>fmtSig(fR2,v),v=>corV(v,false)],['▲%',o=>d(o)==null?null:d(o)/rem(o),fmtPs,v=>corV(v,false)],
     ['Impacto R$',o=>d(o)==null?null:d(o)*o.km/n,v=>fmtSig(fmtR,v),v=>corV(v,false)]],
-    'R$/km real = R$ de diesel no ERP ÷ km da placa. R$/km rem. = R$/L remunerado ÷ Km/L remunerado. Impacto = ▲ × km rodado.'+ctPorMes(n),o=>d(o)==null?-1e15:d(o)*o.km); }
+    'R$/km real = R$ de diesel no ERP ÷ km da placa. R$/km rem. = R$/L remunerado ÷ Km/L remunerado. Impacto = ▲ × km rodado.'+ctPorMes(n),null,o=>d(o)==null?null:d(o)*o.km/n); }
 /* km rodado × remunerado por placa: a mesma tabela da Árvore de Km */
-function ctPlKm(vv,ff){ if(typeof abPlaca!=='function'||!KM) return null; return abPlaca(KM.filter(r=>vv.includes(r.vig)&&ff(r.op,r.uni))); }
+function ctPlKm(vv,ff,ids){ if(typeof abPlaca!=='function'||!KM) return null; const RF={};
+  // impacto da placa = dispersão km × R$/km de referência da(s) conta(s) na unidade e projeto dela (o mesmo do nó)
+  const rkDe=(op,u)=>{ const k=op+'|'+u; if(k in RF) return RF[k]; const K=ctKm(vv,(o,uu)=>o===op&&uu===u,ids||null);
+    const ref=K?(CT_CMP==='ft'?null:K.cRef/K.rem):null; return RF[k]=ref>0?ref:null; };
+  return abPlaca(KM.filter(r=>vv.includes(r.vig)&&ff(r.op,r.uni)),rkDe,vv.length); }
 /* mapas do 2art por placa (1ª viagem, recarga, noturna): lidos do banco quando a abertura pede */
 function ctLeMapa(vig){ const k='mapa:'+vig; if(CT_P[k]) return CT_P[k]; CT.mapa=CT.mapa||{};
   CT_P[k]=todas(sb.from('remun_mapa').select('unidade,projeto,tipo,placa,placa_origem,km_ft,km_previsto,valor_pago,valor_ft,virado').eq('vigencia',vig))
@@ -524,7 +536,7 @@ function ctPlMapa(vv,ff,tipos){ CT.mapa=CT.mapa||{}; let falta=false; const G={}
   if(!L.length) return {head:'',body:'',vazio:'Sem mapas por placa no recorte: só os meses importados pelo 2art (de out/26 em diante) e só Rota, Van e Auto Serviço.',pe:''};
   return ctPlTab(L,[['Mapas',o=>o.n/n,v=>fmtN(v,n>1?1:0)],['Km pago (FT)',o=>o.ft/n,fmtN],['Km por mapa',o=>o.n?o.ft/o.n:null,r1],['Km previsto (Roadshow)',o=>o.np?o.prev/n:null,fmtN],
     ['Previsto − pago',o=>o.np?(o.prev-o.ftP)/n:null,v=>fmtSig(fmtN,v),v=>corV(v,false)],['Valor pago',o=>o.pago/n,fmtR],['Pago − FT',o=>o.vft?(o.pago-o.vft)/n:null,v=>fmtSig(fmtR,v),v=>corV(v,true)],['Virados',o=>o.vir/n,fmtN]],
-    'Mapas do 2art da frota própria. Km pago = o km que o FT paga para o tipo na quinzena; previsto = o km do roteirizador, nos mapas que o trazem. Da placa com mais mapas para a com menos.'+ctPorMes(n),o=>o.n); }
+    'Mapas do 2art da frota própria. Km pago = o km que o FT paga para o tipo na quinzena; previsto = o km do roteirizador, nos mapas que o trazem. Do maior valor a menos que o FT (FT − pago) para o maior a mais.'+ctPorMes(n),null,o=>o.vft?(o.vft-o.pago)/n:null); }
 /* abastecimentos das APIs por placa e sistema */
 function ctPlApi(vv,ff){ const unis=UNIS.filter(u=>OP_ORD.some(op=>ff(op,u))), G={}; let falta=false;
   vv.forEach(v=>{ const a=CT.api[v]; if(a===undefined){ falta=true; ctLeApi(v); return; } (a||[]).forEach(r=>{ if(!unis.includes(r.unidade)) return; const p=String(r.placa_origem||r.placa||'').toUpperCase();
@@ -540,7 +552,7 @@ function ctPlAnom(vv,ff){ if(!CT.anom) return {head:'',body:'',vazio:'Carregando
   const SIT={erro:'Em aberto',ajustado:'Ajustada pelas APIs',corrigido:'Corrigida',correto:'Está correto'};
   const L=CT.anom.filter(a=>vv.includes(a.vig)&&(a.op?ff(a.op,a.uni):OP_ORD.some(op=>ff(op,a.uni)))).map(a=>({...a,sitT:SIT[a.sit]||a.sit}));
   return ctPlTab(L,[['Mês',o=>vigRot(o.vig),null,null,true],['Situação',o=>o.sitT,null,(v,o)=>o.sit==='erro'?'cr':'',true],['Km',o=>o.km,fmtN],['Litros',o=>o.lit,fmtN],['Km/L do mês',o=>o.kml,br2],['Km/L de referência',o=>o.ref,br2],
-    ['▲%',o=>o.ref&&o.kml!=null?o.kml/o.ref-1:null,fmtPs],['R$ em jogo',o=>o.rs,fmtR]],'Uma linha por placa e mês com o Km/L fora de ±35% da referência (painel Correção de Anomalias de Combustível). Em aberto primeiro, pelo R$ em jogo.',o=>(o.sit==='erro'?1e12:0)+Math.abs(o.rs)); }
+    ['▲%',o=>o.ref&&o.kml!=null?o.kml/o.ref-1:null,fmtPs],['R$ em jogo',o=>o.rs,fmtR]],'Uma linha por placa e mês com o Km/L fora de ±35% da referência (painel Correção de Anomalias de Combustível). Em aberto primeiro, pelo R$ em jogo.',null,o=>o.sit==='erro'?Math.abs(o.rs):null); }
 /* Carta de Custos por placa: lançamentos, R$, maior grupo e fornecedor, R$/km (km do ERP) e, na manutenção, o R$/km que o FT paga */
 function ctPlFtMan(vv){ const M={}; vv.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(!e.placa||e.man==null) return; const o=M[ctMerc(e.placa)]=M[ctMerc(e.placa)]||{s:0,c:0,vida:0,free:0,ativo:false,placa:e.placa,uni:e.uni,op:e.op};
   o.s+=e.man; o.c++; o.vida=Math.max(o.vida,e.vida||0); o.free=Math.max(o.free,e.free||0); if(e.ativo) o.ativo=true; })); return M; }
@@ -554,7 +566,7 @@ function ctPlContr(vv,ff){ if(!CT.contr) return {head:'',body:'',vazio:CT_ERR.co
   return ctPlTab(L,[['Contrato',o=>o.contrato,null,null,true],['Tipo',o=>o.tipo,null,null,true],['Faixa',o=>o.faixa,null,null,true],
     ['Km faturado',o=>o.kmN?o.km/n:null,fmtN],['Custo do contrato',o=>o.custo/n,fmtR],['R$/km do contrato',rk,fR2],['R$/km pago (FT)',o=>o.ft,fR2],
     ['Contrato − pago',o=>o.ft==null||rk(o)==null?null:rk(o)-o.ft,v=>fmtSig(fR2,v),v=>corV(v,false)],['Fonte',o=>o.nota?'nota da VW':o.previa?'prévia':'planilha ou cálculo',null,null,true]],
-    'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior), a mesma base da Carta de Custos. R$/km pago = o campo de manutenção da placa no Freightech (o FT paga o menor entre BID e contrato). Da placa que mais custou para a que menos custou.'+ctPorMes(n),o=>o.custo); }
+    'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior), a mesma base da Carta de Custos. R$/km pago = o campo de manutenção da placa no Freightech (o FT paga o menor entre BID e contrato). Do maior impacto (contrato − pago × km faturado) contra nós para o maior a favor.'+ctPorMes(n),null,o=>o.ft==null||rk(o)==null?null:(rk(o)-o.ft)*o.km/n); }
 /* R$/km do contrato por placa, com o impacto (Renan, 03/12/2026: "No contrato, quando abre, deve ter o R$/km por placa também. Com impacto"):
    R$/km da placa = custo do contrato ÷ km faturado; a referência é o R$/km da conta na unidade e projeto da placa (o mesmo do nó);
    impacto = (R$/km da placa − referência) × km faturado, positivo = contra nós */
@@ -571,7 +583,7 @@ function ctPlRkContr(vv,ff){ if(!CT.contr) return {head:'',body:'',vazio:CT_ERR.
   return ctPlTab(L,[['Tipo',o=>o.tipo,null,null,true],['Km faturado',o=>o.kmN?o.km/n:null,fmtN],['Custo do contrato',o=>o.custo/n,fmtR],
     ['R$/km da placa',o=>o.rk,fR2],[CT_REF_ROT()+' R$/km',o=>o.ref,fR2],['▲ R$/km',o=>o.rk==null||o.ref==null?null:o.rk-o.ref,v=>fmtSig(fR2,v),v=>corV(v,false)],
     ['Impacto',o=>o.imp==null?null:o.imp/n,v=>fmtSig(fmtR,v),v=>corV(v,false)],['R$/km pago (FT)',o=>o.ft,fR2]],
-    `R$/km da placa = custo do contrato ÷ km faturado (o km é do mês anterior, na vigência da cobrança). ${CT_REF_ROT()} R$/km = o da conta Contratos do fabricante na unidade e projeto da placa, o mesmo do nó. Impacto = ▲ R$/km × km faturado (positivo = contra nós). Do maior impacto contra nós para o maior a favor.`+ctPorMes(n),o=>o.imp==null?-1e15:o.imp); }
+    `R$/km da placa = custo do contrato ÷ km faturado (o km é do mês anterior, na vigência da cobrança). ${CT_REF_ROT()} R$/km = o da conta Contratos do fabricante na unidade e projeto da placa, o mesmo do nó. Impacto = ▲ R$/km × km faturado (positivo = contra nós). Do maior impacto contra nós para o maior a favor.`+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n); }
 function ctPlCarta(vv,ff,ids,comFT){ const C=ctCarta(vv,ff,ids); if(!C) return {head:'',body:'',vazio:CT_ERR.carta?'Sem a leitura da Carta de Custos.':'Carregando a Carta de Custos…',pe:''};
   const n=vv.length, G={}; let sem=0;
   C.forEach(l=>{ if(!l.placa){ sem+=l.valor; return; } const k=ctMerc(l.placa)+'|'+l.uni, o=G[k]=G[k]||{placa:l.placa,uni:l.uni,op:l.op,n:0,v:0,g:{},f:{}}; o.n++; o.v+=l.valor; if(!o.op&&l.op) o.op=l.op;
@@ -581,7 +593,7 @@ function ctPlCarta(vv,ff,ids,comFT){ const C=ctCarta(vv,ff,ids); if(!C) return {
   const L=Object.values(G); L.forEach(o=>{ const k=ctMerc(o.placa), c=km[k]; if(c){ o.km=c.km; o.modelo=c.modelo; } const f=ft[k]; if(f&&f.c) o.ft=f.s/f.c; });
   const rk=o=>o.km>0?o.v/o.km:null, cols=[['Lançamentos',o=>o.n,fmtN],['R$ na Carta',o=>o.v/n,fmtR],['Maior grupo',o=>top(o.g),null,null,true],['Maior fornecedor',o=>top(o.f),null,null,true],['Km rodado',o=>o.km==null?null:o.km/n,fmtN],['R$/km gasto',rk,fR2]];
   if(comFT) cols.push(['R$/km pago (FT)',o=>o.ft,fR2],['Gasto − pago',o=>o.ft==null||rk(o)==null?null:rk(o)-o.ft,v=>fmtSig(fR2,v),v=>corV(v,false)]);
-  return ctPlTab(L,cols,'Lançamentos da Carta de Custos com placa'+(sem?` (fora da tabela: ${fmtR(sem/n)} sem placa no lançamento)`:'')+'. Km rodado = o da placa no ERP (aba Km/L).'+(comFT?' R$/km pago = o campo de manutenção da placa no Freightech.':'')+' Da placa que mais custou para a que menos custou.'+ctPorMes(n),o=>o.v); }
+  return ctPlTab(L,cols,'Lançamentos da Carta de Custos com placa'+(sem?` (fora da tabela: ${fmtR(sem/n)} sem placa no lançamento)`:'')+'. Km rodado = o da placa no ERP (aba Km/L).'+(comFT?' R$/km pago = o campo de manutenção da placa no Freightech.':'')+(comFT?' Do maior gasto − pago (× km) contra nós para o maior a favor.':' Da placa que mais custou para a que menos custou.')+ctPorMes(n),o=>o.v,comFT?(o=>o.ft==null||rk(o)==null?null:(rk(o)-o.ft)*o.km/n):null); }
 /* manutenção paga pelo FT, placa a placa: recebendo, em carência ou zero fora da carência */
 function ctPlManFT(vv,ff,tipo){ const n=vv.length, G={};
   vv.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(!ff(e.op,e.uni)||!e.ativo||e.man==null||!e.placa) return; const o=G[e.placa+'|'+e.uni+'|'+e.op]=G[e.placa+'|'+e.uni+'|'+e.op]||{placa:e.placa,uni:e.uni,op:e.op,s:0,c:0,vida:0,free:0,sit:''};
@@ -593,7 +605,7 @@ function ctPlManFT(vv,ff,tipo){ const n=vv.length, G={};
   return ctPlTab(L,[['Situação',o=>ROT[o.sit],null,(v,o)=>o.sit==='zero'?'cr':'',true],['R$/km pago (FT)',o=>o.c?o.s/o.c:null,fR2],['Vida (meses)',o=>o.vida,v=>fmtN(v,1)],['Carência (meses)',o=>o.free,fmtN],['Km rodado',o=>o.km==null?null:o.km/n,fmtN],
     ['Pago FT (R$)',o=>o.km==null||!o.c?null:o.s/o.c*o.km/n,fmtR],['Gasto na Carta',o=>o.carta/n,fmtR],['Gasto − pago',o=>o.km==null||!o.c?null:(o.carta-o.s/o.c*o.km)/n,v=>fmtSig(fmtR,v),v=>corV(v,false)]],
     'Placas ativas no Freightech com o campo de manutenção. Pago FT = R$/km da placa × km rodado no ERP (estimativa: o FT paga pelo km remunerado). Gasto = manutenção e contrato lançados na Carta. Do maior gasto − pago para o menor.'+ctPorMes(n),
-    o=>o.km==null||!o.c?o.carta-1e9:o.carta-o.s/o.c*o.km); }
+    null,o=>o.km==null||!o.c?null:(o.carta-o.s/o.c*o.km)/n); }
 
 /* ═════ a árvore ═════ */
 function ctNoConta(id,vigs,filtro,R){

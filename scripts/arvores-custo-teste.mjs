@@ -116,7 +116,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   await pg.evaluate(() => { CT_AB.clear(); CT_AB.add('tot'); setVw('custo'); }); await espera(); await pg.waitForTimeout(500);
   const nos = () => pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-custo .tn')].map(n => [n._no.id || n._no.t, { t: n._no.t, v: n.querySelector('.tn-v>span').textContent, cls: n.className,
     // nó com gap (30/11/2026): impacto em data-imp e subtítulo/linhas na dica (title, "rótulo: valor" por linha); nó sem gap segue com .tn-s e a tabela
-    g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: n.dataset.imp || '', rows: [...n.querySelectorAll('td')].map(t => t.textContent).join('|') || (n.title || '').split('\n').filter(l => /: /.test(l)).map(l => l.replace(/: /, '|')).join('|'), s: (n.querySelector('.tn-s') || {}).textContent || (n.title || '').split('\n')[0] || '' }])));
+    g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: n.dataset.imp || '', rows: [...n.querySelectorAll('table:not(.tn-bot) td')].map(t => t.textContent).join('|') || (n.title || '').split('\n').filter(l => /: /.test(l)).map(l => l.replace(/: /, '|')).join('|'), s: (n.querySelector('.tn-s') || {}).textContent || (n.title || '').split('\n')[0] || '', bot: [...n.querySelectorAll('table.tn-bot td')].map(t => t.textContent).join('|') }])));
   let N = await nos(); if (um) console.log(JSON.stringify(Object.keys(N)));
   if (sea) {
     // Anhanguera: entra no custo e no km, fica fora do ROIC
@@ -193,6 +193,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('diferença DRE × bases -R$ 7.151', N['c:COMB|rk|dif'] && N['c:COMB|rk|dif'].v === '-R$ 7.151', JSON.stringify(N['c:COMB|rk|dif']));
   af('preço acima da ANP R$ 700', N['c:COMB|rk|rsl|anp'] && N['c:COMB|rk|rsl|anp'].v === 'R$ 700', JSON.stringify(N['c:COMB|rk|rsl|anp']));
   af('placas abaixo do modelo -R$ 3.744 (BBB e a van)', N['c:COMB|rk|kml|plab'] && N['c:COMB|rk|kml|plab'].v === '-R$ 3.744', JSON.stringify(N['c:COMB|rk|kml|plab']));
+  af('conta diesel mostra as placas de maior impacto (R$ pelo rem. × abastecido)', N['c:COMB'] && N['c:COMB'].bot === 'BBB2B22|+R$ 4.641|AAA1011|+R$ 2.250|VAN0A01|+R$ 607', JSON.stringify(N['c:COMB']));
   af('régua do FT -R$ 1.592', N['c:COMB|rk|kml|regua'] && N['c:COMB|rk|kml|regua'].v === '-R$ 1.592', JSON.stringify(N['c:COMB|rk|kml|regua']));
   af('abastecimento com erro: 1 em aberto', N['c:COMB|rk|kml|anom'] && N['c:COMB|rk|kml|anom'].v === '1 em aberto' && /Ajustadas pelas APIs\|1/.test(N['c:COMB|rk|kml|anom'].rows), JSON.stringify(N['c:COMB|rk|kml|anom']));
   af('km abre na composição (1ª viagem, recarga, noturna)', N['c:COMB|km|rem'] && N['c:COMB|km|real'], JSON.stringify(Object.keys(N).filter(k => /km\|/.test(k))));
