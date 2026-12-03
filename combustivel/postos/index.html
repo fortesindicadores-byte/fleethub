@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031530">
+<meta name="build" content="202612031630">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Integração Abastecimentos · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -374,8 +374,8 @@ table.dre td.posto .lin2{font-weight:500;}
 #vw-emb{flex:1 1 auto;min-height:0;margin:-6px -4px -4px;}
 #vw-emb iframe{flex:1 1 auto;width:100%;height:100%;border:0;background:transparent;display:block;}
 /* Hodômetro: só os filtros Unidade e Placa; o filtro Placa só existe nesta visão */
-#ms-placa{display:none;} body.vw-hodo #ms-placa{display:block;}
-body.vw-hodo .filtros .ms-wrap:not(#ms-placa):not(#ms-uni){display:none;}
+#ms-placa,#ms-hproj,#ms-hdata{display:none;} body.vw-hodo #ms-placa,body.vw-hodo #ms-hproj,body.vw-hodo #ms-hdata{display:block;}
+body.vw-hodo .filtros .ms-wrap:not(#ms-placa):not(#ms-uni):not(#ms-hproj):not(#ms-hdata){display:none;}
 #tb-hodo td small{display:block;font-size:9px;color:var(--txt3);font-weight:500;margin-top:1px;}
 #tb-hodo td.vz{color:var(--txt4);}
 body.emb-on .board>.top{display:none;}
@@ -396,7 +396,7 @@ body.emb-on .cols{padding-top:0;}
   <aside class="side">
     <div class="s-top">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--laranja)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M2 22h14"/><path d="M5 8h8"/><path d="M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>
-      <b>Integração Abastecimentos</b>
+      <b>Abastecimentos</b>
       <button class="s-mini" id="btMini" onclick="trocaMini()" title="Recolher menu">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
       </button>
@@ -459,6 +459,10 @@ body.emb-on .cols{padding-top:0;}
         <div class="ms-wrap" id="ms-posto"><button class="ms-btn" onclick="toggleMs('ms-posto')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Posto<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-sis"><button class="ms-btn" onclick="toggleMs('ms-sis')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Sistema<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-hproj"><button class="ms-btn" onclick="toggleMs('ms-hproj')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Projeto<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-hdata"><button class="ms-btn" onclick="toggleMs('ms-hdata')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Data<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Placa<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
@@ -598,6 +602,7 @@ async function leTelemetria(){
   catch(e){ const m=(e&&e.message)||String(e); TEL_ERRO=/does not exist|PGRST205|42P01|schema cache/.test(m)?'tabela':m; }
   return out;
 }
+let HPROJ={};
 function montaHodo(lin,tel){
   HOD=new Map(); HPL={};
   const poe=(k,placa,uni,dia)=>{ if(!HPL[k]) HPL[k]={placa,uni:uni||''}; else if(!HPL[k].uni&&uni) HPL[k].uni=uni;
@@ -608,35 +613,42 @@ function montaHodo(lin,tel){
     const k=placaKey(r.placa||r.placa_origem); if(!k) return; const o=poe(k,String(r.placa_origem||r.placa||'').toUpperCase(),'',dia); if(h>(o.tel||0)) o.tel=h; });
 }
 function renderHodo(){
-  const ks=Object.keys(HPL).sort((a,b)=>HPL[a].placa.localeCompare(HPL[b].placa));
+  /* filtros da visão: Unidade, Projeto (pela placa, base Ativos), Data (dia da leitura) e Placa (Renan, 03/12/2026) */
+  const prj=k=>HPROJ[k]||'(sem projeto)';
+  buildMs('ms-hproj',[...new Set(Object.keys(HPL).map(prj))].sort(),renderHodo);
+  buildMs('ms-hdata',[...new Set([...HOD.values()].map(o=>o.dia))].sort().reverse(),renderHodo,d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4));
+  const selU=getSel('ms-uni'), selJ=getSel('ms-hproj'), selD=getSel('ms-hdata');
+  const okU=k=>(!selU.length||selU.includes(HPL[k].uni))&&(!selJ.length||selJ.includes(prj(k)));
+  const ks=Object.keys(HPL).filter(okU).sort((a,b)=>HPL[a].placa.localeCompare(HPL[b].placa));
   buildMs('ms-placa',ks,renderHodo,k=>HPL[k]?HPL[k].placa:k);
-  const selP=getSel('ms-placa'), selU=getSel('ms-uni'), okU=k=>!selU.length||selU.includes(HPL[k].uni);
+  const selP=getSel('ms-placa');
   const dBR=d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4), km=v=>v==null?'':br(v,0);
   const temTel=[...HOD.values()].some(o=>o.tel!=null);
   let linhas=[], sub='';
-  if(selP.length){   // histórico diário das placas escolhidas, do dia mais recente para o mais antigo
-    const S=new Set(selP);
-    linhas=[...HOD.values()].filter(o=>S.has(o.k)).sort((a,b)=>HPL[a.k].placa.localeCompare(HPL[b.k].placa)||b.dia.localeCompare(a.dia))
-      .map(o=>`<tr><td class="conta">${esc(HPL[o.k].placa)}</td><td>${esc(HPL[o.k].uni||'—')}</td><td>${dBR(o.dia)}</td><td class="num${o.api==null?' vz':''}"${o.api!=null?` title="${[...o.sis].map(s=>SISTEMA[s]||s).join(' · ')}"`:''}>${km(o.api)}</td><td class="num${o.tel==null?' vz':''}">${km(o.tel)}</td></tr>`);
-    sub=`${selP.length===1?HPL[selP[0]].placa:selP.length+' placas'} · histórico diário · ${br(linhas.length)} dia${linhas.length===1?'':'s'} com leitura`;
+  if(selP.length||selD.length){   // histórico diário (das placas escolhidas, ou de todas no(s) dia(s) escolhido(s)), do dia mais recente para o mais antigo
+    const S=new Set(selP.length?selP:ks), D=new Set(selD);
+    linhas=[...HOD.values()].filter(o=>S.has(o.k)&&okU(o.k)&&(!D.size||D.has(o.dia))).sort((a,b)=>HPL[a.k].placa.localeCompare(HPL[b.k].placa)||b.dia.localeCompare(a.dia))
+      .map(o=>`<tr><td class="conta">${esc(HPL[o.k].placa)}</td><td>${esc(HPL[o.k].uni||'—')}</td><td>${o.api!=null?dBR(o.dia):''}</td><td>${o.tel!=null?dBR(o.dia):''}</td><td class="num${o.api==null?' vz':''}"${o.api!=null?` title="${[...o.sis].map(s=>SISTEMA[s]||s).join(' · ')}"`:''}>${km(o.api)}</td><td class="num${o.tel==null?' vz':''}">${km(o.tel)}</td></tr>`);
+    sub=`${selP.length===1?HPL[selP[0]].placa:selP.length?selP.length+' placas':br(linhas.length)+' leituras'} · histórico diário · ${br(linhas.length)} dia${linhas.length===1?'':'s'} com leitura`;
   } else {           // km atual: a última leitura de cada placa em cada fonte
     const U={}; HOD.forEach(o=>{ const u=U[o.k]=U[o.k]||{k:o.k,api:null,dApi:'',tel:null,dTel:''};
       if(o.api!=null&&o.dia>=u.dApi){ u.api=o.api; u.dApi=o.dia; } if(o.tel!=null&&o.dia>=u.dTel){ u.tel=o.tel; u.dTel=o.dia; } });
     const L=ks.filter(okU).map(k=>U[k]).filter(Boolean);
-    linhas=L.map(u=>{ const d=u.dApi>u.dTel?u.dApi:u.dTel, cel=(v,dv)=>`<td class="num${v==null?' vz':''}">${km(v)}${v!=null&&dv!==d?`<small>${dBR(dv)}</small>`:''}</td>`;
-      return `<tr><td class="conta">${esc(HPL[u.k].placa)}</td><td>${esc(HPL[u.k].uni||'—')}</td><td>${dBR(d)}</td>${cel(u.api,u.dApi)}${cel(u.tel,u.dTel)}</tr>`; });
+    /* a data de cada leitura em coluna própria (Renan, 03/12/2026: "Essa data embaixo é ridículo. deve ser uma coluna") */
+    linhas=L.map(u=>{ const cel=v=>`<td class="num${v==null?' vz':''}">${km(v)}</td>`;
+      return `<tr><td class="conta">${esc(HPL[u.k].placa)}</td><td>${esc(HPL[u.k].uni||'—')}</td><td>${u.api!=null?dBR(u.dApi):''}</td><td>${u.tel!=null?dBR(u.dTel):''}</td>${cel(u.api)}${cel(u.tel)}</tr>`; });
     sub=`${br(linhas.length)} placa${linhas.length===1?'':'s'} · km atual (última leitura de cada placa)`;
   }
   $('tab-hodo').innerHTML=!linhas.length?'<div class="vazio-l">Nenhuma leitura de hodômetro no recorte.</div>'
-    :`<table class="dre" id="tb-hodo"><thead><tr><th>Placa</th><th>Unidade</th><th>Data</th><th class="num">API Abastec.</th><th class="num">Telemetria</th></tr></thead><tbody>${linhas.join('')}</tbody></table>`;
-  $('hodo-pe').textContent='Sem placa no filtro: a última leitura de cada placa (a data menor embaixo do número é a da leitura daquela coluna, quando difere). Com a placa no filtro: o histórico dia a dia. '
+    :`<table class="dre" id="tb-hodo"><thead><tr><th>Placa</th><th>Unidade</th><th>Data abastecimento</th><th>Data telemetria</th><th class="num">API Abastec.</th><th class="num">Telemetria</th></tr></thead><tbody>${linhas.join('')}</tbody></table>`;
+  $('hodo-pe').textContent='Sem placa no filtro: a última leitura de cada placa, com a data de cada uma. Com a placa ou a data no filtro: o histórico dia a dia. Projeto = o da placa na base de ativos. '
     +'API Abastec. = o maior hodômetro informado nos abastecimentos do dia (Pró-Frotas, Gasola, SUMA). Telemetria = hodômetro do rastreador (Geotab) no fim do dia; placa sem telemetria fica em branco.'
     +(temTel?'':TEL_ERRO==='tabela'?' A telemetria ainda não está no banco (falta criar a tabela telemetria_hodometro).':TEL_ERRO?' Telemetria sem leitura: '+TEL_ERRO:' A telemetria ainda não tem leitura gravada.');
   if(VW==='hodo') set('titSub',sub);
 }
 async function carrega(){
   const [lin,proj,tel]=await Promise.all([leTudo(),leProjetos(),leTelemetria()]);
-  montaHodo(lin,tel);
+  HPROJ=proj||{}; montaHodo(lin,tel);
   try{ const {data}=await sb.from('abast_api_base').select('sistema,carregado_em,erro,ate'); BASES=data||[]; }catch(e){ BASES=[]; }
   const base=[];
   (lin||[]).forEach(r=>{
@@ -928,7 +940,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612031530"></script>
+<script src="../../assets/build-check.js?v=202612031630"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
