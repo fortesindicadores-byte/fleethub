@@ -73,16 +73,24 @@
       const its=dl?[...dl.children].filter(x=>x.style.display!=='none'&&(x.textContent||'').trim()):[];
       const txt=n=>{ if(n.nodeType!==1) return n.textContent; const c=n.cloneNode(true); c.querySelectorAll('i').forEach(i=>i.remove()); return c.textContent; };   /* o <i> do .hgrid é a explicação do rótulo: vai para a dica */
       if(its.length&&!semLista){
-        h+='<div class="li'+(its.length>3?' dois':'')+'">'+its.map(it=>{
+        h+='<div class="li">'+its.map(it=>{
           const b=it.querySelector('b'); const rot=b?[...it.childNodes].filter(n=>n!==b).map(txt).join('').trim():''; const dica=[...it.querySelectorAll('i')].map(i=>i.textContent).join(' ');
           return '<div'+(dica?' title="'+dica.replace(/"/g,'&quot;')+'"':'')+'><span>'+(b?rot:it.innerHTML)+'</span>'+(b?b.outerHTML:'')+'</div>'; }).join('')+'</div>';
       }
       h=h.replace(/\sid="[^"]*"/g,'');   /* cópia sem id: senão o getElementById do painel acha a cópia (que vem antes) e não o original */
-      if(el._h!==h){ el._h=h; el.innerHTML=h; }
+      if(el._h!==h){ el._h=h; el.innerHTML=h; requestAnimationFrame(()=>cabe(el)); }
     };
     new MutationObserver(pinta).observe(hero||bl0,{childList:true,characterData:true,subtree:true,attributes:true}); pinta();
     return el;
   }
+  /* a lista do card não cabe na altura da fileira: a fileira inteira cresce o necessário */
+  function cabe(el){
+    const g=el.parentElement; if(!g||!g.classList.contains('dkc')) return;
+    g.style.removeProperty('--dk-card-h');
+    let need=0; g.querySelectorAll(':scope > .c.ch').forEach(c=>{ if(c.scrollHeight>c.clientHeight+1) need=Math.max(need,c.scrollHeight); });
+    if(need) g.style.setProperty('--dk-card-h',need+'px');
+  }
+  window.addEventListener('resize',()=>document.querySelectorAll('.dkc > .c.ch').forEach(cabe));
   const blocosDe=hero=>[...hero.children].filter(x=>x.querySelector(':scope > .hval')||x.classList.contains('hval'));
   function cardItem(it){
     const el=document.createElement('div'); el.className='c ch';
@@ -105,10 +113,12 @@
       /* número grande sozinho (sem fileira de cards depois) e com 3+ itens: cada item vira o seu card */
       const itens=(!comKpis&&blocos.length===1)?[...(blocos[0].querySelector('.hdel')||{children:[]}).children].filter(x=>x.querySelector('b')):[];
       const separa=itens.length>=3;
-      let larg=0;   /* card do número grande com mais de 3 itens e outros cards ao lado: ocupa a largura de dois */
+      const larg=0;   /* o card do número grande tem a MESMA largura dos outros, com a lista numa coluna; se a lista não couber, a
+         fileira cresce (cabe()). Antes, com mais de 3 itens, ocupava a largura de dois com a lista em duas colunas (Renan, 03/12/2026,
+         Mix da Frota, Ativação por Modelo e R$/L: "Isso aqui tá ridículo" · "Mesma coisa") */
       blocos.forEach((bl,i)=>{ const c=cardHero(bl,separa,hero,i); const dl=bl.querySelector('.hdel,.hgrid');
         const n=dl?[...dl.children].filter(x=>(x.textContent||'').trim()).length:0;
-        if(!separa&&n>3&&(blocos.length>1||comKpis)){ c.style.gridColumn='span 2'; larg++; } g.appendChild(c); });
+        g.appendChild(c); });
       if(separa) itens.forEach(it=>g.appendChild(cardItem(it)));
       const cols=()=>{ g.style.gridTemplateColumns='repeat('+Math.max(g.children.length+larg,4)+',minmax(0,1fr))'; g.classList.toggle('muitos',g.children.length+larg>5); };
       if(comKpis){
@@ -123,6 +133,7 @@
       cols();
       const resto=[...hero.children].filter(x=>!blocos.includes(x));
       hero.before(g);
+      requestAnimationFrame(()=>g.querySelectorAll(':scope > .c.ch').forEach(cabe)); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>g.querySelectorAll(':scope > .c.ch').forEach(cabe));
       if(resto.length){ const bar=document.createElement('div'); bar.className='dk-bar'; resto.forEach(x=>bar.appendChild(x)); g.before(bar); }
       hero.classList.add('dk-fora');
     });

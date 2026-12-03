@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612031530">
+<meta name="build" content="202612031800">
 <title>Km/L · Eficiência de Combustível</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -236,6 +236,7 @@ body.claro .ms-panel{box-shadow:0 18px 44px rgba(15,23,42,.20), 0 3px 10px rgba(
    sempre o espelho no fundo, mesmo que não tenha nada escrito"): o card da tabela voltou a ter
    fundo, borda e padding. O título que repete a visão continua escondido. */
 .thead-row > .dim-toggle,.thead-row > .dims,.thead-row > .drill-tabs{margin-left:auto;}
+.top .dk-topo{flex:0 0 auto;flex-wrap:nowrap;margin-left:12px;align-self:center;} html.deck .thead-row:not(:has(> :not(:empty))){display:none;} html.deck .dk-bar:not(:has(.dims)){display:none;}
 table.dre{width:100%;border-collapse:collapse;font-size:11px;}
 table.dre thead th{position:sticky;top:0;z-index:2;background:var(--cabec);text-align:left;
   padding:10px 12px;font-size:9.5px;font-weight:700;color:var(--txt2);text-transform:uppercase;
@@ -426,7 +427,7 @@ table.dre tr.total td.imp-cell{font-size:12px;}
 <script src="../../assets/consumo-api.js?v=202610311700"></script>
 <link rel="stylesheet" href="../../assets/deck.css?v=202612031530">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../../assets/deck-cards.js?v=202612022300"></script>
+<script src="../../assets/deck-cards.js?v=202612031800"></script>
 </head>
 <body>
 <div class="app">
@@ -493,6 +494,7 @@ table.dre tr.total td.imp-cell{font-size:12px;}
         <div class="ms-wrap" id="ms-ativo"><button class="ms-btn" onclick="toggleMs('ms-ativo')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="8 12 11 15 16 9"/></svg>Ativo<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
+      <div class="dims dk-topo" id="dimTopo"></div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
 
@@ -516,7 +518,7 @@ table.dre tr.total td.imp-cell{font-size:12px;}
           </div>
           <div class="heb">
             <div class="hlbl">Benchmark remunerado</div>
-            <div class="dims">
+            <div class="dims" data-topo title="Benchmark remunerado">
               <button class="dimb on" data-remmode="medio" onclick="setRemMode('medio')">Rem médio</button>
               <button class="dimb" data-remmode="modelo" onclick="setRemMode('modelo')">Rem modelo (km)</button>
             </div>
@@ -568,7 +570,7 @@ table.dre tr.total td.imp-cell{font-size:12px;}
         <div class="card tsec">
           <div class="thead-row"><div><div class="ttit" style="display:none">Consumo por Veículo</div>
             <div class="tsub" id="sub-vei" style="display:none">Ordenado por impacto financeiro</div></div>
-            <div class="dims">
+            <div class="dims" data-topo>
               <button class="dimb on" data-veidim="placa" onclick="setVeiDim('placa')">Placa</button>
               <button class="dimb" data-veidim="modelo" onclick="setVeiDim('modelo')">Modelo</button>
               <span class="dims-sep"></span>
@@ -633,8 +635,8 @@ table.dre tr.total td.imp-cell{font-size:12px;}
           </div>
           <div class="card tsec">
             <div class="thead-row">
-              <div class="dims">
-                <span id="mx-sel"></span>
+              <span id="mx-sel"></span>
+              <div class="dims" data-topo>
                 <button class="dimb on" data-mixdim="tipo" onclick="setMixDim('tipo')">Tipo veíc.</button>
                 <button class="dimb" data-mixdim="modelo" onclick="setMixDim('modelo')">Modelo</button>
               </div>
@@ -675,7 +677,7 @@ table.dre tr.total td.imp-cell{font-size:12px;}
         </div>
         <div class="card tsec at-card">
           <div class="thead-row">
-            <div class="dims">
+            <div class="dims" data-topo>
               <button class="dimb on" data-ativdim="modelo" onclick="setAtivDim('modelo')">Modelo</button>
               <button class="dimb" data-ativdim="tipo" onclick="setAtivDim('tipo')">Tipo veíc.</button>
             </div>
@@ -2079,6 +2081,18 @@ function setVw(v){
   document.querySelectorAll('.vw').forEach(x=>x.classList.toggle('on', x.id==='vw-'+v));
   set('tit', TIT[v]||'');
   if(lastF) setTimeout(()=>renderCharts(lastF),30);   // canvas escondido nasce com 0px
+  togglesTopo();
+}
+/* no layout novo os toggles da visão (Placa · Modelo, Tipo veíc. · Modelo…) ficam no topo, ao lado dos filtros
+   (Renan, 03/12/2026: "Toggle devem ficar ali em cima e mudar todo painel") */
+function togglesTopo(){
+  const topo=document.getElementById('dimTopo'); if(!topo) return;
+  [...topo.children].forEach(x=>{ if(x._dkVolta) x._dkVolta.replaceWith(x); });
+  topo.style.display='none';
+  if(!document.documentElement.classList.contains('deck')) return;
+  const vw=document.querySelector('.vw.on'); if(!vw) return;
+  vw.querySelectorAll('.dims[data-topo]').forEach(d=>{ if(!d._dkVolta) d._dkVolta=document.createComment('topo'); d.replaceWith(d._dkVolta); topo.appendChild(d); });
+  if(topo.children.length) topo.style.display='';
 }
 document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.addEventListener('click',()=>setVw(b.dataset.vw)));
 
@@ -2117,7 +2131,7 @@ function aplicaTema(t){
 function trocaTema(){ aplicaTema(document.body.classList.contains('claro')?'dark':'light'); }
 aplicaTema(localStorage.getItem('bi_theme')||'dark');
 </script>
-<script src="../../assets/mobile.js?v=202612031130"></script>
+<script src="../../assets/mobile.js?v=202612031800"></script>
 <script src="../../assets/modo-tv.js?v=202611261200"></script>
 <script src="../../assets/ctrlk.js"></script>
 <script src="../../assets/sortable-table.js?v=202609042200"></script>
@@ -2133,7 +2147,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612031530"></script>
-<script>DeckCards.auto();</script>
+<script src="../../assets/build-check.js?v=202612031800"></script>
+<script>DeckCards.auto(); togglesTopo();</script>
 </body>
 </html>

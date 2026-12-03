@@ -1,0 +1,79 @@
+/* Tabelas do layout novo com o MESMO vão entre as colunas (Renan, 03/12/2026: "esses espaços muito doidos das
+   larguras das colunas, com dados longes… Dados das colunas com espaços coerentes, nada muito longe um do outro,
+   bem distribuídos" → "Espaços das colunas, entre elas, ainda com distribuição errada. Não estão com mesmos espaços").
+   Com a largura 100% e as colunas repartidas pelo navegador, o texto (à esquerda) e o número (à direita) de colunas
+   vizinhas ficavam a centenas de px um do outro, e o vão mudava de coluna para coluna. Aqui cada coluna fica com a
+   largura do seu maior dado + o MESMO vão (metade de cada lado), e a sobra da largura é repartida igual entre as
+   colunas: o espaço entre um dado e o outro é o mesmo em toda a linha, qualquer que seja o alinhamento.
+   Só no layout novo (html.deck), acima de 860 px e fora de iframe. Tabela que não cabe nem com vão mínimo fica como
+   o painel desenhou; data-vao="0" na tabela desliga. Carregado pelo assets/mobile.js. */
+(function(){
+  var d=document, MIN=14, MAX=200;
+  if(window.__tabelaVao) return; window.__tabelaVao=true;
+  function liga(){ return d.documentElement.classList.contains('deck') && window.innerWidth>860 && window.top===window.self; }
+  var st=d.createElement('style'); st.id='tabela-vao-css';
+  st.textContent='@media(min-width:861px){'+
+    'html.deck table.dk-mede{width:max-content!important;min-width:0!important;max-width:none!important;table-layout:auto!important}'+
+    'html.deck table.dk-mede>*>tr>th,html.deck table.dk-mede>*>tr>td{padding-left:0!important;padding-right:0!important;width:auto!important;min-width:0!important;max-width:none!important}'+
+    'html.deck table.dk-vao{min-width:0!important;max-width:none!important;table-layout:fixed!important}'+
+    'html.deck table.dk-vao>*>tr>th,html.deck table.dk-vao>*>tr>td{padding-left:var(--dkv)!important;padding-right:var(--dkv)!important;width:auto!important;min-width:0!important;max-width:none!important}}';
+  (d.head||d.documentElement).appendChild(st);
+
+  function nCols(t){ var m=0; for(var i=0;i<t.rows.length;i++){ var s=0, c=t.rows[i].cells; for(var j=0;j<c.length;j++) s+=c[j].colSpan||1; if(s>m) m=s; } return m; }
+  function linhaRef(t,n){
+    var cand=[].slice.call(t.tBodies.length?t.tBodies[0].rows:[]);
+    for(var b=1;b<t.tBodies.length;b++) cand=cand.concat([].slice.call(t.tBodies[b].rows));
+    if(t.tHead) cand=cand.concat([].slice.call(t.tHead.rows).reverse());
+    if(t.tFoot) cand=cand.concat([].slice.call(t.tFoot.rows));
+    for(var i=0;i<cand.length;i++){ var r=cand[i]; if(r.cells.length!==n||!r.offsetParent) continue; var ok=true;
+      for(var j=0;j<n;j++){ if((r.cells[j].colSpan||1)!==1){ ok=false; break; } } if(ok) return r; }
+    return null;
+  }
+  function desfaz(t){
+    if(!t._dkVao) return;
+    var o=t._dkVao; t.classList.remove('dk-vao'); t.style.width=o.w; t.style.tableLayout=o.l; t.style.removeProperty('--dkv');
+    var nossa=t.querySelector(':scope>colgroup[data-dkv]'); if(nossa) nossa.remove();
+    o.cols.forEach(function(c){ t.insertBefore(c, t.firstChild); });
+    t._dkVao=null;
+  }
+  function assin(t){ var p=t.parentElement; return (p?p.clientWidth:0)+'|'+t.rows.length+'|'+(t.textContent||'').length; }
+  function aplica(t){
+    if(t.dataset.vao==='0'||t.closest('.ms-panel,.dkc,svg')) return;
+    if(!t.offsetParent||!t.rows.length) return;
+    var sig=assin(t); if(t._dkSig===sig) return;
+    desfaz(t);
+    var n=nCols(t); if(n<2){ t._dkSig=sig; return; }
+    var ref=linhaRef(t,n); if(!ref){ t._dkSig=sig; return; }
+    var p=t.parentElement, cs=getComputedStyle(p), W=Math.max(t.offsetWidth, p.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0));
+    t.classList.add('dk-mede');
+    var w=[]; for(var j=0;j<n;j++) w.push(Math.ceil(ref.cells[j].getBoundingClientRect().width)+1);
+    t.classList.remove('dk-mede');
+    var S=w.reduce(function(a,b){return a+b;},0), G=Math.floor((W-S)/n);
+    if(!(G>=MIN)){ t._dkSig=sig; return; }
+    if(G>MAX) G=MAX;
+    var cols=[].slice.call(t.querySelectorAll(':scope>colgroup'));
+    t._dkVao={w:t.style.width, l:t.style.tableLayout, cols:cols};
+    cols.forEach(function(c){ c.remove(); });
+    var cg=d.createElement('colgroup'); cg.setAttribute('data-dkv','');
+    w.forEach(function(x){ var c=d.createElement('col'); c.style.width=(x+G)+'px'; cg.appendChild(c); });
+    t.insertBefore(cg, t.firstChild);
+    t.style.setProperty('--dkv',(G/2)+'px'); t.style.width=(S+G*n)+'px'; t.style.tableLayout='fixed'; t.classList.add('dk-vao');
+    t._dkSig=assin(t);
+  }
+  var ag=0, obs=null;
+  function roda(){
+    ag=0; if(!liga()){ d.querySelectorAll('table.dk-vao').forEach(function(t){ desfaz(t); t._dkSig=null; }); return; }
+    d.querySelectorAll('table').forEach(function(t){ try{ aplica(t); }catch(e){} });
+    if(obs) obs.takeRecords();
+  }
+  function agenda(){ if(ag) return; ag=setTimeout(roda,120); }
+  window.TabelaVao={roda:function(){ d.querySelectorAll('table').forEach(function(t){ t._dkSig=null; }); roda(); }};
+  function start(){
+    obs=new MutationObserver(agenda);
+    obs.observe(d.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+    window.addEventListener('resize',agenda); window.addEventListener('load',agenda);
+    if(d.fonts&&d.fonts.ready) d.fonts.ready.then(agenda);
+    agenda();
+  }
+  if(d.readyState==='loading') d.addEventListener('DOMContentLoaded',start); else start();
+})();

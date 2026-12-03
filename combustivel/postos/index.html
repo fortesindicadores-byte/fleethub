@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031630">
+<meta name="build" content="202612031800">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Integração Abastecimentos · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -388,7 +388,7 @@ body.emb-on .cols{padding-top:0;}
 </style>
 <link rel="stylesheet" href="../../assets/deck.css?v=202612031530">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../../assets/deck-cards.js?v=202612022300"></script>
+<script src="../../assets/deck-cards.js?v=202612031800"></script>
 </head>
 <body>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
@@ -615,10 +615,13 @@ function montaHodo(lin,tel){
 function renderHodo(){
   /* filtros da visão: Unidade, Projeto (pela placa, base Ativos), Data (dia da leitura) e Placa (Renan, 03/12/2026) */
   const prj=k=>HPROJ[k]||'(sem projeto)';
-  buildMs('ms-hproj',[...new Set(Object.keys(HPL).map(prj))].sort(),renderHodo);
-  buildMs('ms-hdata',[...new Set([...HOD.values()].map(o=>o.dia))].sort().reverse(),renderHodo,d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4));
-  const selU=getSel('ms-uni'), selJ=getSel('ms-hproj'), selD=getSel('ms-hdata');
-  const okU=k=>(!selU.length||selU.includes(HPL[k].uni))&&(!selJ.length||selJ.includes(prj(k)));
+  /* cada filtro lista só o que passa nos anteriores: Unidade → Projeto → Data → Placa */
+  const selU=getSel('ms-uni'), naUni=k=>!selU.length||selU.includes(HPL[k].uni);
+  buildMs('ms-hproj',[...new Set(Object.keys(HPL).filter(naUni).map(prj))].sort(),renderHodo);
+  const selJ=getSel('ms-hproj');
+  const okU=k=>naUni(k)&&(!selJ.length||selJ.includes(prj(k)));
+  buildMs('ms-hdata',[...new Set([...HOD.values()].filter(o=>HPL[o.k]&&okU(o.k)).map(o=>o.dia))].sort().reverse(),renderHodo,d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4));
+  const selD=getSel('ms-hdata');
   const ks=Object.keys(HPL).filter(okU).sort((a,b)=>HPL[a].placa.localeCompare(HPL[b].placa));
   buildMs('ms-placa',ks,renderHodo,k=>HPL[k]?HPL[k].placa:k);
   const selP=getSel('ms-placa');
@@ -924,7 +927,7 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 
 initApp();
 </script>
-<script src="../../assets/mobile.js?v=202612031130"></script>
+<script src="../../assets/mobile.js?v=202612031800"></script>
 <script src="../../assets/modo-tv.js?v=202611261200"></script>
 <script src="../../assets/ctrlk.js"></script>
 <script src="../../assets/sortable-table.js?v=202609042200"></script>
@@ -940,7 +943,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612031630"></script>
+<script src="../../assets/build-check.js?v=202612031800"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
