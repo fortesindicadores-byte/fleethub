@@ -106,6 +106,27 @@ if (SO === 'vw') {
   process.exit(0);
 }
 
+// DUMP_SO=carencia: a carência de manutenção por placa no FT (Renan, 03/12/2026: "levantamento de todos os ativos, T1 e T2,
+// que possuem plano… entrada, período de carência, fim, meses zerados, km rodado após carência, R$/km pago, impacto"):
+// o cadastro de Caminhão, Caminhão AS, Van e Cavalos (Empurrada e Insumos) e os Resumos desde 2024, o contrato por placa,
+// a fatura por placa (custo_vigencia_mv) e o km por placa do consumo automático
+if (SO === 'carencia') {
+  const FT_C = ['Caminhao', 'CaminhaoAS', 'Van', 'Resumo', 'ResumoAS', 'ResumoVan', 'CavaloEmpurrada', 'CavaloInsumos', 'ParametroManutencaoEmpurrada', 'ParametroManutencaoInsumos'];
+  const lay = await tudo('ft_layout', 'canal,tabela,vigencia', `&ano=gte.2024&tabela=in.(${FT_C.join(',')})`);
+  grava('ft-layout', lay.map(({ canal, tabela, vigencia, ano, mes, quinzena, colunas, linhas }) => ({ canal, tabela, vigencia, ano, mes, quinzena, colunas, linhas })));
+  const partes = [];
+  await emParalelo(lay, 8, async l => {
+    const f = `&canal=eq.${encodeURIComponent(l.canal)}&tabela=eq.${encodeURIComponent(l.tabela)}&vigencia=eq.${encodeURIComponent(l.vigencia)}`;
+    (await tudo('ft_linha', 'linha', f)).forEach(r => partes.push({ c: l.canal, t: r.tabela, v: r.vigencia, u: r.unidade, p: r.placa, d: r.dados }));
+  });
+  grava('ft-car', partes);
+  for (const [t, o, f] of [['contratos_placa', 'placa', ''], ['custo_vigencia_mv', 'placa', '&vig_km=gte.2024-01'], ['ca_consumo_km_litro', 'linha', ''], ['sh_consumo_km_litro', 'linha', '']]) {
+    try { grava(`tb-${t}`, await tudo(t, o, f)); } catch (e) { console.log(`${t}: falhou (${e.message})`); }
+  }
+  try { const [gs] = await rest('ginfo_snapshot?chave=eq.ativos&select=data,updated_at'); grava('tb-ginfo-ativos', [{ _updated_at: gs.updated_at }, ...gs.data]); } catch (e) { console.log(`ativos: falhou (${e.message})`); }
+  process.exit(0);
+}
+
 // DUMP_SO=cgr: o consumo remunerado do CDD Rio de Janeiro (Renan, 02/12/2026, e-mail do limpa-pauta do
 // Km/L benchmark): o cadastro de caminhão do FT da unidade desde 2024 (Km/L da placa, benchmark, perda por
 // ano, fator região), o Resumo e o combustível do FT, o Km/L da aba e o automático, os abastecimentos do
