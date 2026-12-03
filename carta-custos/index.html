@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612031530">
+<meta name="build" content="202612031600">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -395,6 +395,11 @@ table.dre td.ca,.ca{color:var(--ambar)!important;font-weight:700;}
 #tbl-consol th:first-child,#tbl-consol td:first-child{width:96px;}
 #vw-consol table.dre thead th{padding:8px 12px;}
 #vw-consol .gcard{flex:1 1 0;min-height:160px;}
+/* layout novo (Renan, 03/12/2026: "Porque isso tá assim?" · "nessa visão o gráfico não precisa ter card atrás"): a tabela
+   mostra todas as linhas, sem barra de rolagem por dentro, e o gráfico fica solto, sem card, com o resto da altura */
+html.deck #vw-consol .tsec{flex:0 0 auto;min-height:auto;} html.deck #vw-consol .twrap{max-height:none;overflow:visible;flex:0 0 auto;}
+html.deck #vw-consol table.dre td{padding:7px 12px;}
+html.deck #vw-consol .gcard{background:transparent;border:0;padding:12px 0 0;}
 /* o toggle estava colado na tabela: o .thead-row da casca tem 2px de margem
    porque nos outros painéis ele é só um título. Com botões dentro, precisa
    de respiro dos dois lados. */
@@ -2077,6 +2082,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612031530"></script>
+<script src="../assets/build-check.js?v=202612031600"></script>
 </body>
 </html>
