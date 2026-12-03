@@ -191,7 +191,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('R$/L: preço -R$ 2.304/mês', N['c:COMB|rk|rsl'] && /-R\$ 2\.304\/mês/.test(N['c:COMB|rk|rsl'].i), JSON.stringify(N['c:COMB|rk|rsl']));
   af('Km/L: eficiência -R$ 5.336/mês', N['c:COMB|rk|kml'] && /-R\$ 5\.336\/mês/.test(N['c:COMB|rk|kml'].i), JSON.stringify(N['c:COMB|rk|kml']));
   af('diferença DRE × bases -R$ 7.151', N['c:COMB|rk|dif'] && N['c:COMB|rk|dif'].v === '-R$ 7.151', JSON.stringify(N['c:COMB|rk|dif']));
-  af('preço acima da ANP R$ 700', N['c:COMB|rk|rsl|anp'] && N['c:COMB|rk|rsl|anp'].v === 'R$ 700', JSON.stringify(N['c:COMB|rk|rsl|anp']));
+  af('sem o card Preço pago × ANP', !N['c:COMB|rk|rsl|anp'], '');
   af('placas abaixo do modelo -R$ 3.744 (BBB e a van)', N['c:COMB|rk|kml|plab'] && N['c:COMB|rk|kml|plab'].v === '-R$ 3.744', JSON.stringify(N['c:COMB|rk|kml|plab']));
   af('nenhum card com a lista de placas dentro', !Object.values(N).some(x => x.bot), '');
   af('o R$/L abre num card de maiores impactos com as placas em R$', N['c:COMB|rk|rsl|bot'] && N['c:COMB|rk|rsl|bot'].v === '' && /\+R\$/.test(N['c:COMB|rk|rsl|bot'].rows), JSON.stringify(N['c:COMB|rk|rsl|bot']));

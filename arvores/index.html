@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612040340">
+<meta name="build" content="202612040400">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -881,6 +881,7 @@ const INFO={
   'Por sistema de abastecimento':'Litros e R$/L por sistema de abastecimento (Pró-Frotas, Gasola, SUMA), lidos das APIs. Serve para achar onde o preço está mais alto.',
   'Régua do FT (média simples)':'O FT paga o Km/L pela média simples das placas ativas do projeto. Aqui compara os litros pagos por essa média com os litros pelo Km/L do modelo de cada placa que rodou. + vermelho = a média simples nos paga menos do que o modelo das placas pediria.',
   'Placas abaixo do modelo':'Placas que fizeram Km/L mais de 15% abaixo do Km/L do próprio modelo. O valor = litros a mais × R$/L remunerado. Clique para ver placa a placa.',
+  'Informações adicionais':'Números de apoio do card de cima: o realizado lado a lado com o remunerado. Não soma no ▲.',
   'Maiores impactos':'As 5 placas que mais pesam contra nós neste galho, em R$ por mês, pela mesma conta do card de cima. Clique no ⊞ para ver todas, do maior impacto para o menor.',
   'Abastecimento com erro':'Placa-mês com Km/L fora de ±35% do modelo, da tela Correção de Anomalias de Combustível. Em aberto = ainda não tratado.',
   'Condução (DriverPro)':'Nota média da condução (DriverPro), ponderada pelo km. Só onde há telemetria com motorista identificado.',
@@ -1522,7 +1523,7 @@ initApp();
 <script src="../assets/carta-calc.js?v=202611231600"></script>
 <script src="../assets/estatistica.js?v=202611231600"></script>
 <script src="../assets/gerot-base.js?v=202611231600"></script>
-<script src="custo.js?v=202612040340"></script>
+<script src="custo.js?v=202612040400"></script>
 <script src="../assets/mobile.js?v=202612040120"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
@@ -1539,6 +1540,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612040340"></script>
+<script src="../assets/build-check.js?v=202612040400"></script>
 </body>
 </html>
