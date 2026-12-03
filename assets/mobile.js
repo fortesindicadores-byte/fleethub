@@ -277,7 +277,7 @@
   /* ── 7b) mesmo vão entre as colunas das tabelas do layout novo (Renan, 03/12/2026): assets/tabela-vao.js ── */
   function carregaVao(){
     if(window.__tabelaVao||!_eu) return;
-    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'tabela-vao.js?v=202612040630'); (d.head||d.documentElement).appendChild(s);
+    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'tabela-vao.js?v=202612032000'); (d.head||d.documentElement).appendChild(s);
   }
   /* ── 8) filtros do topo SEMPRE numa linha, ao lado do título (Renan, 02/12/2026: "quando olho no notebook os
      filtros descem pra baixo. Isso não pode acontecer em nenhum painel. Deve se adaptar aos tamanhos… Nunca").
@@ -295,6 +295,7 @@
         '.top.tc2 .ms-btn{font-size:11px!important;letter-spacing:0!important;padding-left:5px!important;padding-right:5px!important}.top.tc2 .filtros{gap:0!important}}';
       (d.head||d.documentElement).appendChild(st); }
     _tcMexendo=true;
+    try{ encaixa(); }catch(e){}
     d.querySelectorAll('.top').forEach(function(top){
       if(!top.offsetParent) return;
       var tit=top.querySelector('h1,h2'); if(!tit||!tit.offsetParent) return;
@@ -344,6 +345,30 @@
     .map(function(x){ return [x[0],new RegExp('(?<![\\p{L}])(?:(?:CDD|CDI|CD)\\s+)?(?:'+x[1]+')(?![\\p{L}])','giu')]; });
   function siglaSub(){ d.querySelectorAll('.tit-sub,#titSub').forEach(function(el){
     var w=d.createTreeWalker(el,4), ns=[], x; while((x=w.nextNode())) ns.push(x); ns.forEach(function(n){ var t=n.nodeValue, o=t; SUB_UNI.forEach(function(x){ t=t.replace(x[1],x[0]); }); if(t!==o) n.nodeValue=t; }); }); }
+  /* nada transborda a própria caixa (Renan, 03/12/2026: "Isso deve valer pra todos painéis, tudo (tabela, card, texto, menu etc)").
+     Número grande de card que não cabe encolhe a letra; tabela com célula estourando aperta em degraus:
+     menos espaço → letra menor → cabeçalho em duas linhas e texto comprido com reticências (o inteiro na dica). */
+  var _ecCss=false;
+  function vazaX(e){ return e.clientWidth>0&&e.scrollWidth>e.clientWidth+1; }
+  function encaixa(){
+    if(!_ecCss){ _ecCss=true; var st=d.createElement('style'); st.id='encaixa-css';
+      st.textContent='@media(min-width:861px){table.ec1>*>tr>th,table.ec1>*>tr>td{padding-left:5px!important;padding-right:5px!important}'+
+        'table.ec2{font-size:10.5px!important}table.ec2>*>tr>th{font-size:9.5px!important;letter-spacing:0!important}'+
+        'table.ec3>*>tr>th{white-space:normal!important;overflow-wrap:anywhere}table.ec3>*>tr>td{overflow:hidden!important;text-overflow:ellipsis!important}}';
+      (d.head||d.documentElement).appendChild(st); }
+    d.querySelectorAll('[data-ec-fs]').forEach(function(e){ e.style.fontSize=e.dataset.ecFs; delete e.dataset.ecFs; });
+    d.querySelectorAll('.kv,.hval,.hn,.hv,.sval,.dkc .c>.v,.kpi b,[id^="k-"],[id^="h-"]').forEach(function(e){
+      if(!e.offsetParent||e.children.length>3||!vazaX(e)) return; var s=getComputedStyle(e); if(/(hidden|clip|auto|scroll)/.test(s.overflowX)) return;
+      var f=parseFloat(s.fontSize)||0; if(!f) return; e.dataset.ecFs=e.style.fontSize||'';
+      for(var k=.94;k>=.6&&vazaX(e);k-=.06) e.style.fontSize=(f*k).toFixed(1)+'px'; });
+    d.querySelectorAll('table').forEach(function(t){
+      if(t.closest('.ms-panel,svg,.tree-wrap')) return; t.classList.remove('ec1','ec2','ec3');
+      if(!t.offsetParent||t.dataset.ec==='0') return;
+      var cel=[].slice.call(t.querySelectorAll(':scope>*>tr>th,:scope>*>tr>td')).slice(0,1500);
+      var vaza=function(){ for(var i=0;i<cel.length;i++){ var c=cel[i]; if(!c.offsetParent||!vazaX(c)) continue; var s=getComputedStyle(c); if(s.overflowX==='visible'&&s.textOverflow!=='ellipsis') return true; } return false; };
+      if(!vaza()) return; t.classList.add('ec1'); if(!vaza()) return; t.classList.add('ec2'); if(!vaza()) return;
+      t.classList.add('ec3'); cel.forEach(function(c){ if(c.tagName==='TD'&&vazaX(c)&&!c.title) c.title=(c.textContent||'').trim(); }); });
+  }
   function agendaTopo(){ if(_tcMexendo) return; clearTimeout(_tcAgenda); _tcAgenda=setTimeout(function(){ try{ siglaSub(); }catch(e){} try{ topoCabe(); }catch(e){} },60); }
   function start(){
     try{ agendaTopo(); new MutationObserver(agendaTopo).observe(d.documentElement,{childList:true,subtree:true,characterData:true});

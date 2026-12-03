@@ -49,6 +49,9 @@
     var p=t.parentElement, cs=getComputedStyle(p), W=Math.max(t.offsetWidth, p.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0));
     t.classList.add('dk-mede');
     var w=[]; for(var j=0;j<n;j++) w.push(Math.ceil(ref.cells[j].getBoundingClientRect().width)+1);
+    // o cabeçalho também cabe na coluna (Layout Check, 03/12/2026: cabeçalho maior que o dado passava por cima do vizinho)
+    var hr0=t.tHead&&t.tHead.rows.length?t.tHead.rows[t.tHead.rows.length-1]:null;
+    if(hr0&&hr0!==ref&&hr0.cells.length===n) for(var jh=0;jh<n;jh++){ if((hr0.cells[jh].colSpan||1)!==1) continue; var hw=Math.ceil(hr0.cells[jh].getBoundingClientRect().width)+1; if(hw>w[jh]) w[jh]=hw; }
     t.classList.remove('dk-mede');
     // o vão fica SÓ entre as colunas: a 1ª coluna encosta na esquerda e a última na direita (Renan, 03/12/2026:
     // "Porque não está que nem todas as tabelas, primeira coluna a esquerda?"), e coluna vazia (faixa de cor, #
