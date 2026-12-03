@@ -632,9 +632,16 @@ function ctPlContrDe(vv,ff,completo){ if(!CT.contr) return {head:'',body:'',vazi
     const k=ctMerc(r.placa)+'|'+r.uni, o=G[k]=G[k]||{placa:r.placa,modelo:r.modelo,uni:r.uni,op:r.op,tipo:r.tipo,contrato:r.contrato,km:0,kmN:0,custo:0,faixa:'',previa:false,nota:false};
     o.custo+=r.custo; if(r.km!=null){ o.km+=r.km; o.kmN++; } if(r.faixa) o.faixa=r.faixa; if(r.previa) o.previa=true; if(r.nota) o.nota=true; if(!o.contrato&&r.contrato) o.contrato=r.contrato; });
   const ft=ctPlFtMan(vv), L=Object.values(G);
-  L.forEach(o=>{ o.rk=o.kmN&&o.km>0?o.custo/o.km:null; const f=ft[ctMerc(o.placa)]; o.ref=f&&f.c?f.s/f.c:null; o.imp=o.rk!=null&&o.ref!=null?(o.rk-o.ref)*o.km:null;
+  // média da unidade e projeto = o R$/km de manutenção que o FT paga nas placas ATIVAS (é o que o mapa paga)
+  const MU={}; vv.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(!e.ativo||e.man==null) return; const k=e.uni+'|'+e.op, x=MU[k]=MU[k]||{s:0,c:0}; x.s+=e.man; x.c++; }));
+  const medUni=(u,op)=>{ const x=MU[u+'|'+op]; return x&&x.c?x.s/x.c:null; };
+  L.forEach(o=>{ o.rk=o.kmN&&o.km>0?o.custo/o.km:null; const f=ft[ctMerc(o.placa)]; o.ref=f&&f.c?f.s/f.c:null;
     // placa inativa no FT recebe zero de manutenção e não entra na média da unidade: não é carência
-    if(f&&f.c){ o.vida=f.vida; o.free=f.free; o.sit=!f.ativo?'Inativa no FT':o.ref>0?'Recebe':f.free>0&&f.vida<=f.free?'C/ Carência':'S/ Carência'; } });
+    if(f&&f.c){ o.vida=f.vida; o.free=f.free; o.sit=!f.ativo?'Inativa no FT':o.ref>0?'Recebe':f.free>0&&f.vida<=f.free?'C/ Carência':'S/ Carência';
+      // Rem. = a média da unidade quando a placa está inativa ou em carência; zero só na ativa zerada com a carência vencida
+      // (Renan, 03/12/2026: "o R$/km deve ser o da unidade mesmo quando ela está inativa… só deve vir zero no caso de s/ carência, ativa e ainda zerada no FT")
+      if(o.sit==='Inativa no FT'||o.sit==='C/ Carência'){ const m=medUni(f.uni,f.op); if(m!=null){ o.ref=m; o.refUni=true; } } }
+    o.imp=o.rk!=null&&o.ref!=null?(o.rk-o.ref)*o.km:null; });
   // sem "R$" nos valores para caber (Renan, 03/12/2026: "Não coloque nada com R$ na frente pra otimizar espaço")
   const sR=f=>v=>String(f(v)).replace('R$ ',''), nR=sR(fmtR), n2=sR(fR2);
   // carência da placa no FT: meses que faltam ou há quanto venceu (Renan: "se a placa está com carência e passou o período, estamos sendo impactados na média")
@@ -645,7 +652,7 @@ function ctPlContrDe(vv,ff,completo){ if(!CT.contr) return {head:'',body:'',vazi
     ['Impacto',o=>o.imp==null?null:o.imp/n,v=>fmtSig(nR,v),v=>corV(v,false)],['Situação',o=>o.sit||'—',null,(v,o)=>o.sit==='S/ Carência'?'cr':'',true],
     ['Carência',o=>carTxt(o),null,(v,o)=>o.sit==='S/ Carência'?'cr':'',true],
     ...(completo?[['Fonte',o=>o.nota?'nota VW':o.previa?'prévia':'planilha',null,null,true]]:[])];
-  return ctPlTab(L,cols,'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior). Valores em R$. Rem. = o R$/km que o Freightech paga de manutenção na placa; Real = custo do contrato ÷ km faturado; Impacto = Δ × km faturado (positivo = contra nós). Situação: Recebe = o FT paga; Inativa no FT = a placa está inativa no FT (paga zero e não entra na média da unidade); C/ Carência = ativa, paga zero e está na carência do FT; S/ Carência = ativa, paga zero com a carência do FT vencida (puxa para baixo a média da unidade que o mapa paga). Carência = meses que faltam ou há quanto venceu, pelo cadastro do FT. Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n,
+  return ctPlTab(L,cols,'Fatura do contrato por placa, na vigência da cobrança (o km é do mês anterior). Valores em R$. Rem. = o R$/km que o Freightech paga de manutenção na placa; na placa inativa no FT ou em carência, a média das placas ativas da unidade e projeto (o que o mapa paga); zero só na S/ Carência; Real = custo do contrato ÷ km faturado; Impacto = Δ × km faturado (positivo = contra nós). Situação: Recebe = o FT paga; Inativa no FT = a placa está inativa no FT (não entra na média da unidade); C/ Carência = ativa e na carência do FT; S/ Carência = ativa, paga zero com a carência do FT vencida (puxa para baixo a média da unidade que o mapa paga). Carência = meses que faltam ou há quanto venceu, pelo cadastro do FT. Do maior impacto contra nós para o maior a favor.'+ctPorMes(n),null,o=>o.imp==null?null:o.imp/n,
     {g:o=>o.rk!=null&&o.ref!=null&&o.km/n>=300?o.rk-o.ref:null,v:o=>o.rk,r:o=>o.ref}); }
 const ctPlContr=(vv,ff)=>ctPlContrDe(vv,ff,true), ctPlRkContr=(vv,ff)=>ctPlContrDe(vv,ff,false);
 function ctPlCarta(vv,ff,ids,comFT){ const C=ctCarta(vv,ff,ids); if(!C) return {head:'',body:'',vazio:CT_ERR.carta?'Sem a leitura da Carta de Custos.':'Carregando a Carta de Custos…',pe:''};
