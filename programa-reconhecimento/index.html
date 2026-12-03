@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612032000">
+<meta name="build" content="202612032200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -379,10 +379,10 @@ body.claro .ind-yellow{color:#b45309;}
 /* ── 3 · Evolução Temporal + Distribuição dos Pesos, lado a lado como antes ── */
 .pesos-chart-row{flex:1;min-height:0;display:flex;gap:12px;}
 .pesos-chart-row .chart-card{flex:1;min-width:0;}
-.peso-box{flex:0 0 400px;min-width:0;display:flex;flex-direction:column;padding:14px 16px 12px;}
+.peso-box{flex:0 0 clamp(400px,34%,660px);min-width:0;display:flex;flex-direction:column;padding:14px 16px 12px;}
 .peso-title{font-size:12px;font-weight:800;color:var(--laranja);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
 .peso-grid{display:flex;flex-direction:column;flex:1;min-height:0;}
-.peso-item{font-size:12.5px;color:var(--txt2);display:flex;justify-content:space-between;align-items:center;flex:1;padding:0 6px;border-bottom:1px solid var(--linha);}
+.peso-item{font-size:13px;color:var(--txt2);display:flex;justify-content:space-between;align-items:center;flex:1;padding:0 6px;border-bottom:1px solid var(--linha);}
 .peso-item:last-child{border-bottom:none;}
 .peso-item span{color:var(--txt2);}
 .peso-item b{color:var(--txt);font-weight:800;margin-left:12px;white-space:nowrap;font-size:13.5px;}
@@ -542,7 +542,7 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
-<link rel="stylesheet" href="../assets/deck.css?v=202612031900">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612032200">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612031930"></script>
 </head>
@@ -636,7 +636,7 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
       <section class="vw on" id="vw-resumo">
         <div class="fin-hero">
           <div>
-            <div class="hlbl">Pontuação Total Média</div>
+            <div class="hlbl">Score</div>
             <div class="hval hero-value" id="hero-score">—</div>
             <div class="hero-sub" id="hero-period">—</div>
           </div>
@@ -1062,20 +1062,22 @@ function renderAll() {
 /* ── Cards dos 11 indicadores (pontuação média · padrão scorecard) ── */
 function renderIndCards(data) {
   const box = document.getElementById('ind-cards'); if(!box) return;
+  /* layout novo: o farol fica à direita do número (Renan, 03/12/2026) */
+  const DK = document.documentElement.classList.contains('deck');
   const dot = v => v==null ? '#64748B' : v>=95 ? '#3BB33B' : v>=85 ? '#FACC15' : '#FF6666';
   // Check T1/T2 e Check WH dividem um card (Renan, 22/10/2026)
   const meia = f => { const v = getFieldAvg(data, f);
-    return `<div class="ind-meia"><span class="ind-farol" style="background:${dot(v)}"></span>
+    return `<div class="ind-meia">${DK?'':`<span class="ind-farol" style="background:${dot(v)}"></span>`}
       <div class="ind-card-body"><div class="card-label">${IND_LABELS[f]||f}</div>
-      <div class="card-value">${v!=null ? v.toFixed(1) : '—'}</div></div></div>`; };
+      <div class="card-value">${v!=null ? v.toFixed(1) : '—'}${DK?`<span class="ind-farol dk" style="background:${dot(v)}"></span>`:''}</div></div></div>`; };
   box.innerHTML = FIELD_ORDER.filter(f => f!=='checkWH').map(f => {
     if (f==='checkT') return `<div class="kpi-card ind-card ind-dupla">${meia('checkT')}${meia('checkWH')}</div>`;
     const v = getFieldAvg(data, f);
     return `<div class="kpi-card ind-card">
-      <span class="ind-farol" style="background:${dot(v)}"></span>
+      ${DK?'':`<span class="ind-farol" style="background:${dot(v)}"></span>`}
       <div class="ind-card-body">
         <div class="card-label">${IND_LABELS[f]||f}</div>
-        <div class="card-value">${v!=null ? v.toFixed(1) : '—'}</div>
+        <div class="card-value">${v!=null ? v.toFixed(1) : '—'}${DK?`<span class="ind-farol dk" style="background:${dot(v)}"></span>`:''}</div>
       </div>
     </div>`;
   }).join('');
@@ -1638,7 +1640,7 @@ renderPesos();
 // a cortina decide se o painel carrega os dados ou mostra o aviso de apuração
 document.addEventListener('DOMContentLoaded',()=>{ initAccessLog(); cortinaInit(); });
 </script>
-<script src="../assets/mobile.js?v=202612032000"></script>
+<script src="../assets/mobile.js?v=202612032200"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -1679,9 +1681,9 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612032000"></script>
+<script src="../assets/build-check.js?v=202612032200"></script>
 <script>
-/* layout novo: a Pontuação Total Média vira um card da altura das duas linhas de indicadores, à esquerda deles
+/* layout novo: o Score vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */
 if(document.documentElement.classList.contains('deck')){ const h=document.querySelector('#vw-resumo > .fin-hero'), ic=document.querySelector('#vw-resumo > .ind-cards');
   if(h&&ic){ const w=document.createElement('div'); w.className='el-top'; h.before(w); w.appendChild(h); w.appendChild(ic); } }
@@ -1697,6 +1699,7 @@ DeckCards.auto();
   html.deck .el-top .ind-dupla{padding:10px 10px;gap:8px;}
   html.deck .el-top .ind-dupla .ind-meia+.ind-meia{padding-left:8px;}
   html.deck .el-top .ind-dupla .card-value{font-size:clamp(17px,1.5vw,24px);}
+  html.deck .card-value .ind-farol.dk{display:inline-block;width:.42em;height:.42em;min-width:9px;min-height:9px;box-shadow:none;margin-left:.3em;vertical-align:.18em;}
 }
 </style>
 </body>

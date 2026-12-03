@@ -5,10 +5,12 @@
    vizinhas ficavam a centenas de px um do outro, e o vão mudava de coluna para coluna. Aqui cada coluna fica com a
    largura do seu maior dado + o MESMO vão (metade de cada lado), e a sobra da largura é repartida igual entre as
    colunas: o espaço entre um dado e o outro é o mesmo em toda a linha, qualquer que seja o alinhamento.
+   A tabela ocupa a largura toda (sem teto de vão: com o teto, a tabela de poucas colunas ficava na metade da tela;
+   Renan, 03/12/2026: "Tabela cortada na metade").
    Só no layout novo (html.deck), acima de 860 px e fora de iframe. Tabela que não cabe nem com vão mínimo fica como
    o painel desenhou; data-vao="0" na tabela desliga. Carregado pelo assets/mobile.js. */
 (function(){
-  var d=document, MIN=14, MAX=200;
+  var d=document, MIN=14;
   if(window.__tabelaVao) return; window.__tabelaVao=true;
   function liga(){ return d.documentElement.classList.contains('deck') && window.innerWidth>860 && window.top===window.self; }
   var st=d.createElement('style'); st.id='tabela-vao-css';
@@ -50,7 +52,6 @@
     t.classList.remove('dk-mede');
     var S=w.reduce(function(a,b){return a+b;},0), G=Math.floor((W-S)/n);
     if(!(G>=MIN)){ t._dkSig=sig; return; }
-    if(G>MAX) G=MAX;
     var cols=[].slice.call(t.querySelectorAll(':scope>colgroup'));
     t._dkVao={w:t.style.width, l:t.style.tableLayout, cols:cols};
     cols.forEach(function(c){ c.remove(); });

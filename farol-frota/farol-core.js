@@ -1265,7 +1265,7 @@ function renderHeroDots(el,cod){
     return {sv:m('sv'),se:m('se'),cf:m('cf'),pv:m('pv'),al:m('al'),os:m('os'),cu:m('cu'),dp:m('dp'),ck:m('ck'),af:m('af'),mm:m('mm'),ca:m('ca')};
   })();
   const dot=(v,cls)=>`<span class="dot ${cls==='cg'?'g':cls==='cy'?'y':cls==='cr'?'r':''}" style="${cls==='mut'?'background:#475569':''}"></span>`;
-  const item=(lb,v,cls)=>`<div class="hero-delta"><span>${lb}</span><b class="${cls}">${dot(v,cls)} ${pct1(v)}</b></div>`;
+  const item=(lb,v,cls)=>`<div class="hero-delta"><span>${lb}</span><b class="${cls}">${pct1(v)} ${dot(v,cls)}</b></div>`;
   const _temEmpH=!cod||byCod(DATA.stressE,cod).filter(r=>r.contratada).length>0;
   el.innerHTML=
     item('Stress Veíc.',stats.sv,clsPctMeta(stats.sv))+

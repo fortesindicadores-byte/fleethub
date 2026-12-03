@@ -32,6 +32,13 @@ html.deck .cols:not(tr)::after,html.deck #mainBox::after{content:'';position:abs
   background:url(img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}
 html.deck body.claro .cols:not(tr)::after,html.deck body.claro #mainBox::after{filter:none;opacity:.06;}
 html.deck .cols:not(tr)>*,html.deck #mainBox>*{position:relative;z-index:1;}
+/* páginas cujo miolo não é .cols nem #mainBox (FCA · Admin, FCA da unidade, Planner, Plano de Ação…): a marca d'água
+   fica no .board (Renan, 03/12/2026: "Cadê o fundo?") */
+html.deck .board:not(:has(.cols:not(tr))):not(:has(#mainBox))::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
+  background:url(img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}
+html.deck body.claro .board:not(:has(.cols:not(tr))):not(:has(#mainBox))::after{filter:none;opacity:.06;}
+html.deck .board:not(:has(.cols:not(tr))):not(:has(#mainBox))>*{position:relative;z-index:1;}
+html.deck .board:not(:has(.cols:not(tr))):not(:has(#mainBox))>.top{z-index:5;}   /* o menu do filtro abre por cima do miolo */
 
 /* sem espelho nem card de vidro atrás de nada */
 html.deck .card,html.deck .kpi,html.deck .twrap{background:transparent;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
@@ -164,3 +171,23 @@ html.deck table.tab td{border-bottom:1px solid var(--dk-brd);}
 /* tabela solta (Renan, 03/12/2026: "card atrás?"): o card que só envolve a tabela não tem fundo nem borda.
    Exceção: tabela ao lado de gráfico (mesma grade de um .gcard) fica no card. */
 html.deck :is(.tbl-section,.card.tsec):not(:is(.g-row,.gr2,.gr3,.orc-grid,.adh-tables,.saude-chart-row,.mx-grid2) > *):not(:has(~ .gcard)):not(.gcard ~ *){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding-left:0!important;padding-right:0!important;}
+
+/* filtros soltos no .top (sem o .filtros em volta, caso do FCA · Admin e do FCA da unidade): à direita e na altura do
+   título, como nos outros painéis (Renan, 03/12/2026: "Porque filtros à esquerda? Porque não na mesma altura do título?") */
+@media(min-width:861px){
+  html.deck .top:not(:has(>.filtros))>.tit-wrap+.hfilter,html.deck .top:not(:has(>.filtros))>.tit-wrap+.menu-wrap{margin-left:auto;}
+  html.deck .top:not(:has(>.filtros)):is(:has(>.hfilter),:has(>.menu-wrap))>:not(.tit-wrap):not(h1){align-self:flex-start;margin-top:6px;}
+  html.deck .top:not(:has(>.filtros)):is(:has(>.hfilter),:has(>.menu-wrap))>.tool.ico{height:27px;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;}
+}
+/* cards do Kanban no padrão do deck: quadrados, translúcidos, filete de 1 px, sem sombra (Renan, 03/12/2026: "Cadê padrão dos cards?") */
+html.deck .kcard{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html.deck .kcard:hover{border-color:rgba(249,115,22,.55)!important;}
+
+/* tabelas de aderência do FCA (Ranking e Preenchimento FCA): soltas, sem card atrás, cabeçalho quadrado no tom do deck,
+   a aderência em texto colorido, não em pílula (Renan, 03/12/2026: "card atrás, tabela arredondada… sem cores novas") */
+html.deck .adv-tsec{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html.deck table.adv-table thead th{border-radius:0!important;background:var(--dk-cab)!important;}
+html.deck table.adv-table tr.pre-total td{background:var(--dk-cab)!important;}
+html.deck .adv-pct{background:none!important;padding:0!important;border-radius:0!important;min-width:0!important;color:var(--c,var(--dk-txt))!important;}

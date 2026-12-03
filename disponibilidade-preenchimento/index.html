@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612032000">
+<meta name="build" content="202612032200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Disponibilidade · Frota do Dia</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -343,9 +343,10 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;}
 @media(min-width:861px){
   .s-hero .hv{font-size:clamp(21px,min(3.158vh,1.563vw),30px);}
 }
+html.deck .top .dk-topo{flex:0 0 auto;margin-left:12px;}
 </style>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
-<link rel="stylesheet" href="../assets/deck.css?v=202612031900">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612032200">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612031930"></script>
 </head>
@@ -497,6 +498,7 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;}
         <div class="menu" id="mTipo"><div class="tit">Tipo de veículo</div><div class="rol" id="lstTipo"></div></div>
       </div>
 
+      <div class="dims dk-topo" id="estTopo" style="display:none"></div>
       <button class="tool ico" id="btTemaTopo" onclick="trocaTema()" title="Modo claro/escuro"></button>
 
       <div class="menu-wrap">
@@ -1191,15 +1193,18 @@ async function renderEstrat(){
   const pTot=dispPct(tot.a,tot.i);
   const nomeDim=(DIMS_EST.find(d=>d[0]===DIM_EST)||[])[1]||'Unidade';
   const semModelo=DIM_EST==='modelo'&&nD<new Set(rows.map(r=>r.data)).size;
+  /* layout novo: os toggles da visão ficam no topo, ao lado dos filtros, no desenho dos toggles do deck (Renan, 03/12/2026) */
+  const DK_EST=document.documentElement.classList.contains('deck')&&innerWidth>860;
+  const tp=$('estTopo'); if(tp){ tp.style.display=DK_EST?'':'none'; tp.innerHTML=DK_EST?DIMS_EST.map(([d,rot])=>`<button class="dimb${d===DIM_EST?' on':''}" data-est="${d}">${esc(rot)}</button>`).join(''):''; }
   $('cols').innerHTML=`
   <div style="overflow:auto;min-height:0;flex:1;padding-bottom:10px">
     <div style="display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:14px">
       <div><div class="rlbl">Disponibilidade · ${esc(nomeDim)}</div>
         <div class="res-big" style="font-size:38px">${p1(pTot)}<span class="dfarol" style="background:${clsDisp(pTot)}"></span></div>
         ${metaSonho()}</div>
-      <div style="margin-left:auto;display:flex;gap:6px;padding-bottom:6px;flex-wrap:wrap">
+      ${DK_EST?'':`<div style="margin-left:auto;display:flex;gap:6px;padding-bottom:6px;flex-wrap:wrap">
         ${DIMS_EST.map(([d,rot])=>`<button class="btn-mini${d===DIM_EST?' on':''}" data-est="${d}">${esc(rot)}</button>`).join('')}
-      </div>
+      </div>`}
     </div>
     <div class="tab-wrap inteira">
       <table class="tab"><thead><tr>
@@ -1476,7 +1481,8 @@ async function recarregar(){
 
 /* ── navegação ── */
 const TIT={lista:'Indisponíveis',frota:'Frota completa',historico:'Histórico',resumo:'Resumo · Disponibilidade',estrat:'Estratificação',aderencia:'Aderência do preenchimento'};
-function setVer(v){VER=v;$('tit').textContent=TIT[v];render();}
+function setVer(v){VER=v;$('tit').textContent=TIT[v];const tp=$('estTopo'); if(tp&&v!=='estrat') tp.style.display='none';render();}
+$('estTopo')?.addEventListener('click',e=>{ const b=e.target.closest('[data-est]'); if(b){ DIM_EST=b.dataset.est; renderEstrat(); } });
 document.querySelectorAll('.s-item[data-ver]').forEach(b=>b.addEventListener('click',()=>setVer(b.dataset.ver)));
 document.querySelectorAll('.s-item[data-vis]').forEach(b=>b.addEventListener('click',()=>{
   VISAO=(VISAO===b.dataset.vis)?'':b.dataset.vis;
@@ -1828,13 +1834,13 @@ async function iniciar(){
 iniciar();
 </script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/mobile.js?v=202612032000"></script>
+<script src="../assets/mobile.js?v=202612032200"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <!-- exportação padrão do Fleet Hub: botão direito na tabela, no
      gráfico ou no card → Excel · PNG · PNG com fundo transparente -->
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612032000"></script>
+<script src="../assets/build-check.js?v=202612032200"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
