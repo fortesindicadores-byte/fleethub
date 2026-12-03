@@ -263,8 +263,8 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, `custo-${w}-${tema}.png`) });
   // o "i" do nó abre a explicação sem abrir nem recolher o nó (Renan, 03/12/2026)
   const nAntes = await pg.evaluate(() => document.querySelectorAll('#arv-custo .tn').length);
-  const ib = await pg.evaluate(() => { const i = document.querySelector('#arv-custo .tn.raiz .tn-inf'); if (!i) return null; const cs=getComputedStyle(i); if(!i.getBoundingClientRect().width) return {d:cs.display,v:cs.visibility,html:i.closest('.tn').outerHTML.slice(-300)}; const r = i.getBoundingClientRect(), n = i.closest('.tn').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, esq: r.left - n.left, baixo: n.bottom - r.bottom }; });
-  af('nó tem o "i" no canto de baixo à esquerda', ib && ib.esq < 14 && ib.baixo < 12, JSON.stringify(ib));
+  const ib = await pg.evaluate(() => { const i = document.querySelector('#arv-custo .tn.raiz .tn-inf'); if (!i) return null; const cs=getComputedStyle(i); if(!i.getBoundingClientRect().width) return {d:cs.display,v:cs.visibility,html:i.closest('.tn').outerHTML.slice(-300)}; const r = i.getBoundingClientRect(), n = i.closest('.tn').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, dir: n.right - r.right, baixo: n.bottom - r.bottom }; });
+  af('nó tem o "i" no canto de baixo à direita', ib && ib.dir < 14 && ib.baixo < 12, JSON.stringify(ib));
   if (ib) { await pg.mouse.click(ib.x, ib.y); await pg.waitForTimeout(250);
     const pop = await pg.evaluate(() => { const p = document.getElementById('tn-pop'); return p && p.classList.contains('on') ? p.textContent.slice(0, 60) : null; });
     af('clicar no "i" abre a explicação', !!pop && /Custo total|ROIC/.test(pop), pop);
