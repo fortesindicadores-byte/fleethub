@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612031130">
+<meta name="build" content="202612031530">
 <title>Combustível · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -173,9 +173,30 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opac
 .pe-volta a:hover{background:var(--hover);color:var(--txt);}
 .pe-volta svg{width:12px;height:12px;stroke:currentColor;fill:none;}
 .hmio{padding-bottom:10px;}   /* o rodapé do "Voltar" ocupa o fim da moldura */
+/* ══ layout novo do portal ("deck"), o mesmo do hub (Renan, 01/12/2026 e 03/12/2026: "mude todos os painéis pra visão
+   nova. Literalmente todos"): fundo liso, sem moldura, título 35 px com o subtítulo laranja espaçado, cards quadrados
+   translúcidos com filete e o símbolo Fleethub ao fundo. ?estilo=classico devolve o antigo. ══ */
+html.deck{--txt:#F2EFE8;--txt2:#B8B4AC;--txt3:#8C8880;--txt4:#77736C;--linha:rgba(255,255,255,.08);--card-brd:rgba(255,255,255,.10);--side:rgba(255,255,255,.045);--cabec:#2A2A2A;--brilho:none;--luz:0 0 0 transparent;--luz-card:0 0 0 transparent;}
+html.deck body.claro{--txt:#1C1B19;--txt2:#4F4C47;--txt3:#86827A;--txt4:#9A968E;--linha:rgba(15,23,42,.10);--card-brd:rgba(15,23,42,.12);--side:rgba(28,27,25,.05);--cabec:#E1DFD9;--hover:rgba(15,23,42,.07);}
+html.deck .top{padding:24px 28px 14px;border-bottom:0;align-items:flex-start;}
+html.deck .marca .mk{display:none;}
+html.deck .marca h1{font-size:35px;font-weight:600;letter-spacing:-.6px;line-height:1.1;}
+html.deck .marca p{font-size:11.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;font-style:normal;text-transform:uppercase;}
+html.deck .hmio{padding:0 28px 18px;position:relative;}
+html.deck .hmio::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
+  background:url(../assets/img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}
+html.deck body.claro .hmio::after{filter:none;opacity:.06;}
+html.deck .hmio>*{position:relative;z-index:1;}
+html.deck .hmio .card,html.deck .hcard{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
+html.deck .hcard:hover{transform:none;border-color:var(--laranja);}
+html.deck .hcard .ic{border-radius:0;}
+html.deck .ico-btn,html.deck .pe-volta a,html.deck .rt,html.deck .bdg{border-radius:0;}
+html.deck .pe-volta{padding:0 28px 18px;}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
+<link rel="stylesheet" href="../assets/deck.css?v=202612031530">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 </head>
 <body>
 
@@ -307,6 +328,6 @@ aplicaTema((function(){ try{ return localStorage.getItem('bi_theme'); }catch(e){
 <script src="../assets/mobile.js?v=202612031130"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612031130"></script>
+<script src="../assets/build-check.js?v=202612031530"></script>
 </body>
 </html>

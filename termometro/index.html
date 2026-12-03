@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031130">
+<meta name="build" content="202612031530">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Termômetro — BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -405,6 +405,9 @@ table.dre td.uni{white-space:normal;}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
+<link rel="stylesheet" href="../assets/deck.css?v=202612031530">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
+<script src="../assets/deck-cards.js?v=202612022300"></script>
 </head>
 <body>
 <div class="app">
@@ -864,7 +867,13 @@ function renderTierCards(rows){
     const rs=rows.filter(r=>gNorm(r.raw[COL.geo])===g);
     const avg=avgTotal(rs);
     const vCol=avg==null?'var(--text)':bandFg(band(avg));
-    const div=document.createElement('div'); div.className='kpi-card';
+    const div=document.createElement('div');
+    if(document.documentElement.classList.contains('deck')){   /* layout novo: os GEO entram na fileira de cards do número grande */
+      div.className='kpi';
+      div.innerHTML=`<div class="kl">GEO ${g.charAt(0)+g.slice(1).toLowerCase()}</div><div class="kv" style="color:${vCol}">${num1(avg)}<small> pts</small></div><div class="km"><b>${uniq(rs.map(r=>r.raw[COL.uni])).length}</b> unidades</div>`;
+      wrap.appendChild(div); return;
+    }
+    div.className='kpi-card';
     div.innerHTML=`<div class="card-label">GEO ${g}</div>
       <div class="card-value" style="color:${vCol}">${num1(avg)}<small style="font-size:13px;color:var(--text2);font-weight:700"> pts</small></div>
       <div class="card-meta"><b>${uniq(rs.map(r=>r.raw[COL.uni])).length}</b> unidades</div>`;
@@ -1239,6 +1248,13 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612031130"></script>
+<script src="../assets/build-check.js?v=202612031530"></script>
+<script>
+/* layout novo: Unidades, Vigências e Melhor unidade entram no card da Pontuação Geral, e os GEO na mesma fileira */
+if(document.documentElement.classList.contains('deck')){ const hs=document.querySelector('#vw-resumo .fin-hero .hside'), bl=document.querySelector('#vw-resumo .fin-hero > div');
+  if(hs&&bl){ hs.classList.add('hdel'); bl.appendChild(hs); } const tc=document.getElementById('tier-cards'); if(tc) tc.classList.add('kpis'); }
+DeckCards.auto();
+</script>
+<style>html.deck #tier-cards{flex:0 0 auto;} @media(min-width:861px){ html.deck #vw-resumo .gcard{flex:1 1 0;max-height:none;} } html.deck #vw-resumo .dkc .kv small,html.deck #vw-resumo .dkc .v small{font-size:.45em;font-weight:600;color:var(--dk-txt3);}</style>
 </body>
 </html>

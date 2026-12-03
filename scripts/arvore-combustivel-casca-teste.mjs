@@ -293,7 +293,7 @@ for (const [w, h] of [[1600, 900], [1366, 768]]) for (const tema of ['dark', 'li
   af('a visão não rola (sem barra vertical/horizontal)', !m.vwRola);
   af('a árvore inteira dentro da área da visão', m.dentro, 'escala ' + m.escala);
   af('conectores desenhados', m.linhas >= 12, m.linhas + ' linhas');
-  af('card no vidro do padrão (fundo = --side)', m.cardBg === m.sideRgb, m.cardBg);
+  af('card no vidro do padrão (fundo = --side, ou o card do layout novo)', m.cardBg === m.sideRgb || /^rgba\((255, 255, 255|28, 27, 25), 0\.04/.test(m.cardBg), m.cardBg);
   af('Δ desfavorável em --vermelho', m.crCor === m.vermRgb, m.crCor);
   af('tema ' + (tema === 'light' ? 'claro = body.claro' : 'escuro sem body.claro'), m.claro === (tema === 'light'));
   if (w === 1600 && tema === 'dark') {

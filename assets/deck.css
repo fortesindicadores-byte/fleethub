@@ -25,13 +25,13 @@ html.deck .tit-sub{font-size:11.5px;font-weight:500;letter-spacing:2px;color:var
 html.deck .filtros{margin-top:14px;}
 
 /* miolo + marca d'água */
-html.deck .cols{padding:0 28px 28px;position:relative;}
+html.deck .cols:not(tr){padding:0 28px 28px;position:relative;}   /* :not(tr): o Gerot escreve <tr class="cols"> no cabeçalho da tabela */
 /* o FCA Automático não tem .cols: o miolo é o #mainBox (Renan, 02/12/2026: "Porque não tem o fundo?") */
 html.deck #mainBox{position:relative;}
-html.deck .cols::after,html.deck #mainBox::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
+html.deck .cols:not(tr)::after,html.deck #mainBox::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;filter:invert(1);
   background:url(img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}
-html.deck body.claro .cols::after,html.deck body.claro #mainBox::after{filter:none;opacity:.06;}
-html.deck .cols>*,html.deck #mainBox>*{position:relative;z-index:1;}
+html.deck body.claro .cols:not(tr)::after,html.deck body.claro #mainBox::after{filter:none;opacity:.06;}
+html.deck .cols:not(tr)>*,html.deck #mainBox>*{position:relative;z-index:1;}
 
 /* sem espelho nem card de vidro atrás de nada */
 html.deck .card,html.deck .kpi,html.deck .twrap{background:transparent;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
@@ -66,6 +66,8 @@ html.deck .dkc .kpi .kv.kvn{display:block;overflow:hidden;text-overflow:ellipsis
 html.deck .dkc .s,html.deck .dkc .kpi .km{font-size:11px;color:var(--dk-txt3);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html.deck .dkc .kpi .km{margin-top:auto;padding-top:8px;}
 html.deck .dkc .s b{font-weight:600;color:var(--dk-txt2);}
+/* card que o painel escreveu na fileira .kpis e entrou na fileira do deck: título em cima, como os outros (Manutenção centrava) */
+html.deck .dkc>.kpi.dk-kp{justify-content:flex-start!important;}
 html.deck .dkc .d{margin-top:auto;padding-top:8px;font-size:12.5px;font-weight:600;color:var(--dk-txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html.deck .dkc .d i{font-style:normal;font-weight:500;}
 html.deck .dkc .d span.cr,html.deck .dkc .d.cr{color:var(--dk-ruim);} html.deck .dkc .d span.cg{color:var(--dk-bom);}
@@ -100,6 +102,9 @@ html.deck.dk-auto .card:not(.gcard):not(.tsec):not(.kpi):not(:has(table)):not(:h
 /* painéis com DeckCards.auto: as caixas próprias de cada painel (seção de tabela, quadrantes, cartões de unidade) no desenho do deck */
 html.deck.dk-auto .tbl-section,html.deck.dk-auto .quad,html.deck.dk-auto .mini-card,html.deck.dk-auto .uhub-card,html.deck.dk-auto .kpi{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
 html.deck.dk-auto .uhub-card:hover{border-color:var(--laranja);}
+/* cards de indicador dos painéis antigos (.kpi-card: Frota de Elite, Termômetro) no desenho dos cards do deck */
+html.deck.dk-auto .kpi-card{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
+html.deck.dk-auto .kpi-card .card-label{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--dk-txt2);}
 html.deck .dkc .ch .s{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
 
 /* gráficos em card, igual ao dos números */
@@ -117,9 +122,9 @@ html.deck table.dre td{border-bottom:1px solid var(--dk-brd);}
 html.deck table.dre thead th,html.deck table.dre tr.total td,html.deck table.dre tfoot td,html.deck table.dre tr.ebitda-row td{background:var(--dk-cab);}
 
 /* toggles no padrão de card: quadrados, translúcidos, filete de 1 px, todos do mesmo tamanho; ativo laranja por dentro do filete */
-html.deck .dimb,html.deck .dim-btn,html.deck .drill-tab,html.deck .chip,html.deck .rt{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;color:var(--dk-txt2);padding:5px 11px;}
-html.deck .dimb:hover,html.deck .dim-btn:hover,html.deck .drill-tab:hover,html.deck .chip:hover,html.deck .rt:hover{background:var(--hover);color:var(--dk-txt);}
-html.deck .dimb.on,html.deck .dimb.on:hover,html.deck .dim-btn.active,html.deck .dim-btn.active:hover,html.deck .drill-tab.active,html.deck .drill-tab.active:hover,html.deck .chip.on,html.deck .chip.on:hover{background:var(--laranja);background-clip:padding-box;border-color:var(--dk-brd);color:#161616;}
+html.deck .dimb,html.deck .dim-btn,html.deck .drill-tab,html.deck .chip,html.deck .rt,html.deck .ind-btn{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;color:var(--dk-txt2);padding:5px 11px;}
+html.deck .ind-btn:hover,html.deck .dimb:hover,html.deck .dim-btn:hover,html.deck .drill-tab:hover,html.deck .chip:hover,html.deck .rt:hover{background:var(--hover);color:var(--dk-txt);}
+html.deck .dimb.on,html.deck .dimb.on:hover,html.deck .dim-btn.active,html.deck .dim-btn.active:hover,html.deck .drill-tab.active,html.deck .drill-tab.active:hover,html.deck .chip.on,html.deck .chip.on:hover,html.deck .ind-btn.active,html.deck .ind-btn.active:hover{background:var(--laranja);background-clip:padding-box;border-color:var(--dk-brd);color:#161616;}
 html.deck .dims,html.deck .dim-toggle,html.deck .drill-tabs,html.deck .chips{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;flex-wrap:nowrap;}
 html.deck .dims>*,html.deck .dim-toggle>*,html.deck .drill-tabs>*,html.deck .chips>*{white-space:nowrap;text-align:center;margin:0;}
 @media(max-width:860px){ html.deck .dims,html.deck .dim-toggle,html.deck .drill-tabs,html.deck .chips{display:flex;flex-wrap:wrap;} }

@@ -130,7 +130,7 @@ const leNumeros = () => {
   const t = id => (document.getElementById(id) || {}).textContent?.replace(/\s+/g, ' ').trim();
   const out = {}; ['h-score', 'h-uni', 'h-vig', 'h-best', 'rk-sub', 'ch-sub'].forEach(id => out[id] = t(id));
   out.heroCor = getComputedStyle(document.querySelector('.hero-value')).color;
-  out.cards = [...document.querySelectorAll('#tier-cards .kpi-card')].map(c => c.textContent.replace(/\s+/g, ' ').trim()).join(' ;; ');
+  out.cards = [...document.querySelectorAll('#tier-cards .kpi-card, .dkc > .kpi.dk-kp')].map(c => c.textContent.replace(/\s+/g, '').trim().toUpperCase()).join(' ;; ');   // no layout novo os GEO entram na fileira de cards
   const linhas = tb => [...(tb ? tb.querySelectorAll('tbody tr') : [])].map(tr => [...tr.cells].map(c => c.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
   const cab = tb => tb ? [...tb.querySelectorAll('thead th')].map(c => c.textContent.replace(/\u00ad/g, '').trim()).join(' | ') : null;   // hífen opcional do cabeçalho novo
   for (const id of ['rk-table', 'mtx-table', 'reg-table']) { const tb = document.getElementById(id); out[id + ':cab'] = cab(tb); out[id] = linhas(tb).join(' ;; '); }
@@ -202,7 +202,7 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 1600, height: 900 }]) {
         const se = document.scrollingElement, vw = document.querySelector('.vw.on');
         const tw = [...vw.querySelectorAll('.twrap')];
         const canv = [...vw.querySelectorAll('canvas')].map(c => c.getBoundingClientRect().height);
-        const blocos = [...vw.querySelectorAll('.gcard,.tsec,.kpi-card,.fin-hero')].map(c => c.getBoundingClientRect());
+        const blocos = [...vw.querySelectorAll('.gcard,.tsec,.kpi-card,.fin-hero:not(.dk-fora),.dkc')].map(c => c.getBoundingClientRect());
         const kpi = [...vw.querySelectorAll('.kpi-card')].map(k => k.getBoundingClientRect().height);
         // células cortadas (texto maior que a célula) nas tabelas
         const cortes = [...vw.querySelectorAll('table thead th')].filter(th => th.scrollWidth > th.clientWidth + 1).map(th => th.textContent.trim());

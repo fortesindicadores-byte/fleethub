@@ -163,7 +163,7 @@ const num = s => +String(s).replace(/[^\d,-]/g, '').replace(',', '.');
 for (const [w, h] of [[1366, 768], [1600, 900], [1920, 1080]]) for (const tema of ['dark', 'light']) {
   const { b, pg, erros } = await cenario({ vp: { width: w, height: h }, tema });
   const mede = () => pg.evaluate(() => ({ pag: document.documentElement.scrollHeight > innerHeight + 1, vw: document.querySelector('.vw.on').scrollHeight > document.querySelector('.vw.on').clientHeight + 1,
-    hx: document.querySelector('#tab-postos').scrollWidth > document.querySelector('#tab-postos').clientWidth + 1, top: document.querySelector('.top').scrollHeight > 90,
+    hx: document.querySelector('#tab-postos').scrollWidth > document.querySelector('#tab-postos').clientWidth + 1, top: document.querySelector('.top').scrollHeight > (document.documentElement.classList.contains('deck') ? 130 : 90),
     gh: Math.round(document.getElementById('ch-dia').getBoundingClientRect().height) }));
   const m = await mede();
   t(`${w}×${h} ${tema}: Resumo sem rolagem de página nem da visão, gráfico com altura`, !erros.length && !m.pag && !m.vw && m.gh > 250, JSON.stringify(m) + erros.join('|'));

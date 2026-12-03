@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612031130">
+<meta name="build" content="202612031530">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -542,6 +542,9 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
+<link rel="stylesheet" href="../assets/deck.css?v=202612031530">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
+<script src="../assets/deck-cards.js?v=202612022300"></script>
 </head>
 <body>
 <div class="app">
@@ -1676,6 +1679,25 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612031130"></script>
+<script src="../assets/build-check.js?v=202612031530"></script>
+<script>
+/* layout novo: a Pontuação Total Média vira um card da altura das duas linhas de indicadores, à esquerda deles
+   (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */
+if(document.documentElement.classList.contains('deck')){ const h=document.querySelector('#vw-resumo > .fin-hero'), ic=document.querySelector('#vw-resumo > .ind-cards');
+  if(h&&ic){ const w=document.createElement('div'); w.className='el-top'; h.before(w); w.appendChild(h); w.appendChild(ic); } }
+DeckCards.auto();
+</script>
+<style>
+@media(min-width:861px){
+  html.deck .el-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,5fr);gap:12px;flex:0 0 auto;height:calc(var(--dk-card-h)*1.6);}
+  html.deck .el-top>.dkc{grid-template-columns:1fr!important;height:100%;}
+  html.deck .el-top>.dkc .c{height:100%;}
+  html.deck .el-top>.dkc .v{font-size:44px;}
+  html.deck .el-top>.ind-cards{max-height:none;min-height:0;height:100%;gap:12px;}
+  html.deck .el-top .ind-dupla{padding:10px 10px;gap:8px;}
+  html.deck .el-top .ind-dupla .ind-meia+.ind-meia{padding-left:8px;}
+  html.deck .el-top .ind-dupla .card-value{font-size:clamp(17px,1.5vw,24px);}
+}
+</style>
 </body>
 </html>
