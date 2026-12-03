@@ -1555,10 +1555,15 @@ async function mesclaFTCom(vig, ft, nomes, auto){
 
   const linhas=b.linhas.map(l=>({...l, ft:null, ftBruto:null, vigsFT:0}));
   const idx=new Map(linhas.map((l,i)=>[l.etapa+'|'+l.k,i]));
+  // um ativo é UMA linha no mês, na etapa da prévia (como o analisa): o FT de todo ativo existe nos dois meses,
+  // e sem isto cada ativo ganharia a outra etapa como "remunerado sem cobrança"
+  const temK=new Set(linhas.map(l=>l.k)), novo=new Set();
   let novas=0;
-  ['mensal','provisao'].forEach(e=>ftMes[e].forEach((v,k)=>{
+  ['provisao','mensal'].forEach(e=>ftMes[e].forEach((v,k)=>{
     const r=v.ref||{};
     const i=idx.get(e+'|'+k);
+    if(i==null&&(temK.has(k)||novo.has(k))) return;
+    if(i==null) novo.add(k);
     if(i!=null){
       const l=linhas[i];
       l.ft=ftDaLinha(v.valor, l.dias); l.ftBruto=v.valor; l.vigsFT=v.vigs;
