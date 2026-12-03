@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612031420">
+<meta name="build" content="202612031500">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -371,6 +371,9 @@ html.deck #tbl-conta td{padding:9px 12px;}
 /* Aderência ao Processo: cards de altura FIXA e o resto da altura para gráfico
    e tabela, lado a lado (mesma regra do Resumo da Aderência às Aferições) */
 .ad-kpis{grid-template-columns:repeat(4,minmax(0,1fr));}
+.ad-kpis .kv{display:flex;align-items:center;gap:10px;color:var(--txt)!important;}
+.ad-far{display:inline-block;width:12px;height:12px;border-radius:50%;flex:0 0 auto;font-style:normal;}
+.ad-far.cg{background:var(--verde);} .ad-far.ca{background:var(--ambar,#F4A100);} .ad-far.cr{background:var(--vermelho);}
 .ad-kpis .kpi{height:clamp(112px,16.5vh,170px);display:flex;flex-direction:column;justify-content:center;}
 html.deck .ad-kpis.dk5{grid-template-columns:repeat(5,minmax(0,1fr));} html.deck .ad-kpis .kpi{height:var(--dk-card-h);justify-content:flex-start;} html.deck .ad-kpis .kpi .kv{font-size:30px;font-weight:800;margin-top:6px;} html.deck .ad-kpis .kpi .km{margin-top:auto;} html.deck .ad-kpis .kpi .km2{margin-top:2px;}
 #vw-ader .ad-tab{flex:1 1 0;min-height:220px;}
@@ -1634,14 +1637,16 @@ function renderAderencia(rows){
     `<div>Concluídos<b>${t.nf.toLocaleString('pt-BR')}</b></div>`+
     `<div>Valor lançado<b>${fmt(t.val)}</b></div>`+
     `<div>Valor com NF<b>${fmt(t.valNf)}</b></div>`;
-  const kpi=(l,a,txt)=>`<div class="kpi"><div class="kl">${l}</div><div class="kv">${pct(adPct(a,t.n))}</div>`+
+  // farol ao lado do número, pelas faixas da tabela (Renan, 03/12/2026: "podem ter os faróis pintados do lado dos indicadores")
+  const far=p=>p==null?'':`<i class="ad-far ${adCls(p)}" title="${p<70?'Crítico (< 70%)':p<85?'Atenção (70% a 85%)':'Adequado (≥ 85%)'}"></i>`;
+  const kpi=(l,a,txt)=>`<div class="kpi"><div class="kl">${l}</div><div class="kv">${pct(adPct(a,t.n))}${far(adPct(a,t.n))}</div>`+
     `<div class="km">${a.toLocaleString('pt-BR')} de ${t.n.toLocaleString('pt-BR')} · ${txt}</div></div>`;
   // layout novo: nada fora de card (Renan, 01/12/2026: "sem cards fora. deve estar em card com os deltas"); a aderência
   // total vira o 1º card da fileira, com lançamentos e valores embaixo, e o número solto some
   const DK=document.documentElement.classList.contains('deck');
   const hero=document.querySelector('#vw-ader .fin-hero'); if(hero) hero.classList.toggle('dk-fora',DK);
   $('ad-kpis').classList.toggle('dk5',DK);
-  $('ad-kpis').innerHTML=(DK?`<div class="kpi"><div class="kl">Aderência ao processo</div><div class="kv">${pct(adMedia(t))}</div>`+
+  $('ad-kpis').innerHTML=(DK?`<div class="kpi"><div class="kl">Aderência ao processo</div><div class="kv">${pct(adMedia(t))}${far(adMedia(t))}</div>`+
     `<div class="km">${t.n.toLocaleString('pt-BR')} lançamentos · ${t.nf.toLocaleString('pt-BR')} concluídos</div>`+
     `<div class="km km2">${fmt(t.val)} lançado · ${fmt(t.valNf)} com NF</div></div>`:'')+
     kpi('RC aprovada',t.rcAp,(t.n-t.rcAp)+' aguardando')+
@@ -2071,6 +2076,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612031420"></script>
+<script src="../assets/build-check.js?v=202612031500"></script>
 </body>
 </html>
