@@ -288,6 +288,19 @@ function ctKmKids(px,vigs,filtro,K){
       ()=>[ctNo({id:px+'|real|inf',semBot:true,t:'Informações adicionais',v:'',kl:'bot',s:'o realizado contra o remunerado',rows:[['Por ativo no mês · rem.',fmtN(dv(S.real,S.frota))+' · '+fmtN(dv(S.rem,S.frota))],['Por viagem · rem.',r1(dv(S.real,S.viag))+' · '+r1(dv(S.rem,S.viag))],['Placas que rodaram · ativos',(S.plMes?r1(S.plMes/n):'—')+' · '+fmtN(S.frota/n)],['Km por placa no mês',fmtN(dv(S.plKm,S.plMes))]]})])];
 }
 
+/* bottom por unidade e projeto: quando a conta não tem dado por placa (lavação lançada sem placa, Arla…), o R$/km e o
+   R$ por ativo abrem nas chaves que mais pesam contra nós (Renan, 03/12/2026: "Não tinha o bottom R$/km e R$?") */
+function ctChaves(vigs,filtro){ const S=new Set(); (KM||[]).forEach(r=>{ if(vigs.includes(r.vig)&&filtro(r.op,r.uni)) S.add(r.op+'|'+r.uni); });
+  vigs.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(filtro(e.op,e.uni)) S.add(e.op+'|'+e.uni); })); return [...S].map(k=>k.split('|')); }
+function ctUniBot(px,vigs,filtro,ids,ftC,modo){ const n=vigs.length, L=[];
+  ctChaves(vigs,filtro).forEach(([op,u])=>{ const f=(o,uu)=>o===op&&uu===u; let imp=null;
+    if(modo==='km'){ const K=ctKm(vigs,f,ids); if(!K||!(K.real>0)||!(K.rem>0)) return; const ref=CT_CMP==='ft'?(ftC?ctFT(vigs,f,ftC):null):K.cRef; if(ref==null) return;
+      imp=(K.cReal/K.real-ref/K.rem)*K.real/n; }
+    else { const a=ctAtivos(vigs,f), c=ctCusto(vigs,f,ids), r=ctRef(c,ftC?ctFT(vigs,f,ftC):null); if(!a.at||r==null) return; imp=(c.real-r)/n; }
+    if(imp!=null&&isFinite(imp)&&imp>=0.5) L.push([u+' · '+(OPS[op]||op),imp]); });
+  if(!L.length) return null; L.sort((a,b)=>b[1]-a[1]);
+  return ctNo({id:px+'|bot',semBot:true,t:'Maiores impactos',v:'',kl:'bot',s:'unidades e projetos contra nós, em R$ por mês',rows:L.slice(0,5).map(x=>[x[0],fmtSig(fmtR,x[1]),'cr'])}); }
+const ctTemTop=(fn,vigs,filtro)=>{ if(!fn) return false; try{ const r=fn(vigs,filtro); return !!(r&&r.top&&r.top.length); }catch(e){ return false; } };
 /* ═════ volume × taxa de uma conta variável ═════ */
 function ctNoKm(px,vigs,filtro,ids,R,taxaKids,ftC,plRk){
   const K=ctKm(vigs,filtro,ids); if(!K) return null;
@@ -298,7 +311,7 @@ function ctNoKm(px,vigs,filtro,ids,R,taxaKids,ftC,plRk){
     abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); return k?{ref:k.rem,real:k.real,fmt:fmtKmC,bom:false,rotRef:'Km rem.',rotReal:'Km rodado',km:true}:null; },abp:(vv,ff)=>ctPlKm(vv,ff,ids)},()=>ctKmKids(px+'|km',vigs,filtro,K));
   const rkNo=ctNo({id:px+'|rk',t:'R$/km',v:fR2(rk),s:'custo ÷ km rodado',g:{ref:rkR,real:rk,bom:false,fmt:fR2,rot:CT_REF_ROT(),imp:iPre,pp:iPre==null?null:pp(iPre)},
     rows:[[`R$/viagem ${CT_REF_ROT().toLowerCase()} · real`,K.viag&&ref!=null?fmtR(ref/K.viag).replace('R$ ','')+' · '+fmtR(K.cReal/K.viag).replace('R$ ',''):'—'],[`R$/ativo ${CT_REF_ROT().toLowerCase()} · real`,K.frota&&ref!=null?fmtR(ref/K.frota).replace('R$ ','')+' · '+fmtR(K.cReal/K.frota).replace('R$ ',''):'—']],
-    abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); if(!k) return null; const rf=CT_CMP==='ft'?(ftC?ctFT(vv,ff,ftC):null):k.cRef; return {ref:rf!=null?rf/k.rem:null,real:k.cReal/k.real,fmt:fR2,bom:false}; },abp:plRk||undefined},taxaKids?()=>taxaKids(K,px+'|rk'):null);
+    abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); if(!k) return null; const rf=CT_CMP==='ft'?(ftC?ctFT(vv,ff,ftC):null):k.cRef; return {ref:rf!=null?rf/k.rem:null,real:k.cReal/k.real,fmt:fR2,bom:false}; },abp:plRk||undefined},taxaKids?()=>taxaKids(K,px+'|rk'):ctTemTop(plRk,vigs,filtro)?null:(()=>{ const b=ctUniBot(px+'|rk',vigs,filtro,ids,ftC,'km'); return b?()=>[b]:null; })());
   return {K,kids:[kmNo,rkNo]}; }
 /* ═════ volume × taxa de uma conta fixa: ativos × R$/ativo ═════ */
 function ctNoAtivo(px,vigs,filtro,ids,ftC,plAt){
@@ -307,7 +320,7 @@ function ctNoAtivo(px,vigs,filtro,ids,ftC,plAt){
   return [
     {id:px+'|at',t:'Ativos',v:fmtN(A.at),s:'equipamentos no FT (média do mês)',rows:[['Operando',fmtN(A.op)],['Parados ou inativos',fmtN(A.par)],['Idade média',A.idade==null?'—':br(A.idade/12,1)+' anos']]},
     ctNo({id:px+'|ra',t:'R$ por ativo',v:fmtR(ra),s:'custo do mês ÷ ativos',g:{ref:rr,real:ra,bom:false,fmt:fmtR,rot:CT_REF_ROT(),drv:true,imp:rr!=null?-(ra-rr)*A.at:null},
-      abv:(vv,ff)=>{ const a=ctAtivos(vv,ff), c=ctCusto(vv,ff,ids), r=ctRef(c,ftC?ctFT(vv,ff,ftC):null); return a.at?{ref:r!=null?r/vv.length/a.at:null,real:c.real/vv.length/a.at,fmt:fmtR,bom:false}:null; },abp:plAt||undefined})]; }
+      abv:(vv,ff)=>{ const a=ctAtivos(vv,ff), c=ctCusto(vv,ff,ids), r=ctRef(c,ftC?ctFT(vv,ff,ftC):null); return a.at?{ref:r!=null?r/vv.length/a.at:null,real:c.real/vv.length/a.at,fmt:fmtR,bom:false}:null; },abp:plAt||undefined},ctTemTop(plAt,vigs,filtro)?null:(()=>{ const b=ctUniBot(px+'|ra',vigs,filtro,ids,ftC,'ativo'); return b?()=>[b]:null; })())]; }
 
 /* ═════ combustível: a lógica da Árvore de Combustível ═════ */
 /* linhas do consumo: a aba Km/L (Ambev) e as placas da Seara (aba Combustível + Base Remunerado), no mesmo formato.

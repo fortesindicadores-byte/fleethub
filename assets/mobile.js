@@ -275,7 +275,7 @@
   /* ── 7b) mesmo vão entre as colunas das tabelas do layout novo (Renan, 03/12/2026): assets/tabela-vao.js ── */
   function carregaVao(){
     if(window.__tabelaVao||!_eu) return;
-    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'tabela-vao.js?v=202612040120'); (d.head||d.documentElement).appendChild(s);
+    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'tabela-vao.js?v=202612040600'); (d.head||d.documentElement).appendChild(s);
   }
   /* ── 8) filtros do topo SEMPRE numa linha, ao lado do título (Renan, 02/12/2026: "quando olho no notebook os
      filtros descem pra baixo. Isso não pode acontecer em nenhum painel. Deve se adaptar aos tamanhos… Nunca").

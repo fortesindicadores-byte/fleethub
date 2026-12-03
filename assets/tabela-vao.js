@@ -40,7 +40,7 @@
   }
   function assin(t){ var p=t.parentElement; return (p?p.clientWidth:0)+'|'+t.rows.length+'|'+(t.textContent||'').length; }
   function aplica(t){
-    if(t.dataset.vao==='0'||t.closest('.ms-panel,.dkc,svg,.tree-wrap,.kpi-card,.tw,.tn')) return;
+    if(t.dataset.vao==='0'||t.closest('.ms-panel,.dkc,svg,.tree-wrap,.kpi-card,.tw,.tn,.ab-box')) return;
     if(!t.offsetParent||!t.rows.length) return;
     var sig=assin(t); if(t._dkSig===sig) return;
     desfaz(t);

@@ -201,6 +201,8 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('Km remunerado e o Km não ganham maiores impactos (só o fim do galho)', !N['c:COMB|km|rem|bot'] && !N['c:COMB|km|bot'], JSON.stringify(Object.keys(N).filter(k => /km.*bot$/.test(k))));
   await abre(['p:M','c:LAV','c:LAV|lk','c:LAV|la','c:LAV|lk|rk','c:LAV|la|ra']); await espera(); await pg.waitForTimeout(500); N = await nos();
   af('Lavação: o R$/km abre em maiores impactos por placa', !!N['c:LAV|lk|rk|bot'] && /AAA1A11/.test(N['c:LAV|lk|rk|bot'].rows), JSON.stringify(Object.keys(N).filter(k => /LAV/.test(k))));
+  { const b = await pg.evaluate(() => { const x = ctUniBot('t', ['2026-10'], () => true, ['LAV'], null, 'km'); return x && x.rows.map(r => r.join('|')).join(';'); });
+    af('sem placa, o R$/km abre nas unidades e projetos contra nós', /CGR · Rota\|\+R\$/.test(b || ''), b); }
   af('Lavação: o R$ por ativo abre em maiores impactos por placa', !!N['c:LAV|la|ra|bot'] && /AAA1A11/.test(N['c:LAV|la|ra|bot'].rows), JSON.stringify(N['c:LAV|la|ra|bot']));
   af('régua do FT -R$ 1.592', N['c:COMB|rk|kml|regua'] && N['c:COMB|rk|kml|regua'].v === '-R$ 1.592', JSON.stringify(N['c:COMB|rk|kml|regua']));
   af('abastecimento com erro: 1 em aberto', N['c:COMB|rk|kml|anom'] && N['c:COMB|rk|kml|anom'].v === '1 em aberto' && /Ajustadas pelas APIs\|1/.test(N['c:COMB|rk|kml|anom'].rows), JSON.stringify(N['c:COMB|rk|kml|anom']));
@@ -217,6 +219,10 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('Combustíveis: a abertura tem a quebra Placa com as placas do consumo', P1.q.join('|') === 'Unidade e projeto|Unidade|Projeto|Mês|Placa*' && P1.th[0] === 'Placa' && P1.th.includes('R$ abastecido') && P1.tr.length === 3 && P1.tr.some(r => r[0] === 'AAA1011' && r.includes('R$ 24 mil')) && /3 placas/.test(P1.pe), JSON.stringify(P1));
   await pg.click('#ab-q [data-q="up"]'); await pg.waitForTimeout(200);
   af('voltar para Unidade e projeto redesenha a tabela da conta', (await lerAb()).th[0] === 'Unidade', '');
+  await pg.waitForTimeout(400);
+  const quebraDe = () => pg.evaluate(() => [...document.querySelectorAll('#ab-tab th, #ab-tab td')].filter(c => { const r = document.createRange(); r.selectNodeContents(c); const ys = new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))); return ys.size > 1; }).map(c => c.textContent));
+  const quebra = await quebraDe();
+  af('a tabela da abertura não quebra texto nas células depois de trocar a quebra', !quebra.length, JSON.stringify(quebra.slice(0, 8)));
   await pg.keyboard.press('Escape');
   // manutenção: pago × gasto e indicadores
   await abre(['p:M', 'c:MANV', 'c:MANV|rk', 'c:MANV|rk|ftp', 'c:MANV|rk|gas', 'c:MANV|rk|ind', 'c:MANV|rk|ind|prev', 'c:MANV|rk|ind|resp', 'c:MANV|rk|ind|conf', 'c:MANV|rk|ind|comp']); await espera(); await pg.waitForTimeout(400); N = await nos();
@@ -227,6 +233,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   await pg.keyboard.press('Escape');
   await clica('c:MANV|rk', '.tn-tab'); await pg.waitForTimeout(150);
   const P3 = await lerAb();
+  await pg.waitForTimeout(400); { const q3 = await quebraDe(); af('R$/km da manutenção: a tabela não quebra texto (aberta depois de outra)', !q3.length, JSON.stringify(q3.slice(0, 8))); }
   af('R$/km da manutenção: Placa entre as quebras, e a escolha anterior (Unidade e projeto) continua', P3.q.join('|') === 'Unidade e projeto*|Unidade|Projeto|Mês|Placa', JSON.stringify(P3.q));
   await pg.keyboard.press('Escape');
   await clica('c:MANV|rk|ftp', '.tn-tab'); await pg.waitForTimeout(150);
