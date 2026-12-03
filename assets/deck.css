@@ -222,3 +222,11 @@ html.deck .gv-scroll{padding:0!important;}
 html.deck .gv-months,html.deck .gv-head-label{background:var(--dk-cab);padding-top:9px!important;padding-bottom:9px!important;}
 html.deck .gv-tag{background:none!important;border:0!important;padding:0!important;color:var(--dk-txt2)!important;}
 html.deck .adv-gcard{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+/* Resumo do FCA: gráficos ocupam toda a altura que sobra; farol ao lado do número de cada card pela faixa
+   (Renan, 03/12/2026: "Sem espaço lá embaixo… do lado de concluídas, farol verde, em andamento amarelo…") */
+html.deck .adv-gr2{max-height:none!important;flex:1 1 0!important;}
+html.deck .adv>.dkc{min-width:0;max-width:100%;}
+html.deck .dkc .adv-kpi.k-verde>.kv::after,html.deck .dkc .adv-kpi.k-ambar>.kv::after,html.deck .dkc .adv-kpi.k-vermelho>.kv::after{content:"";display:inline-block;width:.3em;height:.3em;min-width:9px;min-height:9px;border-radius:50%;margin-left:.3em;vertical-align:.18em;}
+html.deck .dkc .adv-kpi.k-verde>.kv::after{background:var(--band-green);}
+html.deck .dkc .adv-kpi.k-ambar>.kv::after{background:var(--band-amber);}
+html.deck .dkc .adv-kpi.k-vermelho>.kv::after{background:var(--band-red);}
