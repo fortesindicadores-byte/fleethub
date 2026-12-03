@@ -260,7 +260,10 @@ function ctNo(o,kidsFn){
   if(!kidsFn&&podeBot&&topDe()) kidsFn=()=>[];
   if(kidsFn){ if(CT_TUDO) CT_AB.add(o.id); const on=CT_AB.has(o.id); o.temKids=true; o.tag=`<span class="tn-x">${on?'−':'+'}</span>`+tab;
     if(on){ o.kids=kidsFn().filter(Boolean);
-      if(podeBot){ const t=topDe(), j=t&&JSON.stringify(t); if(t&&!o.kids.some(k=>k._topF&&JSON.stringify(k._topF)===j)){
+      // só o indicador FINAL ganha bottom: nó que ainda abre em outros indicadores (R$/km → R$/L e Km/L) deixa os bottoms para eles
+      // (Renan, 03/12/2026: "não faz sentido abrir ainda os bottoms… Ideal vir do indicador final"); quem conta é filho com ▲ contra uma referência (sinal, informação e composição não contam)
+      const folha=!o.kids.some(k=>k.g&&k.g.ref!=null&&!/\bbot\b/.test(k.kl||''));
+      if(podeBot&&folha){ const t=topDe(), j=t&&JSON.stringify(t); if(t&&!o.kids.some(k=>k._topF&&JSON.stringify(k._topF)===j)){
         if(o._top2F) o.kids.unshift(ctNo({id:o.id+'|bot2',semBot:true,t:'Bottom 5 · R$/km',v:'',kl:'bot',s:'R$/km da placa contra a referência',rows:o._top2F.map(x=>[x[0],x[1],'cr']),abp:o.abp}));
         o.kids.unshift(ctBotNo(o,t)); } }
       if(!o.kids.length) delete o.kids; } }
