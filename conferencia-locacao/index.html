@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="202612031900">
+<meta name="build" content="202612031930">
 <title>Conferência de Locação · Fleet Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1069,7 +1069,9 @@ const amDe = p => p ? p.ano*100+p.mes : null;
 const antDe = (mes,ano) => mes===1?{mes:12,ano:ano-1}:{mes:mes-1,ano};
 /* aplica o FT do banco nos meses já gravados: só muda o `ft` (prévia e faturado ficam), e só grava o mês quando
    algum valor mudou. Mês sem o FT no banco (os dois meses que ele usa) fica como estava. */
-const FT_AUTO = /[?&]ftauto=1/.test(location.search);   // ligado depois de validar com os dados reais
+// validado em 03/12/2026 com os dados reais: jul a out, os 527 valores que a analista subiu batem centavo a centavo com o banco;
+// set e out ganham 32 ativos cada que estavam sem FT; nov ganha o FT inteiro. ?ftauto=0 desliga.
+const FT_AUTO = !/[?&]ftauto=0/.test(location.search);
 async function ftAutoNosMeses(){
   if(!FT_AUTO||ftArquivos()) return;
   const vigs=[...BASE.keys()].filter(v=>/^\d{4}-\d{2}$/.test(v)); if(!vigs.length) return;
@@ -2044,7 +2046,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612031900"></script>
+<script src="../assets/build-check.js?v=202612031930"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
