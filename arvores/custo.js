@@ -264,7 +264,7 @@ function ctNo(o,kidsFn){
       if(!o.kids.length) delete o.kids; } }
   else o.tag=tab;
   return o; }
-function ctBotNo(o,t){ return ctNo({id:o.id+'|bot',semBot:true,t:'Maiores impactos',v:fmtR(t.soma),cls:'cr',s:'placas contra nós, em R$ por mês',rows:t.map(x=>[x[0],x[1],'cr']),abp:o.abp}); }
+function ctBotNo(o,t){ return ctNo({id:o.id+'|bot',semBot:true,t:'Maiores impactos',v:'',kl:'bot',s:'placas contra nós, em R$ por mês',rows:t.map(x=>[x[0],x[1],'cr']),abp:o.abp}); }
 
 /* ═════ galho do km (composição: Dispersão de km, a mesma conta da Árvore de Km) ═════ */
 function ctKmKids(px,vigs,filtro,K){
@@ -472,7 +472,7 @@ const br2=v=>br(v,2);
    contra nós para o maior a favor e devolve as 4 placas de maior impacto (top), que o card mostra (Renan, 03/12/2026:
    "Isso deveria ter em todos os indicadores finais das árvores. A última granularidade com o bottom 3 ou 4… E sempre
    focado no impacto financeiro" · "isso que importa na abertura") */
-const CT_BOT=4;
+const CT_BOT=5;
 function ctTopImp(L,imp){ const P=L.map(o=>({o,v:imp(o)})).filter(x=>x.v!=null&&isFinite(x.v)&&x.v>=0.5).sort((a,b)=>b.v-a.v);
   const t=P.slice(0,CT_BOT).map(x=>[x.o.placa||'(sem placa)',fmtSig(fmtR,x.v)]); t.soma=P.reduce((a,x)=>a+x.v,0); return t; }
 function ctPlTab(L,cols,pe,ord,imp){
