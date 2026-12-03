@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="202612031830">
+<meta name="build" content="202612031900">
 <title>Conferência de Locação · Fleet Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -627,6 +627,8 @@ async function initApp(){
   await carregaModelos();
   aplicaBenner();
   montaTela();
+  // Freightech automático: preenche a remuneração dos meses gravados com o que o robô do FT trouxe
+  ftAutoNosMeses().then(()=>{ aplicaBenner(); pinta(); }).catch(e=>console.error(e));
 }
 
 /* ══════════ arquivos do mês ══════════
@@ -688,6 +690,7 @@ async function recebeArquivos(lista){
     ARQ[chave]={nome:f.name, ...info, abas, erro};
   }
   if(ARQ['previa-mensal']||ARQ['previa-provisao']){
+    if(FT_AUTO&&!ftArquivos()){ const a=ARQ['previa-mensal']||ARQ['previa-provisao']; if(a&&a.mes&&a.ano) await carregaFTBanco([a.ano*100+a.mes, amDe(antDe(a.mes,a.ano))]); }
     const L=analisa();
     if(PERIODO) await guardaMes(vigTxt(PERIODO), L);
   }else if(ARQ['faturamento']){
@@ -1001,27 +1004,81 @@ function modeloFT(o){
    Um arquivo por segmento, cada um com TODAS as vigências do período
    (ARMAZEM_1_7_2026, EMPURRADA_2_6_2026…): NOME_<vigência>_<mês>_<ano>.
    Só entram os ativos com Empresa locadora = Vamos. */
+function ftLinhaDe(o,seg,aba){
+  if(!/vamos/i.test(locadora(o))) return null;
+  const vig=String(col(o,'Vigencia','Vigência')||'');
+  const m=vig.match(/_(\d+)_(\d{1,2})_(\d{4})$/); if(!m) return null;
+  const chassi=col(o,'chassi','chassis'), placa=col(o,'Placa','placa');
+  const emp=seg==='wh'||!placa;
+  return {
+    seg, aba, vigN:+m[1], mes:+m[2], ano:+m[3],
+    valor:n(col(o,COL_VALOR_FT[seg],'custoAluguelLeasing','custoAluguel','Custo Aluguel')),
+    k: emp ? 'C:'+chassiCanon(chassi) : 'P:'+placaCanon(placa),
+    placa, chassi, uniFT: col(o,'Unidade - Nome'), proj: projetoDe(seg,aba),
+    modelo: modeloFT(o),
+  };
+}
+/* arquivo do FT subido na tela manda; sem arquivo, vale o que o robô do Freightech gravou no banco */
+function ftArquivos(){ return Object.values(ARQ).some(a=>a.tipo==='ft'&&!a.erro); }
 function linhasFT(){
+  if(!ftArquivos()) return [...FT_BANCO.values()].flat();
   const out=[];
   Object.values(ARQ).filter(a=>a.tipo==='ft'&&!a.erro).forEach(a=>{
-    a.abas.forEach(ab=>{
-      objetos(ab.linhas).forEach(o=>{
-        if(!/vamos/i.test(locadora(o))) return;
-        const vig=String(col(o,'Vigencia','Vigência')||'');
-        const m=vig.match(/_(\d+)_(\d{1,2})_(\d{4})$/); if(!m) return;
-        const chassi=col(o,'chassi','chassis'), placa=col(o,'Placa','placa');
-        const emp=a.seg==='wh'||!placa;
-        out.push({
-          seg:a.seg, aba:ab.nome, vigN:+m[1], mes:+m[2], ano:+m[3],
-          valor:n(col(o,COL_VALOR_FT[a.seg],'custoAluguelLeasing','custoAluguel','Custo Aluguel')),
-          k: emp ? 'C:'+chassiCanon(chassi) : 'P:'+placaCanon(placa),
-          placa, chassi, uniFT: col(o,'Unidade - Nome'), proj: projetoDe(a.seg,ab.nome),
-          modelo: modeloFT(o),
-        });
-      });
-    });
+    a.abas.forEach(ab=>{ objetos(ab.linhas).forEach(o=>{ const r=ftLinhaDe(o,a.seg,ab.nome); if(r) out.push(r); }); });
   });
   return out;
+}
+/* ══ Freightech automático (Renan, 03/12/2026: "Remunerados do FT, na conferência locação, não consegue automático?
+   tudo que for possível automático faça. Valide") ══
+   O robô do Freightech grava todo dia as mesmas tabelas que a analista exportava à mão (ft_linha / ft_layout):
+   Caminhão e Van (Rota), Caminhão AS, Empilhadeira (Armazém), Cavalo e Carreta (Empurrada e Insumos = Lata).
+   As colunas são as mesmas do arquivo (Custo Aluguel, Empresa locadora, Placa, chassi…), então a conta é a mesma:
+   só a leitura vem do banco, e só as colunas que a conferência usa (dados->i). */
+const FT_BANCO=new Map();   // AAAA*100+MM → linhas no formato do linhasFT
+const FT_TAB={ROTA:{seg:'rota',re:/^(Caminhao|Van)$/i}, AS:{seg:'as',re:/^CaminhaoAS$/i}, ARMAZEM:{seg:'wh',re:/empilhadeira|equipamento/i},
+  EMPURRADA:{seg:'empurrada',re:/^(Cavalo|Carreta)/i}, INSUMOS:{seg:'lata',re:/^(Cavalo|Carreta)/i}};
+const FT_COLS=['Vigencia','Vigência','Unidade - Nome','Empresa locadora','Placa','placa','chassi','chassis',
+  'custoAluguel Leasing','custoAluguelLeasing','custoAluguel','Custo Aluguel','Modelo do Cavalo','modeloCavalo','modeloEmpurrada','modeloApoio','Modelo','modelo'];
+let FT_BANCO_ERR=null;
+async function carregaFTBanco(meses){
+  const falta=[...new Set(meses)].filter(x=>x&&!FT_BANCO.has(x)); if(!falta.length) return;
+  try{
+    for(const am of falta){
+      const ano=Math.floor(am/100), mes=am%100, out=[];
+      const {data:lay,error:e1}=await sb.from('ft_layout').select('canal,tabela,vigencia,colunas').eq('ano',ano).eq('mes',mes).in('canal',Object.keys(FT_TAB));
+      if(e1) throw e1;
+      for(const L of (lay||[])){
+        const cfg=FT_TAB[L.canal]; if(!cfg||!cfg.re.test(L.tabela)||!Array.isArray(L.colunas)) continue;
+        const alvo=new Set(FT_COLS.map(chaveCol)), idx=[];
+        L.colunas.forEach((c,i)=>{ if(alvo.has(chaveCol(c))) idx.push([c,i]); });
+        if(!idx.length) continue;
+        const sel=idx.map(([,i],j)=>'c'+j+':dados->'+i).join(',');
+        for(let de=0;;de+=1000){
+          const {data,error}=await sb.from('ft_linha').select(sel).eq('canal',L.canal).eq('tabela',L.tabela).eq('vigencia',L.vigencia).order('linha').range(de,de+999);
+          if(error) throw error;
+          (data||[]).forEach(r=>{ const o={}; idx.forEach(([c],j)=>{ o[c]=r['c'+j]; }); const x=ftLinhaDe(o,cfg.seg,L.tabela); if(x) out.push(x); });
+          if(!data||data.length<1000) break;
+        }
+      }
+      FT_BANCO.set(am,out);
+    }
+    FT_BANCO_ERR=null;
+  }catch(e){ FT_BANCO_ERR=String(e.message||e); console.error('Freightech do banco:',e); }
+}
+const amDe = p => p ? p.ano*100+p.mes : null;
+const antDe = (mes,ano) => mes===1?{mes:12,ano:ano-1}:{mes:mes-1,ano};
+/* aplica o FT do banco nos meses já gravados: só muda o `ft` (prévia e faturado ficam), e só grava o mês quando
+   algum valor mudou. Mês sem o FT no banco (os dois meses que ele usa) fica como estava. */
+const FT_AUTO = /[?&]ftauto=1/.test(location.search);   // ligado depois de validar com os dados reais
+async function ftAutoNosMeses(){
+  if(!FT_AUTO||ftArquivos()) return;
+  const vigs=[...BASE.keys()].filter(v=>/^\d{4}-\d{2}$/.test(v)); if(!vigs.length) return;
+  const am=v=>{ const [a,m]=v.split('-').map(Number); return {mes:m,ano:a}; };
+  await carregaFTBanco(vigs.flatMap(v=>{ const p=am(v); return [amDe(p),amDe(antDe(p.mes,p.ano))]; }));
+  if(FT_BANCO_ERR) return;
+  for(const v of vigs){ const p=am(v), a=antDe(p.mes,p.ano);
+    if(!(FT_BANCO.get(amDe(p))||[]).length||!(FT_BANCO.get(amDe(a))||[]).length) continue;
+    await mesclaFTCom(v, linhasFT(), ['Freightech automático (banco)'], true); }
 }
 /* Valor do FT do mês: com DUAS vigências (o mês fechado, que a prévia
    Mensal paga) vale a MÉDIA; com uma só (o mês corrente, da Provisão),
@@ -1266,8 +1323,8 @@ function montaTela(){
       <div class="imp">
         <div class="drop" id="drop">
           <b>Arraste as planilhas aqui — ou clique para escolher</b>
-          <span>Prévia (Mensal e Provisão) · Faturamento · Freightech (WH, Empurrada, AS, Rota/Van) · Benner (base de placas do ERP)<br>
-                O tipo sai do nome do arquivo; o mês, do <code>MM_AAAA</code> no fim.</span>
+          <span>Prévia (Mensal e Provisão) · Faturamento · Benner (base de placas do ERP)<br>
+                O tipo sai do nome do arquivo; o mês, do <code>MM_AAAA</code> no fim. O Freightech entra sozinho, do robô do FT (arquivo do FT subido aqui passa por cima).</span>
           <input type="file" id="fileInput" multiple accept=".xlsx,.xlsm,.xls,.csv" style="display:none">
         </div>
         <div class="ttit" style="margin-top:6px">Planilhas desta importação</div>
@@ -1488,6 +1545,11 @@ async function mesclaFT(){
   }
   const ft=linhasFT();
   if(!ft.length){ flash('Freightech: nenhuma linha com Empresa locadora = Vamos nos arquivos', true); return; }
+  return mesclaFTCom(vig, ft, arqs.map(a=>a.nome), false);
+}
+async function mesclaFTCom(vig, ft, nomes, auto){
+  const b=BASE.get(vig); if(!b||!b.linhas||!b.linhas.length) return;
+  const [ano,mes]=vig.split('-').map(Number);
   const ant = mes===1?{mes:12,ano:ano-1}:{mes:mes-1,ano};
   const ftMes={ mensal: ftDoMes(ft,ant.mes,ant.ano), provisao: ftDoMes(ft,mes,ano) };
 
@@ -1520,8 +1582,17 @@ async function mesclaFT(){
     l.dFP=(l.fat||0)-(l.prev||0);
     l.motivos=motivosDe(l);
   });
+  if(auto){
+    // só grava se algum valor mudou (centavo) ou entrou ativo novo
+    const ass=L=>L.map(l=>l.etapa+'|'+l.k+'|'+(l.ftBruto==null?'':Math.round(l.ftBruto*100))+'|'+(l.uni||'')+'|'+(l.proj||'')).sort().join(';');
+    if(ass(linhas)===ass(b.linhas)) return;
+    BASE.set(vig,{...b, linhas, arquivos:[...new Set([...(b.arquivos||[]).filter(x=>!/Freightech automático/.test(x)), ...nomes])],
+                  updated_at:new Date().toISOString(), salvo:false});
+    await salvaMes(vig, true);
+    return;
+  }
   LINHAS=linhas;
-  BASE.set(vig,{...b, linhas, arquivos:[...new Set([...(b.arquivos||[]), ...arqs.map(a=>a.nome)])],
+  BASE.set(vig,{...b, linhas, arquivos:[...new Set([...(b.arquivos||[]), ...nomes])],
                 updated_at:new Date().toISOString(), salvo:false});
   await salvaMes(vig);
   const comFT=linhas.filter(l=>l.ft!=null).length;
@@ -1542,7 +1613,7 @@ async function guardaMes(vig,linhas){
 }
 /* a gravação é o que faz o mês sobreviver ao F5 — se falhar, o painel
    mostra o erro do banco e deixa o botão de tentar de novo */
-async function salvaMes(vig){
+async function salvaMes(vig,quieto){
   const b=BASE.get(vig); if(!b) return;
   try{
     const {error}=await sb.from('locacao_conferencia').upsert({
@@ -1555,7 +1626,7 @@ async function salvaMes(vig){
     if(error) throw error;
     b.salvo=true; b.erro=null;
     ERRO_BASE=null;
-    flash('Mês '+vigRot(vig)+' salvo no banco');
+    if(!quieto) flash('Mês '+vigRot(vig)+' salvo no banco');
   }catch(e){
     b.salvo=false;
     b.erro=(e.message||String(e))+(e.hint?' — '+e.hint:'')+(e.code?' ('+e.code+')':'');
@@ -1968,7 +2039,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612031830"></script>
+<script src="../assets/build-check.js?v=202612031900"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
