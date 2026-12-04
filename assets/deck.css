@@ -38,6 +38,9 @@ html.deck .board:not(:has(.cols:not(tr))):not(:has(#mainBox))::after{content:'';
   background:url(img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 36px center / auto 78%;}
 html.deck body.claro .board:not(:has(.cols:not(tr))):not(:has(#mainBox))::after{filter:none;opacity:.06;}
 html.deck .board:not(:has(.cols:not(tr))):not(:has(#mainBox))>*{position:relative;z-index:1;}
+/* páginas sem lateral (Papéis, Governança, sub-hubs) já desenham a marca no .hmio: sem a 2ª cópia no .board, que ficava
+   deslocada da 1ª e deixava o símbolo com cara de desfocado (Renan, 04/12/2026: "parece meio desfocado") */
+html.deck .hmio .board::after{content:none!important;}
 html.deck .board:not(:has(.cols:not(tr))):not(:has(#mainBox))>.top{z-index:5;}   /* o menu do filtro abre por cima do miolo */
 
 /* sem espelho nem card de vidro atrás de nada */
