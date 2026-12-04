@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612042000">
+<meta name="build" content="202612042030">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Plano de Trabalho 2027 · Fleet Hub</title>
 <link rel="icon" href="../assets/img/fleethub/fleet-hub-simbolo.svg">
@@ -29,7 +29,17 @@ button{font-family:inherit;}
 .rail{width:250px;flex:0 0 250px;background:var(--bg);border-right:1px solid var(--brd);display:flex;flex-direction:column;min-height:0;}
 .rail .rt{display:flex;align-items:center;gap:10px;padding:18px 16px 14px;}
 .rail .rt img{height:22px;}
-.rail .rt b{font-size:13px;font-weight:700;color:var(--t1);}
+.rail .rt b{font-size:13px;font-weight:700;color:var(--t1);flex:1;white-space:nowrap;overflow:hidden;}
+.rail .mini{background:transparent;border:0;color:var(--t3);cursor:pointer;padding:4px;display:flex;}
+.rail .mini:hover{color:var(--lar);}
+.rail{transition:width .15s,flex-basis .15s;}
+.rail.mn{width:58px;flex-basis:58px;}
+.rail.mn .nm,.rail.mn .sec{display:none;}
+.rail.mn .rt{flex-direction:column;padding:16px 0 10px;gap:12px;}
+.rail.mn .lista{padding:0 6px;}
+.rail.mn .it{justify-content:center;padding:7px 0;}
+.rail.mn .it i{min-width:0;font-size:11px;}
+.rail.mn .ac{justify-content:center;padding:9px 0;}
 .rail .sec{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3);padding:12px 18px 6px;}
 .lista{flex:1;min-height:0;overflow:auto;padding:0 8px;}
 .it{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:var(--t2);font-size:12px;font-weight:500;padding:6px 10px;cursor:pointer;line-height:1.3;}
@@ -165,14 +175,14 @@ table.et td.xc button:hover{color:#FF5252;}
 <body>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <aside class="rail">
-  <div class="rt"><img src="../assets/img/fleethub/fleet-hub-simbolo.svg" alt=""><b>Plano de Trabalho 2027</b></div>
+  <div class="rt"><img src="../assets/img/fleethub/fleet-hub-simbolo.svg" alt=""><b class="nm">Plano de Trabalho 2027</b><button class="mini" id="btMini" onclick="trocaMini()" title="Recolher menu"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
   <div class="sec">Slides</div>
   <div class="lista" id="lista"></div>
   <div class="acoes">
-    <button class="ac" onclick="apresentar()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="1"/><path d="M12 17v4M8 21h8"/><path d="M10 8.5l4 2-4 2z"/></svg>Apresentar</button>
-    <button class="ac" id="btPdf" onclick="gerarPdf()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 11v6"/><polyline points="9 14 12 17 15 14"/></svg><span class="n0">Gerar PDF</span></button>
-    <button class="ac" onclick="gerarWord()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13l1.5 5 2.5-4 2.5 4 1.5-5"/></svg>Baixar Word</button>
-    <a class="ac" href="../"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Voltar ao Hub</a>
+    <button class="ac" onclick="apresentar()" title="Apresentar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="1"/><path d="M12 17v4M8 21h8"/><path d="M10 8.5l4 2-4 2z"/></svg><span class="nm">Apresentar</span></button>
+    <button class="ac" id="btPdf" onclick="gerarPdf()" title="Gerar PDF"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 11v6"/><polyline points="9 14 12 17 15 14"/></svg><span class="n0 nm">Gerar PDF</span></button>
+    <button class="ac" onclick="gerarWord()" title="Baixar Word"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13l1.5 5 2.5-4 2.5 4 1.5-5"/></svg><span class="nm">Baixar Word</span></button>
+    <a class="ac" href="../" title="Voltar ao Hub"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span class="nm">Voltar ao Hub</span></a>
   </div>
 </aside>
 <main class="area">
@@ -514,7 +524,7 @@ function desenhaSlide(i){
   el.innerHTML=slideHtml(sl,i); ajusta(el); return el;
 }
 function desenha(){ $('palco').innerHTML=''; SL.forEach((s,i)=>desenhaSlide(i));
-  $('lista').innerHTML=SL.map((s,i)=>`<button class="it" data-go="${i}"><i>${n2(i+1)}</i>${esc(s.nome)}</button>`).join('');
+  $('lista').innerHTML=SL.map((s,i)=>`<button class="it" data-go="${i}" title="${esc(s.nome)}"><i>${n2(i+1)}</i><span class="nm">${esc(s.nome)}</span></button>`).join('');
   vai(ATUAL); }
 
 /* ── navegação e escala ────────────────────────────────────────────────── */
@@ -655,11 +665,14 @@ const _SOL=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="
 const _LUA=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 function aplicaTema(t){ document.body.classList.toggle('claro',t==='light'); try{ localStorage.setItem('bi_theme',t); }catch(e){}
   $('btTema').innerHTML=t==='light'?_LUA:_SOL; fazWm(); if($('palco').children.length){ desenha(); } }
+function trocaMini(){ const r=document.querySelector('.rail'), m=r.classList.toggle('mn'); $('btMini').title=m?'Expandir menu':'Recolher menu';
+  try{ localStorage.setItem('plano_trabalho_mini',m?'1':'0'); }catch(e){} setTimeout(escala,170); }
+try{ if(localStorage.getItem('plano_trabalho_mini')==='1'){ document.querySelector('.rail').classList.add('mn'); $('btMini').title='Expandir menu'; } }catch(e){}
 function trocaTema(){ aplicaTema(CLARO()?'dark':'light'); }
 try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema('dark'); }
 window.addEventListener('beforeunload',()=>{ if(Object.keys(PEND).length) grava(); });
 escala(); initApp();
 </script>
-<script src="../assets/build-check.js?v=202612042000"></script>
+<script src="../assets/build-check.js?v=202612042030"></script>
 </body>
 </html>
