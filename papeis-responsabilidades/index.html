@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612042345">
+<meta name="build" content="202612042359">
 <title>Papéis e Responsabilidades</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -227,10 +227,10 @@ html.deck table.dre td select.dn:hover,table.dre select.dn:hover{border-color:va
 html.deck table.dre .chip,html.deck body.claro table.dre .chip,table.dre select.dn{color:var(--txt)!important;}
 table.dre select.dn.adef{color:var(--txt3)!important;font-style:italic;}
 /* Renan, 04/12/2026: "Deve dar pra arrastar e ordenar as linhas": alça à esquerda do bloco, aparece no hover */
-body.adm table.dre td.bloco{position:relative;}
-html body.adm table.dre td.bloco,html body.adm table.dre thead th:first-child{padding-left:20px!important;}
-body.adm table.dre td.bloco .ed{display:inline-block;}
-table.dre .gr{position:absolute;left:0;top:50%;transform:translateY(-50%);width:16px;text-align:center;color:var(--txt3);cursor:grab;opacity:0;user-select:none;font-size:13px;line-height:1;vertical-align:middle;}
+/* Renan, 04/12/2026: "Aqui acho colado demais… um espaço de 1, 2px": texto não encosta na borda da faixa do cabeçalho */
+html body table.dre td:first-child,html body table.dre thead th:first-child{padding-left:6px!important;}
+html body table.dre td:last-child,html body table.dre thead th:last-child{padding-right:6px!important;}
+table.dre .gr{display:inline-block;width:14px;text-align:center;margin-left:4px;vertical-align:middle;color:var(--txt3);cursor:grab;opacity:0;user-select:none;font-size:13px;line-height:1;vertical-align:middle;}
 table.dre tr:hover .gr{opacity:1;}
 table.dre tr.arrasta{opacity:.35;}
 table.dre tr.sob-cima td{box-shadow:inset 0 2px 0 var(--laranja,#F97316);}
@@ -340,9 +340,9 @@ function render(){
   const ns=nomes();
   tb.innerHTML=LIN.map(([b,d,o],i)=>{ const c=corDe(o);
     const op=[ADEF].concat(ns).map(n=>`<option value="${esc(n)}"${n===o?' selected':''}>${esc(n)}</option>`).join('')+'<option value="__novo">+ Outro nome…</option>';
-    return `<tr data-i="${i}" style="--oc:${c.c};--oc-bg:${c.bg};--oc-bd:${c.bd}"><td class="bloco"><span class="gr" title="Arrastar para mudar a ordem">⠿</span><div class="ed" contenteditable="plaintext-only" data-c="0" data-ph="Bloco">${esc(b)}</div></td>`+
+    return `<tr data-i="${i}" style="--oc:${c.c};--oc-bg:${c.bg};--oc-bd:${c.bd}"><td class="bloco"><div class="ed" contenteditable="plaintext-only" data-c="0" data-ph="Bloco">${esc(b)}</div></td>`+
       `<td class="desc"><div class="ed" contenteditable="plaintext-only" data-c="1" data-ph="Descrição da responsabilidade">${esc(d)}</div></td>`+
-      `<td class="dono"><select class="dn${o===ADEF||!o?' adef':''}" data-c="2" title="Dono">${op}</select><button class="rm" title="Excluir linha" data-rm="${i}">×</button></td></tr>`;
+      `<td class="dono"><select class="dn${o===ADEF||!o?' adef':''}" data-c="2" title="Dono">${op}</select><span class="gr" title="Arrastar para mudar a ordem">⠿</span><button class="rm" title="Excluir linha" data-rm="${i}">×</button></td></tr>`;
   }).join('')+`<tr class="add"><td colspan="3"><button class="addb" onclick="addLin()">+ linha</button></td></tr>`;
 }
 function marca(st,msg){ const e=$('salvo'); if(!e) return; e.textContent=msg; e.className='salvo '+st; }
@@ -402,6 +402,6 @@ aplicaTema((function(){ try{ return localStorage.getItem('bi_theme'); }catch(e){
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612042345"></script>
+<script src="../assets/build-check.js?v=202612042359"></script>
 </body>
 </html>
