@@ -279,6 +279,11 @@
     if(window.__tabelaVao||!_eu) return;
     var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'tabela-vao.js?v=202612032000'); (d.head||d.documentElement).appendChild(s);
   }
+  /* ── 7c) caixas que abrem por cima da tela no desenho do deck (Renan, 04/12/2026): assets/caixa-deck.js ── */
+  function carregaCaixa(){
+    if(window.__caixaDeck||!_eu) return;
+    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'caixa-deck.js?v=202612041200'); (d.head||d.documentElement).appendChild(s);
+  }
   /* ── 8) filtros do topo SEMPRE numa linha, ao lado do título (Renan, 02/12/2026: "quando olho no notebook os
      filtros descem pra baixo. Isso não pode acontecer em nenhum painel. Deve se adaptar aos tamanhos… Nunca").
      Acima de 860 px o .top não quebra linha; se não couber, aperta os botões em degraus (tc1: sem ícone e menos
@@ -376,7 +381,7 @@
       if(d.fonts&&d.fonts.ready) d.fonts.ready.then(agendaTopo);
       if(window.ResizeObserver){ var _ro=new ResizeObserver(agendaTopo); var _obs=function(){ d.querySelectorAll('.top').forEach(function(t){ _ro.observe(t); }); }; _obs(); setTimeout(_obs,1500); } }catch(e){}
     carregaSiglas();
-    try{ carregaLaranja(); }catch(e){} try{ carregaVao(); }catch(e){}
+    try{ carregaLaranja(); }catch(e){} try{ carregaVao(); }catch(e){} try{ carregaCaixa(); }catch(e){}
     try{ carregaAssistente(); }catch(e){}
     try{ marcaFleet(); }catch(e){} try{ menuComoHub(); }catch(e){}
     lockZoom();
