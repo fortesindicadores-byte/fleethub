@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="build" content="202612041500">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Plano de Trabalho 2027 · Fleet Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ============================================================
+   PLANO DE TRABALHO 2027 — governança do time de frota (Renan, 04/12/2026).
+   Casca extraída por script do Parâmetros Seara; o que é próprio desta tela está no fim do <style>.
+   ============================================================ */
+:root{
+  /* fundo UNIFORME (mesma regra do hub): o degradê diagonal clareava para o
+     canto superior direito e deixava metade da tela mais clara que a outra */
+  --fundo:
+    radial-gradient(80% 60% at 90% 0%, rgba(255,244,232,.035) 0%, transparent 60%),
+    linear-gradient(45deg, #121214 0%, #121214 100%);
+  --luz:      inset 0 1px 0 rgba(255,255,255,.09);
+  --luz-card: inset 0 1px 0 rgba(255,255,255,.08);
+  --app:      rgba(150,185,255,.045);
+  --side:     rgba(30,30,30,.50);
+  --linha:    rgba(255,255,255,.06);
+  --card:     rgba(44,44,46,.78);
+  --brilho:   linear-gradient(180deg, rgba(255,255,255,.022) 0%, rgba(255,255,255,0) 46%);
+  --card-brd: rgba(255,255,255,.07);
+  --txt:      #EEF2FA;
+  --txt2:     #C9D0DD;
+  --txt3:     #A9B1C0;
+  --txt4:     #7D8596;
+  --hover:    rgba(255,255,255,.06);
+  --azul:     #2E90E8;
+  --verde:    #3BB33B;
+  --vermelho: #FF5252;
+  --laranja:  #F97316;
+  --ambar:    #F4A100;
+  --cinza:    #5B657C;
+  --cabec:    #2B2B30;
+  --pop:      #26262B;   /* menus suspensos: OPACOS, nunca translúcidos */
+}
+body.claro{
+  --fundo:
+    radial-gradient(80% 60% at 90% 0%, rgba(255,255,255,.35) 0%, transparent 60%),
+    linear-gradient(45deg, #E1E2E5 0%, #E1E2E5 100%);
+  --luz:      inset 0 1px 0 rgba(255,255,255,.9);
+  --luz-card: inset 0 1px 0 rgba(255,255,255,1);
+  --app:      rgba(255,255,255,.20);
+  --side:     rgba(255,255,255,.50);
+  --linha:    rgba(15,23,42,.10);
+  --card:     rgba(255,255,255,.74);
+  --brilho:   linear-gradient(180deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,0) 46%);
+  --card-brd: rgba(15,23,42,.10);
+  --txt:      #161D2B;
+  --txt2:     #4A5568;
+  --txt3:     #737D91;
+  --txt4:     #8B94A6;
+  --hover:    rgba(15,23,42,.05);
+  --azul:     #1B6FC4;
+  --verde:    #00B300;
+  --vermelho: #FF0000;
+  --ambar:    #E9A400;
+  --cinza:    #939CAF;
+  --cabec:    #DCDFE6;
+  --pop:      #FFFFFF;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--txt3) 42%,transparent) transparent;}
+}
+::-webkit-scrollbar{width:11px;height:11px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--txt3) 42%,transparent);
+  border:3px solid transparent;background-clip:content-box;border-radius:9px;}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--txt3) 72%,transparent);background-clip:content-box;}
+::-webkit-scrollbar-corner{background:transparent;}
+::-webkit-scrollbar-button{display:none;width:0;height:0;}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");}
+.app{z-index:1;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Montserrat',-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;color:var(--txt);
+  background:var(--fundo);overflow:hidden;}
+
+.app{position:absolute;inset:16px;display:flex;border-radius:10px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.10);box-shadow:0 28px 70px rgba(0,0,0,.55), var(--luz);}
+.app::before{content:'';position:absolute;inset:0;background:var(--app);
+  z-index:0;}
+.side,.board{position:relative;z-index:1;}
+
+/* ── barra lateral ── */
+.side{width:264px;flex:0 0 264px;display:flex;flex-direction:column;
+  background:var(--side);border-right:1px solid var(--linha);padding:16px 10px 12px;
+  backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);
+  box-shadow:var(--luz), 8px 0 28px rgba(0,0,0,.25);overflow:auto;}
+.s-top{display:flex;align-items:center;gap:9px;padding:2px 8px 14px;}
+.s-top b{flex:1;font-size:13.5px;font-weight:600;}
+.s-mini{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex:0 0 24px;
+  background:transparent;border:0;border-radius:6px;color:var(--txt3);cursor:pointer;}
+.s-mini:hover{background:var(--hover);color:var(--txt);}
+.side.mini{width:64px;flex:0 0 64px;padding:16px 8px 12px;}
+.side.mini .s-top{justify-content:center;padding-bottom:12px;}
+.side.mini .s-top b,.side.mini .s-top>svg{display:none;}
+.side.mini .s-sec,.side.mini .s-item .n,.side.mini .s-user div{display:none;}
+.side.mini .s-item{font-size:0;justify-content:center;padding:9px 0;gap:0;}
+.side.mini .s-user{flex-wrap:wrap;gap:6px;justify-content:center;padding:12px 0 2px;}
+.side.mini .s-sair{margin:0;}
+.s-sec{display:flex;align-items:center;gap:6px;padding:14px 8px 8px;
+  font-size:10px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:1.1px;}
+.s-item{display:flex;align-items:center;gap:9px;width:100%;padding:7px 8px;border:0;border-radius:7px;
+  background:transparent;color:var(--txt2);font-family:inherit;font-size:12.5px;font-weight:500;text-align:left;cursor:pointer;}
+.s-item:hover{background:var(--hover);color:var(--txt);}
+.s-item.on{background:var(--hover);color:var(--txt);font-weight:600;}
+.s-item .n{margin-left:auto;font-size:11px;color:var(--txt3);font-weight:600;}
+.s-user{margin-top:auto;display:flex;align-items:center;gap:9px;padding:12px 8px 2px;border-top:1px solid var(--linha);}
+.s-volta{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;gap:2px;}
+.s-volta+.s-user{margin-top:6px;}
+@media(max-width:860px){.s-volta{display:contents;}}
+.s-user div{flex:1;min-width:0;}
+.s-user b{display:block;font-size:12px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.s-user i{display:block;font-size:9.5px;font-style:normal;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px;margin-top:2px;}
+.s-user .av{flex:0 0 24px;}
+.av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:800;letter-spacing:.2px;color:#2A1405;background:#F97316;flex:0 0 24px;
+  box-shadow:0 1px 4px rgba(0,0,0,.25);}
+.s-sair{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;
+  color:var(--txt3);text-decoration:none;flex:0 0 26px;}
+.s-sair:hover{background:var(--hover);color:var(--txt);}
+.dica{position:fixed;z-index:9000;transform:translateY(-50%);pointer-events:none;opacity:0;
+  background:var(--pop);color:var(--txt);border:1px solid var(--card-brd);border-radius:7px;
+  padding:5px 9px;font-size:11.5px;font-weight:600;white-space:nowrap;
+  box-shadow:0 8px 22px rgba(0,0,0,.45);transition:opacity .12s;}
+.dica.on{opacity:1;}
+
+/* ── quadro ── */
+.board{flex:1;min-width:0;display:flex;flex-direction:column;}
+.top{display:flex;align-items:center;gap:6px;padding:12px 24px 10px;flex-wrap:wrap;}
+.tit-wrap{flex:1;min-width:0;}
+.top h1{font-size:21px;font-weight:600;letter-spacing:-.3px;}
+.tit-sub{font-size:11px;color:var(--txt3);font-weight:600;margin-top:2px;letter-spacing:.2px;}
+.tool{display:flex;align-items:center;gap:7px;background:transparent;border:0;border-radius:7px;
+  padding:6px 10px;color:var(--txt2);font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer;}
+.tool:hover{background:var(--hover);color:var(--txt);}
+.tool.ico{padding:7px 9px;}
+.filtros{display:flex;align-items:center;gap:4px;min-width:0;}
+
+/* ── filtros multi-select (mesma mecânica do painel original, visual do app) ── */
+.ms-wrap{position:relative;}
+.ms-btn{display:flex;align-items:center;gap:7px;background:transparent;border:0;border-radius:7px;
+  padding:6px 10px;color:var(--txt2);font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.ms-btn:hover{background:var(--hover);color:var(--txt);}
+.ms-wrap.ativo .ms-btn{background:var(--hover);color:var(--txt);}
+.ms-cnt{display:none;min-width:16px;height:16px;padding:0 5px;border-radius:9px;background:var(--laranja);
+  color:#2A1405;font-size:9.5px;font-weight:800;line-height:16px;text-align:center;}
+.ms-panel{display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:236px;
+  background:var(--pop);border:1px solid var(--card-brd);border-radius:10px;padding:6px;
+  box-shadow:0 18px 44px rgba(0,0,0,.55), 0 3px 10px rgba(0,0,0,.35);}
+body.claro .ms-panel{box-shadow:0 18px 44px rgba(15,23,42,.20), 0 3px 10px rgba(15,23,42,.10);}
+.ms-panel.open{display:block;}
+.ms-search{display:flex;align-items:center;gap:7px;padding:6px 8px;margin-bottom:4px;border-bottom:1px solid var(--linha);}
+.ms-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;font-family:inherit;font-size:12px;color:var(--txt);}
+.ms-list{max-height:262px;overflow:auto;}
+.ms-opt{display:flex;align-items:center;gap:9px;min-height:31px;padding:7px 9px;border-radius:7px;
+  color:var(--txt);font-size:12.5px;cursor:pointer;white-space:nowrap;}
+.ms-opt:hover{background:var(--hover);}
+.ms-opt input[type=checkbox]{accent-color:var(--azul);width:14px;height:14px;flex:0 0 14px;cursor:pointer;}
+.ms-opt.all-opt{font-weight:700;border-bottom:1px solid var(--linha);margin-bottom:4px;border-radius:0;}
+.ms-only{margin-left:auto;font-size:9px;font-weight:700;color:var(--laranja);padding:1px 7px;border-radius:4px;opacity:0;flex:0 0 auto;}
+.ms-opt:hover .ms-only{opacity:1;}
+.ms-only:hover{background:rgba(249,115,22,.2);}
+
+/* ── área de conteúdo ── */
+.cols{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0 24px 24px;}
+.vw{display:none;flex:1;min-height:0;flex-direction:column;gap:12px;}
+.vw.on{display:flex;overflow:auto;}
+.vw.rola{overflow:auto;padding-bottom:6px;}
+.card{border:1px solid var(--card-brd);border-radius:12px;background:var(--side);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--luz-card);}
+
+/* hero + KPIs */
+/* igual ao painel original: Receita na ponta esquerda, EBITDA na ponta direita
+   com o conteúdo alinhado à direita (.hero-ebitda{margin-left:auto;text-align:right}) */
+.fin-hero{display:flex;align-items:flex-end;gap:20px;flex:0 0 auto;}
+.heb{margin-left:auto;text-align:right;}
+.heb .hdel{justify-content:flex-end;}
+.hlbl{font-size:9.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.9px;}
+.hval{font-size:clamp(26px,3.6vh,40px);font-weight:800;line-height:1;margin:4px 0 7px;color:var(--txt);}
+.hdel{display:flex;gap:18px;flex-wrap:wrap;}
+.hdel div{font-size:9px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.7px;}
+.hdel b{display:block;font-size:13px;font-weight:800;color:var(--txt);margin-top:2px;letter-spacing:0;text-transform:none;}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex:0 0 auto;}
+.kpi{padding:19px 16px;border:1px solid var(--card-brd);border-radius:11px;background:var(--side);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+.kpi .kl{font-size:9.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px;}
+.kpi .kv{font-size:25px;font-weight:800;color:var(--txt);margin-top:7px;line-height:1.1;}
+.kpi .km{font-size:10.5px;color:var(--txt3);margin-top:8px;font-weight:600;}
+.kpi .km b{font-weight:800;}
+
+/* gráficos */
+.gr2{flex:1 1 auto;min-height:190px;max-height:44vh;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.gcard{min-height:0;min-width:0;display:flex;flex-direction:column;padding:12px 16px 10px;position:relative;}
+.gtit{font-size:12px;font-weight:800;}
+.gsub{font-size:10px;color:var(--txt3);margin:2px 0 6px;}
+.gcv{flex:1;min-height:0;position:relative;}
+.gleg{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:4px;}
+.gleg span{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;color:var(--txt3);letter-spacing:.5px;}
+.gleg i{width:14px;height:0;border-top:2px dashed currentColor;display:inline-block;}
+.gleg i.sq{width:9px;height:9px;border:0;border-radius:2px;background:currentColor;}
+
+/* botões de referência / dimensão */
+.rt{background:transparent;border:1px solid var(--card-brd);border-radius:20px;padding:3px 10px;cursor:pointer;
+  font-family:inherit;font-size:9.5px;font-weight:800;color:var(--txt2);letter-spacing:.6px;white-space:nowrap;}
+.rt:hover{background:var(--hover);color:var(--txt);}
+.rt .l{color:var(--txt3);font-weight:600;}
+.rt.abs{position:absolute;top:10px;right:12px;z-index:3;}
+.dims{display:flex;gap:4px;flex-wrap:wrap;}
+.dimb{background:transparent;border:1px solid var(--card-brd);border-radius:7px;padding:4px 10px;cursor:pointer;
+  font-family:inherit;font-size:10.5px;font-weight:700;color:var(--txt2);}
+.dimb:hover{background:var(--hover);color:var(--txt);}
+.dimb.on{background:var(--azul);border-color:transparent;color:#fff;}
+
+/* tabelas DRE */
+.tsec{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 16px 12px;}
+.thead-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:2px;}
+.ttit{font-size:14px;font-weight:800;}
+.tsub{font-size:10px;color:var(--txt3);margin-bottom:8px;}
+.twrap{flex:1;min-height:0;overflow:auto;border:1px solid var(--card-brd);border-radius:10px;background:var(--side);}
+/* O ESPELHO ATRÁS DA TABELA FICA SEMPRE (Renan, 06/10/2026: "algumas ficaram estranhas sem o
+   espelho no fundo, pois como as bordas são arredondadas, fica comendo as bordas. Pode manter
+   sempre o espelho no fundo, mesmo que não tenha nada escrito"): o card da tabela voltou a ter
+   fundo, borda e padding. O título que repete a visão continua escondido. */
+.thead-row > .dim-toggle,.thead-row > .dims,.thead-row > .drill-tabs{margin-left:auto;}
+table.dre{width:100%;border-collapse:collapse;font-size:11px;}
+table.dre thead th{position:sticky;top:0;z-index:2;background:var(--cabec);text-align:left;
+  padding:10px 12px;font-size:9.5px;font-weight:700;color:var(--txt2);text-transform:uppercase;
+  letter-spacing:.7px;border-bottom:1px solid var(--card-brd);white-space:nowrap;}
+table.dre thead th .grp{display:block;font-size:8.5px;color:var(--txt3);letter-spacing:.6px;margin-bottom:1px;}
+table.dre td{padding:9px 12px;border-bottom:1px solid var(--linha);color:var(--txt2);white-space:nowrap;}
+table.dre td.conta{color:var(--txt);font-weight:600;text-align:left;}
+table.dre td.num{text-align:right;}
+table.dre tbody tr:hover{background:var(--hover);}
+/* totalizadores no tom do cabeçalho — vale para todas as tabelas do painel */
+table.dre tr.total td{font-weight:800;color:var(--txt);border-top:1px solid var(--card-brd);background:var(--cabec);}
+table.dre tr.ref-row td{color:var(--txt);background:color-mix(in srgb,var(--azul) 8%,transparent);}
+table.dre tr.ebitda-row td{color:var(--txt);font-weight:700;background:var(--cabec);}
+table.dre .sep-l{border-left:1px solid var(--card-brd);}
+/* precisa vencer o "table.dre td{color:...}", que tem especificidade maior */
+table.dre td.cr,.cr{color:var(--vermelho)!important;font-weight:700;}
+table.dre td.cg,.cg{color:var(--verde)!important;font-weight:700;}
+table.dre td.cr-t,.cr-t{color:var(--vermelho)!important;font-weight:700;}
+table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
+.gr3{flex:1 1 auto;min-height:190px;max-height:44vh;display:grid;grid-template-columns:1.35fr 1fr;gap:10px;}
+.kpis{min-height:clamp(104px,15vh,156px);}
+.kpi{display:flex;flex-direction:column;justify-content:center;}
+/* bolinha de estado — a mesma linguagem do farol */
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle;flex:0 0 8px;}
+.dot.v{background:var(--verde);} .dot.a{background:var(--ambar);}
+.dot.r{background:var(--vermelho);} .dot.c{background:var(--txt4);}
+/* chip do tipo de workflow (carga · auditoria · deploy) */
+.tag{display:inline-block;padding:1px 8px;border-radius:20px;border:1px solid var(--card-brd);
+  font-size:9px;font-weight:800;letter-spacing:.5px;color:var(--txt3);text-transform:uppercase;white-space:nowrap;}
+.tag.carga{color:var(--laranja);border-color:color-mix(in srgb,var(--laranja) 40%,transparent);}
+.tag.deploy{color:var(--azul);border-color:color-mix(in srgb,var(--azul) 40%,transparent);}
+/* tabelas desta tela: sem barra horizontal, colunas dividindo a sobra */
+.twrap{overflow-x:hidden;}
+.twrap table.dre{width:100%;table-layout:fixed;}
+table.dre td,table.dre th{white-space:normal;overflow-wrap:anywhere;}
+table.dre td.nome{color:var(--txt);font-weight:700;}
+table.dre td.mono{font-variant-numeric:tabular-nums;}
+table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mut{color:var(--txt3);}
+.lin2{display:block;font-size:9.5px;color:var(--txt3);font-weight:600;margin-top:2px;}
+/* faixa de aviso no topo do conteúdo (coleta velha, tabela ainda não criada) */
+.aviso{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:10px;
+  font-size:11.5px;font-weight:600;color:var(--txt);
+  background:color-mix(in srgb,var(--ambar) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--ambar) 38%,transparent);}
+.aviso.err{background:color-mix(in srgb,var(--vermelho) 13%,transparent);
+  border-color:color-mix(in srgb,var(--vermelho) 38%,transparent);}
+.aviso code{background:color-mix(in srgb,var(--laranja) 16%,transparent);color:var(--laranja);
+  padding:1px 6px;border-radius:5px;font-size:11px;}
+.gate{max-width:560px;margin:60px auto;text-align:center;border-radius:14px;padding:36px 32px;
+  background:var(--brilho), var(--side);border:1px solid var(--card-brd);box-shadow:var(--luz-card);}
+.gate h2{font-size:18px;font-weight:800;margin-bottom:10px;}
+.gate p{font-size:13px;color:var(--txt2);line-height:1.6;}
+.gate code{background:color-mix(in srgb,var(--laranja) 16%,transparent);color:var(--laranja);padding:2px 7px;border-radius:5px;}
+@media(max-width:860px){ .gr3{display:block;} .gr3 .gcard{height:280px;margin-bottom:12px;}
+  .twrap{overflow-x:auto;} .twrap table.dre{table-layout:auto;min-width:900px;} table.dre thead th{position:static;} }
+
+@media(max-width:860px){
+  body{overflow:auto;}
+  .app{position:static;inset:auto;min-height:100%;border-radius:0;flex-direction:column;box-shadow:none;border:0;}
+  .app::before{position:fixed;inset:0;}
+  .side{width:auto;flex:none;border-right:0;border-bottom:1px solid var(--linha);padding:8px 10px;overflow:visible;}
+  .side.mini{width:auto;flex:none;padding:8px 10px;}
+  .s-user,.s-top,.s-sec{display:none;}
+  /* as visões viram uma fileira que rola de lado */
+  .side{display:flex;flex-direction:row;gap:6px;overflow-x:auto;scrollbar-width:none;}
+  .side::-webkit-scrollbar{display:none;}
+  .side .s-item{width:auto;flex:0 0 auto;white-space:nowrap;font-size:12px;padding:7px 11px;
+    border:1px solid var(--card-brd);border-radius:20px;}
+  .side.mini .s-item{font-size:12px;padding:7px 11px;gap:9px;}
+  .side .s-item.on{background:var(--laranja);border-color:transparent;color:#2A1405;}
+  .top{padding:12px 14px 8px;gap:4px;}
+  .tit-wrap{flex:1 1 auto;min-width:0;}
+  .top h1{font-size:17px;}
+  /* filtros numa faixa própria que rola de lado, em vez de quebrar em 3 linhas */
+  .filtros{order:3;flex:1 1 100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+  .filtros::-webkit-scrollbar{display:none;}
+  .filtros .ms-wrap{flex:0 0 auto;}
+  .ms-btn{font-size:12px;padding:6px 9px;}
+  .ms-panel{right:auto;left:0;min-width:210px;}
+  .cols{overflow:visible;padding:0 14px 22px;}
+  .vw{display:none;}
+  .vw.on{display:block;}                      /* sem flex: cada bloco cresce sozinho */
+  .vw>*{margin-bottom:12px;}
+  .fin-hero{gap:14px;flex-direction:column;align-items:flex-start;}
+  .heb{margin-left:0;text-align:left;}
+  .heb .hdel{justify-content:flex-start;}
+  .kpis{grid-template-columns:repeat(2,1fr);}
+  .gr2,.wf-grid{display:block;height:auto;}
+  .wf-grid .gcard{height:280px;margin-bottom:12px;}
+  .gcard{height:300px;margin-bottom:12px;}
+  .tsec{display:block;padding:12px 12px 10px;}
+  .thead-row{margin-bottom:6px;}
+  .twrap{max-height:none;overflow-x:auto;}
+  .emb{height:76vh;}
+}
+#aviso-slot:not(:empty){margin-bottom:10px;}
+
+/* números grandes acompanham a tela (Renan, 13/10/2026: "no notebook fica muito grande"):
+   no desktop cada número encolhe com a altura e a largura da janela,
+   até o tamanho de antes numa tela de 1920×950 */
+@media(min-width:861px){
+  .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
+}
+
+
+
+/* ── Plano de Trabalho 2027: só o que é próprio desta tela ── */
+#miolo{flex:1;min-height:0;display:flex;flex-direction:column;}
+.vw.on{overflow:auto;padding-right:4px;}
+.pg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-content:start;padding-bottom:18px;}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.bk{background:var(--dk-card,var(--side));border:1px solid var(--dk-brd,var(--card-brd));padding:16px 18px 14px;display:flex;flex-direction:column;min-width:0;}
+.bk h3{font-size:13.5px;font-weight:700;color:var(--dk-txt,var(--txt));letter-spacing:-.1px;}
+.bk .bs{font-size:10.5px;color:var(--dk-txt3,var(--txt3));margin-top:3px;line-height:1.45;}
+.bk .bh{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.bk .bh>div{flex:1;min-width:0;}
+.tg{font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--laranja);white-space:nowrap;padding-top:3px;}
+.tg.time{color:var(--dk-txt3,var(--txt3));}
+.ed{flex:1;min-height:74px;font-size:12.5px;line-height:1.65;color:var(--dk-txt,var(--txt));outline:none;padding:8px 10px;margin:0 -10px;
+  border:1px dashed transparent;cursor:text;}
+.ed:hover{border-color:rgba(249,115,22,.35);}
+.ed:focus{border:1px solid var(--laranja);background:rgba(249,115,22,.04);}
+.ed:empty::before{content:attr(data-ph);color:var(--dk-txt3,var(--txt4));font-style:italic;}
+.ed ul,.ed ol,.dir ul,.dir ol{padding-left:18px;margin:2px 0;}
+.ed li,.dir li{margin:3px 0;}
+.ed b,.dir b{font-weight:700;color:var(--dk-txt,var(--txt));}
+.dir{font-size:12.3px;line-height:1.65;color:var(--dk-txt2,var(--txt2));}
+.dir p{margin:0 0 7px;}
+.dir .c2{columns:2;column-gap:28px;}
+.dir .c2 li{break-inside:avoid;}
+.dir small{color:var(--dk-txt3,var(--txt3));font-size:10.5px;}
+.bk.dirbk{background:rgba(249,115,22,.055);border-color:rgba(249,115,22,.22);}
+body.claro .bk.dirbk{background:rgba(255,85,31,.06);}
+table.et{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;}
+table.et th{background:var(--dk-cab,var(--cabec));color:var(--dk-txt2,var(--txt2));font-size:9.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.7px;text-align:left;padding:9px 10px;vertical-align:bottom;}
+table.et td{padding:8px 10px;border-bottom:1px solid var(--linha);color:var(--dk-txt,var(--txt));vertical-align:top;line-height:1.5;overflow-wrap:anywhere;}
+table.et td[contenteditable]{outline:none;cursor:text;}
+table.et td[contenteditable]:hover{background:rgba(249,115,22,.04);}
+table.et td[contenteditable]:focus{box-shadow:inset 0 0 0 1px var(--laranja);background:rgba(249,115,22,.05);}
+table.et td.c0{font-weight:700;}
+table.et th.xc,table.et td.xc{width:30px;padding:6px 4px;text-align:center;}
+table.et td.xc button{opacity:0;background:transparent;border:0;color:var(--dk-txt3,var(--txt3));cursor:pointer;font-size:15px;line-height:1;}
+table.et tr:hover td.xc button{opacity:1;}
+table.et td.xc button:hover{color:var(--vermelho);}
+.addl{align-self:flex-start;margin-top:8px;background:transparent;border:0;color:var(--laranja);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;padding:4px 0;}
+.addl:hover{text-decoration:underline;}
+/* resumo */
+.capa{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;}
+.pauta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.pt{background:var(--dk-card,var(--side));border:1px solid var(--dk-brd,var(--card-brd));padding:16px 18px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:118px;}
+.pt:hover{border-color:var(--laranja);}
+.pt .nu{font-size:22px;font-weight:300;color:var(--laranja);line-height:1;}
+.pt b{font-size:13px;font-weight:700;color:var(--dk-txt,var(--txt));}
+.pt span{font-size:10.5px;color:var(--dk-txt3,var(--txt3));line-height:1.4;}
+.pt .pr{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;color:var(--dk-txt2,var(--txt2));}
+.pt .pr i{flex:1;height:3px;background:var(--linha);position:relative;}
+.pt .pr i em{position:absolute;left:0;top:0;bottom:0;background:var(--laranja);}
+.salvo{margin-left:auto;font-size:10.5px;color:var(--dk-txt3,var(--txt3));font-weight:600;white-space:nowrap;}
+.salvo.err{color:var(--vermelho);}
+@media(max-width:1400px){ .pauta{grid-template-columns:repeat(3,minmax(0,1fr));} }
+@media(max-width:860px){ .pg,.capa{display:block;} .pg>*,.capa>*{margin-bottom:12px;} .pauta{grid-template-columns:1fr 1fr;} table.et{table-layout:auto;} .dir .c2{columns:1;} }
+/* exportação: o clone vai para fora da tela */
+#exp{position:fixed;left:-20000px;top:0;width:1280px;}
+#exp .vw{display:block!important;overflow:visible!important;}
+#exp .addl,#exp td.xc,#exp th.xc{display:none!important;}
+#exp .ed{border-color:transparent!important;min-height:0;}
+#exp .ed:empty::before{content:'—';font-style:normal;}
+</style>
+<link rel="stylesheet" href="../assets/deck.css?v=202612031800">
+<script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+<script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
+<div class="app">
+  <aside class="side">
+    <div class="s-top">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--laranja)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <b>Plano de Trabalho 2027</b>
+      <button class="s-mini" id="btMini" onclick="trocaMini()" title="Recolher menu">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+      </button>
+    </div>
+    <div class="s-sec">Visões</div>
+    <div id="menuVw"></div>
+    <div class="s-sec">Atalhos</div>
+    <button class="s-item" onclick="gerarPdf()" id="btPdf">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 11v6"/><polyline points="9 14 12 17 15 14"/></svg>
+      <span class="n0">Gerar PDF</span>
+    </button>
+    <button class="s-item" onclick="gerarWord()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13l1.5 5 2.5-4 2.5 4 1.5-5"/></svg>
+      Baixar Word
+    </button>
+    <div class="s-volta">
+      <a class="s-item" href="../" style="text-decoration:none" title="Voltar ao Hub">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        Voltar ao Hub
+      </a>
+    </div>
+    <div class="s-user">
+      <span class="av" id="av">—</span>
+      <div><b id="quem">—</b><i>Somente admin</i></div>
+    </div>
+  </aside>
+
+  <main class="board">
+    <div class="top">
+      <div class="tit-wrap">
+        <h1 id="tit">Resumo Gerencial</h1>
+        <div class="tit-sub" id="titSub">Carregando…</div>
+      </div>
+      <span class="salvo" id="salvo"></span>
+      <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
+    </div>
+    <div class="cols" id="cols">
+      <div id="gate"></div>
+      <div id="miolo" style="display:none"></div>
+    </div>
+  </main>
+</div>
+<div id="exp"></div>
+
+<script>
+/* ============================================================
+   PLANO DE TRABALHO 2027 (Renan, 04/12/2026: "Vou fazer uma reunião hoje com meu time, pra definirmos a Governança 2027…
+   material no nosso novo estilo e layout, no admin, preenchível, pra eu salvar e gerar o arquivo, e depois ele viraria o
+   nosso planejamento" · "Não sei como chamar, talvez plano de trabalho" · "Só admins").
+   Cada bloco é editável na própria tela. O que eu deixei escrito é proposta para o time mexer; o que está vazio é para o
+   time preencher. Grava sozinho na tabela plano_trabalho (scripts/plano-trabalho.sql), chave "2027|<bloco>"; sem a
+   tabela, guarda neste navegador. Gera PDF (uma página por tema, fundo do tema da tela) e Word.
+   ============================================================ */
+const SUPABASE_URL='https://lozwipoeacpvplgkrxkq.supabase.co', SUPABASE_KEY='sb_publishable_ggKEEebc5zjgQDVsF92Upw_6uoLmKe9';
+const ANO='2027', LS='plano_trabalho_'+ANO;
+const $=id=>document.getElementById(id), set=(id,t)=>{const e=$(id); if(e) e.textContent=t;};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sb=null, USER=null, NOME='', BANCO=true, VAL={}, META={};
+
+/* ── conteúdo ─────────────────────────────────────────────────────────────── */
+const ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const SEC=[
+ {id:'estrategia', nome:'Planejamento Estratégico', ico:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  res:'Missão, visão, valores, o que 2026 nos ensinou e os pilares de 2027.',
+  b:[
+   {t:'txt',k:'missao',span:6,tit:'Missão',sub:'Por que o time de frota existe',
+    def:'Garantir uma frota <b>disponível, segura e com custo sob controle</b> para as operações da Conlog, com gestão disciplinada, decisão baseada em dados e execução padronizada em todas as unidades.'},
+   {t:'txt',k:'visao',span:6,tit:'Visão 2027',sub:'Onde queremos estar no fim do ano',
+    def:'Ser <b>referência nacional em gestão de frota no ecossistema Ambev</b>: custo dentro do remunerado em todas as unidades, auditorias sustentáveis (DPO/VPO e Demarco), disponibilidade acima da meta e uma gestão que se enxerga em tempo real, do motorista ao corporativo.'},
+   {t:'txt',k:'valores',span:4,tit:'Valores',sub:'Como trabalhamos',
+    def:ul(['<b>Segurança</b> é inegociável','<b>Compromisso</b> assumido é compromisso cumprido','<b>Dono do processo</b>, com responsabilidade e protagonismo','<b>Decisão baseada em dados</b>, conferidos em mais de uma fonte','<b>Simplicidade e padronização</b>','<b>Agilidade com qualidade</b>, sem retrabalho','<b>Colaboração</b> com as unidades','<b>Melhoria contínua</b> (PDCA e FCA)','<b>Reconhecimento</b> do time e do motorista'])},
+   {t:'txt',k:'aprendizados',span:8,tit:'O que 2026 nos ensinou',sub:'O que fizemos e o que levamos para 2027',
+    def:ul([
+     '<b>Dado manual quebra.</b> Aba filtrada, colagem errada e número como texto já esconderam resultado. Levamos os painéis para o banco, com robôs diários (Ginfo, Frota de Elite, Freightech, ERP, APIs de abastecimento, telemetria).',
+     '<b>Somos pagos pelo que rodamos e pelo que a Ambev remunera.</b> Entender o Freightech (premissas, km por mapa, revisões, Book do Operador) mostrou que boa parte do resultado se decide fora da oficina.',
+     '<b>Combustível se explica por três alavancas:</b> dispersão de km, eficiência Km/L e preço R$/L. Quando elas não explicam, o problema está no lançamento ou na base.',
+     '<b>Manutenção não é só contrato.</b> Carência, contrato do fabricante e oficina precisam ser lidos juntos, placa a placa.',
+     '<b>Indicador sem rito não muda nada.</b> FCA, Gestão à Vista, RPM e RPS só funcionam com presença, preenchimento e follow.',
+     '<b>O campo pode ser visto à distância.</b> Telemetria, Prolog, APIs e ERP já permitem conferir o que é declarado.',
+     '<b>Reconhecimento move indicador.</b> Frota de Elite e DriverPro mostraram isso.'])},
+   {t:'txt',k:'chegar',span:12,tit:'Onde queremos chegar',sub:'2027 em uma frase (proposta para discutir)',
+    def:'Fechar 2027 com o <b>custo de frota igual ou abaixo do remunerado na rede</b>, nenhuma unidade abaixo de 85 no Scorecard e <b>todo desvio explicado e com dono</b> até o 5º dia útil depois do fechamento.'},
+   {t:'tab',k:'pilares',span:12,tit:'Pilares de 2027',sub:'Objetivo, como medimos e meta. Dono a definir com o time.',
+    cols:['Pilar','Objetivo 2027','Indicadores','Meta','Dono'],w:[14,26,28,20,12],
+    def:[
+     ['Custo e resultado','Custo da frota dentro do remunerado, pacote a pacote','Δ Remunerado em Combustíveis, Manutenções e Pneus · EBITDA','Igual ou abaixo do remunerado',''],
+     ['Km e remuneração','Rodar o que é remunerado e receber tudo que rodamos','Dispersão de km · mapas não rodados · Rem Meta × Rem DRE','Dispersão até 5% (Ambev) e 10% (Seara)',''],
+     ['Combustível','Eficiência e preço sob controle','Km/L × remunerado · R$/L × ANP · anomalias de abastecimento','Km/L no remunerado ou acima',''],
+     ['Disponibilidade e manutenção','Frota disponível, com preventiva em dia','Disponibilidade · Preventivas · SLA · MTTR · OS vencida','Disponib. 95% · Preventivas 100% · SLA 75%',''],
+     ['Conformidade e auditoria','Auditorias sustentáveis','Conformidade · Checklist · Stress Test · CIVF · DPO/VPO · Demarco','Conformidade 100% · Checklist 95%',''],
+     ['Gestão e rotina','Ritos acontecendo e ações fechadas','Aderência ao FCA · presença nos ritos · preenchimento','FCA 85% · presença 100%',''],
+     ['Pessoas','Motorista e time reconhecidos pelo resultado','Frota de Elite · DriverPro · Scorecard','Scorecard 90 na média','']]}
+  ]},
+ {id:'ritos', nome:'Ritos de Gestão', ico:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  res:'RPM, RPS, Reunião Demarco, Checkpoint Auditoria e a metodologia dos 3 piores.',
+  b:[
+   {t:'tab',k:'ritos',span:12,tit:'Os ritos de 2027',sub:'Para quê, frequência, quem participa, de onde vêm os números e o que sai de cada um',
+    cols:['Rito','Para quê','Frequência','Duração','Quem','Base','Saída'],w:[12,22,12,8,15,16,15],
+    def:[
+     ['RPM','Reunião de Performance Mensal da unidade: fechamento do mês, desvios de custo e indicadores','Mensal, até o __º dia útil','1h30','Gestor de frota, time da unidade e corporativo','RPM (Reuniões de Rotina) · FCA · Scorecard · Visão Financeira','FCA preenchido, ações com dono e prazo'],
+     ['RPS','Rotina do dia a dia: indicadores do Gerot, bottoms de placas e ações da semana','Semanal (RPS) ou quinzenal (RPQ)','45 min','Gestor de frota e líderes da unidade','RPS de Frota · Gestão à Vista','Ações RPS no Plano de Ação'],
+     ['Reunião Demarco','Checklist presencial pelo Book, rápido, com o time no pátio, e as ações do que ficou NOK','Mensal (a definir)','30 min','Gestor de frota e time de oficina','Checklist Demarco (a criar) · Auditorias','Ações do checklist no Plano de Ação'],
+     ['Checkpoint Auditoria','Status de DPO/VPO e Demarco, pendências e evidências','Mensal','1h','Corporativo e gestores','Auditorias · Conformidade','Plano de pendências com dono'],
+     ['Reunião Mensal do Corporativo','Olhar todos os painéis, os gaps e definir as nossas ações','Mensal, manhã ou tarde inteira','4h','Time corporativo','Todos os painéis','Ações corporativas no Planner']]},
+   {t:'dir',span:5,tit:'Regras de todo rito',html:ul([
+     'Todo rito começa com o <b>follow das ações</b> do rito anterior.',
+     'A ata é o <b>Plano de Ação</b> (unidade) ou o <b>Planner</b> (corporativo). Ação sem dono e sem prazo não existe.',
+     'Rito tem dia e hora fixos. <b>Ausência é avisada antes</b>, com substituto.',
+     'Presença e preenchimento são medidos e aparecem no rito seguinte.'])},
+   {t:'txt',k:'ritos_decisoes',span:7,tit:'Decisões do time',sub:'O que fechamos hoje',
+    ph:'RPS semanal ou quinzenal (RPQ)? Dia e horário de cada rito? Quem conduz cada um? Como será o checklist Demarco presencial?'},
+   {t:'dir',span:7,tit:'Metodologia dos 3 piores (proposta)',html:
+     '<p><b>RPM (mensal)</b></p>'+ul([
+       'Ranking das unidades pelo <b>Scorecard</b> do mês fechado. As <b>3 piores</b> apresentam primeiro e com mais tempo.',
+       'Em cada unidade, os <b>3 indicadores</b> mais longe da meta e os <b>pacotes de custo fora da tolerância</b> do FCA (acima de 2% e de R$ 5 mil).',
+       'Desempate pelo maior desvio em R$.'])+
+     '<p><b>RPS (semanal ou quinzenal)</b></p>'+ul([
+       'Score do <b>Gerot</b> da semana: as 3 piores unidades.',
+       'Em cada uma, os 3 indicadores mais longe da meta, com o bottom de placas.'])+
+     '<p><b>Regras</b></p>'+ul([
+       'Estar entre os 3 piores não é punição: é onde o corporativo coloca energia.',
+       'Repetiu 2 vezes seguidas entre os 3 piores: plano com o gerente.',
+       '<b>Os 3 piores não isentam ninguém.</b> 100% das unidades preenchem FCA, RPM e RPS no prazo. Quem não preencheu entra na pauta como pior, qualquer que seja o resultado.'])},
+   {t:'txt',k:'piores_ajustes',span:5,tit:'Ajustes do time na metodologia',sub:'O que muda na proposta ao lado',
+    ph:'Ex.: 3 piores ou 20% piores? Usar Scorecard ou Gerot na RPM? A aderência de preenchimento vira indicador?'}
+  ]},
+ {id:'mensal', nome:'Reunião Mensal do Corporativo', ico:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M8 21h8"/><path d="M7 13l3-3 2 2 4-4"/>',
+  res:'Uma manhã ou tarde inteira para olhar todos os painéis, os gaps e as nossas ações.',
+  b:[
+   {t:'txt',k:'mensal_formato',span:4,tit:'Formato',sub:'Quando e quanto tempo',
+    def:'Manhã ou tarde inteira (<b>4 horas</b>), na semana seguinte ao fechamento da DRE. Data fixa no calendário do ano.'},
+   {t:'txt',k:'mensal_prep',span:4,tit:'Preparação',sub:'O que cada um traz',
+    def:'Cada dono de bloco traz os <b>3 principais gaps</b> do seu tema, com o número, a causa provável e uma proposta de ação.'},
+   {t:'txt',k:'mensal_saidas',span:4,tit:'Saídas',sub:'O que sai da reunião',
+    def:ul(['Ações corporativas no Planner, com dono e prazo','Pauta das RPMs do mês (os 3 piores)','Pedidos para Ambev, planejamento, fiscal e TI'])},
+   {t:'tab',k:'mensal_agenda',span:12,tit:'Agenda',sub:'Bloco, tempo, onde olhar e a pergunta que o bloco responde',
+    cols:['Bloco','Tempo','Painéis','Pergunta que responde','Dono'],w:[18,8,30,32,12],
+    def:[
+     ['1. Follow das ações','20 min','Planner Corporativo','O que prometemos no mês passado foi feito?',''],
+     ['2. Resultado','40 min','Visão Financeira · Ponte do Custo · Rem Meta × Rem DRE · Remuneração','Onde o custo passou do remunerado e por quê?',''],
+     ['3. Km e combustível','40 min','Painel KM · Árvore do Custo · Km/L · R$/L · Integração Abastecimentos','Rodamos o que fomos pagos para rodar? Gastamos o diesel certo?',''],
+     ['4. Manutenção e pneus','30 min','Carta de Custos · Manutenção · Pneus · Compra de Pneus','Onde a manutenção e os pneus custaram mais?',''],
+     ['5. Indicadores','30 min','Scorecard · Gestão à Vista · Frota de Elite · Termômetro','Quais unidades e indicadores estão fora?',''],
+     ['6. Processos','20 min','FCA · Auditorias · Indisponibilidade · Conferência de Locação','Os processos estão sendo cumpridos?',''],
+     ['7. Gaps e ações nossas','40 min','Os blocos acima','O que o corporativo vai fazer neste mês?',''],
+     ['8. Fechamento','10 min','Reuniões de Rotina','O que levamos para as RPMs?','']]}
+  ]},
+ {id:'devendo', nome:'O que estamos devendo', ico:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+  res:'O que o corporativo deve às unidades e à operação. Preencher com o time.',
+  b:[
+   {t:'dir',span:12,tit:'Direcionamento',html:
+     '<p>Pergunta para o time: <b>o que as unidades esperam de nós e ainda não entregamos?</b> Olhar por estas frentes:</p>'+
+     '<div class="c2">'+ul([
+       '<b>Respostas e retornos</b>: dúvidas de remuneração, pedidos de aprovação, chamados que ficaram parados.',
+       '<b>Padrões que ainda não escrevemos</b>: checklist Demarco, manual do variável para as unidades, regras de carência e de contratos.',
+       '<b>Bases que dependem de nós</b>: revisão do Km/L remunerado com a Ambev, competência do balanço de massa com o planejamento, conta do seguro na DRE.',
+       '<b>Ferramentas pela metade</b>: tanque interno sem a API do SUMA, controle dos contratos de manutenção, Gerot da Anhanguera.',
+       '<b>Presença e treinamento</b>: visitas às unidades, treinamento do variável do Freightech, DriverPro.',
+       '<b>Compromissos com a diretoria</b>: o que prometemos no Check de Metas e ainda está aberto.'])+'</div>'},
+   {t:'tab',k:'devendo',span:12,tit:'O que devemos',sub:'Preencher na reunião',
+    cols:['O que devemos','Para quem','Dono','Prazo','Status'],w:[42,18,14,12,14],def:[['','','','',''],['','','','',''],['','','','','']]}
+  ]},
+ {id:'fazer', nome:'Fazer e não fazer em 2027', ico:'<path d="M9 11l3 3L22 4"/><path d="M18 6 6 18"/>',
+  res:'As escolhas do ano: o que entra e o que fica de fora.',
+  b:[
+   {t:'dir',span:12,tit:'Critério',html:
+     '<p>Entra no <b>vamos fazer</b> o que muda resultado em R$, auditoria ou segurança, e tem dono. Entra no <b>não vamos fazer</b> o que consome tempo sem mudar resultado, ou depende de terceiro sem data.</p>'+
+     '<div class="c2">'+ul([
+       '<b>Candidatos para fazer</b>: levar o DriverPro às outras unidades · Rem Meta × Rem DRE todo mês com o planejamento · checklist Demarco presencial · auditoria à distância com amostragem mensal · revisão trimestral do Km/L remunerado com a Ambev · controle dos contratos de manutenção.',
+       '<b>Candidatos para não fazer</b>: painel novo sem dono e sem rito · planilha paralela às bases do portal · reunião sem pauta e sem ata · cobrar a unidade por número que o corporativo não conferiu · ação sem prazo.'])+'</div>'},
+   {t:'tab',k:'fazer',span:7,tit:'Vamos fazer',sub:'Iniciativa, por quê, dono e quando',
+    cols:['Iniciativa','Por quê','Dono','Quando'],w:[34,38,14,14],def:[['','','',''],['','','',''],['','','','']]},
+   {t:'tab',k:'naofazer',span:5,tit:'Não vamos fazer',sub:'E por quê',
+    cols:['O quê','Por quê'],w:[50,50],def:[['',''],['',''],['','']]}
+  ]},
+ {id:'dinheiro', nome:'Onde perdemos dinheiro', ico:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  res:'O que não estamos vendo e as frentes de perda. Direção pronta, números com o time.',
+  b:[
+   {t:'dir',span:8,tit:'Frentes já mapeadas em 2026',html:ul([
+     '<b>Km rodado acima do remunerado</b> (dispersão): Painel KM, Árvore do Custo.',
+     '<b>Mapas que não rodaram</b> com o caminhão ativo: Árvore de Km, Remuneração.',
+     '<b>Eficiência Km/L abaixo do previsto por placa</b> e efeito do mix de placas: Km/L, Mix da Frota, Ativação por Modelo.',
+     '<b>Preço do diesel</b> acima da ANP e postos fora do negociado: Integração Abastecimentos.',
+     '<b>Manutenção descoberta</b>: oficina além do que o FT paga, contrato do fabricante, placa zerada fora da carência: Árvore do Custo, Carta.',
+     '<b>Pneus</b>: recapagem × novo, calibragem e aferição: Pneus, Compra de Pneus.',
+     '<b>Descontos da Ambev</b>: Stress Test, CIVF, checklist: Gestão à Vista.',
+     '<b>Locação</b> cobrada × remunerada: Conferência de Locação.',
+     '<b>Balanço de massa</b> e viagem sem CT-e cobrada depois: Painel KM.',
+     '<b>Frota parada</b> e indisponível: Indisponibilidade.',
+     '<b>Remunerado da DRE × o que deveríamos receber</b> (a confirmar com o planejamento): Rem Meta × Rem DRE.'])},
+   {t:'dir',span:4,tit:'O que não estamos vendo',html:
+     '<p>Onde ainda <b>não temos dado</b>, e por isso não enxergamos perda:</p>'+ul([
+       'Fatura por mapa do Freightech (hoje o pago é reconstruído)',
+       'Tanque interno sem API (SUMA)',
+       'Seguro sem conta própria na DRE',
+       'Custo de manutenção por placa antes de 2026',
+       'Motorista sem login na telemetria (km sem dono)'])+'<p><small>Perguntar ao time: que perda acontece sem aparecer em nenhum painel?</small></p>'},
+   {t:'tab',k:'dinheiro',span:12,tit:'Frentes de 2027',sub:'Preencher com o time: hipótese, como medir e dono',
+    cols:['Frente','Hipótese','Como medir','Dono','Prazo'],w:[18,32,26,12,12],def:[['','','','',''],['','','','',''],['','','','','']]},
+   {t:'txt',k:'naovemos',span:12,tit:'O que o time acha que não estamos vendo',sub:'Ideias livres da reunião',ph:'Escreva aqui…'}
+  ]},
+ {id:'auditoria', nome:'Auditoria à distância', ico:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M8 11l2 2 4-4"/>',
+  res:'Como auditar processos e a gestão do campo sem estar lá, e não ser enganado.',
+  b:[
+   {t:'dir',span:5,tit:'Princípios',html:'<ol>'+[
+     '<b>Dado de sistema vale mais que dado declarado.</b>',
+     'Toda informação importante é conferida por <b>duas fontes independentes</b>.',
+     '<b>Amostragem surpresa</b> todo mês (ex.: 5 placas por unidade), com evidência: foto com data e local.',
+     '<b>Ação concluída precisa de evidência.</b> Amostramos e reabrimos a que não tiver.',
+     'Regra clara e conhecida: <b>declaração errada vai para o rito</b>.'].map(x=>'<li>'+x+'</li>').join('')+'</ol>'},
+   {t:'dir',span:7,tit:'Cruzamentos que o portal já permite',html:ul([
+     'Veículo <b>indisponível que abasteceu ou rodou</b>: Indisponibilidade × APIs de abastecimento × telemetria.',
+     '<b>Hodômetro</b> declarado no abastecimento × telemetria: Hodômetro por placa.',
+     'Abastecimento do ERP × APIs (Pró-Frotas, Gasola) e <b>Km/L fora do normal</b>: Correção de Anomalias.',
+     '<b>Aferição e calibragem</b> com data e hora do Prolog × placa rodando no dia.',
+     '<b>Checklist e conformidade</b> do Ginfo × mapa do dia (2art).',
+     'Carta de Custos: RC, OC e NF, e <b>lançamento manual alto</b> (Quebras Grandes).',
+     '<b>FCA concluído</b> × indicador que não melhorou no mês seguinte.',
+     'Placa <b>inativa no FT rodando</b> e placa ativa sem mapa.'])},
+   {t:'tab',k:'auditoria',span:12,tit:'Rotina de auditoria à distância',sub:'Processo, o que o campo declara, como conferimos, frequência e dono',
+    cols:['Processo','O que o campo declara','Como conferimos','Frequência','Dono'],w:[16,24,32,14,14],
+    def:[['Indisponibilidade','Veículo parado, com previsão de retorno','Telemetria e abastecimento no período parado','Semanal',''],
+         ['Checklist e conformidade','Checklist feito antes da saída','Hora do checklist × saída do mapa · amostra com foto','Mensal',''],
+         ['Ações do FCA','Ação concluída','Evidência anexada · indicador no mês seguinte','Mensal',''],
+         ['','','','','']]},
+   {t:'txt',k:'auditoria_ideias',span:12,tit:'Como não sermos enganados',sub:'Ideias do time',ph:'Escreva aqui…'}
+  ]},
+ {id:'proximos', nome:'Próximos passos', ico:'<polyline points="9 18 15 12 9 6"/>',
+  res:'O que sai desta reunião, com dono e prazo.',
+  b:[
+   {t:'tab',k:'proximos',span:12,tit:'Plano de ação da reunião',sub:'Ação, dono, prazo e status',
+    cols:['Ação','Dono','Prazo','Status'],w:[56,16,14,14],
+    def:[['Fechar a versão final do Plano de Trabalho 2027','','',''],['Publicar o calendário de ritos de 2027','','',''],['Criar o checklist Demarco presencial pelo Book','','',''],['','','','']]}
+  ]}
+];
+const ICO_RES='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
+const TIT={resumo:'Resumo Gerencial'}; SEC.forEach(s=>TIT[s.id]=s.nome);
+
+/* ── valores ───────────────────────────────────────────────────────────── */
+const K=k=>ANO+'|'+k;
+function valDe(b){ const v=VAL[K(b.k)]; if(v!=null) return v; return b.t==='tab'?JSON.stringify(b.def||[]):(b.def||''); }
+function limpa(html){
+  const t=document.createElement('template'); t.innerHTML=html;
+  const OK=/^(B|STRONG|I|EM|U|BR|UL|OL|LI|DIV|P|SPAN)$/;
+  (function anda(n){ [...n.childNodes].forEach(c=>{
+    if(c.nodeType===1){ if(!OK.test(c.tagName)){ c.replaceWith(document.createTextNode(c.textContent)); return; }
+      [...c.attributes].forEach(a=>c.removeAttribute(a.name)); anda(c); }
+    else if(c.nodeType!==3) c.remove(); }); })(t.content);
+  return t.innerHTML.trim();
+}
+const vazioHtml=h=>!String(h||'').replace(/<br\s*\/?>/gi,'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').trim();
+
+/* ── desenho ───────────────────────────────────────────────────────────── */
+function blocoHtml(b){
+  const head=`<div class="bh"><div><h3>${esc(b.tit)}</h3>${b.sub?`<div class="bs">${esc(b.sub)}</div>`:''}</div>${b.t==='dir'?'<span class="tg">Direcionamento</span>':''}</div>`;
+  if(b.t==='dir') return `<div class="bk dirbk s${b.span}">${head}<div class="dir">${b.html}</div></div>`;
+  if(b.t==='txt') return `<div class="bk s${b.span}">${head}<div class="ed" contenteditable="true" data-k="${b.k}" data-ph="${esc(b.ph||'Escreva aqui…')}">${limpa(valDe(b))}</div></div>`;
+  let rows=[]; try{ rows=JSON.parse(valDe(b))||[]; }catch(e){ rows=[]; }
+  const cg=b.cols.map((c,i)=>`<col style="width:${b.w?b.w[i]:Math.floor(100/b.cols.length)}%">`).join('')+'<col style="width:30px">';
+  return `<div class="bk s${b.span}">${head}<table class="et" data-k="${b.k}"><colgroup>${cg}</colgroup><thead><tr>${b.cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th class="xc"></th></tr></thead><tbody>`+
+    rows.map((r,ri)=>`<tr>${b.cols.map((c,ci)=>`<td class="c${ci}" contenteditable="true" data-r="${ri}" data-c="${ci}">${esc(r[ci]||'')}</td>`).join('')}<td class="xc"><button title="Tirar a linha" data-del="${ri}">×</button></td></tr>`).join('')+
+    `</tbody></table><button class="addl" data-add="${b.k}">+ linha</button></div>`;
+}
+function progresso(s){
+  let n=0,f=0; s.b.forEach(b=>{ if(b.t==='dir') return;
+    if(b.t==='txt'){ n++; if(!vazioHtml(valDe(b))) f++; }
+    else { let rows=[]; try{ rows=JSON.parse(valDe(b)); }catch(e){} rows.forEach(r=>{ n++; if(r.some(x=>String(x||'').trim())&&r.slice(1).some(x=>String(x||'').trim())) f++; }); } });
+  return {n,f};
+}
+function resumoHtml(){
+  const d=VAL[K('data')]||'', p=VAL[K('participantes')]||'';
+  return `<div class="pg">
+    <div class="bk s8"><div class="bh"><div><h3>Objetivo da reunião</h3><div class="bs">Governança 2027 do time de frota</div></div></div>
+      <div class="ed" contenteditable="true" data-k="objetivo" data-ph="Objetivo">${limpa(VAL[K('objetivo')]!=null?VAL[K('objetivo')]:'Definir a governança de 2027: o planejamento estratégico com o aprendizado de 2026, os ritos de gestão, o que o corporativo deve, o que vamos e não vamos fazer, onde perdemos dinheiro e como auditamos o campo à distância. O resultado vira o nosso <b>Plano de Trabalho 2027</b>.')}</div></div>
+    <div class="bk s4"><div class="bh"><div><h3>Reunião</h3><div class="bs">Data e participantes</div></div></div>
+      <div class="ed" contenteditable="true" data-k="data" data-ph="Data">${limpa(d)}</div>
+      <div class="ed" contenteditable="true" data-k="participantes" data-ph="Participantes">${limpa(p)}</div></div>
+    <div class="s12 pauta">${SEC.map((s,i)=>{ const g=progresso(s), pc=g.n?Math.round(g.f/g.n*100):0;
+      return `<div class="pt" data-ir="${s.id}"><div class="nu">${String(i+1).padStart(2,'0')}</div><b>${esc(s.nome)}</b><span>${esc(s.res)}</span>
+        <div class="pr"><i><em style="width:${pc}%"></em></i>${g.f} de ${g.n}</div></div>`; }).join('')}</div>
+  </div>`;
+}
+function desenha(){
+  $('miolo').innerHTML=`<div class="vw on" id="vw-resumo">${resumoHtml()}</div>`+SEC.map(s=>`<div class="vw" id="vw-${s.id}"><div class="pg">${s.b.map(blocoHtml).join('')}</div></div>`).join('');
+  $('menuVw').innerHTML=`<button class="s-item on" data-vw="resumo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO_RES}</svg> Resumo Gerencial</button>`+
+    SEC.map(s=>`<button class="s-item" data-vw="${s.id}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.ico}</svg> ${esc(s.nome)}</button>`).join('');
+  document.querySelectorAll('#menuVw .s-item').forEach(b=>{ b.addEventListener('click',()=>setVw(b.dataset.vw)); ligaDica(b); });
+  setVw(VW);
+}
+function atualizaResumo(){ const v=$('vw-resumo'); if(!v||v.contains(document.activeElement)) return; v.innerHTML=resumoHtml(); }
+
+/* ── edição e gravação ─────────────────────────────────────────────────── */
+const PEND={}; let _t=null;
+function marca(k,v){ VAL[K(k)]=v; PEND[K(k)]=v; set('salvo','Salvando…'); $('salvo').classList.remove('err'); clearTimeout(_t); _t=setTimeout(grava,900); }
+function tabDe(k){ for(const s of SEC) for(const b of s.b) if(b.k===k) return b; return null; }
+function linhasDe(tb){ return [...tb.querySelectorAll('tbody tr')].map(tr=>[...tr.querySelectorAll('td[contenteditable]')].map(td=>td.innerText.replace(/\n+$/,'').trim())); }
+document.addEventListener('input',e=>{
+  const ed=e.target.closest&&e.target.closest('.ed[data-k]'); if(ed){ marca(ed.dataset.k, vazioHtml(ed.innerHTML)?'':limpa(ed.innerHTML)); return; }
+  const td=e.target.closest&&e.target.closest('table.et td[contenteditable]'); if(td){ const tb=td.closest('table.et'); marca(tb.dataset.k, JSON.stringify(linhasDe(tb))); }
+});
+document.addEventListener('paste',e=>{
+  const alvo=e.target.closest&&e.target.closest('.ed,table.et td[contenteditable]'); if(!alvo) return;
+  e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData('text/plain'); document.execCommand('insertText',false,t);
+});
+document.addEventListener('focusout',e=>{ if(e.target.closest&&e.target.closest('.ed,table.et')){ clearTimeout(_t); grava(); } });
+document.addEventListener('click',e=>{
+  const pt=e.target.closest('.pt[data-ir]'); if(pt){ setVw(pt.dataset.ir); return; }
+  const add=e.target.closest('[data-add]'); if(add){ const b=tabDe(add.dataset.add), tb=add.parentElement.querySelector('table.et');
+    const rows=linhasDe(tb); rows.push(b.cols.map(()=>'')); marca(b.k,JSON.stringify(rows)); redesenhaBloco(b,tb,rows.length-1); return; }
+  const del=e.target.closest('[data-del]'); if(del){ const tb=del.closest('table.et'), b=tabDe(tb.dataset.k), rows=linhasDe(tb);
+    if(rows[+del.dataset.del].some(x=>x)&&!confirm('Tirar esta linha?')) return;
+    rows.splice(+del.dataset.del,1); marca(b.k,JSON.stringify(rows)); clearTimeout(_t); grava(); redesenhaBloco(b,tb); }
+});
+function redesenhaBloco(b,tb,foco){ const bk=tb.closest('.bk'); const t=document.createElement('div'); t.innerHTML=blocoHtml(b); bk.replaceWith(t.firstElementChild);
+  if(foco!=null){ const td=document.querySelector(`table.et[data-k="${b.k}"] td[data-r="${foco}"][data-c="0"]`); if(td) td.focus(); } }
+
+function lsLe(){ try{ return JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){ return {}; } }
+function lsGrava(){ try{ const o=lsLe(); Object.keys(VAL).forEach(k=>o[k]=VAL[k]); localStorage.setItem(LS,JSON.stringify(o)); }catch(e){} }
+async function grava(){
+  const ks=Object.keys(PEND); if(!ks.length) return;
+  const lote=ks.map(k=>({chave:k,valor:PEND[k]})); ks.forEach(k=>delete PEND[k]);
+  lsGrava();
+  if(!BANCO){ set('salvo','Guardado neste navegador'); return; }
+  try{ const { error } = await sb.from('plano_trabalho').upsert(lote,{onConflict:'chave'});
+    if(error) throw error;
+    const h=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); set('salvo','Salvo às '+h); atualizaSub();
+  }catch(e){ lote.forEach(x=>{ if(!(x.chave in PEND)) PEND[x.chave]=x.valor; });
+    const m=String((e&&e.message)||e); $('salvo').classList.add('err');
+    if(/plano_trabalho|relation|PGRST205/i.test(m)){ BANCO=false; set('salvo','Guardado neste navegador'); atualizaSub(); }
+    else set('salvo','Não salvou: '+m); }
+}
+async function carrega(){
+  VAL={}; META={};
+  try{ const { data, error } = await sb.from('plano_trabalho').select('chave,valor,updated_nome,updated_at').like('chave',ANO+'|%');
+    if(error) throw error;
+    (data||[]).forEach(r=>{ VAL[r.chave]=r.valor; META[r.chave]=r; });
+    const loc=lsLe(); if(!(data||[]).length&&Object.keys(loc).length){ VAL=loc; Object.keys(loc).forEach(k=>PEND[k]=loc[k]); grava(); }
+    BANCO=true;
+  }catch(e){ BANCO=false; VAL=lsLe(); }
+  desenha(); atualizaSub();
+}
+function atualizaSub(){
+  let ult=null; Object.values(META).forEach(m=>{ if(m.updated_at&&(!ult||m.updated_at>ult.updated_at)) ult=m; });
+  const quando=ult?` · última edição ${new Date(ult.updated_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${ult.updated_nome?' por '+ult.updated_nome:''}`:'';
+  set('titSub', BANCO?`Frota · corporativo${quando}`:'Frota · corporativo · guardando neste navegador (rodar o SQL plano_trabalho)');
+}
+
+/* ── exportação ─────────────────────────────────────────────────────────── */
+function fundo(){ const c=getComputedStyle(document.documentElement).getPropertyValue('--dk-bg').trim(); return c||(document.body.classList.contains('claro')?'#F3F2EE':'#1B1B1B'); }
+async function gerarPdf(){
+  const bt=$('btPdf'), rot=bt.querySelector('.n0'); if(bt.dataset.on) return; bt.dataset.on=1;
+  try{ grava();
+    const { jsPDF } = window.jspdf; const W=1280,H=720, bg=fundo(), claro=document.body.classList.contains('claro');
+    const txt=claro?'#1C1B19':'#F2EFE8', txt3=claro?'#86827A':'#8C8880';
+    const pdf=new jsPDF({orientation:'landscape',unit:'px',format:[W,H],hotfixes:['px_scaling']});
+    // capa
+    const cv=document.createElement('canvas'); cv.width=W*2; cv.height=H*2; const c=cv.getContext('2d'); c.scale(2,2);
+    c.fillStyle=bg; c.fillRect(0,0,W,H); c.fillStyle='#F97316'; c.fillRect(80,300,64,4);
+    c.fillStyle='#F97316'; c.font='600 15px Montserrat'; c.fillText('FROTA · CORPORATIVO',80,205);
+    c.fillStyle=txt; c.font='700 58px Montserrat'; c.fillText('Plano de Trabalho '+ANO,80,272);
+    c.fillStyle=txt3; c.font='500 18px Montserrat'; const dt=(VAL[K('data')]||'').replace(/<[^>]+>/g,' ').trim();
+    c.fillText(dt||new Date().toLocaleDateString('pt-BR'),80,345);
+    const pp=(VAL[K('participantes')]||'').replace(/<br\s*\/?>/gi,', ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(); if(pp) c.fillText(pp.slice(0,140),80,375);
+    pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,W,H);
+    const ex=$('exp'); ex.style.background=bg;
+    const lista=[{id:'resumo',nome:'Objetivo e pauta'}].concat(SEC);
+    for(let i=0;i<lista.length;i++){ const s=lista[i]; if(rot) rot.textContent=`Gerando ${i+1}/${lista.length}…`;
+      const v=$('vw-'+s.id).cloneNode(true); v.classList.add('on');
+      ex.innerHTML=`<div style="padding:46px 56px 40px;background:${bg};color:${txt}"><div style="font:600 12px Montserrat;letter-spacing:2px;color:#F97316;text-transform:uppercase">Plano de Trabalho ${ANO} · ${String(i).padStart(2,'0')}</div><div style="font:600 30px Montserrat;margin:8px 0 22px;color:${txt}">${esc(s.nome)}</div></div>`;
+      ex.firstChild.appendChild(v);
+      await new Promise(r=>setTimeout(r,60));
+      const can=await html2canvas(ex.firstChild,{scale:1.6,backgroundColor:bg,logging:false,useCORS:true,windowWidth:W});
+      const escala=can.width/W, alt=H*escala; let y=0;
+      if(can.height<=alt*1.45){   /* cabe numa página: encolhe em vez de quebrar */
+        const p=document.createElement('canvas'); p.width=can.width; p.height=alt; const pc=p.getContext('2d');
+        pc.fillStyle=bg; pc.fillRect(0,0,p.width,p.height); const k=Math.min(1,alt/can.height), lw=can.width*k;
+        pc.drawImage(can,0,0,can.width,can.height,(can.width-lw)/2,0,lw,can.height*k);
+        pdf.addPage([W,H],'landscape'); pdf.addImage(p.toDataURL('image/jpeg',.9),'JPEG',0,0,W,H); continue; }
+      while(y<can.height-48*escala){ const h=Math.min(alt,can.height-y); const p=document.createElement('canvas'); p.width=can.width; p.height=alt;
+        const pc=p.getContext('2d'); pc.fillStyle=bg; pc.fillRect(0,0,p.width,p.height); pc.drawImage(can,0,y,can.width,h,0,0,can.width,h);
+        pdf.addPage([W,H],'landscape'); pdf.addImage(p.toDataURL('image/jpeg',.9),'JPEG',0,0,W,H); y+=alt-40*escala; if(h<alt) break; }
+    }
+    ex.innerHTML=''; pdf.save(`Plano_de_Trabalho_${ANO}.pdf`);
+  }catch(e){ alert('Não consegui gerar o PDF: '+((e&&e.message)||e)); }
+  finally{ delete bt.dataset.on; if(rot) rot.textContent='Gerar PDF'; }
+}
+function gerarWord(){
+  grava();
+  const sec=s=>`<h1>${esc(s.nome)}</h1>`+s.b.map(b=>{
+    let h=`<h2>${esc(b.tit)}</h2>`+(b.sub?`<p class="sub">${esc(b.sub)}</p>`:'');
+    if(b.t==='dir') return h+b.html;
+    if(b.t==='txt'){ const v=valDe(b); return h+(vazioHtml(v)?'<p>—</p>':'<div>'+limpa(v)+'</div>'); }
+    let rows=[]; try{ rows=JSON.parse(valDe(b)); }catch(e){}
+    rows=rows.filter(r=>r.some(x=>String(x||'').trim()));
+    return h+`<table><tr>${b.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`+(rows.length?rows.map(r=>`<tr>${b.cols.map((c,i)=>`<td>${esc(r[i]||'')}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${b.cols.length}">—</td></tr>`)+'</table>';
+  }).join('');
+  const cab=`<p class="kick">FROTA · CORPORATIVO</p><h1 class="tt">Plano de Trabalho ${ANO}</h1>`+
+    ['data','participantes','objetivo'].map(k=>VAL[K(k)]||(k==='objetivo'?$('vw-resumo').querySelector('[data-k=objetivo]').innerHTML:'')).filter(Boolean).map(v=>'<div>'+limpa(v)+'</div>').join('');
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Plano de Trabalho ${ANO}</title>
+<style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1C1B19}h1{font-size:18pt;color:#1C1B19;border-bottom:2px solid #F97316;padding-bottom:4pt;margin-top:22pt;page-break-before:always}h1.tt{page-break-before:auto;font-size:26pt;border:0}
+h2{font-size:12.5pt;color:#1C1B19;margin:14pt 0 2pt}.sub{color:#86827A;font-size:9.5pt;margin:0 0 6pt}.kick{color:#F97316;font-weight:bold;letter-spacing:2pt;font-size:9pt}
+table{border-collapse:collapse;width:100%}th{background:#E1DFD9;text-align:left;font-size:9pt;padding:5pt;border:1px solid #CFCCC4}td{padding:5pt;border:1px solid #CFCCC4;vertical-align:top;font-size:10pt}</style></head><body>${cab}${SEC.map(sec).join('')}</body></html>`;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'})); a.download=`Plano_de_Trabalho_${ANO}.doc`; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ── entrada ───────────────────────────────────────────────────────────── */
+function gate(titulo,msg){ $('gate').innerHTML=`<div class="gate"><h2>${esc(titulo)}</h2><p>${msg}</p></div>`; $('miolo').style.display='none'; set('titSub','—'); }
+async function initApp(){
+  try{ sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){ gate('Erro','Falha ao iniciar a conexão com o portal.'); return; }
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session){ gate('Login necessário','Entre pelo <b>hub</b> para acessar esta tela.'); return; }
+  USER=session.user; NOME=(USER.user_metadata&&USER.user_metadata.name)||USER.email.split('@')[0];
+  set('quem',NOME); set('av',String(NOME).trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase());
+  let adm=false; try{ const { data } = await sb.from('fca_profiles').select('is_admin').eq('user_id',USER.id).maybeSingle(); adm=!!(data&&data.is_admin); }catch(e){}
+  if(!adm&&String(USER.email||'').toLowerCase()==='fortesindicadores@gmail.com') adm=true;
+  if(!adm){ gate('Apenas administradores','Esta tela é só para administradores do portal.'); return; }
+  $('miolo').style.display=''; carrega();
+}
+
+/* ── navegação ─────────────────────────────────────────────────────────── */
+let VW='resumo';
+function setVw(v){ VW=v; if(v==='resumo') atualizaResumo();
+  document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
+  document.querySelectorAll('#miolo .vw').forEach(x=>x.classList.toggle('on',x.id==='vw-'+v));
+  set('tit',TIT[v]||''); const a=document.querySelector('#miolo .vw.on'); if(a) a.scrollTop=0; }
+const DICA=document.createElement('div'); DICA.className='dica'; document.body.appendChild(DICA);
+const escondeDica=()=>DICA.classList.remove('on');
+function ligaDica(b){
+  b.addEventListener('mouseenter',()=>{ if(!document.querySelector('.side').classList.contains('mini')) return;
+    const c=b.cloneNode(true); c.querySelectorAll('svg').forEach(e=>e.remove()); const t=c.textContent.replace(/\s+/g,' ').trim(); if(!t) return;
+    DICA.textContent=t; const r=b.getBoundingClientRect(); DICA.style.top=Math.round(r.top+r.height/2)+'px'; DICA.style.left=Math.round(r.right+10)+'px'; DICA.classList.add('on'); });
+  b.addEventListener('mouseleave',escondeDica); b.addEventListener('click',escondeDica);
+}
+document.querySelectorAll('.side .s-item').forEach(ligaDica);
+function trocaMini(){ escondeDica(); const l=document.querySelector('.side').classList.toggle('mini');
+  try{ localStorage.setItem('plano_trabalho_mini',l?'1':'0'); }catch(e){} $('btMini').title=l?'Expandir menu':'Recolher menu'; }
+try{ if(localStorage.getItem('plano_trabalho_mini')==='1'){ document.querySelector('.side').classList.add('mini'); $('btMini').title='Expandir menu'; } }catch(e){}
+const _SOL=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2M12 20.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1.5 12h2M20.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>`;
+const _LUA=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+function aplicaTema(t){ document.body.classList.toggle('claro',t==='light'); try{ localStorage.setItem('bi_theme',t); }catch(e){} const b=$('btTema'); if(b) b.innerHTML=t==='light'?_LUA:_SOL; }
+function trocaTema(){ aplicaTema(document.body.classList.contains('claro')?'dark':'light'); }
+try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema('dark'); }
+window.addEventListener('beforeunload',e=>{ if(Object.keys(PEND).length){ grava(); } });
+initApp();
+</script>
+<script src="../assets/mobile.js?v=202612041200"></script>
+<script src="../assets/modo-tv.js?v=202611261200"></script>
+<script src="../assets/build-check.js?v=202612041500"></script>
+</body>
+</html>

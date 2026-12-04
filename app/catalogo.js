@@ -1,5 +1,5 @@
 // GERADO por scripts/app-catalogo.mjs a partir do CLUSTERS do hub — não editar à mão.
-// 62 painéis em 9 grupos. Regerar quando o hub mudar.
+// 63 painéis em 9 grupos. Regerar quando o hub mudar.
 window.GEM_CATALOGO = {
  "ordem": [
   "Administração",
@@ -13,6 +13,20 @@ window.GEM_CATALOGO = {
   "Resultados"
  ],
  "paineis": [
+  {
+   "id": "plano-trabalho",
+   "nome": "Plano de Trabalho 2027",
+   "desc": "Governança 2027 do time de frota: planejamento estratégico, ritos, o que devemos, o que vamos e não vamos fazer, onde perdemos dinheiro e auditoria à distância. Preenchível, gera PDF e Word.",
+   "href": "plano-trabalho/",
+   "cluster": "Administração",
+   "adm": true,
+   "dono": false,
+   "modo": "web",
+   "rdz": "",
+   "vig": "ms-vig",
+   "gav": false,
+   "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 11l3 3L22 4\"/><path d=\"M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11\"/></svg>"
+  },
   {
    "id": "acessos",
    "nome": "Acessos",

@@ -4,7 +4,7 @@
    Estratégia: rede primeiro, cache como rede de segurança. As chamadas ao
    Supabase e os painéis (fora de /app/) NUNCA passam por aqui. Ao publicar,
    trocar CACHE. */
-const CACHE = 'gem-app-v35';
+const CACHE = 'gem-app-v36';
 const ESSENCIAIS = ['./', './index.html', './app.js', './catalogo.js', './acessos.js', './manifest.json', './img/fleethub-192.png', './img/fleethub-512.png'];
 
 self.addEventListener('install', e => {
