@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612042100">
+<meta name="build" content="202612042300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Plano de Trabalho 2027 · Fleet Hub</title>
 <link rel="icon" href="../assets/img/fleethub/fleet-hub-simbolo.svg">
@@ -116,6 +116,10 @@ table.et tr:hover td.xc button{opacity:1;}
 table.et td.xc button:hover{color:#FF5252;}
 .addl{align-self:flex-start;margin-top:calc(12px*var(--k));background:transparent;border:0;color:var(--lar);font-size:calc(18px*var(--k));font-weight:600;cursor:pointer;padding:4px 0;}
 .addl:hover{text-decoration:underline;}
+/* papéis: 19 linhas, linha compacta */
+table.et.cmp th{padding:0 calc(14px*var(--k)) calc(10px*var(--k));}
+table.et.cmp td{font-size:calc(18px*var(--k));line-height:1.15;padding:calc(4px*var(--k)) calc(14px*var(--k));}
+table.et.cmp td.xc button{font-size:calc(20px*var(--k));padding:0;}
 /* capa */
 .capa{padding:100px 128px;}
 .capa{justify-content:center;}
@@ -240,8 +244,29 @@ const SEC=[
      ['Pessoas','Motorista e time reconhecidos pelo resultado','Frota de Elite · DriverPro · Scorecard','Scorecard 90 na média','']]}
   ]},
  {id:'ritos', nome:'Ritos de Gestão', ico:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-  res:'RPM, RPS, Reunião Demarco, Checkpoint Auditoria e a metodologia dos 3 piores.',
+  res:'Papéis e responsabilidades, RPM, RPS, Reunião Demarco, Checkpoint Auditoria e a metodologia dos 3 piores.',
   b:[
+   {t:'tab',k:'papeis',span:12,tit:'Papéis e responsabilidades',sub:'Cada bloco com um dono. É a mesma tabela do painel Papéis e Responsabilidades',
+    cols:['Bloco','Responsabilidade','Dono'],w:[18,64,18],
+    def:[['Governança','Definir metodologias e ritos de gestão do corporativo, garantindo rotina, padrões e execução das decisões.','Renan Fortes'],
+  ['Custos','Garantir controle de orçamento e remunerado, com gestão à vista e fechamento mensal padronizado.','Renan Fortes'],
+  ['Projetos','Garantir e validar projetos que otimizem processos e melhorem a qualidade e a execução do time.','Renan Fortes'],
+  ['Disponibilidade','Garantir disponibilidade com controle de descontos, manutenções e documentos.','Felipe Monsores'],
+  ['Xadrez de Frota','Garantir alocação eficiente da frota (recebimento, desmobilização e otimizações).','Felipe Monsores'],
+  ['Capacitação Técnica','Garantir a capacitação técnica e desenvolvimento da ponta em conhecimento técnico de frota.','Felipe Monsores'],
+  ['Preventiva','Garantir aderência ao plano de preventivas, com programação e execução dentro do prazo.','Felipe Monsores'],
+  ['Contratos de Manutenção','Garantir controle de contratos e pagamentos, evitando custos indevidos.','Katiuce Cordeiro'],
+  ['Contratos de Locação','Garantir gestão dos contratos de locação, com vigências, condições e pagamentos em dia.','Katiuce Cordeiro'],
+  ['Km Rodado','Garantir governança do km e reduzir gap do R$/km (realizado vs remunerado/orçado).','Katiuce Cordeiro'],
+  ['Descarte de Resíduos','Garantir conformidade legal do descarte e documentação dos fornecedores.','Katiuce Cordeiro'],
+  ['Pneus','Garantir performance e custo de pneus com rotina e processos padronizados.','Pedro Pieroni'],
+  ['Stress Test','Garantir aderência ao Stress Test e tratar faltantes rapidamente.','Pedro Pieroni'],
+  ['CIVF','Garantir aderência ao CIVF com evidências e correção de pendências.','Pedro Pieroni'],
+  ['Conformidade da Frota','Garantir conformidade por checklist e correção rápida de itens críticos.','Pedro Pieroni'],
+  ['Estoque','Garantir acuracidade e níveis corretos de estoque (ruptura e overstock).','Pedro Pieroni'],
+  ['Demarco','Garantir Nível 1 nas auditorias com qualidade e segurança.','Pedro Pieroni'],
+  ['DPO/VPO','Garantir sustentabilidade nas auditorias via aderência ao checkpoint e plano de ação.','Marina Siqueira'],
+  ['Combustível','Garantir eficiência e controle de custo do combustível (consumo e preço).','Emili Ariza']]},
    {t:'tab',k:'ritos',span:12,tit:'Os ritos de 2027',sub:'Para quê, frequência, quem participa, de onde vêm os números e o que sai de cada um',
     cols:['Rito','Para quê','Frequência','Duração','Quem','Base','Saída'],w:[12,22,12,8,15,16,15],
     def:[
@@ -396,6 +421,7 @@ const SL=[
  {id:'valores',sec:'estrategia',kick:'Planejamento estratégico',nome:'Valores',tit:'Como trabalhamos',g:'1fr',bl:['valores'],cls:{valores:'c3'}},
  {id:'aprend',sec:'estrategia',kick:'Planejamento estratégico',nome:'O que 2026 nos ensinou',tit:'O que 2026 nos ensinou',g:'1fr',bl:['aprendizados'],cls:{aprendizados:'c2l'}},
  {id:'pilares',sec:'estrategia',kick:'Planejamento estratégico',nome:'Pilares de 2027',tit:'Os pilares de 2027',g:'1fr',bl:['pilares']},
+ {id:'papeis',sec:'ritos',kick:'Governança',nome:'Papéis e responsabilidades',tit:'Cada responsabilidade com um dono',g:'1fr',bl:['papeis'],cls:{papeis:'cmp'}},
  {id:'ritos',sec:'ritos',kick:'Ritos de gestão',nome:'Os ritos',tit:'Cada rito com frequência, participantes e entrega',g:'1fr',bl:['ritos']},
  {id:'calendario',tipo:'cal',sec:'ritos',kick:'Ritos de gestão',nome:'Calendário dos ritos',tit:'O mês de ritos, encaixado'},
  {id:'regras',sec:'ritos',kick:'Ritos de gestão',nome:'Regras de todo rito',tit:'As regras que valem para todo rito',g:'1fr 1fr',bl:['dir:Regras de todo rito','ritos_decisoes']},
@@ -413,7 +439,8 @@ const SL=[
 ];
 
 /* ── valores ───────────────────────────────────────────────────────────── */
-const K=k=>ANO+'|'+k;
+/* papéis: a mesma chave do painel Papéis e Responsabilidades (Renan, 04/12/2026: "adicione aqui o definição de papéis") */
+const K=k=>k==='papeis'?'papeis|tabela':ANO+'|'+k;
 function valDe(b){ const v=VAL[K(b.k)]; if(v!=null) return v; return b.t==='tab'?JSON.stringify(b.def||[]):(b.def||''); }
 function limpa(html){
   const t=document.createElement('template'); t.innerHTML=html;
@@ -441,7 +468,7 @@ function blocoHtml(key,sl,so){
   if(b.t==='tab'){
     let rows=[]; try{ rows=JSON.parse(valDe(b))||[]; }catch(e){ rows=[]; }
     const cg=b.cols.map((c,i)=>`<col style="width:${b.w?b.w[i]:Math.floor(100/b.cols.length)}%">`).join('')+'<col class="xcol" style="width:44px">';
-    return `<div style="display:flex;flex-direction:column;min-width:0">${so?'':`<div class="lb">${esc(b.tit)}</div>`}<table class="et" data-k="${b.k}"><colgroup>${cg}</colgroup><thead><tr>${b.cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th class="xc"></th></tr></thead><tbody>`+
+    return `<div style="display:flex;flex-direction:column;min-width:0">${so?'':`<div class="lb">${esc(b.tit)}</div>`}<table class="et ${extra}" data-k="${b.k}"><colgroup>${cg}</colgroup><thead><tr>${b.cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th class="xc"></th></tr></thead><tbody>`+
       rows.map((r,ri)=>`<tr${r.some(x=>String(x||'').trim())?'':' class="vazia"'}>${b.cols.map((c,ci)=>`<td class="c${ci}" contenteditable="true" data-r="${ri}" data-c="${ci}">${esc(r[ci]||'')}</td>`).join('')}<td class="xc"><button title="Tirar a linha" data-del="${ri}">×</button></td></tr>`).join('')+
       `</tbody></table><button class="addl" data-add="${b.k}">+ linha</button></div>`;
   }
@@ -595,6 +622,7 @@ async function carrega(){
   try{ const { data, error } = await sb.from('plano_trabalho').select('chave,valor,updated_nome,updated_at').like('chave',ANO+'|%');
     if(error) throw error;
     (data||[]).forEach(r=>{ VAL[r.chave]=r.valor; META[r.chave]=r; });
+    try{ const rp=await sb.from('plano_trabalho').select('chave,valor,updated_nome,updated_at').eq('chave','papeis|tabela').maybeSingle(); if(rp.data){ VAL[rp.data.chave]=rp.data.valor; META[rp.data.chave]=rp.data; } }catch(e){}
     const loc=lsLe(); if(!(data||[]).length&&Object.keys(loc).length){ VAL=loc; Object.keys(loc).forEach(k=>PEND[k]=loc[k]); grava(); }
     BANCO=true;
   }catch(e){ BANCO=false; VAL=lsLe(); }
@@ -673,6 +701,6 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 window.addEventListener('beforeunload',()=>{ if(Object.keys(PEND).length) grava(); });
 escala(); initApp();
 </script>
-<script src="../assets/build-check.js?v=202612042100"></script>
+<script src="../assets/build-check.js?v=202612042300"></script>
 </body>
 </html>
