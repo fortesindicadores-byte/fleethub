@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050045">
+<meta name="build" content="202612050100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Plano de Trabalho 2027 · Fleet Hub</title>
 <link rel="icon" href="../assets/img/fleethub/fleet-hub-simbolo.svg">
@@ -20,8 +20,8 @@
    e grava sozinho na tabela plano_trabalho (as mesmas chaves "2027|<bloco>" de antes).
    ============================================================ */
 *{box-sizing:border-box;margin:0;padding:0;}
-:root{--bg:#1B1B1B;--card:#232323;--brd:rgba(255,255,255,.08);--fil:rgba(255,255,255,.10);--fil2:rgba(255,255,255,.16);--suave:rgba(255,255,255,.06);--hov:rgba(255,255,255,.04);--t1:#F2EFE8;--t2:#B8B4AC;--t3:#77736C;--ph:#5F5B55;--lar:#F97316;--lar-a:rgba(249,115,22,.10);--fora:#141414;--rps:#E8E4DC;}
-body.claro{--bg:#F3F2EE;--card:#E9E7E1;--brd:rgba(28,27,25,.10);--fil:rgba(28,27,25,.11);--fil2:rgba(28,27,25,.20);--suave:rgba(28,27,25,.06);--hov:rgba(28,27,25,.04);--t1:#1C1B19;--t2:#4F4C47;--t3:#86827A;--ph:#A8A49C;--lar:#FF551F;--lar-a:rgba(255,85,31,.10);--fora:#DCDAD3;--rps:#6E6A63;}
+:root{--bg:#1B1B1B;--card:rgba(255,255,255,.045);--brd:rgba(255,255,255,.08);--fil:rgba(255,255,255,.10);--fil2:rgba(255,255,255,.16);--suave:rgba(255,255,255,.06);--hov:rgba(255,255,255,.04);--t1:#F2EFE8;--t2:#B8B4AC;--t3:#77736C;--ph:#5F5B55;--lar:#F97316;--lar-a:rgba(249,115,22,.10);--fora:#141414;--rps:#E8E4DC;}
+body.claro{--bg:#F3F2EE;--card:rgba(28,27,25,.045);--brd:rgba(28,27,25,.10);--fil:rgba(28,27,25,.11);--fil2:rgba(28,27,25,.20);--suave:rgba(28,27,25,.06);--hov:rgba(28,27,25,.04);--t1:#1C1B19;--t2:#4F4C47;--t3:#86827A;--ph:#A8A49C;--lar:#FF551F;--lar-a:rgba(255,85,31,.10);--fora:#DCDAD3;--rps:#6E6A63;}
 html,body{height:100%;}
 body{background:var(--fora);color:var(--t1);font-family:'Montserrat',sans-serif;overflow:hidden;display:flex;}
 button{font-family:inherit;}
@@ -727,6 +727,6 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 window.addEventListener('beforeunload',()=>{ if(Object.keys(PEND).length) grava(); });
 escala(); initApp();
 </script>
-<script src="../assets/build-check.js?v=202612050045"></script>
+<script src="../assets/build-check.js?v=202612050100"></script>
 </body>
 </html>

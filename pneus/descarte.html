@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612032000">
+<meta name="build" content="202612050100">
 <title>Descarte de Pneus</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -429,7 +429,8 @@ button.ms-only{background:transparent;border:0;font-family:inherit;cursor:pointe
     <div class="cols" id="cols">
       <!-- ══ 1 · RESUMO GERENCIAL — o hero do % e a tabela de descartes (o painel antigo era só isso) ══ -->
       <section class="vw on" id="vw-resumo">
-        <div class="fin-hero">
+        <!-- o número grande saiu (Renan, 04/12/2026: "Deixe só a tabela e o % total na linha de totalizador"); os ids ficam para o render -->
+        <div class="fin-hero" data-dk="1" style="display:none">
           <div>
             <div class="hlbl">Descarte de Pneus (Acumulado)</div>
             <div class="hval" id="descValue">—</div>
@@ -724,13 +725,14 @@ function renderDescarteTable() {
     descartados.forEach(t => { const m = motivoCurto(t.motivoDescarte); grp[m] = (grp[m] || 0) + 1; });
     const rows = Object.entries(grp).map(([k, n]) => ({ k, desc: n, share: (n / tot) * 100 }))
       .sort((a, b) => b.desc - a.desc);
-    tbodyEl.innerHTML = rows.map(r =>
+    tbodyEl.innerHTML = rows.length ? rows.map(r =>
       '<tr>'
       + '<td>' + r.k + '</td>'
       + '<td class="col-dias" style="text-align:right">' + r.desc.toLocaleString('pt-BR') + '</td>'
       + '<td class="col-dias" style="text-align:right">' + r.share.toFixed(1).replace('.', ',') + '%</td>'
       + '</tr>'
-    ).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px">Sem dados</td></tr>';
+    ).join('') + '<tr class="total"><td>Total</td><td class="col-dias" style="text-align:right">' + descartados.length.toLocaleString('pt-BR') + '</td><td class="col-dias" style="text-align:right">100,0%</td></tr>'
+      : '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px">Sem dados</td></tr>';
     return;
   }
 
@@ -758,7 +760,15 @@ function renderDescarteTable() {
       + '<td class="col-dias" style="text-align:right">' + r.desc.toLocaleString('pt-BR') + '</td>'
       + '<td class="col-dias" style="text-align:right"><span class="td-dias" style="color:' + cor + '">' + r.pct.toFixed(1).replace('.', ',') + '%</span></td>'
       + '</tr>';
-  }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px">Sem dados</td></tr>';
+  }).join('');
+  // linha Total: soma das colunas e o % de descarte do recorte inteiro (Σ descartados ÷ Σ pneus)
+  const tT = rows.reduce((s, r) => s + r.total, 0), tD = rows.reduce((s, r) => s + r.desc, 0), tP = tT ? tD / tT * 100 : 0;
+  tbodyEl.innerHTML = rows.length ? tbodyEl.innerHTML
+    + '<tr class="total"><td>Total</td>'
+    + '<td class="col-dias" style="text-align:right">' + tT.toLocaleString('pt-BR') + '</td>'
+    + '<td class="col-dias" style="text-align:right">' + tD.toLocaleString('pt-BR') + '</td>'
+    + '<td class="col-dias" style="text-align:right"><span class="td-dias" style="color:' + corCluster(clusterPct(tP)) + '">' + tP.toFixed(1).replace('.', ',') + '%</span></td></tr>'
+    : '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px">Sem dados</td></tr>';
 }
 
 // ============================================================
@@ -962,7 +972,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612032000"></script>
+<script src="../assets/build-check.js?v=202612050100"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

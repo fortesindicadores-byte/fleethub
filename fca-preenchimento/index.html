@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612032000">
+<meta name="build" content="202612050100">
 <title>FCA</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -651,6 +651,17 @@ body.light-mode .fato-block,body.light-mode .uhub-card{
   .board .main.unidades .uhub-grid{grid-auto-rows:auto;}
   .board .main.unidades .uhub-card{min-height:120px;max-height:none;}
 }
+/* tela de unidades no padrão do portal (Renan, 04/12/2026: "Visão clara totalmente fora do padrão, e ícone fora do lugar"):
+   cards quadrados e translúcidos como os do FCA · Admin, e o tema na ponta direita do topo */
+html.deck .board .main.unidades .uhub-card{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important;}
+html.deck .board .main.unidades .uhub-card:hover{border-color:var(--laranja,#F97316)!important;}
+html.deck .board .main.unidades .uhub-card.admin{background:rgba(249,115,22,.10)!important;border-color:rgba(249,115,22,.45)!important;}
+html.deck body.claro .board .main.unidades .uhub-card.admin{background:rgba(255,85,31,.08)!important;border-color:rgba(255,85,31,.45)!important;}
+html.deck .board .main.unidades .uhub-name{color:var(--dk-txt3);}
+html.deck .board .main.unidades .uhub-go{color:var(--dk-txt2);}
+.board:has(.main.unidades) .top>#themeBtn{margin-left:auto;}
+/* modo admin ligado: filete e texto laranjas, sem o fundo chapado */
+#adminBtn.on{border-color:var(--laranja,#F97316)!important;color:var(--laranja,#F97316)!important;background:transparent!important;}
 .uni-badge{font-size:10px;color:var(--txt2);background:var(--hover);border:1px solid var(--card-brd);
   border-radius:5px;padding:3px 9px;white-space:nowrap;}
 
@@ -832,7 +843,7 @@ body.light-mode .kcard-fato{color:#000000!important;}
       <div class="hfilter"><label>Status</label><div class="ms-wrap" id="ms-st"><button class="ms-btn" onclick="toggleMs('ms-st')"><span class="ms-lbl">Status</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Status Prazo</label><div class="ms-wrap" id="ms-prazo"><button class="ms-btn" onclick="toggleMs('ms-prazo')"><span class="ms-lbl">Status Prazo</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Responsável</label><input type="text" id="f-resp" class="f-resp" placeholder="Responsável" autocomplete="off" oninput="aplicar()"></div>
-      <button class="tool ico" id="themeBtn" title="Modo claro/escuro">☀</button>
+      <button class="tool ico" id="themeBtn" title="Claro / escuro"></button>
       <button class="tool" id="adminBtn" title="Modo admin">Admin</button>
       <span class="saved-msg" id="savedMsg">Salvo ✓</span>
       <span style="display:none">
@@ -2089,11 +2100,14 @@ function wireBlock(block){
   block.querySelector('tbody').addEventListener('click',e=>{const btn=e.target.closest('.rm-btn');if(!btn)return;const tr=btn.closest('tr');delRowPre(tr,block);});
 }
 // admin: botão só p/ admin; alterna "ver como unidade" (preview do lock)
-function applyAdminUI(){const b=document.getElementById('adminBtn');if(!b)return;if(!REAL_ADMIN){b.style.display='none';return;}b.style.display='';b.textContent=ADMIN?'Admin ✓':'Ver como unidade';b.style.background=ADMIN?'rgba(249,115,22,.4)':'';}
+function applyAdminUI(){const b=document.getElementById('adminBtn');if(!b)return;if(!REAL_ADMIN){b.style.display='none';return;}b.style.display='';b.textContent=ADMIN?'Admin ✓':'Ver como unidade';b.classList.toggle('on',ADMIN);b.style.background='';}
 document.getElementById('adminBtn').addEventListener('click',()=>{if(!REAL_ADMIN)return;ADMIN=!ADMIN;applyAdminUI();aplicar();});
 
 // tema
-function applyTheme(t){document.body.classList.toggle('light-mode',t==='light');localStorage.setItem('bi_theme',t);document.getElementById('themeBtn').textContent=t==='light'?'🌙':'☀';
+const _SOL=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2M12 20.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1.5 12h2M20.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>`;
+const _LUA=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+// light-mode = classe antiga desta página; claro = a do portal (deck.css, laranja-claro.js) — as duas juntas
+function applyTheme(t){document.body.classList.toggle('light-mode',t==='light');document.body.classList.toggle('claro',t==='light');localStorage.setItem('bi_theme',t);document.getElementById('themeBtn').innerHTML=t==='light'?_LUA:_SOL;
   // idem: o Resumo redesenha para as barras trocarem de paleta
   if(typeof _FATOS!=='undefined' && _FATOS.length) aplicar();}
 document.getElementById('themeBtn').addEventListener('click',()=>applyTheme(document.body.classList.contains('light-mode')?'dark':'light'));
@@ -2240,7 +2254,7 @@ initApp();
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/build-check.js?v=202612032000"></script>
+<script src="../assets/build-check.js?v=202612050100"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
