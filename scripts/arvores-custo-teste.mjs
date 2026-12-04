@@ -175,7 +175,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('sem zoom (Ajustar), abrir volta a caber inteira', Math.abs(f1.s - fit0.s) > 1e-6 || f1.s <= fit0.s + 1e-6, JSON.stringify({ fit0, f1 }));
   // Abrir tudo e Recolher, no canto do zoom
   await pg.click('#arv-custo .arv-zoom [data-x="tudo"]'); await espera(); await pg.waitForTimeout(500); N = await nos();
-  af('Abrir tudo abre todos os nós', N['c:COMB|rk|kml|plab'] && N['c:MANV|rk|ind|resp|sla'] && Object.keys(N).length > 60, Object.keys(N).length);
+  af('Abrir tudo abre todos os nós', N['c:COMB|rk|kml|anom'] && N['c:MANV|rk|ind|resp|sla'] && Object.keys(N).length > 50, Object.keys(N).length);
   { const k = Object.keys(N).find(x => /\|ind\|prev\|prev$/.test(x)); af('indicador fora da meta mostra as piores unidades dentro do card', k && /Piores unidades/.test(N[k].bt) && /CGR/.test(N[k].bot) && /meta/.test(N[k].bot), k ? JSON.stringify(N[k]) : ''); }
   af('Abrir tudo cabe a árvore inteira na tela', await pg.evaluate(() => { const a = document.getElementById('arv-custo').getBoundingClientRect(); return [...document.querySelectorAll('#arv-custo .tn')].every(n => { const r = n.getBoundingClientRect(); return r.top >= a.top - 1 && r.bottom <= a.bottom + 1; }); }));
   await pg.click('#arv-custo .arv-zoom [data-x="nada"]'); await pg.waitForTimeout(500); N = await nos();
@@ -194,12 +194,15 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('Km/L: eficiência -R$ 5.336/mês', N['c:COMB|rk|kml'] && /-R\$ 5\.336\/mês/.test(N['c:COMB|rk|kml'].i), JSON.stringify(N['c:COMB|rk|kml']));
   af('diferença DRE × bases -R$ 7.151', N['c:COMB|rk|dif'] && N['c:COMB|rk|dif'].v === '-R$ 7.151', JSON.stringify(N['c:COMB|rk|dif']));
   af('sem o card Preço pago × ANP', !N['c:COMB|rk|rsl|anp'], '');
-  af('placas abaixo do modelo -R$ 3.744 (BBB e a van)', N['c:COMB|rk|kml|plab'] && N['c:COMB|rk|kml|plab'].v === '-R$ 3.744', JSON.stringify(N['c:COMB|rk|kml|plab']));
+  // o Km/L vai direto ao bottom (Renan, 04/12/2026): sem Informações adicionais, Régua do FT e Placas abaixo do modelo; o R$/L sem Informações adicionais
+  { const vz = await pg.evaluate(() => [...document.querySelectorAll('#arv-custo .tn table.tn-bot td')].filter(td => td.scrollWidth > td.clientWidth + 1 || td.getBoundingClientRect().right > td.closest('.tn').getBoundingClientRect().right + 1).map(td => td.textContent));
+    af('o bottom dentro do card não vaza do card', !vz.length, JSON.stringify(vz.slice(0, 5))); }
+  af('Km/L e R$/L sem os cards auxiliares', !N['c:COMB|rk|kml|plab'] && !N['c:COMB|rk|kml|regua'] && !N['c:COMB|rk|kml|inf'] && !N['c:COMB|rk|rsl|inf'], JSON.stringify(Object.keys(N).filter(k => /kml\||rsl\|/.test(k))));
+  af('Km/L com o Bottom 5 · R$ e o Bottom 5 · Km/L dentro do card', N['c:COMB|rk|kml'] && /Bottom 5 · R\$/.test(N['c:COMB|rk|kml'].bt) && /Bottom 5 · Km\/L/.test(N['c:COMB|rk|kml'].bt) && /rem\./.test(N['c:COMB|rk|kml'].bot), JSON.stringify(N['c:COMB|rk|kml']));
   // o bottom mora DENTRO do card do indicador final (Renan, 04/12/2026: "Direto pro bottom aqui. sem esses cards auxiliares")
   af('nenhum card de bottom à parte', !Object.keys(N).some(k => /\|bot2?$/.test(k)), JSON.stringify(Object.keys(N).filter(k => /\|bot2?$/.test(k))));
   af('o R$/L mostra o Bottom 5 · R$ dentro do card, com as placas em R$', N['c:COMB|rk|rsl'] && /Bottom 5 · R\$/.test(N['c:COMB|rk|rsl'].bt) && /\+R\$/.test(N['c:COMB|rk|rsl'].bot), JSON.stringify(N['c:COMB|rk|rsl']));
   { const kb = Object.keys(N).filter(k => /^c:COMB\|rk\|kml/.test(k) && N[k].bt); af('o galho do Km/L mostra o bottom dentro do card', kb.length > 0, JSON.stringify(kb)); }
-  af('placas abaixo do modelo sem a lista de placas em litros', N['c:COMB|rk|kml|plab'] && !/ L\b/.test(N['c:COMB|rk|kml|plab'].rows), JSON.stringify(N['c:COMB|rk|kml|plab']));
   af('Km remunerado e o Km não ganham bottom (só o fim do galho)', !N['c:COMB|km|rem'].bt && !N['c:COMB|km'].bt, '');
   await abre(['p:M','c:LAV','c:LAV|lk','c:LAV|la','c:LAV|lk|rk','c:LAV|la|ra']); await espera(); await pg.waitForTimeout(500); N = await nos();
   af('Lavação: o R$/km mostra o bottom por placa no card', N['c:LAV|lk|rk'] && /AAA1A11/.test(N['c:LAV|lk|rk'].bot), JSON.stringify(N['c:LAV|lk|rk']));
@@ -208,7 +211,6 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('R$/km com os dois bottoms no card: Bottom 5 · R$/km e Bottom 5 · R$ (lavação, nas duas leituras)', ['c:LAV|lk|rk', 'c:LAV|la|ra'].every(k => N[k] && N[k].bt === 'Bottom 5 · R$/km|Bottom 5 · R$' && /R\$ 0,\d\d/.test(N[k].bot)), JSON.stringify(['c:LAV|lk|rk', 'c:LAV|la|ra'].map(k => N[k] && N[k].bt)));
   af('R$/km do diesel não mostra bottom (abre em R$/L e Km/L, que têm os bottoms)', !N['c:COMB|rk'].bt, N['c:COMB|rk'].bt);
   af('Lavação: o R$ por ativo mostra o bottom por placa no card', N['c:LAV|la|ra'] && /AAA1A11/.test(N['c:LAV|la|ra'].bot), JSON.stringify(N['c:LAV|la|ra']));
-  af('régua do FT -R$ 1.592', N['c:COMB|rk|kml|regua'] && N['c:COMB|rk|kml|regua'].v === '-R$ 1.592', JSON.stringify(N['c:COMB|rk|kml|regua']));
   af('abastecimento com erro: 1 em aberto', N['c:COMB|rk|kml|anom'] && N['c:COMB|rk|kml|anom'].v === '1 em aberto' && /Ajustadas pelas APIs\|1/.test(N['c:COMB|rk|kml|anom'].rows), JSON.stringify(N['c:COMB|rk|kml|anom']));
   af('km abre na composição (1ª viagem, recarga, noturna)', N['c:COMB|km|rem'] && N['c:COMB|km|real'], JSON.stringify(Object.keys(N).filter(k => /km\|/.test(k))));
   // ⊞ abre a tabela por unidade e projeto
@@ -229,9 +231,9 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('a tabela da abertura não quebra texto nas células depois de trocar a quebra', !quebra.length, JSON.stringify(quebra.slice(0, 8)));
   await pg.keyboard.press('Escape');
   // manutenção: pago × gasto e indicadores
-  await abre(['p:M', 'c:MANV', 'c:MANV|rk', 'c:MANV|rk|ftp', 'c:MANV|rk|gas', 'c:MANV|rk|ind', 'c:MANV|rk|ind|prev', 'c:MANV|rk|ind|resp', 'c:MANV|rk|ind|conf', 'c:MANV|rk|ind|comp']); await espera(); await pg.waitForTimeout(400); N = await nos();
+  await abre(['p:M', 'c:MANV', 'c:MANV|rk', 'c:MANV|rk|ftp', 'c:MANV|rk|gas', 'c:MANV|rk|ind', 'c:MANV|rk|ind|prev', 'c:MANV|rk|ind|resp', 'c:MANV|rk|ind|conf']); await espera(); await pg.waitForTimeout(400); N = await nos();
   // nó que só existe por placa (Carta por placa): abre direto na Placa, com o km do ERP casado pela placa em Mercosul
-  await clica('c:MANV|rk|gas|pla', '.tn-tab');
+  await clica('c:MANV|rk|gas', '.tn-tab');
   const P2 = await lerAb(); if (um) console.log(JSON.stringify(P2));
   af('Carta por placa: abre só com a quebra Placa, com grupo, fornecedor e o km da placa', P2.on && P2.q.join('|') === 'Placa*' && P2.th.includes('Grupo') && P2.th.includes('Rem.') && P2.th.includes('Impacto') && P2.tr.length === 1 && P2.tr[0][0] === 'AAA1A11' && P2.tr[0].includes('R$ 4.500') && P2.tr[0].includes('Motor') && P2.tr[0].includes('Oficina A') && P2.tr[0].includes('12.000'), JSON.stringify(P2));
   await pg.keyboard.press('Escape');
@@ -248,12 +250,12 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('manutenção abaixo do remunerado fica verde', N['c:MANV'] && /gap-ok/.test(N['c:MANV'].cls), N['c:MANV'] && N['c:MANV'].cls);
   af('FT da manutenção com o contrato: +R$ 1.134', N['c:MANV'] && /Real com o contrato − FT\|\+R\$ 1\.134/.test(N['c:MANV'].rows), N['c:MANV'] && N['c:MANV'].rows);
   af('pago FT por placa: R$ 0,40 e 1 placa recebendo', N['c:MANV|rk|ftp'] && N['c:MANV|rk|ftp'].v === 'R$ 0,40' && /Placas recebendo\|1/.test(N['c:MANV|rk|ftp'].rows), JSON.stringify(N['c:MANV|rk|ftp']));
-  af('Carta por grupo: Motor R$ 3.500 (78%)', N['c:MANV|rk|gas|grp'] && /Motor\|R\$ 3\.500 \(78%\)/.test(N['c:MANV|rk|gas|grp'].rows), JSON.stringify(N['c:MANV|rk|gas|grp']));
+  af('Carta por grupo: Motor R$ 3.500 (78%)', N['c:MANV|rk|gas'] && /Motor\|R\$ 3\.500 \(78%\)/.test(N['c:MANV|rk|gas'].rows) && /Maior fornecedor/.test(N['c:MANV|rk|gas'].rows) && !N['c:MANV|rk|gas|grp'], JSON.stringify(N['c:MANV|rk|gas']));
   af('SLA 60% contra a meta de 75%', N['c:MANV|rk|ind|resp|sla'] && N['c:MANV|rk|ind|resp|sla'].v === '60,0%' && /sinal/.test(N['c:MANV|rk|ind|resp|sla'].cls) && /gap\b/.test(N['c:MANV|rk|ind|resp|sla'].cls), JSON.stringify(N['c:MANV|rk|ind|resp|sla']));
   af('MTTR em horas (10,0 h)', N['c:MANV|rk|ind|resp|mttr'] && N['c:MANV|rk|ind|resp|mttr'].v === '10,0 h', JSON.stringify(N['c:MANV|rk|ind|resp|mttr']));
   af('ligação com poucos pontos avisa', N['c:MANV|rk|ind|resp|sla'] && /poucos pontos/.test(N['c:MANV|rk|ind|resp|sla'].s), N['c:MANV|rk|ind|resp|sla'] && N['c:MANV|rk|ind|resp|sla'].s);
   af('reincidência: 1 placa-grupo', N['c:MANV|rk|ind|conf|reinc'] && /^1 /.test(N['c:MANV|rk|ind|conf|reinc'].v), JSON.stringify(N['c:MANV|rk|ind|conf|reinc']));
-  af('concentração de fornecedor 78%', N['c:MANV|rk|ind|comp|conc'] && N['c:MANV|rk|ind|comp|conc'].v === '78%', JSON.stringify(N['c:MANV|rk|ind|comp|conc']));
+  af('manutenção sem as famílias Frota e Compra, e o pago FT sem os filhos', !N['c:MANV|rk|ind|comp'] && !N['c:MANV|rk|ind|frota'] && !N['c:MANV|rk|ftp|car'] && !!N['c:MANV|rk|ind|conf|idade'], JSON.stringify(Object.keys(N).filter(k => /^c:MANV\|rk\|(ind|ftp)/.test(k))));
   // mista: lavação abre em duas leituras, cada uma fechando o ▲ da conta (−100)
   await abre(['c:LAV', 'c:LAV|lk', 'c:LAV|la']); await espera(); N = await nos();
   const mis = await pg.evaluate(() => { const g = i => { const n = [...document.querySelectorAll('#arv-custo .tn')].find(x => x._no.id === i); return n && n._no.g ? n._no.g.imp : null; };
