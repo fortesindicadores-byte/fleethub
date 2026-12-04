@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612042300">
+<meta name="build" content="202612050030">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Plano de Trabalho 2027 · Fleet Hub</title>
 <link rel="icon" href="../assets/img/fleethub/fleet-hub-simbolo.svg">
@@ -118,7 +118,19 @@ table.et td.xc button:hover{color:#FF5252;}
 .addl:hover{text-decoration:underline;}
 /* papéis: 19 linhas, linha compacta */
 table.et.cmp th{padding:0 calc(14px*var(--k)) calc(10px*var(--k));}
-table.et.cmp td{font-size:calc(18px*var(--k));line-height:1.15;padding:calc(4px*var(--k)) calc(14px*var(--k));}
+table.et.cmp td{font-size:calc(15.5px*var(--k));line-height:1.15;padding:calc(4px*var(--k)) calc(14px*var(--k));}
+table.et.cmp th{font-size:calc(14px*var(--k));}
+/* Renan, 04/12/2026: "fonte menor, e um pouquinho mais pra cima a tabela, senão fica muito colado e não consigo adicionar nada" */
+.sl:has(table.et.cmp){padding-top:64px;}
+.sl:has(table.et.cmp) .kick{margin-bottom:14px;}
+.sl:has(table.et.cmp) .tt{font-size:52px;margin-bottom:calc(30px*var(--k));}
+/* arrastar a linha pela alça (⠿) ao lado do × (Renan, 04/12/2026: "queria poder arrastar também as linhas pra ordenar") */
+table.et td.xc{white-space:nowrap;}
+table.et td.xc .gr{opacity:0;color:var(--t3);cursor:grab;font-size:calc(18px*var(--k));user-select:none;vertical-align:middle;margin-right:2px;}
+table.et tr:hover td.xc .gr{opacity:1;}
+table.et tr.arrasta{opacity:.35;}
+table.et tr.sob-cima td{box-shadow:inset 0 2px 0 var(--lar);}
+table.et tr.sob-baixo td{box-shadow:inset 0 -2px 0 var(--lar);}
 table.et.cmp td.xc button{font-size:calc(20px*var(--k));padding:0;}
 /* capa */
 .capa{padding:100px 128px;}
@@ -467,9 +479,9 @@ function blocoHtml(key,sl,so){
   const extra=(sl.cls&&sl.cls[key])||'';
   if(b.t==='tab'){
     let rows=[]; try{ rows=JSON.parse(valDe(b))||[]; }catch(e){ rows=[]; }
-    const cg=b.cols.map((c,i)=>`<col style="width:${b.w?b.w[i]:Math.floor(100/b.cols.length)}%">`).join('')+'<col class="xcol" style="width:44px">';
+    const cg=b.cols.map((c,i)=>`<col style="width:${b.w?b.w[i]:Math.floor(100/b.cols.length)}%">`).join('')+'<col class="xcol" style="width:62px">';
     return `<div style="display:flex;flex-direction:column;min-width:0">${so?'':`<div class="lb">${esc(b.tit)}</div>`}<table class="et ${extra}" data-k="${b.k}"><colgroup>${cg}</colgroup><thead><tr>${b.cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th class="xc"></th></tr></thead><tbody>`+
-      rows.map((r,ri)=>`<tr${r.some(x=>String(x||'').trim())?'':' class="vazia"'}>${b.cols.map((c,ci)=>`<td class="c${ci}" contenteditable="true" data-r="${ri}" data-c="${ci}">${esc(r[ci]||'')}</td>`).join('')}<td class="xc"><button title="Tirar a linha" data-del="${ri}">×</button></td></tr>`).join('')+
+      rows.map((r,ri)=>`<tr${r.some(x=>String(x||'').trim())?'':' class="vazia"'}>${b.cols.map((c,ci)=>`<td class="c${ci}" contenteditable="true" data-r="${ri}" data-c="${ci}">${esc(r[ci]||'')}</td>`).join('')}<td class="xc"><span class="gr" title="Arrastar para mudar a ordem">⠿</span><button title="Tirar a linha" data-del="${ri}">×</button></td></tr>`).join('')+
       `</tbody></table><button class="addl" data-add="${b.k}">+ linha</button></div>`;
   }
   const tag=b.t==='dir'?'<div class="ck">Direcionamento</div>':(b.def?'<div class="ck">Proposta</div>':'<div class="ck time">O time define</div>');
@@ -602,6 +614,20 @@ document.addEventListener('click',e=>{
     rows.splice(+del.dataset.del,1); marca(b.k,JSON.stringify(rows)); clearTimeout(_t); grava(); desenhaSlide(ATUAL); }
 });
 
+/* arrastar linha das tabelas editáveis: solta acima ou abaixo de outra linha da MESMA tabela */
+let _drg=null;
+const _limpaSob=()=>document.querySelectorAll('table.et tr.sob-cima,table.et tr.sob-baixo').forEach(t=>t.classList.remove('sob-cima','sob-baixo'));
+document.addEventListener('mousedown',e=>{ const g=e.target.closest&&e.target.closest('table.et .gr'); if(g) g.closest('tr').draggable=true; });
+document.addEventListener('dragstart',e=>{ const tr=e.target.closest&&e.target.closest('table.et tbody tr'); if(!tr||!tr.draggable) return;
+  _drg={tb:tr.closest('table.et'),i:[...tr.parentElement.children].indexOf(tr)}; tr.classList.add('arrasta'); e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain','l'); }catch(_){} });
+document.addEventListener('dragover',e=>{ if(!_drg) return; const tr=e.target.closest&&e.target.closest('table.et tbody tr'); if(!tr||tr.closest('table.et')!==_drg.tb) return; e.preventDefault(); _limpaSob();
+  const r=tr.getBoundingClientRect(); tr.classList.add(e.clientY<r.top+r.height/2?'sob-cima':'sob-baixo'); });
+document.addEventListener('drop',e=>{ if(!_drg) return; const tr=e.target.closest&&e.target.closest('table.et tbody tr'); const d=_drg; _drg=null; _limpaSob(); if(!tr||tr.closest('table.et')!==d.tb) return; e.preventDefault();
+  const r=tr.getBoundingClientRect(); let p=[...tr.parentElement.children].indexOf(tr)+(e.clientY<r.top+r.height/2?0:1);
+  const rows=linhasDe(d.tb), [lin]=rows.splice(d.i,1); if(p>d.i) p--; rows.splice(p,0,lin); if(p===d.i) return;
+  marca(d.tb.dataset.k,JSON.stringify(rows)); clearTimeout(_t); grava(); desenhaSlide(ATUAL); });
+document.addEventListener('dragend',()=>{ _drg=null; _limpaSob(); document.querySelectorAll('table.et tr[draggable]').forEach(t=>{ t.draggable=false; t.classList.remove('arrasta'); }); });
+
 function lsLe(){ try{ return JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){ return {}; } }
 function lsGrava(){ try{ const o=lsLe(); Object.keys(VAL).forEach(k=>o[k]=VAL[k]); localStorage.setItem(LS,JSON.stringify(o)); }catch(e){} }
 async function grava(){
@@ -701,6 +727,6 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 window.addEventListener('beforeunload',()=>{ if(Object.keys(PEND).length) grava(); });
 escala(); initApp();
 </script>
-<script src="../assets/build-check.js?v=202612042300"></script>
+<script src="../assets/build-check.js?v=202612050030"></script>
 </body>
 </html>
