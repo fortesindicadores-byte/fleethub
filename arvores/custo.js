@@ -247,7 +247,12 @@ function ctGapCusto(ref,real,n,R){ if(ref==null) return {ref:null,real:real/n,bo
   const imp=-(real-ref)/n; return {ref:ref/n,real:real/n,bom:false,rot:CT_REF_ROT(),imp,pp:R&&R.cap?imp*(1-IR)*12/R.cap:null}; }
 
 /* ── nó: id único, clique abre/recolhe; o ícone de tabela abre por unidade, projeto e mês ── */
+/* o bottom mora DENTRO do card do indicador final, não num card à parte (Renan, 04/12/2026: "Direto pro bottom aqui. sem esses
+   cards auxiliares"): cada seção = {tit, rows} desenhada embaixo do número, também nos cards com gap */
+const ctSec=b=>b&&b.rows&&b.rows.length?{tit:b.t,rows:b.rows}:null;
+const ctSecTop=o=>[o._top2F?{tit:'Bottom 5 · R$/km',rows:o._top2F.map(x=>[x[0],x[1],'cr',x[2]])}:null,o._topF?{tit:'Bottom 5 · R$',rows:o._topF.map(x=>[x[0],x[1],'cr'])}:null].filter(Boolean);
 function ctNo(o,kidsFn){
+  if(o.botNos){ const b=o.botNos.map(ctSec).filter(Boolean); if(b.length) o.bot=b; delete o.botNos; }
   o.ab=o.ab||(kidsFn||o.abv||o.abp?'x':null); o.kl=((o.kl||'')+' ctx').trim();
   if(o.abv&&o.g&&CT_YTD&&CT_YTD.vigs.length>1){ try{ const yy=o.abv(CT_YTD.vigs,CT_YTD.filtro); if(yy&&yy.ref!=null&&yy.real!=null) o.ytd={ref:yy.ref,real:yy.real}; }catch(e){} }
   const tab=o.abv||o.abp?`<span class="tn-tab" title="${o.abv?'Abrir por unidade, projeto e mês'+(o.abp?', e por placa':''):'Abrir por placa'}">⊞</span>`:'';
@@ -257,15 +262,13 @@ function ctNo(o,kidsFn){
   // nem repete a lista que um filho já mostra (Km × Km rodado)
   const podeBot=!o.semBot&&o.abp&&CT_CTX&&!/\b(tot|pac|conta|lente)\b/.test(o.kl);
   const topDe=()=>{ if(o._topF!==undefined) return o._topF; let t=null; try{ const r=o.abp(CT_CTX.vigs,CT_CTX.filtro); if(r&&r.top&&r.top.length) t=r.top; o._top2F=r&&r.top2||null; }catch(e){} return o._topF=t; };
-  if(!kidsFn&&podeBot&&topDe()) kidsFn=()=>[];
+  if(!kidsFn&&podeBot&&topDe()) o.bot=(o.bot||[]).concat(ctSecTop(o));
   if(kidsFn){ if(CT_TUDO) CT_AB.add(o.id); const on=CT_AB.has(o.id); o.temKids=true; o.tag=`<span class="tn-x">${on?'−':'+'}</span>`+tab;
     if(on){ o.kids=kidsFn().filter(Boolean);
       // só o indicador FINAL ganha bottom: nó que ainda abre em outros indicadores (R$/km → R$/L e Km/L) deixa os bottoms para eles
       // (Renan, 03/12/2026: "não faz sentido abrir ainda os bottoms… Ideal vir do indicador final"); quem conta é filho com Δ contra uma referência (sinal, informação e composição não contam)
       const folha=!o.kids.some(k=>k.g&&k.g.ref!=null&&!/\bbot\b/.test(k.kl||''));
-      if(podeBot&&folha){ const t=topDe(), j=t&&JSON.stringify(t); if(t&&!o.kids.some(k=>k._topF&&JSON.stringify(k._topF)===j)){
-        if(o._top2F) o.kids.unshift(ctNo({id:o.id+'|bot2',semBot:true,t:'Bottom 5 · R$/km',v:'',kl:'bot',s:'R$/km da placa · impacto em R$ por mês',rows:o._top2F.map(x=>[x[0],x[1],'cr',x[2]]),abp:o.abp}));
-        o.kids.unshift(ctBotNo(o,t)); } }
+      if(podeBot&&folha){ const t=topDe(), j=t&&JSON.stringify(t); if(t&&!o.kids.some(k=>k._topF&&JSON.stringify(k._topF)===j)) o.bot=(o.bot||[]).concat(ctSecTop(o)); }
       if(!o.kids.length) delete o.kids; } }
   else o.tag=tab;
   return o; }
@@ -316,7 +319,7 @@ function ctNoKm(px,vigs,filtro,ids,R,taxaKids,ftC,plRk){
     abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); return k?{ref:k.rem,real:k.real,fmt:fmtKmC,bom:false,rotRef:'Km rem.',rotReal:'Km rodado',km:true}:null; },abp:(vv,ff)=>ctPlKm(vv,ff,ids)},()=>ctKmKids(px+'|km',vigs,filtro,K));
   const rkNo=ctNo({id:px+'|rk',t:'R$/km',v:fR2(rk),s:'custo ÷ km rodado',g:{ref:rkR,real:rk,bom:false,fmt:fR2,rot:CT_REF_ROT(),imp:iPre,pp:iPre==null?null:pp(iPre)},
     rows:[[`R$/viagem ${CT_REF_ROT().toLowerCase()} · real`,K.viag&&ref!=null?fmtR(ref/K.viag).replace('R$ ','')+' · '+fmtR(K.cReal/K.viag).replace('R$ ',''):'—'],[`R$/ativo ${CT_REF_ROT().toLowerCase()} · real`,K.frota&&ref!=null?fmtR(ref/K.frota).replace('R$ ','')+' · '+fmtR(K.cReal/K.frota).replace('R$ ',''):'—']],
-    abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); if(!k) return null; const rf=CT_CMP==='ft'?(ftC?ctFT(vv,ff,ftC):null):k.cRef; return {ref:rf!=null?rf/k.rem:null,real:k.cReal/k.real,fmt:fR2,bom:false}; },abp:plRk||undefined},taxaKids?()=>taxaKids(K,px+'|rk'):ctTemTop(plRk,vigs,filtro)?null:(()=>{ const b=ctUniBot(px+'|rk',vigs,filtro,ids,ftC,'km'); return b?()=>[b]:null; })());
+    abv:(vv,ff)=>{ const k=ctKm(vv,ff,ids); if(!k) return null; const rf=CT_CMP==='ft'?(ftC?ctFT(vv,ff,ftC):null):k.cRef; return {ref:rf!=null?rf/k.rem:null,real:k.cReal/k.real,fmt:fR2,bom:false}; },abp:plRk||undefined,botNos:taxaKids||ctTemTop(plRk,vigs,filtro)?null:[ctUniBot(px+'|rk',vigs,filtro,ids,ftC,'km')]},taxaKids?()=>taxaKids(K,px+'|rk'):null);
   return {K,kids:[kmNo,rkNo]}; }
 /* ═════ volume × taxa de uma conta fixa: ativos × R$/ativo ═════ */
 function ctNoAtivo(px,vigs,filtro,ids,ftC,plAt){
@@ -325,7 +328,7 @@ function ctNoAtivo(px,vigs,filtro,ids,ftC,plAt){
   return [
     {id:px+'|at',t:'Ativos',v:fmtN(A.at),s:'equipamentos no FT (média do mês)',rows:[['Operando',fmtN(A.op)],['Parados ou inativos',fmtN(A.par)],['Idade média',A.idade==null?'—':br(A.idade/12,1)+' anos']]},
     ctNo({id:px+'|ra',t:'R$ por ativo',v:fmtR(ra),s:'custo do mês ÷ ativos',g:{ref:rr,real:ra,bom:false,fmt:fmtR,rot:CT_REF_ROT(),drv:true,imp:rr!=null?-(ra-rr)*A.at:null},
-      abv:(vv,ff)=>{ const a=ctAtivos(vv,ff), c=ctCusto(vv,ff,ids), r=ctRef(c,ftC?ctFT(vv,ff,ftC):null); return a.at?{ref:r!=null?r/vv.length/a.at:null,real:c.real/vv.length/a.at,fmt:fmtR,bom:false}:null; },abp:plAt||undefined},ctTemTop(plAt,vigs,filtro)?null:(()=>{ const b=ctUniBot(px+'|ra',vigs,filtro,ids,ftC,'ativo'); return b?()=>[b]:null; })())]; }
+      abv:(vv,ff)=>{ const a=ctAtivos(vv,ff), c=ctCusto(vv,ff,ids), r=ctRef(c,ftC?ctFT(vv,ff,ftC):null); return a.at?{ref:r!=null?r/vv.length/a.at:null,real:c.real/vv.length/a.at,fmt:fmtR,bom:false}:null; },abp:plAt||undefined,botNos:ctTemTop(plAt,vigs,filtro)?null:[ctUniBot(px+'|ra',vigs,filtro,ids,ftC,'ativo')]})]; }
 
 /* ═════ combustível: a lógica da Árvore de Combustível ═════ */
 /* linhas do consumo: a aba Km/L (Ambev) e as placas da Seara (aba Combustível + Base Remunerado), no mesmo formato.
@@ -403,7 +406,7 @@ function ctKmlKids(px,vigs,filtro,B){
     const esp=r.km/r.remMod; if(r.lit>esp*1.15){ nPl++; kmPl+=r.km; litA+=r.lit-esp; const p=pls[r.placa]=pls[r.placa]||{l:0,m:r.modelo}; p.l+=r.lit-esp; } });
   const top=Object.entries(pls).sort((a,b)=>b[1].l-a[1].l).slice(0,3);
   out.push(ctNo({abp:ctPlAbaixo,id:px+'|plab',t:'Placas abaixo do modelo',v:fmtR(-litA*pRem/n),cls:litA>0?'cr':'',s:'Km/L real mais de 15% abaixo do modelo da placa',
-    rows:[['Placa-mês',fmtN(nPl)],['% do km',fmtP(kmT?kmPl/kmT:null)],['Litros a mais no mês',fmtN(litA/n)],...top.map(([p,o])=>[p,fmtN(o.l/n)+' L'])]}));
+    rows:[['Placa-mês',fmtN(nPl)],['% do km',fmtP(kmT?kmPl/kmT:null)],['Litros a mais no mês',fmtN(litA/n)]]}));
   // abastecimento com erro (Correção de Anomalias de Combustível)
   if(CT.anom){ let ab=0,aj=0,ok=0,rs=0; CT.anom.forEach(a=>{ if(!vigs.includes(a.vig)) return; if(a.op?!filtro(a.op,a.uni):!OP_ORD.some(op=>filtro(op,a.uni))) return;
       if(a.sit==='ajustado') aj++; else if(a.sit==='correto'||a.sit==='corrigido') ok++; else { ab++; rs+=a.rs; } });
@@ -448,7 +451,7 @@ function ctNoInd(px,field,vigs,filtro,pac){ const d=CT_IND[field], A=ctIndAgg(fi
   if(!A) return {id:px+'|'+field,t:d.t,v:CT.ger?'sem dado':CT_ERR.ger?'sem leitura':'carregando…',kl:'sinal'};
   A.nv=vigs.length; const bot=ctIndBot(px+'|'+field,field,A);
   return ctNo({id:px+'|'+field,t:d.t,v:f(A.real),kl:'sinal',s:ctLigaTxt(field,pac),g:A.meta!=null?{ref:A.meta,real:A.real,bom:d.dir==='higher',rot:'Meta',fmt:f,cols:['ref','d']}:null,
-    abv:(vv,ff)=>{ const x=ctIndAgg(field,vv,ff); return x?{ref:x.meta,real:x.real,fmt:f,bom:d.dir==='higher',ind:true}:null; }},bot?()=>[bot]:null); }
+    abv:(vv,ff)=>{ const x=ctIndAgg(field,vv,ff); return x?{ref:x.meta,real:x.real,fmt:f,bom:d.dir==='higher',ind:true}:null; },botNos:[bot]}); }
 function ctFam(px,t,s,fields,vigs,filtro,pac,extra){ return ctNo({id:px,t,v:'',s,kl:'fam'},()=>[...fields.map(f=>ctNoInd(px,f,vigs,filtro,pac)),...(extra||[])]); }
 /* Carta de Custos no recorte, nas contas pedidas */
 function ctCarta(vigs,filtro,ids){ if(!CT.carta) return null;

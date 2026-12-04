@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612032000">
+<meta name="build" content="202612041730">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -398,6 +398,7 @@ body.claro .tn{box-shadow:var(--luz-card), 0 2px 12px rgba(15,23,42,.08);}
 #tn-pop.on{display:block;} #tn-pop b{display:block;font-size:12.5px;margin-bottom:4px;} #tn-pop p{margin:0 0 6px;color:var(--txt2);} #tn-pop p:last-child{margin:0;}
 html.deck #tn-pop{border-color:var(--laranja);border-radius:0;}
 .tn table{width:100%;border-collapse:collapse;} .tn.bot .tn-v{display:none;}
+.tn .tn-bt{margin-top:9px;font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--txt3);} .tn table.tn-bot{margin-top:3px;}
 .tn table{margin-top:5px;} .tn td{font-size:10.5px;padding:4px 0;border-top:1px solid var(--linha);color:var(--txt2);white-space:nowrap;}
 .tn td.n{text-align:right;color:var(--txt);font-weight:700;} .tn td.m{text-align:right;}
 /* o valor nunca é cortado: o rótulo é quem encolhe (com reticências) quando a linha não cabe no card */
@@ -965,7 +966,8 @@ function arvore(area,raiz,clica,opt){
     const semG=!n.g;
     el.innerHTML=`<div class="tn-t">${clica&&n.ab&&!/\bctx\b/.test(n.kl||'')?'<span class="tn-abre" title="Abrir por unidade, projeto e mês"></span>':''}${esc(n.t)}${n.tag||''}</div><div class="tn-v ${n.cls||''}"><span>${esc(n.v==null?'—':n.v)}</span></div>`+(semG&&n.s?`<div class="tn-s">${esc(n.s)}</div>`:'')
       +(n.g?gapHtml(n.g,n.ytd):'')
-      +(semG&&n.rows&&n.rows.length?`<table>${n.rows.map(r=>`<tr><td>${esc(r[0])}</td>${r[3]!=null?`<td class="m">${esc(r[3])}</td>`:''}<td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`:'');
+      +(semG&&n.rows&&n.rows.length?`<table>${n.rows.map(r=>`<tr><td>${esc(r[0])}</td>${r[3]!=null?`<td class="m">${esc(r[3])}</td>`:''}<td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`:'')
+      +(n.bot?n.bot.map(b=>`<div class="tn-bt">${esc(b.tit)}</div><table class="tn-bot">${b.rows.map(r=>`<tr><td>${esc(r[0])}</td>${r[3]!=null?`<td class="m">${esc(r[3])}</td>`:''}<td class="n ${r[2]||''}">${esc(r[1])}</td></tr>`).join('')}</table>`).join(''):'');
     // o que saiu do nó com gap (subtítulo, impacto, linhas) fica na dica
     const dica=[n.g&&n.s?n.s:'',gapDica(n.g),...(n.g&&n.rows?n.rows.map(r=>r[0]+': '+r[1]):[])].filter(Boolean);
     if(DECK){ const gg=el.querySelector('.tn-g'), mv=gg&&(gg.querySelector('div.p')||gg.querySelector('div.d')); if(mv){ mv.classList.add('dk'); const bb=mv.querySelector('b'); if(bb) bb.textContent=bb.textContent.replace(/^R\$\s*/,'').replace(/(\d+),(\d)\d+(\s|$)/,'$1,$2$3'); el.querySelector('.tn-v').appendChild(mv); } }   // no deck o Δ fica ao lado do número, sem R$ e com uma casa (Renan, 01/12/2026: "não precisa ter R$ no delta, diminua casa da vírgula. Faça caber")
@@ -1556,7 +1558,7 @@ initApp();
 <script src="../assets/carta-calc.js?v=202611231600"></script>
 <script src="../assets/estatistica.js?v=202611231600"></script>
 <script src="../assets/gerot-base.js?v=202611231600"></script>
-<script src="custo.js?v=202612031700"></script>
+<script src="custo.js?v=202612041730"></script>
 <script src="../assets/mobile.js?v=202612041200"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
@@ -1573,7 +1575,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612032000"></script>
+<script src="../assets/build-check.js?v=202612041730"></script>
 <script>
 /* abertura sem barra lateral: aperta o espaço e depois 1 px de letra até caber */
 (function(){ const t=document.getElementById('ab-tab'); if(!t) return;

@@ -117,7 +117,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   await pg.evaluate(() => { CT_AB.clear(); CT_AB.add('tot'); setVw('custo'); }); await espera(); await pg.waitForTimeout(500);
   const nos = () => pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#arv-custo .tn')].map(n => [n._no.id || n._no.t, { t: n._no.t, v: n.querySelector('.tn-v>span').textContent, cls: n.className,
     // nó com gap (30/11/2026): impacto em data-imp e subtítulo/linhas na dica (title, "rótulo: valor" por linha); nó sem gap segue com .tn-s e a tabela
-    g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: n.dataset.imp || '', rows: [...n.querySelectorAll('table:not(.tn-bot) td')].map(t => t.textContent).join('|') || (n.title || '').split('\n').filter(l => /: /.test(l)).map(l => l.replace(/: /, '|')).join('|'), s: (n.querySelector('.tn-s') || {}).textContent || (n.title || '').split('\n')[0] || '', bot: [...n.querySelectorAll('table.tn-bot td')].map(t => t.textContent).join('|') }])));
+    g: [...n.querySelectorAll('.tn-g b')].map(b => b.textContent), i: n.dataset.imp || '', rows: [...n.querySelectorAll('table:not(.tn-bot) td')].map(t => t.textContent).join('|') || (n.title || '').split('\n').filter(l => /: /.test(l)).map(l => l.replace(/: /, '|')).join('|'), s: (n.querySelector('.tn-s') || {}).textContent || (n.title || '').split('\n')[0] || '', bot: [...n.querySelectorAll('table.tn-bot td')].map(t => t.textContent).join('|'), bt: [...n.querySelectorAll('.tn-bt')].map(t => t.textContent).join('|') }])));
   let N = await nos(); if (um) console.log(JSON.stringify(Object.keys(N)));
   if (sea) {
     // Anhanguera: entra no custo e no km, fica fora do ROIC
@@ -176,7 +176,7 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   // Abrir tudo e Recolher, no canto do zoom
   await pg.click('#arv-custo .arv-zoom [data-x="tudo"]'); await espera(); await pg.waitForTimeout(500); N = await nos();
   af('Abrir tudo abre todos os nós', N['c:COMB|rk|kml|plab'] && N['c:MANV|rk|ind|resp|sla'] && Object.keys(N).length > 60, Object.keys(N).length);
-  { const k = Object.keys(N).find(x => /\|ind\|prev\|prev\|bot$/.test(x)); af('indicador fora da meta abre nas piores unidades', k && /CGR/.test(N[k].rows) && /meta/.test(N[k].rows), JSON.stringify(Object.keys(N).filter(x => /ind.*bot$/.test(x)))); }
+  { const k = Object.keys(N).find(x => /\|ind\|prev\|prev$/.test(x)); af('indicador fora da meta mostra as piores unidades dentro do card', k && /Piores unidades/.test(N[k].bt) && /CGR/.test(N[k].bot) && /meta/.test(N[k].bot), k ? JSON.stringify(N[k]) : ''); }
   af('Abrir tudo cabe a árvore inteira na tela', await pg.evaluate(() => { const a = document.getElementById('arv-custo').getBoundingClientRect(); return [...document.querySelectorAll('#arv-custo .tn')].every(n => { const r = n.getBoundingClientRect(); return r.top >= a.top - 1 && r.bottom <= a.bottom + 1; }); }));
   await pg.click('#arv-custo .arv-zoom [data-x="nada"]'); await pg.waitForTimeout(500); N = await nos();
   af('Recolher volta ao custo total com os pacotes', Object.keys(N).length === 5 && N['p:C'], JSON.stringify(Object.keys(N)));
@@ -195,17 +195,19 @@ for (const [w, h, tema, sea] of [[1366, 768, 'dark'], [1920, 1080, 'light'], [16
   af('diferença DRE × bases -R$ 7.151', N['c:COMB|rk|dif'] && N['c:COMB|rk|dif'].v === '-R$ 7.151', JSON.stringify(N['c:COMB|rk|dif']));
   af('sem o card Preço pago × ANP', !N['c:COMB|rk|rsl|anp'], '');
   af('placas abaixo do modelo -R$ 3.744 (BBB e a van)', N['c:COMB|rk|kml|plab'] && N['c:COMB|rk|kml|plab'].v === '-R$ 3.744', JSON.stringify(N['c:COMB|rk|kml|plab']));
-  af('nenhum card com a lista de placas dentro', !Object.values(N).some(x => x.bot), '');
-  af('o R$/L abre num card de maiores impactos com as placas em R$', N['c:COMB|rk|rsl|bot'] && N['c:COMB|rk|rsl|bot'].v === '' && /\+R\$/.test(N['c:COMB|rk|rsl|bot'].rows), JSON.stringify(N['c:COMB|rk|rsl|bot']));
-  af('o Km/L abre num card de maiores impactos', !!N['c:COMB|rk|kml|bot'], JSON.stringify(Object.keys(N).filter(k => /bot$/.test(k))));
-  af('Km remunerado e o Km não ganham maiores impactos (só o fim do galho)', !N['c:COMB|km|rem|bot'] && !N['c:COMB|km|bot'], JSON.stringify(Object.keys(N).filter(k => /km.*bot$/.test(k))));
+  // o bottom mora DENTRO do card do indicador final (Renan, 04/12/2026: "Direto pro bottom aqui. sem esses cards auxiliares")
+  af('nenhum card de bottom à parte', !Object.keys(N).some(k => /\|bot2?$/.test(k)), JSON.stringify(Object.keys(N).filter(k => /\|bot2?$/.test(k))));
+  af('o R$/L mostra o Bottom 5 · R$ dentro do card, com as placas em R$', N['c:COMB|rk|rsl'] && /Bottom 5 · R\$/.test(N['c:COMB|rk|rsl'].bt) && /\+R\$/.test(N['c:COMB|rk|rsl'].bot), JSON.stringify(N['c:COMB|rk|rsl']));
+  { const kb = Object.keys(N).filter(k => /^c:COMB\|rk\|kml/.test(k) && N[k].bt); af('o galho do Km/L mostra o bottom dentro do card', kb.length > 0, JSON.stringify(kb)); }
+  af('placas abaixo do modelo sem a lista de placas em litros', N['c:COMB|rk|kml|plab'] && !/ L\b/.test(N['c:COMB|rk|kml|plab'].rows), JSON.stringify(N['c:COMB|rk|kml|plab']));
+  af('Km remunerado e o Km não ganham bottom (só o fim do galho)', !N['c:COMB|km|rem'].bt && !N['c:COMB|km'].bt, '');
   await abre(['p:M','c:LAV','c:LAV|lk','c:LAV|la','c:LAV|lk|rk','c:LAV|la|ra']); await espera(); await pg.waitForTimeout(500); N = await nos();
-  af('Lavação: o R$/km abre em maiores impactos por placa', !!N['c:LAV|lk|rk|bot'] && /AAA1A11/.test(N['c:LAV|lk|rk|bot'].rows), JSON.stringify(Object.keys(N).filter(k => /LAV/.test(k))));
+  af('Lavação: o R$/km mostra o bottom por placa no card', N['c:LAV|lk|rk'] && /AAA1A11/.test(N['c:LAV|lk|rk'].bot), JSON.stringify(N['c:LAV|lk|rk']));
   { const b = await pg.evaluate(() => { const x = ctUniBot('t', ['2026-10'], () => true, ['LAV'], null, 'km'); return x && x.rows.map(r => r.join('|')).join(';'); });
     af('sem placa, o R$/km abre nas unidades e projetos contra nós', /CGR · Rota\|\+R\$/.test(b || ''), b); }
-  af('R$/km abre nos dois bottoms: Bottom 5 · R$ e Bottom 5 · R$/km (lavação, nas duas leituras)', ['c:LAV|lk|rk', 'c:LAV|la|ra'].every(k => N[k + '|bot'] && N[k + '|bot'].t === 'Bottom 5 · R$' && N[k + '|bot2'] && N[k + '|bot2'].t === 'Bottom 5 · R$/km' && /R\$ 0,\d\d/.test(N[k + '|bot2'].rows)), JSON.stringify(Object.keys(N).filter(k => /bot2?$/.test(k))));
-  af('R$/km do diesel não abre bottom (abre em R$/L e Km/L, que têm os bottoms)', !N['c:COMB|rk|bot'] && !N['c:COMB|rk|bot2'], JSON.stringify(Object.keys(N).filter(k => /^c:COMB\|rk\|bot/.test(k))));
-  af('Lavação: o R$ por ativo abre em maiores impactos por placa', !!N['c:LAV|la|ra|bot'] && /AAA1A11/.test(N['c:LAV|la|ra|bot'].rows), JSON.stringify(N['c:LAV|la|ra|bot']));
+  af('R$/km com os dois bottoms no card: Bottom 5 · R$/km e Bottom 5 · R$ (lavação, nas duas leituras)', ['c:LAV|lk|rk', 'c:LAV|la|ra'].every(k => N[k] && N[k].bt === 'Bottom 5 · R$/km|Bottom 5 · R$' && /R\$ 0,\d\d/.test(N[k].bot)), JSON.stringify(['c:LAV|lk|rk', 'c:LAV|la|ra'].map(k => N[k] && N[k].bt)));
+  af('R$/km do diesel não mostra bottom (abre em R$/L e Km/L, que têm os bottoms)', !N['c:COMB|rk'].bt, N['c:COMB|rk'].bt);
+  af('Lavação: o R$ por ativo mostra o bottom por placa no card', N['c:LAV|la|ra'] && /AAA1A11/.test(N['c:LAV|la|ra'].bot), JSON.stringify(N['c:LAV|la|ra']));
   af('régua do FT -R$ 1.592', N['c:COMB|rk|kml|regua'] && N['c:COMB|rk|kml|regua'].v === '-R$ 1.592', JSON.stringify(N['c:COMB|rk|kml|regua']));
   af('abastecimento com erro: 1 em aberto', N['c:COMB|rk|kml|anom'] && N['c:COMB|rk|kml|anom'].v === '1 em aberto' && /Ajustadas pelas APIs\|1/.test(N['c:COMB|rk|kml|anom'].rows), JSON.stringify(N['c:COMB|rk|kml|anom']));
   af('km abre na composição (1ª viagem, recarga, noturna)', N['c:COMB|km|rem'] && N['c:COMB|km|real'], JSON.stringify(Object.keys(N).filter(k => /km\|/.test(k))));
