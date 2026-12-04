@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612032000">
+<meta name="build" content="202612041300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Scorecard · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -452,6 +452,12 @@ html.deck #cards .kpi.kgrupo:hover .kab{display:block;position:absolute;left:cal
   background:var(--pop,#fff);border:1px solid var(--dk-brd);box-shadow:0 10px 28px rgba(0,0,0,.22);padding:10px 12px;}
 html.deck #cards .kpi.kgrupo.esq:hover .kab{left:auto;right:calc(100% + 8px);}
 #cards .kab-l{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;font-size:12px;padding:3px 0;color:var(--dk-txt);}
+html.deck .faixas{display:none!important;}
+#cards .kfx{min-width:170px;} #cards .kab-l+.kfx{margin-top:8px;padding-top:8px;border-top:1px solid var(--dk-brd);}
+#cards .kfx-t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--dk-txt3);margin-bottom:4px;}
+#cards .kfx-l{display:flex;align-items:center;gap:8px;font-size:12px;padding:2px 0;color:var(--dk-txt2);}
+#cards .kfx-l.on{color:var(--dk-txt);font-weight:700;}
+#cards .kfx-l i.far{margin-left:0!important;}
 #cards .kab-l b{font-weight:800;white-space:nowrap;} #cards .kab-l em{font-style:normal;font-size:10.5px;color:var(--dk-txt3);}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
@@ -1401,7 +1407,7 @@ function renderEvolucao(rk,cands){
 function renderCards(cards,pont){
   const box=document.getElementById('cards'); if(!box)return;
   const deck=document.documentElement.classList.contains('deck');
-  const kp=deck?`<div class="kpi kpont ${band(pont)}"><div class="kl">Pontuação geral · Frota</div>`+
+  const kp=deck?`<div class="kpi kpont kgrupo ${band(pont)}"><div class="kl">Pontuação geral · Frota</div>`+
     `<div class="kv ${band(pont)}">${pont!=null?n1(pont):'—'}</div><div class="km">média das unidades</div></div>`:'';
   /* no layout novo, indicadores irmãos viram um card só, com a abertura ao passar o mouse (Renan, 02/12/2026: "Una esses
      indicadores marcados em um só. Saúde dos pneus já contempla os dois, FCA aderência total, Stress Test TT, Checklist Total.
@@ -1425,19 +1431,28 @@ function renderCards(cards,pont){
     });
     cards=out;
   }
-  box.innerHTML=kp+cards.map(c=>{
+  /* faixas no hover do card, no lugar da linha de legenda (Renan, 04/12/2026: "Essas faixas, deixe quando passar o mouse
+     nos cards, abre uma caixa. Pra ganhar espaço"); cada card mostra os limites DELE (Preventivas tem o bom em 95) */
+  const fxL=(cor,txt,on)=>`<div class="kfx-l${on?' on':''}"><i class="far ${cor}"></i><span>${txt}</span></div>`;
+  const faixasDe=(rr,good,v)=>{ const b=rr?bandCost(v):bandG(v,good); good=good||90;
+    const L=rr?[['g','≥ 100%'],['y','98 a 100%'],['o','95 a 98%'],['r','< 95%']]
+              :[['g','≥ '+good+'%'],['y',(good-10)+' a '+good+'%'],['o',(good-20)+' a '+(good-10)+'%'],['r','< '+(good-20)+'%']];
+    return `<div class="kfx"><div class="kfx-t">Faixas${rr?' · real / remunerado':''}</div>${L.map(x=>fxL(x[0],x[1],x[0]===b)).join('')}</div>`; };
+  box.innerHTML=(deck?kp.replace('<div class="km">média das unidades</div></div>','<div class="km">média das unidades</div><div class="kab">'+faixasDe(false,90,pont)+'</div></div>'):kp)+cards.map(c=>{
     if(c.filhos){
       const cls=bandG(c.val), disp=c.val==null?'—':Math.round(c.val)+'%';
       const ab=c.filhos.map(f=>{ const fc=bandG(f.val,f.good);
         return `<div class="kab-l"><span>${NOME_AB[f.lbl]||f.lbl}</span><b>${f.val==null?'—':Math.round(f.val)+'%'}<i class="far ${fc}"></i></b><em>peso ${f.peso}</em></div>`; }).join('');
       return `<div class="kpi kgrupo ${cls}"><div class="kl">${c.lbl}</div>`+
              `<div class="kv ${cls}">${disp}</div><div class="km">peso ${c.peso} · ${c.filhos.length} indicadores</div>`+
-             `<div class="kab">${ab}</div></div>`;
+             `<div class="kab">${ab}${faixasDe(false,90,c.val)}</div></div>`;
     }
     const cls=c.meta==='Real / Remunerado'?bandCost(c.val):bandG(c.val,c.good);
     const disp=c.val==null?'—':Math.round(c.val)+'%';
-    return `<div class="kpi ${cls}" title="${c.lbl}${c.meta?' · '+c.meta:''}"><div class="kl">${c.lbl}</div>`+
-           `<div class="kv ${cls}">${disp}</div><div class="km">${c.peso!=null?'peso '+c.peso:''}${c.meta==='Real / Remunerado'?' · R/Rem':''}</div></div>`;
+    const rr=c.meta==='Real / Remunerado';
+    return `<div class="kpi ${deck?'kgrupo ':''}${cls}"><div class="kl">${c.lbl}</div>`+
+           `<div class="kv ${cls}">${disp}</div><div class="km">${c.peso!=null?'peso '+c.peso:''}${rr?' · R/Rem':''}</div>`+
+           (deck?`<div class="kab">${faixasDe(rr,c.good,c.val)}</div>`:'')+`</div>`;
   }).join('')||'<div class="loading">Sem dados</div>';
   box.querySelectorAll('.kgrupo').forEach(k=>k.addEventListener('mouseenter',()=>{
     const r=k.getBoundingClientRect(), ab=k.querySelector('.kab'), w=ab?Math.max(ab.scrollWidth,260):260;
@@ -1539,7 +1554,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>ScApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612032000"></script>
+<script src="../assets/build-check.js?v=202612041300"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
