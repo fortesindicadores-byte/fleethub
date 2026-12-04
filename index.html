@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612032000">
+<meta name="build" content="202612041000">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -546,7 +546,7 @@ table.acc-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:11p
 .acc-tbl tbody tr.lk{cursor:pointer;}
 .acc-tbl td.conta{color:var(--txt);font-weight:600;}
 .acc-tbl td.acc-pf{white-space:nowrap;}
-.acc-tbl td.acc-obs{font-size:10.5px;color:var(--txt3);}
+.acc-tbl td.acc-obs{white-space:nowrap;}
 @media(max-width:1500px){.acc-tbl thead th,.acc-tbl td{padding-left:8px;padding-right:8px;}.acc-tbl thead th{letter-spacing:.4px;}}
 .acc-tbl td .acc-em{max-width:240px;overflow:hidden;text-overflow:ellipsis;display:block;}
 .acc-tbl .muted{color:var(--txt4);}
@@ -2303,8 +2303,11 @@ document.addEventListener('keydown', e => {
 init();
 </script>
 <script src="assets/mobile.js?v=202612032000"></script>
+<script>/* botão direito exporta só TABELA no hub (Gerenciar Acessos); nos cards do hub fica o menu do navegador */
+window.addEventListener('contextmenu',e=>{ if(!(e.target&&e.target.closest&&e.target.closest('table'))) e.stopPropagation(); },true);</script>
+<script src="assets/excel-export.js?v=202612041000"></script>
 <script src="assets/modo-tv.js?v=202611261200"></script>
 <script src="assets/ctrlk.js"></script>
-<script src="assets/build-check.js?v=202612032000"></script>
+<script src="assets/build-check.js?v=202612041000"></script>
 </body>
 </html>
