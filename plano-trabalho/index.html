@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612041830">
+<meta name="build" content="202612041900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Plano de Trabalho 2027 · Fleet Hub</title>
 <link rel="icon" href="../assets/img/fleethub/fleet-hub-simbolo.svg">
@@ -373,7 +373,9 @@ const SEC=[
 ];
 
 const OBJ_DEF='Definir a governança de 2027: o planejamento estratégico com o aprendizado de 2026, os ritos de gestão, o que o corporativo deve, o que vamos e não vamos fazer, onde perdemos dinheiro e como auditamos o campo à distância. O resultado vira o nosso <b>Plano de Trabalho 2027</b>.';
-const B={}; SEC.forEach(s=>s.b.forEach(b=>{ B[b.k||('dir:'+b.tit)]=b; }));
+/* direcionamento também se edita (Renan, 04/12/2026: "Quero conseguir editar o que não estamos vendo"): chave d_<título> */
+const slugK=t=>'d_'+t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const B={}; SEC.forEach(s=>s.b.forEach(b=>{ if(b.t==='dir'){ b.k=slugK(b.tit); b.def=b.html; } B[b.t==='dir'?'dir:'+b.tit:b.k]=b; }));
 
 /* ── roteiro: cada slide diz o tema, o título e os blocos ───────────────── */
 const SL=[
@@ -405,10 +407,10 @@ const K=k=>ANO+'|'+k;
 function valDe(b){ const v=VAL[K(b.k)]; if(v!=null) return v; return b.t==='tab'?JSON.stringify(b.def||[]):(b.def||''); }
 function limpa(html){
   const t=document.createElement('template'); t.innerHTML=html;
-  const OK=/^(B|STRONG|I|EM|U|BR|UL|OL|LI|DIV|P|SPAN)$/;
+  const OK=/^(B|STRONG|I|EM|U|BR|UL|OL|LI|DIV|P|SPAN|SMALL)$/;
   (function anda(n){ [...n.childNodes].forEach(c=>{
     if(c.nodeType===1){ if(!OK.test(c.tagName)){ c.replaceWith(document.createTextNode(c.textContent)); return; }
-      [...c.attributes].forEach(a=>c.removeAttribute(a.name)); anda(c); }
+      [...c.attributes].forEach(a=>{ if(!(a.name==='class'&&a.value==='c2')) c.removeAttribute(a.name); }); anda(c); }
     else if(c.nodeType!==3) c.remove(); }); })(t.content);
   return t.innerHTML.trim();
 }
@@ -434,7 +436,6 @@ function blocoHtml(key,sl,so){
       `</tbody></table><button class="addl" data-add="${b.k}">+ linha</button></div>`;
   }
   const tag=b.t==='dir'?'<div class="ck">Direcionamento</div>':(b.def?'<div class="ck">Proposta</div>':'<div class="ck time">O time define</div>');
-  if(b.t==='dir') return `<div class="cd">${tag}<h3>${esc(b.tit)}</h3><div class="tx ${extra}">${b.html}</div></div>`;
   return `<div class="cd">${tag}<h3>${esc(b.tit)}</h3><div class="tx ed ${extra}" contenteditable="true" data-k="${b.k}" data-ph="${esc(b.ph||b.sub||'Escreva aqui…')}">${limpa(valDe(b))}</div></div>`;
 }
 const CLARO=()=>document.body.classList.contains('claro');
@@ -623,7 +624,7 @@ function gerarWord(){
   grava();
   const sec=s=>`<h1>${esc(s.nome)}</h1>`+s.b.map(b=>{
     let h=`<h2>${esc(b.tit)}</h2>`+(b.sub?`<p class="sub">${esc(b.sub)}</p>`:'');
-    if(b.t==='dir') return h+b.html;
+    if(b.t==='dir') return h+limpa(valDe(b));
     if(b.t==='txt'){ const v=valDe(b); return h+(vazioHtml(v)?'<p>—</p>':'<div>'+limpa(v)+'</div>'); }
     let rows=[]; try{ rows=JSON.parse(valDe(b)); }catch(e){}
     rows=rows.filter(r=>r.some(x=>String(x||'').trim()));
@@ -659,6 +660,6 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 window.addEventListener('beforeunload',()=>{ if(Object.keys(PEND).length) grava(); });
 escala(); initApp();
 </script>
-<script src="../assets/build-check.js?v=202612041830"></script>
+<script src="../assets/build-check.js?v=202612041900"></script>
 </body>
 </html>
