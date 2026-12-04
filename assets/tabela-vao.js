@@ -38,6 +38,14 @@
     o.cols.forEach(function(c){ t.insertBefore(c, t.firstChild); });
     t._dkVao=null;
   }
+  // a coluna tem fundo próprio quando alguma célula dela é pintada de um jeito diferente da vizinha (linha Total ou
+  // linha inteira pintada não conta: ali a cor vai até a borda da tabela, como o cabeçalho)
+  function fundo(t,j){ var tb=t.tBodies[0]; if(!tb) return false; var n=Math.min(tb.rows.length,40);
+    var bg=function(c){ var cs=getComputedStyle(c); if(cs.backgroundImage&&cs.backgroundImage!=='none') return cs.backgroundImage;
+      var b=cs.backgroundColor||'', m=b.match(/rgba?\(([^)]+)\)/); if(!m) return ''; var a=m[1].split(/[,\s/]+/).filter(Boolean); return (a.length<4||parseFloat(a[3])>0.02)?b:''; };
+    for(var i=0;i<n;i++){ var r=tb.rows[i], c=r.cells[j]; if(!c) continue; var v=bg(c); if(!v) continue;
+      var nb=r.cells[j>0?j-1:j+1]; if(!nb||bg(nb)!==v) return true; }
+    return false; }
   function assin(t){ var p=t.parentElement; return (p?p.clientWidth:0)+'|'+t.rows.length+'|'+(t.textContent||'').length; }
   function aplica(t){
     if(t.dataset.vao==='0'||t.closest('.ms-panel,.dkc,svg,.tree-wrap,.kpi-card,.tw,.tn,.ab-box')) return;
@@ -70,7 +78,11 @@
     cols.forEach(function(c){ c.remove(); });
     var cg=d.createElement('colgroup'); cg.setAttribute('data-dkv','');
     var seg=R.length>1?R[1]:-1;
-    w.forEach(function(x,j){ var real=x>3, pl=real&&j>fr?(pos&&j===seg?PG/2:G/2):0, pr=real&&j<lr?(pos&&j===fr?PG/2:G/2):0, c=d.createElement('col');
+    // a ponta só encosta na borda quando a coluna não tem fundo pintado: com fundo (coluna Total, calor da matriz), o número
+    // colado na borda da cor parecia cortado (Renan, 04/12/2026: "Sério que ainda tem coisa cortando?")
+    var PF=10, bF=fundo(t,fr)?PF:0, bL=fundo(t,lr)?PF:0;
+    if(bF||bL){ var G2=pos?Math.floor((W-S-PG-bF-bL)/(R.length-2)):Math.floor((W-S-bF-bL)/(R.length-1)); if(G2>=MIN) G=G2; else bF=bL=0; }
+    w.forEach(function(x,j){ var real=x>3, pl=real&&j>fr?(pos&&j===seg?PG/2:G/2):(real&&j===fr?bF:0), pr=real&&j<lr?(pos&&j===fr?PG/2:G/2):(real&&j===lr?bL:0), c=d.createElement('col');
       c.style.width=(x+pl+pr)+'px'; tot+=x+pl+pr; cg.appendChild(c);
       css+='html.deck table[data-dkv="'+id+'"]>*>tr>*:nth-child('+(j+1)+'){padding-left:'+pl+'px!important;padding-right:'+pr+'px!important}'; });
     t.insertBefore(cg, t.firstChild);

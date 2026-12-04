@@ -277,7 +277,7 @@
   /* ── 7b) mesmo vão entre as colunas das tabelas do layout novo (Renan, 03/12/2026): assets/tabela-vao.js ── */
   function carregaVao(){
     if(window.__tabelaVao||!_eu) return;
-    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'tabela-vao.js?v=202612032000'); (d.head||d.documentElement).appendChild(s);
+    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'tabela-vao.js?v=202612041700'); (d.head||d.documentElement).appendChild(s);
   }
   /* ── 7c) caixas que abrem por cima da tela no desenho do deck (Renan, 04/12/2026): assets/caixa-deck.js ── */
   function carregaCaixa(){
