@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612042330">
+<meta name="build" content="202612042345">
 <title>Papéis e Responsabilidades</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -226,6 +226,15 @@ html.deck table.dre td select.dn:hover,table.dre select.dn:hover{border-color:va
 /* Renan, 04/12/2026: "essas cores tá meio estranh": dono na cor do texto, sem a cor de cada pessoa */
 html.deck table.dre .chip,html.deck body.claro table.dre .chip,table.dre select.dn{color:var(--txt)!important;}
 table.dre select.dn.adef{color:var(--txt3)!important;font-style:italic;}
+/* Renan, 04/12/2026: "Deve dar pra arrastar e ordenar as linhas": alça à esquerda do bloco, aparece no hover */
+body.adm table.dre td.bloco{position:relative;}
+html body.adm table.dre td.bloco,html body.adm table.dre thead th:first-child{padding-left:20px!important;}
+body.adm table.dre td.bloco .ed{display:inline-block;}
+table.dre .gr{position:absolute;left:0;top:50%;transform:translateY(-50%);width:16px;text-align:center;color:var(--txt3);cursor:grab;opacity:0;user-select:none;font-size:13px;line-height:1;vertical-align:middle;}
+table.dre tr:hover .gr{opacity:1;}
+table.dre tr.arrasta{opacity:.35;}
+table.dre tr.sob-cima td{box-shadow:inset 0 2px 0 var(--laranja,#F97316);}
+table.dre tr.sob-baixo td{box-shadow:inset 0 -2px 0 var(--laranja,#F97316);}
 table.dre select.dn option{color:#1C1B19;background:#fff;font-style:normal;}
 table.dre .rm{visibility:hidden;background:none;border:0;color:var(--txt3);font-size:16px;line-height:1;cursor:pointer;padding:0 4px;margin-left:6px;vertical-align:middle;}
 table.dre tr:hover .rm{visibility:visible;}table.dre .rm:hover{color:var(--vermelho,#FF5252);}
@@ -331,7 +340,7 @@ function render(){
   const ns=nomes();
   tb.innerHTML=LIN.map(([b,d,o],i)=>{ const c=corDe(o);
     const op=[ADEF].concat(ns).map(n=>`<option value="${esc(n)}"${n===o?' selected':''}>${esc(n)}</option>`).join('')+'<option value="__novo">+ Outro nome…</option>';
-    return `<tr data-i="${i}" style="--oc:${c.c};--oc-bg:${c.bg};--oc-bd:${c.bd}"><td class="bloco"><div class="ed" contenteditable="plaintext-only" data-c="0" data-ph="Bloco">${esc(b)}</div></td>`+
+    return `<tr data-i="${i}" style="--oc:${c.c};--oc-bg:${c.bg};--oc-bd:${c.bd}"><td class="bloco"><span class="gr" title="Arrastar para mudar a ordem">⠿</span><div class="ed" contenteditable="plaintext-only" data-c="0" data-ph="Bloco">${esc(b)}</div></td>`+
       `<td class="desc"><div class="ed" contenteditable="plaintext-only" data-c="1" data-ph="Descrição da responsabilidade">${esc(d)}</div></td>`+
       `<td class="dono"><select class="dn${o===ADEF||!o?' adef':''}" data-c="2" title="Dono">${op}</select><button class="rm" title="Excluir linha" data-rm="${i}">×</button></td></tr>`;
   }).join('')+`<tr class="add"><td colspan="3"><button class="addb" onclick="addLin()">+ linha</button></td></tr>`;
@@ -348,6 +357,17 @@ $('tb').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest('.e
 $('tb').addEventListener('change',e=>{ const sel=e.target.closest('select.dn'); if(!sel) return; const i=+sel.closest('tr').dataset.i; let v=sel.value;
   if(v==='__novo'){ v=(prompt('Nome do dono:')||'').replace(/\s+/g,' ').trim(); if(!v){ sel.value=LIN[i][2]||ADEF; return; } }
   LIN[i][2]=v; render(); grava(); });
+/* arrastar a linha pela alça (⠿) e soltar acima ou abaixo de outra */
+let _de=-1;
+const _limpaSob=()=>document.querySelectorAll('#tb tr.sob-cima,#tb tr.sob-baixo').forEach(t=>t.classList.remove('sob-cima','sob-baixo'));
+$('tb').addEventListener('mousedown',e=>{ const g=e.target.closest('.gr'); if(g) g.closest('tr').draggable=true; });
+$('tb').addEventListener('dragstart',e=>{ const tr=e.target.closest('tr[data-i]'); if(!tr||!tr.draggable){ e.preventDefault(); return; } _de=+tr.dataset.i; tr.classList.add('arrasta'); e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',String(_de)); }catch(_){} });
+$('tb').addEventListener('dragover',e=>{ if(_de<0) return; const tr=e.target.closest('tr[data-i]'); if(!tr) return; e.preventDefault(); _limpaSob();
+  const r=tr.getBoundingClientRect(); tr.classList.add(e.clientY<r.top+r.height/2?'sob-cima':'sob-baixo'); });
+$('tb').addEventListener('drop',e=>{ if(_de<0) return; const tr=e.target.closest('tr[data-i]'); if(!tr) return; e.preventDefault();
+  const r=tr.getBoundingClientRect(); let p=+tr.dataset.i+(e.clientY<r.top+r.height/2?0:1); const de=_de; _de=-1;
+  const [lin]=LIN.splice(de,1); if(p>de) p--; LIN.splice(p,0,lin); render(); if(p!==de) grava(); });
+$('tb').addEventListener('dragend',()=>{ _de=-1; _limpaSob(); document.querySelectorAll('#tb tr[draggable]').forEach(t=>{ t.draggable=false; t.classList.remove('arrasta'); }); });
 $('tb').addEventListener('click',e=>{ const b=e.target.closest('[data-rm]'); if(!b) return; const i=+b.dataset.rm, n=LIN[i][0]||'esta linha';
   if(!confirm('Excluir "'+n+'"?')) return; LIN.splice(i,1); render(); grava(); });
 render();
@@ -382,6 +402,6 @@ aplicaTema((function(){ try{ return localStorage.getItem('bi_theme'); }catch(e){
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612042330"></script>
+<script src="../assets/build-check.js?v=202612042345"></script>
 </body>
 </html>
