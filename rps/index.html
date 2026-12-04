@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612032000">
+<meta name="build" content="202612042200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -509,6 +509,25 @@ body{background:var(--nv-bg)!important;} body::after{display:none!important;}
 body.claro .side{--hover:rgba(15,23,42,.07);}
 .card.palco{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 @media(min-width:861px){ .app{inset:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;} }
+/* caixas (detalhe do dia, ação, recado) no desenho do layout novo (Renan, 04/12/2026: "card feio e fora de padrão"):
+   quadradas, filete de 1 px, cards translúcidos com o número na cor do texto e o farol ao lado, toggles do mesmo tamanho */
+.cx,.cx input,.cx textarea,.cx select,.cx .bt,.dr-kp div,.dr-q,.dr-jx,.dr-modo{border-radius:0!important;}
+.cx{box-shadow:0 18px 48px rgba(0,0,0,.38);}
+.cx :is(input,select,textarea):focus{outline:none;border-color:var(--laranja);}
+.dr-kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;}
+.dr-kp div{background:rgba(255,255,255,.045);border:1px solid var(--card-brd);padding:11px 14px 12px;min-width:0;}
+body.claro .dr-kp div{background:rgba(28,27,25,.05);}
+.dr-kp span{font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dr-kp b{display:inline-flex;align-items:center;gap:8px;margin-top:4px;font-size:22px;color:var(--txt)!important;}
+.dr-kp b.cg::after,.dr-kp b.cy::after,.dr-kp b.cr::after{content:'';width:9px;height:9px;border-radius:50%;flex:none;}
+.dr-kp b.cg::after{background:var(--verde);}.dr-kp b.cy::after{background:var(--ambar);}.dr-kp b.cr::after{background:var(--vermelho);}
+.dr-modo{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border:0;overflow:visible;}
+.dr-modo button{border:1px solid var(--card-brd);background:rgba(255,255,255,.045);color:var(--txt2);}
+body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
+.dr-modo button+button{margin-left:-1px;}
+.dr-modo button.on{background:var(--laranja);background-clip:padding-box;color:#1C1B19;}
+.dr-q,.dr-jx{border-left:0;}
+.dr-l label{margin-top:8px;}.dr-l :is(input,select){box-sizing:border-box;height:38px;margin-top:5px;padding:0 10px;}.dr-l .bt{height:38px;}
 </style>
 </head>
 <body>
@@ -1129,11 +1148,11 @@ function abreDrill(k,dia,w){
   if(window.Chart&&ds.length){ const vs=ds.map(d=>SEM?valSem(k,d):valDia(k,d)), mt=ds.map(d=>k==='cons'?(SEM?metaDe(k,null,d):metaDe(k,d)):x.meta), esc_=!document.body.classList.contains('claro'), tx=esc_?'#C9D0DD':'#4A5568';
     const COR={cg:esc_?'#3BB33B':'#00B300',cy:esc_?'#F4A100':'#E9A400',cr:esc_?'#FF5252':'#FF0000'}, cor=d=>COR['c'+(SEM?clDe(k,valSem(k,d),metaDe(k,null,d)):clDia(k,d))]||'#8E96A6';
     const al=(c,a)=>{ const h=c.replace('#',''); return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`; };
-    const {lo,hi,pas}=eixoDr(vs.concat(mt));
+    const {lo,hi,pas}=eixoDr(vs.concat(mt),!!x.qtd);
     const rot={id:'rotDr',afterDatasetsDraw(ch){ const c=ch.ctx, me=ch.getDatasetMeta(0); c.save(); c.font='700 11px Montserrat'; c.textAlign='center'; c.textBaseline='bottom';
       me.data.forEach((b,i)=>{ const v=vs[i]; if(v==null||(ds.length>14&&ds[i]!==foco)) return; c.fillStyle=esc_?'#EEF2FA':'#161D2B'; c.fillText(fmtV(k,v),b.x,b.y-4); }); c.restore(); }};
     _drCh=new Chart(cv,{type:'bar',data:{labels:ds.map(d=>SEM?'S'+semN(d):+d.slice(8,10)),datasets:[
-      {type:'bar',label:x.t,data:vs,backgroundColor:ds.map(d=>al(cor(d),d===foco?.85:.25)),borderColor:ds.map(d=>cor(d)),borderWidth:1,borderRadius:3,borderSkipped:false,order:2},
+      {type:'bar',label:x.t,data:vs,backgroundColor:ds.map(d=>al(cor(d),d===foco?.85:.25)),borderColor:ds.map(d=>cor(d)),borderWidth:1,borderRadius:3,borderSkipped:false,maxBarThickness:64,order:2},
       {type:'line',label:'Meta',data:mt,borderColor:tx,borderDash:[5,4],borderWidth:1.5,pointRadius:0,tension:0,order:1}]},
       options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmtV(k,c.raw)}}},
         scales:{x:{grid:{display:false},ticks:{color:tx,font:{family:'Montserrat',size:10}}},y:{min:lo,max:hi,grid:{color:esc_?'rgba(255,255,255,.06)':'rgba(0,0,0,.06)'},ticks:{stepSize:pas,color:tx,font:{family:'Montserrat',size:9},callback:t=>x.qtd||k==='score'||k==='cons'?nf(t,k==='cons'?1:0):t>100?'':nf(t,0)+'%'}}}},plugins:[rot]}); }
@@ -1182,10 +1201,11 @@ async function tiraJus(id){ if(!confirm('Remover a justificativa?')) return;
   const {error}=await sb.from('rps_justifica').delete().eq('id',id); if(error){ set('drM','Não deu para remover: '+error.message); return; }
   JU=JU.filter(j=>+j.id!==+id); pintaJus(); _foco=DECK[POS]&&DECK[POS].item; monta(); }
 /* eixo que se ajusta aos dados (a régua do FCA), passo 1 · 2 · 2,5 · 5 × 10ⁿ */
-function eixoDr(vals){ const nums=vals.filter(v=>v!=null&&isFinite(v)); if(!nums.length) return {lo:0,hi:1,pas:.2};
+function eixoDr(vals,inteiro){ const nums=vals.filter(v=>v!=null&&isFinite(v)); if(!nums.length) return {lo:0,hi:1,pas:.2};
   const mn=Math.min(...nums), mx=Math.max(...nums), amp=mx-mn;
   let lo=Math.min(mn-amp*.45,mn*.82), hi=Math.max(mx+amp*.18,mx*1.04); if(mn>=0) lo=Math.max(0,lo); if(hi===lo) hi=lo+1;
   const pas=(()=>{ const r=(hi-lo)/5, e=Math.pow(10,Math.floor(Math.log10(r))); return [1,2,2.5,5,10].map(m=>m*e).find(m=>m>=r); })();
+  if(inteiro){ const p=Math.max(1,Math.ceil(pas)); return {lo:Math.floor(lo/p)*p,hi:Math.max(Math.ceil(hi/p)*p,p),pas:p}; }
   return {lo:Math.floor(lo/pas)*pas,hi:Math.ceil(hi/pas)*pas,pas}; }
 /* REDE NO GRÁFICO: média das unidades e a melhor unidade de cada dia (todas as unidades, não só o recorte) */
 const REDE={};
@@ -1201,7 +1221,7 @@ function poeRede(k,dia,mes,ds){ redeDe(k,mes).then(r=>{ if(!_drCh||!_dr||_dr.k!=
     const med=ds.map(d=>r[d]?r[d].med:null), mel=ds.map(d=>r[d]?r[d].mel:null);
     _drCh.data.datasets.push({type:'line',label:'Média das unidades',data:med,borderColor:'#8E96A6',borderWidth:1.5,pointRadius:0,tension:0,spanGaps:true,order:0},
       {type:'line',label:'Melhor unidade',data:mel,borderColor:'#8E96A6',borderDash:[1.5,3],borderWidth:2,pointRadius:0,tension:0,spanGaps:true,order:0});
-    const e=eixoDr(_drCh.data.datasets.flatMap(x=>x.data)); Object.assign(_drCh.options.scales.y,{min:e.lo,max:e.hi}); _drCh.options.scales.y.ticks.stepSize=e.pas; _drCh.update('none');
+    const e=eixoDr(_drCh.data.datasets.flatMap(x=>x.data),!!(_dr.x&&_dr.x.qtd)); Object.assign(_drCh.options.scales.y,{min:e.lo,max:e.hi}); _drCh.options.scales.y.ticks.stepSize=e.pas; _drCh.update('none');
     $('drLeg').innerHTML='<span><i></i>Meta</span><span><i class="med"></i>Média das unidades</span><span><i class="mel"></i>Melhor unidade</span>';
   }).catch(e=>console.warn('rede no gráfico',e)); }
 /* PLACA REINCIDENTE: em quantos dias das últimas 4 semanas a placa apareceu no bottom deste indicador */
@@ -1670,6 +1690,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612041200"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612032000"></script>
+<script src="../assets/build-check.js?v=202612042200"></script>
 </body>
 </html>
