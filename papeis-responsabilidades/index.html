@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612042230">
+<meta name="build" content="202612042330">
 <title>Papéis e Responsabilidades</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -223,7 +223,9 @@ body.adm table.dre td.bloco{white-space:normal;}
 table.dre select.dn{appearance:none;-webkit-appearance:none;background:transparent;border:1px dashed transparent;color:var(--oc);font-family:inherit;font-size:12px;font-weight:700;padding:1px 4px;margin:-2px -5px;cursor:pointer;max-width:200px;}
 html.deck table.dre td select.dn,table.dre select.dn{border:1px dashed transparent!important;}
 html.deck table.dre td select.dn:hover,table.dre select.dn:hover{border-color:var(--card-brd)!important;}html.deck table.dre td select.dn:focus,table.dre select.dn:focus{outline:none;border:1px solid var(--laranja,#F97316)!important;}
-table.dre select.dn.adef{color:var(--txt3);font-style:italic;}
+/* Renan, 04/12/2026: "essas cores tá meio estranh": dono na cor do texto, sem a cor de cada pessoa */
+html.deck table.dre .chip,html.deck body.claro table.dre .chip,table.dre select.dn{color:var(--txt)!important;}
+table.dre select.dn.adef{color:var(--txt3)!important;font-style:italic;}
 table.dre select.dn option{color:#1C1B19;background:#fff;font-style:normal;}
 table.dre .rm{visibility:hidden;background:none;border:0;color:var(--txt3);font-size:16px;line-height:1;cursor:pointer;padding:0 4px;margin-left:6px;vertical-align:middle;}
 table.dre tr:hover .rm{visibility:visible;}table.dre .rm:hover{color:var(--vermelho,#FF5252);}
@@ -380,6 +382,6 @@ aplicaTema((function(){ try{ return localStorage.getItem('bi_theme'); }catch(e){
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612042230"></script>
+<script src="../assets/build-check.js?v=202612042330"></script>
 </body>
 </html>
