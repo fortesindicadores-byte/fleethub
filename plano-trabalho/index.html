@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612042030">
+<meta name="build" content="202612042100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Plano de Trabalho 2027 · Fleet Hub</title>
 <link rel="icon" href="../assets/img/fleethub/fleet-hub-simbolo.svg">
@@ -26,10 +26,10 @@ html,body{height:100%;}
 body{background:var(--fora);color:var(--t1);font-family:'Montserrat',sans-serif;overflow:hidden;display:flex;}
 button{font-family:inherit;}
 /* ── lateral ── */
-.rail{width:250px;flex:0 0 250px;background:var(--bg);border-right:1px solid var(--brd);display:flex;flex-direction:column;min-height:0;}
+.rail{width:280px;flex:0 0 280px;background:var(--bg);border-right:1px solid var(--brd);display:flex;flex-direction:column;min-height:0;}
 .rail .rt{display:flex;align-items:center;gap:10px;padding:18px 16px 14px;}
 .rail .rt img{height:22px;}
-.rail .rt b{font-size:13px;font-weight:700;color:var(--t1);flex:1;white-space:nowrap;overflow:hidden;}
+.rail .rt b{font-size:13px;font-weight:700;color:var(--t1);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .rail .mini{background:transparent;border:0;color:var(--t3);cursor:pointer;padding:4px;display:flex;}
 .rail .mini:hover{color:var(--lar);}
 .rail{transition:width .15s,flex-basis .15s;}
@@ -673,6 +673,6 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 window.addEventListener('beforeunload',()=>{ if(Object.keys(PEND).length) grava(); });
 escala(); initApp();
 </script>
-<script src="../assets/build-check.js?v=202612042030"></script>
+<script src="../assets/build-check.js?v=202612042100"></script>
 </body>
 </html>
