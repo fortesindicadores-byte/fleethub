@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612041000">
+<meta name="build" content="202612041100">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -546,7 +546,7 @@ table.acc-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:11p
 .acc-tbl tbody tr.lk{cursor:pointer;}
 .acc-tbl td.conta{color:var(--txt);font-weight:600;}
 .acc-tbl td.acc-pf{white-space:nowrap;}
-.acc-tbl td.acc-obs{white-space:nowrap;}
+.acc-tbl td.acc-obs{white-space:normal;min-width:120px;max-width:190px;}
 @media(max-width:1500px){.acc-tbl thead th,.acc-tbl td{padding-left:8px;padding-right:8px;}.acc-tbl thead th{letter-spacing:.4px;}}
 .acc-tbl td .acc-em{max-width:240px;overflow:hidden;text-overflow:ellipsis;display:block;}
 .acc-tbl .muted{color:var(--txt4);}
@@ -669,6 +669,23 @@ body::after{display:none;}
   .adm-main{padding:0 28px 28px;}
 }
 .admin-search-wrap input{border-radius:0;}
+.adm-board>.top{z-index:20!important;}
+.pf-wrap{position:relative;flex:0 0 auto;}
+@media(min-width:861px){.adm-board .tit-pg-inline{flex:0 0 auto;}.adm-board .tit-pg-inline p{white-space:nowrap;}.adm-board .admin-search-wrap{min-width:180px;margin-left:auto;}}
+.pf-btn{display:flex;align-items:center;gap:7px;height:38px;padding:0 13px;font-family:inherit;font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;cursor:pointer;color:var(--txt);background:var(--side);border:1px solid var(--card-brd);}
+.pf-btn:hover{border-color:var(--laranja);}
+.pf-cnt{display:none;background:var(--laranja);color:#000;padding:1px 6px;font-size:9px;font-weight:800;}
+.pf-panel{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:600;min-width:210px;padding:4px 0;
+  background:var(--pop,#26262B);border:1px solid var(--card-brd);box-shadow:0 8px 24px rgba(0,0,0,.45);}
+.pf-panel.open{display:block;}
+.pf-opt{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;font-size:11.5px;color:var(--txt2);white-space:nowrap;}
+.pf-opt:hover{background:var(--hover);color:var(--txt);}
+.pf-opt.all{border-bottom:1px solid var(--card-brd);color:var(--txt);font-weight:700;}
+.pf-opt input{accent-color:var(--laranja);width:14px;height:14px;}
+.acc-tbl td.conta{white-space:nowrap;}
+@media(min-width:861px) and (max-width:1700px){.acc-tbl{font-size:10.5px;}.acc-tbl .user-name,.acc-tbl td.conta{font-size:10.5px;}.acc-tbl thead th,.acc-tbl td{padding-left:6px!important;padding-right:6px!important;}.acc-tbl td .acc-em{max-width:150px;}.acc-tbl td.acc-obs{max-width:130px;}.acc-tbl td.acc-act .ubtn{padding:3px 6px;}}
+@media(min-width:861px) and (max-width:1440px){.acc-tbl{font-size:10px;}.acc-tbl .user-name,.acc-tbl td.conta{font-size:10px;}.acc-tbl td .acc-em{max-width:125px;}.acc-tbl td.acc-obs{max-width:110px;min-width:100px;}.acc-tbl thead th,.acc-tbl td{padding-left:5px!important;padding-right:5px!important;}}
 .acc-card,body.claro .acc-card{border-radius:0;padding:0;background:transparent;border:0;box-shadow:none;}
 table.acc-tbl{border:0;border-radius:0;background:transparent;}
 .acc-tbl thead th,.acc-tbl thead th:first-child,.acc-tbl thead th:last-child{border-radius:0;border-bottom:0;}
@@ -817,6 +834,7 @@ table.acc-tbl{border:0;border-radius:0;background:transparent;}
   <main class="adm-board">
     <div class="top">
       <div class="tit-pg-inline"><h2>Gerenciar Acessos</h2><p>Aprove, bloqueie ou remova usuários do portal.</p></div>
+      <div class="pf-wrap" id="pfWrap"><button class="pf-btn" onclick="abrePf(event)">Perfil<span class="pf-cnt" id="pfCnt"></span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button><div class="pf-panel" id="pfPanel"></div></div>
       <div class="admin-search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="search" id="admin-search" name="busca-acessos" data-ctrlk placeholder="Pesquisar por nome ou e-mail…  Ctrl+K" oninput="onAdminSearch(this.value)" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other">
@@ -1757,6 +1775,23 @@ function switchAdminTab(tab) {
 }
 
 let adminSearch = '';
+/* Filtro Perfil (Renan, 04/12/2026): multi-seleção no desenho dos filtros dos painéis; nada marcado = todos */
+const FPERF = new Set();
+function pfOpcoes() {
+  const vis = new Set();
+  allApprovals.forEach(u => vis.add(accPerfil({ id: u.user_id })));
+  return Object.keys(ACC_PERFIL_ORD).filter(n => vis.has(n) || FPERF.has(n));
+}
+function pintaPf() {
+  const pn = document.getElementById('pfPanel'); if (!pn) return;
+  const ops = pfOpcoes();
+  pn.innerHTML = `<label class="pf-opt all"><input type="checkbox" ${FPERF.size ? '' : 'checked'} onchange="marcaPf(null)"> Todos</label>` +
+    ops.map(n => `<label class="pf-opt"><input type="checkbox" ${FPERF.has(n) ? 'checked' : ''} onchange="marcaPf('${n}')"> ${n}</label>`).join('');
+  const c = document.getElementById('pfCnt'); if (c) { c.textContent = FPERF.size || ''; c.style.display = FPERF.size ? 'inline-block' : 'none'; }
+}
+function marcaPf(n) { if (n == null) FPERF.clear(); else if (FPERF.has(n)) FPERF.delete(n); else FPERF.add(n); pintaPf(); renderAdminUsers(); }
+function abrePf(e) { e.stopPropagation(); const pn = document.getElementById('pfPanel'); pintaPf(); pn.classList.toggle('open'); }
+document.addEventListener('click', e => { const w = document.getElementById('pfWrap'); if (w && !w.contains(e.target)) { const pn = document.getElementById('pfPanel'); if (pn) pn.classList.remove('open'); } });
 function onAdminSearch(v) { adminSearch = (v || '').toLowerCase().trim(); renderAdminUsers(); }
 /* O gerenciador de senhas do navegador preenchia a busca com o e-mail do login
    e a lista abria só com a própria pessoa (Renan, 22/10/2026: "Cadê todos os
@@ -1813,7 +1848,7 @@ function accSort(tab, rows, chave) {
   });
 }
 const accEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const accDt = t => t ? new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+const accDt = t => t ? new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:(innerWidth<=1700?'2-digit':'numeric'),hour:'2-digit',minute:'2-digit'}).replace(',', '') : '';
 const meuId = () => (currentUser && currentUser.id) || '';
 // Admin e Master só o Master altera (hierarquia do checklist, garantida também no banco)
 const accChefe = id => !!((_fcaProf[id] || {}).is_admin || (_mu[id] || {}).master);
@@ -1888,6 +1923,7 @@ function renderAdminUsers() {
   if (lista) { renderAccTabela(list); return; }
   let filtered = allApprovals.filter(u => u.status === adminTabActive);
   if (adminSearch) filtered = filtered.filter(u => ((u.name || '') + ' ' + (u.email || '')).toLowerCase().includes(adminSearch));
+  if (FPERF.size) filtered = filtered.filter(u => FPERF.has(accPerfil({ id: u.user_id })));
   if (filtered.length === 0) {
     const msg = adminSearch
       ? `Nenhum usuário encontrado para “${adminSearch.replace(/[<>&]/g, '')}”.`
@@ -1941,13 +1977,14 @@ function renderAccTabela(list) {
   const t = adminTabActive;
   let rows = accLinhas(t);
   if (adminSearch) rows = rows.filter(r => (r.nome + ' ' + r.email).toLowerCase().includes(adminSearch));
+  if (FPERF.size) rows = rows.filter(r => FPERF.has(accPerfil(r)));
   rows = accSort(t, rows, accChave);
   const nA = allApprovals.filter(u => u.status === 'approved').length, nB = allApprovals.filter(u => u.status === 'blocked').length;
   const nP = accLinhas('pending').length;
   const head = `<div class="acc-head"><span class="acc-sub">${nA} ativos · ${nP} aguardando aprovação · ${nB} bloqueados${_master ? ' · clique na linha para alterar' : ' · clique na linha para ver e alterar'}</span>
     ${_master ? '<button class="ubtn pri lg" onclick="abreUsuario(null)">+ Novo usuário</button>' : ''}</div>`;
   if (!rows.length) {
-    const msg = adminSearch ? `Nenhum usuário encontrado para “${accEsc(adminSearch)}”.`
+    const msg = FPERF.size && !adminSearch ? 'Nenhum usuário com o perfil escolhido.' : adminSearch ? `Nenhum usuário encontrado para “${accEsc(adminSearch)}”.`
       : {pending:'Nenhum cadastro aguardando aprovação.',approved:'Nenhum usuário ativo.',blocked:'Nenhum usuário bloqueado.'}[t];
     list.innerHTML = `<div class="acc-card">${head}<div class="admin-empty">${msg}</div></div>`;
     return;
@@ -1956,14 +1993,12 @@ function renderAccTabela(list) {
   const corpo = rows.map(r => {
     const p = _fcaProf[r.id] || {}, m = _mu[r.id], obs = accObs(r);
     const fca = p.is_admin ? 'Todas (admin)' : fcaUnitsOf(p).join(', ');
-    const far = farolTxt(p.farol_unidades);
     return `<tr class="lk" onclick="accLinhaClick(event,'${r.id}')">
       <td class="conta">${accEsc(r.nome || '—')}</td>
       <td class="acc-pf">${accPerfil(r)}</td>
       <td><span class="acc-em" title="${accEsc(r.email)}">${accEsc(r.email)}</span></td>
       <td class="acc-tel acc-hide">${accEsc(fmtPhone(r.tel)) || '<span class="muted">—</span>'}</td>
       <td>${fca ? accEsc(fca) : '<span class="muted">sem acesso</span>'}</td>
-      <td class="acc-hide">${far ? accEsc(far) : '<span class="muted">não recebe</span>'}</td>
       <td class="acc-dt acc-hide">${accDt(r.cad)}</td>
       ${_master ? `<td class="acc-dt acc-hide">${m && m.ultimo ? accDt(m.ultimo) : '<span class="muted">nunca</span>'}</td>` : ''}
       ${temObs ? `<td class="acc-obs">${obs ? accEsc(obs) : ''}</td>` : ''}
@@ -1971,7 +2006,7 @@ function renderAccTabela(list) {
     </tr>`;
   }).join('');
   list.innerHTML = `<div class="acc-card" data-mt-wrap>${head}<table class="acc-tbl" data-no-sort><thead><tr>
-    ${accTh(t, 'nome', 'Nome')}${accTh(t, 'perfil', 'Perfil')}${accTh(t, 'email', 'E-mail')}${accTh(t, 'tel', 'Telefone', 'acc-hide')}${accTh(t, 'fca', 'Acesso FCA')}${accTh(t, 'farol', 'Recebe Farol', 'acc-hide')}${accTh(t, 'cad', 'Cadastro', 'acc-hide')}${_master ? accTh(t, 'ult', 'Último acesso', 'acc-hide') : ''}${temObs ? accTh(t, 'obs', 'Observação') : ''}<th></th>
+    ${accTh(t, 'nome', 'Nome')}${accTh(t, 'perfil', 'Perfil')}${accTh(t, 'email', 'E-mail')}${accTh(t, 'tel', 'Telefone', 'acc-hide')}${accTh(t, 'fca', 'Acesso FCA')}${accTh(t, 'cad', 'Cadastro', 'acc-hide')}${_master ? accTh(t, 'ult', 'Último acesso', 'acc-hide') : ''}${temObs ? accTh(t, 'obs', 'Observação') : ''}<th></th>
     </tr></thead><tbody>${corpo}</tbody></table></div>`;
 }
 
@@ -2308,6 +2343,6 @@ window.addEventListener('contextmenu',e=>{ if(!(e.target&&e.target.closest&&e.ta
 <script src="assets/excel-export.js?v=202612041000"></script>
 <script src="assets/modo-tv.js?v=202611261200"></script>
 <script src="assets/ctrlk.js"></script>
-<script src="assets/build-check.js?v=202612041000"></script>
+<script src="assets/build-check.js?v=202612041100"></script>
 </body>
 </html>
