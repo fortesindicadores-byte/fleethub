@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612032000">
+<meta name="build" content="202612050300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Disponibilidade · Frota do Dia</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1243,6 +1243,14 @@ async function loadPerfis(){
     const {data}=await sb.from('fca_profiles').select('id,nome,email,unidade');
     (data||[]).forEach(r=>{PERFIS[r.id]={nome:(r.nome||'').trim()||(r.email||'').split('@')[0],email:r.email};});
   }catch(e){}
+  // quem não tem perfil no FCA (ou tem sem nome) aparecia como o id do login:
+  // o nome do cadastro vem do user_approvals (o admin lê todos)
+  try{
+    const {data}=await sb.from('user_approvals').select('user_id,name,email');
+    (data||[]).forEach(r=>{ const n=(r.name||'').trim(), p=PERFIS[r.user_id];
+      if(!p) PERFIS[r.user_id]={nome:n||(r.email||'').split('@')[0],email:r.email};
+      else if(n&&(!p.nome||p.nome===(p.email||'').split('@')[0])) p.nome=n; });
+  }catch(e){}
   return PERFIS;
 }
 // dias ÚTEIS (seg–sex) de ADER_INICIO até hoje
@@ -1286,7 +1294,9 @@ async function renderAderencia(){
       const d=diaDe(t); if(!d||d<ADER_INICIO)return;
       const u=baseU(e.unidade); if(!u)return;          // por sigla (MCC, CBA), como o filtro
       ((toques[u]=toques[u]||{})[d]=toques[u][d]||new Set()).add(quem||'—');
-      if(!ultimo[u]||t>ultimo[u].t) ultimo[u]={t,quem};
+      // o último preenchimento é o de uma PESSOA: mexida sem autor (SQL, robô)
+      // não tira o nome de quem preencheu antes
+      if(quem&&(!ultimo[u]||t>ultimo[u].t)) ultimo[u]={t,quem};
     });
   });
   // "Sem alterações hoje" conta como preenchimento do dia: dia em que a frota
@@ -1297,10 +1307,15 @@ async function renderAderencia(){
       if(d<ADER_INICIO)return;
       const set=((toques[u]=toques[u]||{})[d]=toques[u][d]||new Set());
       cs.forEach(c=>{ set.add(c.nome||'—');
-        if(!ultimo[u]||c.created_at>ultimo[u].t) ultimo[u]={t:c.created_at,quem:null,nome:c.nome}; });
+        if(c.nome&&(!ultimo[u]||c.created_at>ultimo[u].t)) ultimo[u]={t:c.created_at,quem:null,nome:c.nome}; });
     });
   });
-  const nome=id=>(perfis[id]&&perfis[id].nome)||(id?'—':'—');
+  // nome sempre igual: 1º + último, em maiúsculo (o check-in e o perfil
+  // escreviam a mesma pessoa de dois jeitos, e o nome inteiro estourava a coluna)
+  const curto=n=>{ const p=String(n||'').trim().split(/\s+/).filter(Boolean);
+    return p.length>1?(p[0]+' '+p[p.length-1]).toUpperCase():(p[0]||'').toUpperCase(); };
+  const ehId=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(v||''));
+  const nome=id=>{ const n=perfis[id]&&perfis[id].nome; return n?curto(n):(id?'SEM CADASTRO':''); };
   const linhas=basesDe(unisSel()).map(u=>{
     const dd=toques[u]||{};
     const feitos=dias.filter(d=>dd[d]).length;
@@ -1308,15 +1323,16 @@ async function renderAderencia(){
     const ult=ultimo[u];
     // o check-in já guarda o NOME de quem confirmou; o evento guarda o user_id
     const pessoas=[...new Set(dias.flatMap(d=>dd[d]?[...dd[d]]:[]))]
-      .map(v=>(perfis[v]&&perfis[v].nome)||v).filter(n=>n&&n!=='—');
+      .map(v=>ehId(v)?nome(v):curto(v)).filter(n=>n&&n!=='—');
+    const unicos=[...new Set(pessoas)];
     const hj=!!dd[ref], soCheck=Object.keys(CHECKS).some(k=>baseU(k)===u&&checouEm(k,ref))&&!EVENTS.some(e=>baseU(e.unidade)===u&&
       [e.created_at,e.updated_at].some(t=>t&&diaDe(t)===ref));
-    return {u,feitos,total:dias.length,pct,ult,pessoas,hj,soCheck};
+    return {u,feitos,total:dias.length,pct,ult,pessoas:unicos,hj,soCheck};
   }).sort((a,b)=>(a.pct??-1)-(b.pct??-1));
   const qdo=t=>{ if(!t)return '—';
     const d=new Date(t), dia=diaDe(t)===hoje?'hoje':d.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});
     return dia+' '+d.toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}); };
-  const quemUlt=x=>x.ult?(x.ult.nome||nome(x.ult.quem)):'';
+  const quemUlt=x=>x.ult?(x.ult.nome?curto(x.ult.nome):nome(x.ult.quem)):'';
   const corP=v=>v==null?'var(--txt3)':v>=90?'var(--verde)':v>=60?'var(--ambar)':'var(--vermelho)';
   const okHoje=linhas.filter(x=>x.hj).length;
   $('cols').innerHTML=`
@@ -1849,7 +1865,7 @@ iniciar();
 <!-- exportação padrão do Fleet Hub: botão direito na tabela, no
      gráfico ou no card → Excel · PNG · PNG com fundo transparente -->
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612032000"></script>
+<script src="../assets/build-check.js?v=202612050300"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
