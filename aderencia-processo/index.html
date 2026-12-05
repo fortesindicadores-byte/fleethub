@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050800">
+<meta name="build" content="202612050900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -468,10 +468,10 @@ table.dre td.cg-c{color:#3BB33B!important} table.dre td.cy-c{color:#EAB308!impor
 table.dre td.co-c{color:var(--laranja)!important} table.dre td.cr-c{color:#FF5252!important}
 body.claro table.dre td.cg-c{color:#00B300!important} body.claro table.dre td.cy-c{color:#B37D00!important} body.claro table.dre td.cr-c{color:#FF0000!important}
 #ap-rk td.sc,#ap-evo td.sc{font-weight:800}
-/* Aderência: o fundo pintado pela faixa e o número escuro (Renan, 05/12/2026: "Na aderência, pinte o fundo, não a fonte") */
-table.dre td.sc.fb-g,table.dre td.sc.fb-y,table.dre td.sc.fb-o,table.dre td.sc.fb-r{color:#121214!important;text-align:center!important}
-table.dre td.sc.fb-g{background:#3BB33B!important} table.dre td.sc.fb-y{background:#EAB308!important}
-table.dre td.sc.fb-o{background:#F97316!important} table.dre td.sc.fb-r{background:#FF6666!important}
+/* Aderência: pílula pintada pela faixa, como o Score do Ranking do Scorecard (Renan, 05/12/2026: "pintar igual scorecard") */
+table.dre td.sc{text-align:center!important}
+.ap-pill{display:inline-block;min-width:38px;padding:2px 8px;border-radius:5px;font-weight:800;font-size:11.5px;color:#121214;text-align:center}
+.ap-pill.g{background:#3BB33B} .ap-pill.y{background:#EAB308} .ap-pill.o{background:#F97316} .ap-pill.r{background:#FF6666}
 table.dre th.th-sc{text-align:center!important}
 html.deck #cards .kpi:not(.kpont){justify-content:center;padding:12px 16px!important;}
 html.deck #cards .kpi:not(.kpont) .kl{font-size:12.5px!important;}
@@ -794,16 +794,16 @@ addEventListener('resize',()=>{ clearTimeout(renderDestaques._t); renderDestaque
 /* ── ranking: unidade × indicador ── */
 /* número na cor do texto com o farol ao lado (padrão do layout novo) */
 const cc=v=>band(v)?'c'+band(v)+'-c':'';
-const fb=v=>band(v)?'fb-'+band(v):'';
+const pil=v=>v==null?'—':`<span class="ap-pill ${band(v)}">${Math.round(v)}</span>`;
 function cel(v,t){ return `<td class="num ${cc(v)}" title="${t&&t.n?fmtI(t.ok)+' de '+fmtI(t.n):'sem itens'}">${p0(v)}</td>`; }
 function renderRanking(){
   if(!_last) return; const {rk,rede,geral}=_last;
   document.getElementById('rk-head').innerHTML=`<tr><th class="num">#</th><th class="uni">Unidade</th>`+
     IND.map(i=>`<th class="num" title="${esc(i.txt)}">${i.lbl}</th>`).join('')+`<th class="num th-sc">Aderência</th></tr>`;
   document.getElementById('rk-body').innerHTML=rk.map((x,j)=>`<tr><td class="num">${j+1}º</td><td class="conta">${esc(x.u)}</td>`+
-    IND.map(i=>cel(x.n[i.k],x.n[i.k+'_t'])).join('')+`<td class="num sc ${fb(x.score)}">${n1(x.score)}</td></tr>`).join('')+
+    IND.map(i=>cel(x.n[i.k],x.n[i.k+'_t'])).join('')+`<td class="num sc">${pil(x.score)}</td></tr>`).join('')+
     (rk.length?`<tr class="total"><td></td><td class="conta">Rede</td>`+
-      IND.map(i=>cel(rede[i.k].n?rede[i.k].ok/rede[i.k].n*100:null,rede[i.k])).join('')+`<td class="num sc ${fb(geral)}">${n1(geral)}</td></tr>`:'<tr><td colspan="8" class="loading">Sem dados no período</td></tr>');
+      IND.map(i=>cel(rede[i.k].n?rede[i.k].ok/rede[i.k].n*100:null,rede[i.k])).join('')+`<td class="num sc">${pil(geral)}</td></tr>`:'<tr><td colspan="8" class="loading">Sem dados no período</td></tr>');
 }
 /* ── mês a mês: pontuação de cada unidade em cada mês ── */
 function renderEvolucao(){
@@ -813,8 +813,8 @@ function renderEvolucao(){
   document.getElementById('evo-head').innerHTML=`<tr><th class="uni">Unidade</th>${vks.map(v=>`<th class="num">${vigLbl(v)}</th>`).join('')}<th class="num th-sc">Aderência</th></tr>`;
   const c=v=>`<td class="num ${cc(v)}">${v==null?'—':Math.round(v)}</td>`;
   const med=j=>{ const a=linhas.map(x=>x.m[j]).filter(v=>v!=null); return a.length?a.reduce((s,v)=>s+v,0)/a.length:null; };
-  document.getElementById('evo-body').innerHTML=linhas.map(x=>`<tr><td class="conta">${esc(x.u)}</td>${x.m.map(c).join('')}<td class="num sc ${fb(x.tot)}">${n1(x.tot)}</td></tr>`).join('')+
-    (linhas.length?`<tr class="total"><td class="conta">Média das unidades</td>${vks.map((v,j)=>c(med(j))).join('')}${(m=>`<td class="num sc ${fb(m)}">${n1(m)}</td>`)(linhas.reduce((s,x)=>s+x.tot,0)/linhas.length)}</tr>`:'');
+  document.getElementById('evo-body').innerHTML=linhas.map(x=>`<tr><td class="conta">${esc(x.u)}</td>${x.m.map(c).join('')}<td class="num sc">${pil(x.tot)}</td></tr>`).join('')+
+    (linhas.length?`<tr class="total"><td class="conta">Média das unidades</td>${vks.map((v,j)=>c(med(j))).join('')}${(m=>`<td class="num sc">${pil(m)}</td>`)(linhas.reduce((s,x)=>s+x.tot,0)/linhas.length)}</tr>`:'');
 }
 function renderMeto(){
   const b=document.getElementById('meto-body'); if(!b) return;
@@ -903,7 +903,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050800"></script>
+<script src="../assets/build-check.js?v=202612050900"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
