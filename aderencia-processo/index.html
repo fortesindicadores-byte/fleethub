@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050700">
+<meta name="build" content="202612050800">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -468,6 +468,11 @@ table.dre td.cg-c{color:#3BB33B!important} table.dre td.cy-c{color:#EAB308!impor
 table.dre td.co-c{color:var(--laranja)!important} table.dre td.cr-c{color:#FF5252!important}
 body.claro table.dre td.cg-c{color:#00B300!important} body.claro table.dre td.cy-c{color:#B37D00!important} body.claro table.dre td.cr-c{color:#FF0000!important}
 #ap-rk td.sc,#ap-evo td.sc{font-weight:800}
+/* Aderência: o fundo pintado pela faixa e o número escuro (Renan, 05/12/2026: "Na aderência, pinte o fundo, não a fonte") */
+table.dre td.sc.fb-g,table.dre td.sc.fb-y,table.dre td.sc.fb-o,table.dre td.sc.fb-r{color:#121214!important;text-align:center!important}
+table.dre td.sc.fb-g{background:#3BB33B!important} table.dre td.sc.fb-y{background:#EAB308!important}
+table.dre td.sc.fb-o{background:#F97316!important} table.dre td.sc.fb-r{background:#FF6666!important}
+table.dre th.th-sc{text-align:center!important}
 html.deck #cards .kpi:not(.kpont){justify-content:center;padding:12px 16px!important;}
 html.deck #cards .kpi:not(.kpont) .kl{font-size:12.5px!important;}
 html.deck #cards .kpi:not(.kpont) .kv{font-size:clamp(24px,3.6vh,34px)!important;margin-top:6px;}
@@ -603,9 +608,9 @@ const INICIO='2026-01';                 // o painel começa em 2026
 const DISP_INICIO='2026-08-19';         // a Indisponibilidade no app começou aqui
 const IND=[
   {k:'fcaP', lbl:'Prazo FCA', peso:1, fonte:'FCA', item:'ações',
-   txt:'Ações do FCA (Custos e RPM) com prazo definido e em dia: concluída, ou prazo ainda não passou. Ação sem prazo ou com prazo vencido e aberta conta como fora. Cancelada não entra.'},
+   txt:'Ações do FCA (Custos e RPM) do fechamento do mês anterior, com prazo definido e em dia: concluída, ou prazo ainda não passou. Ação sem prazo ou com prazo vencido e aberta conta como fora. Cancelada não entra.'},
   {k:'fcaF', lbl:'Preenchimento FCA', peso:1, fonte:'FCA', item:'linhas',
-   txt:'Linhas do FCA com causa e ação preenchidas (a mesma régua da visão Preenchimento FCA do FCA · Admin).'},
+   txt:'Linhas do FCA do fechamento do mês anterior com causa e ação preenchidas (a mesma régua da visão Preenchimento FCA do FCA · Admin). O FCA de outubro conta em novembro, que é quando a unidade o preenche.'},
   {k:'dispD', lbl:'Preenchimento Indisp.', peso:1, fonte:'Indisponibilidade', item:'dias úteis',
    txt:'Dias úteis em que a unidade criou ou mexeu em evento, ou confirmou "Sem alterações hoje" (a mesma régua da visão Aderência da Indisponibilidade). Hoje só conta se já foi preenchido.'},
   {k:'dispQ', lbl:'Previsão de retorno', peso:1, fonte:'Indisponibilidade', item:'eventos',
@@ -652,7 +657,9 @@ async function carregar(){
     ler('FCA',async()=>{
       const rs=await tudo('fca','id,unidade,vigencia,origem,causa,acao,prazo,status');
       rs.forEach(r=>{ if(!/custos|rpm/i.test(String(r.origem||''))) return;
-        const u=SIGLA(r.unidade), vk=vkDeTxt(r.vigencia); if(!vk) return;
+        /* o FCA do fechamento de M é gerado e preenchido em M+1: conta no mês em que a unidade precisa cumprir
+           (sem isso o último mês fechado sai sempre sem FCA) */
+        const u=SIGLA(r.unidade), v0=vkDeTxt(r.vigencia); if(!v0) return; const vk=somaMes(v0,1);
         add(u,vk,'fcaF',1,(temTxt(r.causa)&&temTxt(r.acao))?1:0);
         if(!temTxt(r.acao)||/cancel/i.test(String(r.status||''))) return;
         const p=r.prazo?String(r.prazo).slice(0,10):null;
@@ -787,26 +794,27 @@ addEventListener('resize',()=>{ clearTimeout(renderDestaques._t); renderDestaque
 /* ── ranking: unidade × indicador ── */
 /* número na cor do texto com o farol ao lado (padrão do layout novo) */
 const cc=v=>band(v)?'c'+band(v)+'-c':'';
+const fb=v=>band(v)?'fb-'+band(v):'';
 function cel(v,t){ return `<td class="num ${cc(v)}" title="${t&&t.n?fmtI(t.ok)+' de '+fmtI(t.n):'sem itens'}">${p0(v)}</td>`; }
 function renderRanking(){
   if(!_last) return; const {rk,rede,geral}=_last;
   document.getElementById('rk-head').innerHTML=`<tr><th class="num">#</th><th class="uni">Unidade</th>`+
-    IND.map(i=>`<th class="num" title="${esc(i.txt)}">${i.lbl}</th>`).join('')+`<th class="num">Aderência</th></tr>`;
+    IND.map(i=>`<th class="num" title="${esc(i.txt)}">${i.lbl}</th>`).join('')+`<th class="num th-sc">Aderência</th></tr>`;
   document.getElementById('rk-body').innerHTML=rk.map((x,j)=>`<tr><td class="num">${j+1}º</td><td class="conta">${esc(x.u)}</td>`+
-    IND.map(i=>cel(x.n[i.k],x.n[i.k+'_t'])).join('')+`<td class="num sc ${cc(x.score)}">${n1(x.score)}</td></tr>`).join('')+
+    IND.map(i=>cel(x.n[i.k],x.n[i.k+'_t'])).join('')+`<td class="num sc ${fb(x.score)}">${n1(x.score)}</td></tr>`).join('')+
     (rk.length?`<tr class="total"><td></td><td class="conta">Rede</td>`+
-      IND.map(i=>cel(rede[i.k].n?rede[i.k].ok/rede[i.k].n*100:null,rede[i.k])).join('')+`<td class="num sc ${cc(geral)}">${n1(geral)}</td></tr>`:'<tr><td colspan="8" class="loading">Sem dados no período</td></tr>');
+      IND.map(i=>cel(rede[i.k].n?rede[i.k].ok/rede[i.k].n*100:null,rede[i.k])).join('')+`<td class="num sc ${fb(geral)}">${n1(geral)}</td></tr>`:'<tr><td colspan="8" class="loading">Sem dados no período</td></tr>');
 }
 /* ── mês a mês: pontuação de cada unidade em cada mês ── */
 function renderEvolucao(){
   if(!_last) return; const {unis}=_last;
   const vks=VKS.slice(-12);
   const linhas=unis.map(u=>({u,m:vks.map(v=>pont(notas(u,[v]))),tot:pont(notas(u,vks))})).filter(x=>x.tot!=null).sort((a,b)=>b.tot-a.tot);
-  document.getElementById('evo-head').innerHTML=`<tr><th class="uni">Unidade</th>${vks.map(v=>`<th class="num">${vigLbl(v)}</th>`).join('')}<th class="num">Aderência</th></tr>`;
+  document.getElementById('evo-head').innerHTML=`<tr><th class="uni">Unidade</th>${vks.map(v=>`<th class="num">${vigLbl(v)}</th>`).join('')}<th class="num th-sc">Aderência</th></tr>`;
   const c=v=>`<td class="num ${cc(v)}">${v==null?'—':Math.round(v)}</td>`;
   const med=j=>{ const a=linhas.map(x=>x.m[j]).filter(v=>v!=null); return a.length?a.reduce((s,v)=>s+v,0)/a.length:null; };
-  document.getElementById('evo-body').innerHTML=linhas.map(x=>`<tr><td class="conta">${esc(x.u)}</td>${x.m.map(c).join('')}<td class="num sc ${cc(x.tot)}">${n1(x.tot)}</td></tr>`).join('')+
-    (linhas.length?`<tr class="total"><td class="conta">Média das unidades</td>${vks.map((v,j)=>c(med(j))).join('')}<td class="num sc">${n1(linhas.reduce((s,x)=>s+x.tot,0)/linhas.length)}</td></tr>`:'');
+  document.getElementById('evo-body').innerHTML=linhas.map(x=>`<tr><td class="conta">${esc(x.u)}</td>${x.m.map(c).join('')}<td class="num sc ${fb(x.tot)}">${n1(x.tot)}</td></tr>`).join('')+
+    (linhas.length?`<tr class="total"><td class="conta">Média das unidades</td>${vks.map((v,j)=>c(med(j))).join('')}${(m=>`<td class="num sc ${fb(m)}">${n1(m)}</td>`)(linhas.reduce((s,x)=>s+x.tot,0)/linhas.length)}</tr>`:'');
 }
 function renderMeto(){
   const b=document.getElementById('meto-body'); if(!b) return;
@@ -895,7 +903,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050700"></script>
+<script src="../assets/build-check.js?v=202612050800"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
