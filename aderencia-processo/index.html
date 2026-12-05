@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612050500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -458,10 +458,10 @@ html.deck .faixas{display:none!important;}
 #cards .kfx-l i.far{margin-left:0!important;}
 #cards .kab-l b{font-weight:800;white-space:nowrap;} #cards .kab-l em{font-style:normal;font-size:10.5px;color:var(--dk-txt3);}
 /* ── Aderência ao Processo: 7 indicadores + a pontuação geral ── */
-html.deck #vw-resumo{--sc-cols:minmax(0,1.35fr) repeat(4,minmax(0,1fr));}
-html.deck #cards .kpi.kpont{grid-row:span 2;}
-html.deck #vw-resumo .gr2>:first-child{grid-column:1 / span 3;}
-html.deck #vw-resumo .gr2>:last-child{grid-column:4 / span 2;}
+html.deck #vw-resumo{--sc-cols:minmax(0,1.35fr) repeat(5,minmax(0,1fr));}
+html.deck #cards .kpi.kpont{grid-row:span 1;}
+html.deck #vw-resumo .gr2>:first-child{grid-column:1 / span 4;}
+html.deck #vw-resumo .gr2>:last-child{grid-column:5 / span 2;}
 #cards .kab-l{grid-template-columns:auto auto;}
 table.dre td.cg-c,table.dre td.cy-c,table.dre td.co-c,table.dre td.cr-c{font-weight:800;}
 table.dre td.cg-c{color:#3BB33B!important} table.dre td.cy-c{color:#EAB308!important}
@@ -472,7 +472,7 @@ html.deck #cards .kpi:not(.kpont){justify-content:center;padding:12px 16px!impor
 html.deck #cards .kpi:not(.kpont) .kl{font-size:12.5px!important;}
 html.deck #cards .kpi:not(.kpont) .kv{font-size:clamp(24px,3.6vh,34px)!important;margin-top:6px;}
 html.deck #cards .kpi:not(.kpont) .km{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-#vw-resumo #cards{height:clamp(220px,32vh,300px);grid-auto-rows:1fr;}
+#vw-resumo #cards{height:clamp(150px,19.5vh,200px);grid-auto-rows:1fr;}
 table.dre td.conta,table.dre th.uni{text-align:left!important}
 i.fd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;vertical-align:1px}
 i.fd.g{background:#3BB33B} i.fd.y{background:#EAB308} i.fd.o{background:#F97316} i.fd.r{background:#FF5252}
@@ -548,7 +548,7 @@ i.fd.g{background:#3BB33B} i.fd.y{background:#EAB308} i.fd.o{background:#F97316}
           </div>
           <div class="card gcard">
             <div class="gtit">Destaques</div>
-            <div class="gsub">Pontuação por unidade · melhor → pior</div>
+            <div class="gsub">Aderência por unidade · melhor → pior</div>
             <div class="dstq" id="dstq"><div class="loading">Carregando…</div></div>
           </div>
         </div>
@@ -569,12 +569,12 @@ i.fd.g{background:#3BB33B} i.fd.y{background:#EAB308} i.fd.o{background:#F97316}
       <section class="vw" id="vw-metodologia">
         <div class="card tsec">
           <div class="twrap"><table class="meto">
-            <thead><tr><th>#</th><th>Indicador</th><th>O que mede (o que a unidade precisa cumprir)</th><th>Fonte</th><th class="peso">Peso</th></tr></thead>
+            <thead><tr><th>#</th><th>Indicador</th><th>O que mede (o que a unidade precisa cumprir)</th><th>Fonte</th></tr></thead>
             <tbody id="meto-body"></tbody>
           </table></div>
           <div class="meto-note">
-            Pontuação da unidade = média ponderada dos indicadores que ela tem no período (indicador sem nada a medir sai e o peso é repartido entre os outros).<br>
-            Pontuação geral = média das pontuações das unidades no recorte. Cada indicador da rede soma os itens de todas as unidades (não é média de médias).<br>
+            Aderência da unidade = média simples dos indicadores que ela tem no período (indicador sem nada a medir sai da conta).<br>
+            Aderência geral = média das unidades no recorte. Cada indicador da rede soma os itens de todas as unidades (não é média de médias).<br>
             Período com vários meses soma os itens de todos os meses. O mês em andamento conta só o que já venceu (dia que já passou, semana que já fechou, prazo que já passou).<br>
             <b>Faixas:</b> ≥ 90 Saudável · 80 a 90 Regular · 70 a 80 Atenção · &lt; 70 Crítico
           </div>
@@ -601,23 +601,17 @@ let sb=null; try{ sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e)
 
 const INICIO='2026-01';                 // o painel começa em 2026
 const DISP_INICIO='2026-08-19';         // a Indisponibilidade no app começou aqui
-const REUN_RPM_INICIO='2026-12';        // a RPM salva existe desde 01/12/2026 (a de nov/26 é feita em dezembro)
-const REUN_RPS_INICIO='2026-11-29';     // 1ª semana com o Salvar da RPS
 const IND=[
-  {k:'fcaP', lbl:'Prazo FCA', peso:20, fonte:'FCA', item:'ações',
+  {k:'fcaP', lbl:'Prazo FCA', peso:1, fonte:'FCA', item:'ações',
    txt:'Ações do FCA (Custos e RPM) com prazo definido e em dia: concluída, ou prazo ainda não passou. Ação sem prazo ou com prazo vencido e aberta conta como fora. Cancelada não entra.'},
-  {k:'fcaF', lbl:'Preenchimento FCA', peso:20, fonte:'FCA', item:'linhas',
+  {k:'fcaF', lbl:'Preenchimento FCA', peso:1, fonte:'FCA', item:'linhas',
    txt:'Linhas do FCA com causa e ação preenchidas (a mesma régua da visão Preenchimento FCA do FCA · Admin).'},
-  {k:'dispD', lbl:'Preenchimento Indisp.', peso:20, fonte:'Indisponibilidade', item:'dias úteis',
+  {k:'dispD', lbl:'Preenchimento Indisp.', peso:1, fonte:'Indisponibilidade', item:'dias úteis',
    txt:'Dias úteis em que a unidade criou ou mexeu em evento, ou confirmou "Sem alterações hoje" (a mesma régua da visão Aderência da Indisponibilidade). Hoje só conta se já foi preenchido.'},
-  {k:'dispQ', lbl:'Indisp. completa', peso:10, fonte:'Indisponibilidade', item:'eventos',
-   txt:'Eventos abertos no mês com previsão de retorno (ou já fechados) e com RC/OC preenchido.'},
-  {k:'carta', lbl:'Carta de Custos', peso:10, fonte:'Carta de Custos', item:'documentos',
-   txt:'Lançamentos da Carta com RC, OC e NF preenchidos (média das três). A aprovação de RC e OC é do coordenador e fica fora. Linhas de robô e o combustível do ERP não entram.'},
-  {k:'plano', lbl:'Prazo Plano de Ação', peso:10, fonte:'Plano de Ação', item:'ações',
-   txt:'Ações do Plano de Ação (RPS e Dia a dia) com prazo e em dia, na mesma régua do Prazo FCA.'},
-  {k:'reun', lbl:'Reuniões salvas', peso:10, fonte:'Reuniões salvas', item:'reuniões',
-   txt:'RPM do mês anterior salva no mês (desde a RPM de nov/26) e RPS de cada semana que já fechou salva (desde a semana de 29/11/2026).'}
+  {k:'dispQ', lbl:'Previsão e RC/OC', peso:1, fonte:'Indisponibilidade', item:'eventos',
+   txt:'Eventos de indisponibilidade abertos no mês com a previsão de retorno (ou já fechados) e o RC/OC preenchidos.'},
+  {k:'carta', lbl:'Carta de Custos', peso:1, fonte:'Carta de Custos', item:'documentos',
+   txt:'Lançamentos da Carta com RC, OC e NF preenchidos (média das três). A aprovação de RC e OC é do coordenador e fica fora. Linhas de robô e o combustível do ERP não entram.'}
 ];
 const PESO=Object.fromEntries(IND.map(i=>[i.k,i.peso]));
 
@@ -665,13 +659,6 @@ async function carregar(){
         const ok=/conclu/i.test(String(r.status||''))||(p&&p>=hoje);
         add(u,vk,'fcaP',1,ok?1:0); });
       return rs.length; }),
-    ler('Plano de Ação',async()=>{
-      const rs=await tudo('plano_acao','id,unidade,vigencia,acao,prazo,status');
-      rs.forEach(r=>{ if(!temTxt(r.acao)||/cancel/i.test(String(r.status||''))) return;
-        const vk=vkDeTxt(r.vigencia); if(!vk) return;
-        const p=r.prazo?String(r.prazo).slice(0,10):null;
-        add(SIGLA(r.unidade),vk,'plano',1,(/conclu/i.test(String(r.status||''))||(p&&p>=hoje))?1:0); });
-      return rs.length; }),
     ler('Carta de Custos',async()=>{
       const rs=await tudo('carta_custos','id,unidade,vigencia,rc,oc,nf,origem');
       rs.forEach(r=>{ if(temTxt(r.origem)) return; const vk=vkDeTxt(r.vigencia); if(!vk||vk>vkHoje) return;
@@ -694,15 +681,9 @@ async function carregar(){
       const unis=new Set([...Object.keys(toque), ...ev.map(e=>SIGLA(e.unidade))]);
       unis.forEach(u=>{ const t=toque[u]||new Set();
         dias.forEach(dd=>{ const feito=t.has(dd); if(dd===hoje&&!feito) return; add(u,dd.slice(0,7),'dispD',1,feito?1:0); }); });
-      return ev.length+ck.length; }),
-    ler('Reuniões salvas',async()=>{
-      const rs=await tudo('reuniao_salva','id,tipo,sigla,periodo');
-      const tem=new Set(rs.map(r=>r.tipo+'|'+SIGLA(r.sigla)+'|'+r.periodo));
-      FONTES._reun=tem;
-      return rs.length; })
+      return ev.length+ck.length; })
   ]);
   CARREGADO=true;
-  montaReunioes();
   // unidades = as que têm algum item (a RLS já entrega só as do acesso)
   UNIS=Object.keys(C).filter(u=>u&&u!=='—'&&u!=='CORPORATIVO').sort();
   const vs=new Set(); UNIS.forEach(u=>Object.keys(C[u]).forEach(v=>vs.add(v)));
@@ -710,28 +691,6 @@ async function carregar(){
   montaFiltros();
   atualizar();
 }
-/* reuniões: só para as unidades que já aparecem nos outros processos */
-function montaReunioes(){
-  const tem=FONTES._reun; if(!tem) return;
-  const hoje=hojeBRT(), vkHoje=hoje.slice(0,7);
-  const unis=Object.keys(C);
-  // RPM: no mês M a unidade salva a RPM do fechamento de M−1
-  for(let vk=REUN_RPM_INICIO; vk<=vkHoje; vk=somaMes(vk,1)){
-    unis.forEach(u=>{ const salva=tem.has('RPM|'+u+'|'+somaMes(vk,-1));
-      if(vk===vkHoje&&!salva) return;     // o mês ainda não acabou
-      add(u,vk,'reun',1,salva?1:0); });
-  }
-  // RPS: cada semana (domingo a sábado) que já fechou; a salva antes de fechar também conta
-  const d=new Date(REUN_RPS_INICIO+'T12:00:00');
-  while(true){ const dom=d.toISOString().slice(0,10); if(dom>hoje) break;
-    const sab=new Date(d); sab.setDate(sab.getDate()+6); const sabS=sab.toISOString().slice(0,10);
-    unis.forEach(u=>{ const salva=tem.has('RPS|'+u+'|'+dom);
-      if(sabS>=hoje&&!salva) return;
-      add(u,dom.slice(0,7),'reun',1,salva?1:0); });
-    d.setDate(d.getDate()+7);
-  }
-}
-
 /* ── filtros ── */
 function _buildMs(wrap,renderFn,getAllFn){
   if(!(wrap._sel instanceof Set))wrap._sel=new Set();
@@ -798,14 +757,14 @@ function faixasDe(v){ const b=band(v);
 function renderCards(){
   const box=document.getElementById('cards'); if(!box||!_last) return;
   const {geral,rede,rk}=_last;
-  const kp=`<div class="kpi kpont kgrupo ${band(geral)}"><div class="kl">Pontuação geral · Processo</div>`+
+  const kp=`<div class="kpi kpont kgrupo ${band(geral)}"><div class="kl">Aderência geral · Processo</div>`+
     `<div class="kv ${band(geral)}">${geral!=null?n1(geral):'—'}</div><div class="km">média de ${rk.length} unidade(s)</div>`+
     `<div class="kab">${faixasDe(geral)}</div></div>`;
   box.innerHTML=kp+IND.map(i=>{ const t=rede[i.k], v=t.n?t.ok/t.n*100:null, c=band(v);
     const piores=rk.filter(x=>x.n[i.k]!=null).sort((a,b)=>a.n[i.k]-b.n[i.k]).slice(0,4)
       .map(x=>`<div class="kab-l"><span>${esc(x.u)}</span><b>${p0(x.n[i.k])}<i class="far ${band(x.n[i.k])}"></i></b></div>`).join('');
     return `<div class="kpi kgrupo ${c}"><div class="kl">${i.lbl}</div><div class="kv ${c}">${p0(v)}</div>`+
-      `<div class="km">peso ${i.peso} · ${t.n?fmtI(t.ok)+' de '+fmtI(t.n)+' '+i.item:'sem itens no período'}</div>`+
+      `<div class="km">${t.n?fmtI(t.ok)+' de '+fmtI(t.n)+' '+i.item:'sem itens no período'}</div>`+
       `<div class="kab">${piores?'<div class="kfx-t">Mais abaixo</div>'+piores:''}${faixasDe(v)}</div></div>`; }).join('');
   box.querySelectorAll('.kgrupo').forEach(k=>k.addEventListener('mouseenter',()=>{
     const r=k.getBoundingClientRect(), ab=k.querySelector('.kab'), w=ab?Math.max(ab.scrollWidth,220):220;
@@ -824,38 +783,38 @@ addEventListener('resize',()=>{ clearTimeout(renderDestaques._t); renderDestaque
 
 /* ── ranking: unidade × indicador ── */
 /* número na cor do texto com o farol ao lado (padrão do layout novo) */
-const fd=v=>v==null?'':`<i class="fd ${band(v)}"></i>`;
-function cel(v,t){ return `<td class="num" title="${t&&t.n?fmtI(t.ok)+' de '+fmtI(t.n):'sem itens'}">${p0(v)}${fd(v)}</td>`; }
+const cc=v=>band(v)?'c'+band(v)+'-c':'';
+function cel(v,t){ return `<td class="num ${cc(v)}" title="${t&&t.n?fmtI(t.ok)+' de '+fmtI(t.n):'sem itens'}">${p0(v)}</td>`; }
 function renderRanking(){
   if(!_last) return; const {rk,rede,geral}=_last;
-  document.getElementById('rk-head').innerHTML=`<tr><th class="num">#</th><th class="uni">Unidade</th><th class="num">Pontuação</th>`+
-    IND.map(i=>`<th class="num" title="${esc(i.txt)}">${i.lbl}<br><span style="font-weight:500;opacity:.7">peso ${i.peso}</span></th>`).join('')+`</tr>`;
+  document.getElementById('rk-head').innerHTML=`<tr><th class="num">#</th><th class="uni">Unidade</th>`+
+    IND.map(i=>`<th class="num" title="${esc(i.txt)}">${i.lbl}</th>`).join('')+`<th class="num">Aderência</th></tr>`;
   document.getElementById('rk-body').innerHTML=rk.map((x,j)=>`<tr><td class="num">${j+1}º</td><td class="conta">${esc(x.u)}</td>`+
-    `<td class="num sc">${n1(x.score)}${fd(x.score)}</td>`+IND.map(i=>cel(x.n[i.k],x.n[i.k+'_t'])).join('')+`</tr>`).join('')+
-    (rk.length?`<tr class="total"><td></td><td class="conta">Rede</td><td class="num sc">${n1(geral)}${fd(geral)}</td>`+
-      IND.map(i=>cel(rede[i.k].n?rede[i.k].ok/rede[i.k].n*100:null,rede[i.k])).join('')+`</tr>`:'<tr><td colspan="10" class="loading">Sem dados no período</td></tr>');
+    IND.map(i=>cel(x.n[i.k],x.n[i.k+'_t'])).join('')+`<td class="num sc ${cc(x.score)}">${n1(x.score)}</td></tr>`).join('')+
+    (rk.length?`<tr class="total"><td></td><td class="conta">Rede</td>`+
+      IND.map(i=>cel(rede[i.k].n?rede[i.k].ok/rede[i.k].n*100:null,rede[i.k])).join('')+`<td class="num sc ${cc(geral)}">${n1(geral)}</td></tr>`:'<tr><td colspan="8" class="loading">Sem dados no período</td></tr>');
 }
 /* ── mês a mês: pontuação de cada unidade em cada mês ── */
 function renderEvolucao(){
   if(!_last) return; const {unis}=_last;
   const vks=VKS.slice(-12);
   const linhas=unis.map(u=>({u,m:vks.map(v=>pont(notas(u,[v]))),tot:pont(notas(u,vks))})).filter(x=>x.tot!=null).sort((a,b)=>b.tot-a.tot);
-  document.getElementById('evo-head').innerHTML=`<tr><th class="uni">Unidade</th>${vks.map(v=>`<th class="num">${vigLbl(v)}</th>`).join('')}<th class="num">Período</th></tr>`;
-  const c=v=>`<td class="num">${v==null?'—':Math.round(v)}${fd(v)}</td>`;
+  document.getElementById('evo-head').innerHTML=`<tr><th class="uni">Unidade</th>${vks.map(v=>`<th class="num">${vigLbl(v)}</th>`).join('')}<th class="num">Aderência</th></tr>`;
+  const c=v=>`<td class="num ${cc(v)}">${v==null?'—':Math.round(v)}</td>`;
   const med=j=>{ const a=linhas.map(x=>x.m[j]).filter(v=>v!=null); return a.length?a.reduce((s,v)=>s+v,0)/a.length:null; };
-  document.getElementById('evo-body').innerHTML=linhas.map(x=>`<tr><td class="conta">${esc(x.u)}</td>${x.m.map(c).join('')}<td class="num sc">${n1(x.tot)}${fd(x.tot)}</td></tr>`).join('')+
+  document.getElementById('evo-body').innerHTML=linhas.map(x=>`<tr><td class="conta">${esc(x.u)}</td>${x.m.map(c).join('')}<td class="num sc ${cc(x.tot)}">${n1(x.tot)}</td></tr>`).join('')+
     (linhas.length?`<tr class="total"><td class="conta">Média das unidades</td>${vks.map((v,j)=>c(med(j))).join('')}<td class="num sc">${n1(linhas.reduce((s,x)=>s+x.tot,0)/linhas.length)}</td></tr>`:'');
 }
 function renderMeto(){
   const b=document.getElementById('meto-body'); if(!b) return;
-  b.innerHTML=IND.map((i,j)=>`<tr><td>${j+1}</td><td class="ind">${i.lbl}</td><td>${esc(i.txt)}</td><td>${i.fonte}</td><td class="peso">${i.peso}</td></tr>`).join('');
+  b.innerHTML=IND.map((i,j)=>`<tr><td>${j+1}</td><td class="ind">${i.lbl}</td><td>${esc(i.txt)}</td><td>${i.fonte}</td></tr>`).join('');
 }
 
 /* ── gráfico mês a mês (padrão de barra do Painel KM) ── */
 let chT=null, chInd='pont';
 function chSelInd(v){ chInd=v; chartTemporal(); }
 (function(){ const s=document.getElementById('ch-ind');
-  s.innerHTML=`<option value="pont">Pontuação geral</option>`+IND.map(i=>`<option value="${i.k}">${i.lbl}</option>`).join(''); })();
+  s.innerHTML=`<option value="pont">Aderência geral</option>`+IND.map(i=>`<option value="${i.k}">${i.lbl}</option>`).join(''); })();
 function chartTemporal(){
   if(typeof Chart==='undefined'||!_last) return;
   const {unis,vks:sel}=_last, isLight=document.body.classList.contains('claro');
@@ -865,7 +824,7 @@ function chartTemporal(){
   const cor=v=>cellFg(band(v));
   const bg=data.map((v,i)=>v==null?'transparent':cor(v)+(foco?(on[i]?'D9':'33'):'A6'));
   const ind=IND.find(i=>i.k===chInd);
-  set('ch-sub',(ind?ind.lbl:'Pontuação geral')+' · por mês · '+(unis.length===UNIS.length?'todas as unidades':unis.join(', ')));
+  set('ch-sub',(ind?ind.lbl:'Aderência geral')+' · por mês · '+(unis.length===UNIS.length?'todas as unidades':unis.join(', ')));
   const vals=data.filter(v=>v!=null), dMin=vals.length?Math.min(...vals):0, dMax=vals.length?Math.max(...vals):100;
   const yMin=Math.max(0,Math.floor((dMin-8)/5)*5), yMax=Math.min(100,Math.max(yMin+15,Math.ceil((dMax+4)/5)*5));
   if(chT) chT.destroy();
@@ -933,7 +892,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612050500"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
