@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050600">
+<meta name="build" content="202612050700">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -467,7 +467,7 @@ table.dre td.cg-c,table.dre td.cy-c,table.dre td.co-c,table.dre td.cr-c{font-wei
 table.dre td.cg-c{color:#3BB33B!important} table.dre td.cy-c{color:#EAB308!important}
 table.dre td.co-c{color:var(--laranja)!important} table.dre td.cr-c{color:#FF5252!important}
 body.claro table.dre td.cg-c{color:#00B300!important} body.claro table.dre td.cy-c{color:#B37D00!important} body.claro table.dre td.cr-c{color:#FF0000!important}
-#rk-table td.sc,#evo-table td.sc{font-weight:800}
+#ap-rk td.sc,#ap-evo td.sc{font-weight:800}
 html.deck #cards .kpi:not(.kpont){justify-content:center;padding:12px 16px!important;}
 html.deck #cards .kpi:not(.kpont) .kl{font-size:12.5px!important;}
 html.deck #cards .kpi:not(.kpont) .kv{font-size:clamp(24px,3.6vh,34px)!important;margin-top:6px;}
@@ -556,13 +556,13 @@ i.fd.g{background:#3BB33B} i.fd.y{background:#EAB308} i.fd.o{background:#F97316}
 
       <section class="vw" id="vw-ranking">
         <div class="card tsec">
-          <div class="twrap"><table class="dre" id="rk-table" data-no-sort><thead id="rk-head"></thead><tbody id="rk-body"><tr><td class="loading">Carregando…</td></tr></tbody></table></div>
+          <div class="twrap"><table class="dre" id="ap-rk" data-no-sort><thead id="rk-head"></thead><tbody id="rk-body"><tr><td class="loading">Carregando…</td></tr></tbody></table></div>
         </div>
       </section>
 
       <section class="vw" id="vw-evolucao">
         <div class="card tsec">
-          <div class="twrap"><table class="dre" id="evo-table"><thead id="evo-head"></thead><tbody id="evo-body"><tr><td class="loading">Carregando…</td></tr></tbody></table></div>
+          <div class="twrap"><table class="dre" id="ap-evo"><thead id="evo-head"></thead><tbody id="evo-body"><tr><td class="loading">Carregando…</td></tr></tbody></table></div>
         </div>
       </section>
 
@@ -895,7 +895,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050600"></script>
+<script src="../assets/build-check.js?v=202612050700"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
