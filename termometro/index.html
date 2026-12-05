@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612051300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Termômetro — BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -453,6 +453,10 @@ table.dre td.uni{white-space:normal;}
         <div class="tit-sub" id="titSub">Carregando…</div>
       </div>
       <div class="filtros" id="filters">
+        <div class="ms-wrap" id="ms-ano">
+          <button class="ms-btn" onclick="toggleMs('ms-ano')"><span class="ms-lbl">Ano</span><span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
         <div class="ms-wrap" id="ms-uni">
           <button class="ms-btn" onclick="toggleMs('ms-uni')"><span class="ms-lbl">Unidade</span><span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
@@ -615,11 +619,17 @@ const ALL_VIGS=(()=>{const a=[];for(let m=2;m<=12;m++){const mm=String(m).padSta
 // vigência por MÊS (filtro): "MM"; rótulo "FEV/2026"
 const vmonth=v=>String(v).split('_')[0].padStart(2,'0');
 const vq=v=>+(String(v).split('_')[1])||0;
-const monthLabel=mm=>`${_VIG_MESES[+mm]||mm}/2026`;
+/* Ano (Renan, 05/12/2026: "Estamos virando ano"): as abas do termômetro são de UM ano só (o
+   MM_Q não traz o ano; as abas "- Acum" são o ano fechado), hoje 2026. O filtro Ano é o 1º do
+   topo e a Vigência só lista os meses do ano marcado; quando as abas virarem, é trocar ANO_TERMO. */
+const ANO_TERMO='2026';
+const monthLabel=mm=>`${_VIG_MESES[+mm]||mm}/${ANO_TERMO}`;
+const anoTermoOk=()=>{const a=getMs('ms-ano');return !a.length||a.includes(ANO_TERMO);};
 
 // ════════ ESTADO ════════
 let allRows=[], EFFROWS=[], ACUMROWS=[], chLine=null, activeInd='__total__';
 let _vigAuto='';
+let _anoAuto=window.top===window.self;   // dentro de iframe (Check de Metas, app) o Ano nasce vazio
 // abas de acumulado do ano (mesma estrutura das quinzenais, M_Q = ACUM)
 const ACUM_TIERS=TIERS.map(t=>t+' - Acum');
 // Linha efetiva por (tier|unidade|mês) = a Q2 (mês fechado); se não houver Q2, a Q1. Rege hero/cards/ranking.
@@ -778,12 +788,16 @@ function buildFilters(){
   // novo (cache com ago + releitura com set passa para set), a escolha à mão fica.
   const vw=document.getElementById('ms-vig');
   const ultimo=vmeses[0];
+  const aw=document.getElementById('ms-ano');
+  if(!aw._init){aw._init=true;aw._sel=new Set(_anoAuto&&ultimo?[ANO_TERMO]:[]);
+    aw.addEventListener('click',e=>{if(e.target.closest('.ms-list')){_anoAuto=false;_vigAuto='';}});}
+  _buildMs(aw,allRows.length?[ANO_TERMO]:[]);
   if(!vw._init){vw._init=true;if(ultimo){vw._sel=new Set([ultimo]);_vigAuto=ultimo;}
-    vw.addEventListener('click',e=>{if(e.target.closest('.ms-list'))_vigAuto='';});}
+    vw.addEventListener('click',e=>{if(e.target.closest('.ms-list')){_vigAuto='';_anoAuto=false;}});}
   else if(_vigAuto&&ultimo&&vw._sel instanceof Set&&vw._sel.size===1&&vw._sel.has(_vigAuto)){vw._sel=new Set([ultimo]);_vigAuto=ultimo;}
   _buildMs(document.getElementById('ms-uni'),unis);
   _buildMs(document.getElementById('ms-tier'),tiers);
-  _buildMs(vw,vmeses,monthLabel);
+  _buildMs(vw,anoTermoOk()?vmeses:[],monthLabel);
   _buildMs(document.getElementById('ms-geo'),geos);
 }
 function selOrAll(id,all){const s=getMs(id);return s.length?new Set(s):new Set(all);}
@@ -820,7 +834,7 @@ function refreshFilters(){
   const geos=uniq(allRows.filter(r=>rowPassExcept(r,'geo')).map(r=>r.raw[COL.geo])).filter(Boolean).sort();
   _buildMs(document.getElementById('ms-uni'),unis);
   _buildMs(document.getElementById('ms-tier'),tiers);
-  _buildMs(document.getElementById('ms-vig'),vmeses,monthLabel);
+  _buildMs(document.getElementById('ms-vig'),anoTermoOk()?vmeses:[],monthLabel);
   _buildMs(document.getElementById('ms-geo'),geos);
 }
 function applyFilters(){
@@ -1248,7 +1262,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612051300"></script>
 <script>
 /* layout novo: Unidades, Vigências e Melhor unidade entram no card da Pontuação Geral, e os GEO na mesma fileira */
 if(document.documentElement.classList.contains('deck')){ const hs=document.querySelector('#vw-resumo .fin-hero .hside'), bl=document.querySelector('#vw-resumo .fin-hero > div');

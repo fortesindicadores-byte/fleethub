@@ -224,6 +224,8 @@ for (const nome of Object.keys(passos)) {
   for (const k of Object.keys(A)) {
     if (k === 'vigs' && nome !== 'base') continue;   // o antigo não redesenha a lista ao filtrar por script
     // a lista de vigências agora vem invertida: compara o CONJUNTO (e o que vem marcado)
+    // filtro Ano (Renan, 05/12/2026): com Vigência em Todas o subtítulo diz o ano aberto em vez de "todas as vigências"
+    if (k === 'heroSub' && /todas as vigências$/.test(A[k]) && N[k] === A[k].replace('todas as vigências', 'ano 2026')) { ok(`igual antes × depois [${nome}]: ${k} (todas as vigências → ano 2026)`, true); continue; }
     const igual = k === 'vigs' ? A[k].split(',').sort().join(',') === N[k].split(',').sort().join(',') : JSON.stringify(A[k]) === JSON.stringify(N[k]);
     ok(`igual antes × depois [${nome}]: ${k}`, igual, igual ? '' : `${JSON.stringify(A[k]).slice(0, 200)} × ${JSON.stringify(N[k]).slice(0, 200)}`);
   }

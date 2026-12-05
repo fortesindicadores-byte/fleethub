@@ -139,7 +139,8 @@ const leNumeros = () => {
   const k = window.Chart && Chart.getChart(document.getElementById('ch-line'));
   out.chart = k ? JSON.stringify([k.data.labels, k.data.datasets[0].data, k.data.datasets[0]._on]) : null;
   out.indBtns = [...document.querySelectorAll('#ind-selector .ind-btn')].map(b => b.textContent + (b.classList.contains('active') ? '*' : '')).join(',');
-  out.filtros = [...document.querySelectorAll('.ms-wrap')].map(w => w.id + ':' + w.querySelectorAll('.ms-opt input[data-v]').length + ':' + [...(w._sel || [])].join('/')).join(',');
+  // o filtro Ano (Renan, 05/12/2026) só existe no novo: a comparação antigo × novo fica nos quatro de sempre
+  out.filtros = [...document.querySelectorAll('.ms-wrap')].filter(w => w.id !== 'ms-ano').map(w => w.id + ':' + w.querySelectorAll('.ms-opt input[data-v]').length + ':' + [...(w._sel || [])].join('/')).join(',');
   return out;
 };
 
@@ -262,6 +263,7 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 1600, height: 900 }]) {
       const cnt = await page.evaluate(() => { const c = document.querySelector('#ms-geo .ms-cnt'); return [getComputedStyle(c).display, c.textContent, document.getElementById('rk-sub').textContent]; });
       ok('contagem laranja do filtro aparece', cnt[0] !== 'none' && cnt[1] === '1', cnt.join(' · '));
       // a vigência abre marcada no último mês, com a contagem visível
+      ok('Ano é o 1º filtro e abre em 2026', await page.evaluate(() => { const w = document.getElementById('ms-ano'); return document.querySelector('#filters .ms-wrap').id === 'ms-ano' && [...w._sel].join() === '2026'; }));
       ok('Vigência inicial = último mês, com contagem', await page.evaluate(() => { const w = document.getElementById('ms-vig'); return [...w._sel].join() === '08' && getComputedStyle(w.querySelector('.ms-cnt')).display !== 'none'; }));
       // lateral recolhida
       await page.click('#btMini'); await page.waitForTimeout(300);

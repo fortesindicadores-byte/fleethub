@@ -175,10 +175,22 @@ ok('ranking com as 12 unidades', b.ranking.split(' ;; ').length === 12);
 ok('pódio com três degraus', b.podio.split(' ;; ').length === 3);
 ok('lista de vigências com os 8 meses, o mais recente no topo', b.vigs.split(',').length === 8 && b.vigs.startsWith('2026/08/01'), b.vigs.slice(0, 60));
 ok('gráficos com dados', !!b.chartTemporal && !!b.chartIndicadores);
+{ // filtro Ano: 1º do topo, abre no ano do último mês fechado e a Vigência só lista os meses dele
+  const { ctx, page } = await abre(browser, null, { width: 1600, height: 900 }, 'dark');
+  const a = await page.evaluate(() => ({ primeiro: document.querySelector('.filtros .ms-wrap').id, sel: selAno.slice(),
+    lbl: document.getElementById('ms-ano-lbl').textContent, opts: getOpts('ano') }));
+  ok('Ano é o 1º filtro e abre em 2026', a.primeiro === 'ms-ano-wrap' && a.sel.join() === '2026' && a.lbl === '2026', JSON.stringify(a));
+  await page.evaluate(() => toggleAll('ano')); await page.waitForTimeout(200);
+  const t = await page.evaluate(() => ({ sel: selAno.slice(), per: document.getElementById('hero-period').textContent }));
+  ok('Ano em Todos volta a "Todos os períodos"', t.sel.length === 0 && t.per === 'Todos os períodos', JSON.stringify(t));
+  await ctx.close();
+}
 for (const nome of Object.keys(passos)) {
   const A = res.antigo[nome], N = res.novo[nome];
   for (const k of Object.keys(A)) {
     if (k === 'ms-vig-cnt') continue;   // a contagem: no antigo o display '' nunca a mostrava; o texto é o mesmo, conferido abaixo
+    // filtro Ano (Renan, 05/12/2026): sem vigência marcada o período passa a dizer o ano aberto
+    if (/^(hero-period|podio-period|ranking-sub)$/.test(k) && A[k] === 'Todos os períodos' && N[k] === 'Ano 2026') { ok(`igual antes × depois [${nome}]: ${k} (Todos os períodos → Ano 2026)`, true); continue; }
     ok(`igual antes × depois [${nome}]: ${k}`, JSON.stringify(A[k]) === JSON.stringify(N[k]),
       JSON.stringify(A[k]) === JSON.stringify(N[k]) ? '' : `${String(A[k]).slice(0, 140)} × ${String(N[k]).slice(0, 140)}`);
   }
