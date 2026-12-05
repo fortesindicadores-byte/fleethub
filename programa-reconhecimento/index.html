@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612032000">
+<meta name="build" content="202612050400">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -542,7 +542,7 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
-<link rel="stylesheet" href="../assets/deck.css?v=202612042240">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612050400">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612032330"></script>
 </head>
@@ -1087,7 +1087,10 @@ function renderIndCards(data) {
 function renderHero(data) {
   const pts = data.filter(r=>r.pont!=null).map(r=>r.pont);
   const avg = pts.length ? (pts.reduce((a,b)=>a+b,0)/pts.length) : null;
-  document.getElementById('hero-score').textContent = avg != null ? avg.toFixed(2) : '—';
+  /* farol ao lado do score, como nos cards dos indicadores (Renan, 05/12/2026: "Aqui coloque farol do lado") */
+  const _hs=document.getElementById('hero-score'), _dk=document.documentElement.classList.contains('deck');
+  const _cor=avg==null?'#64748B':avg>=95?'#3BB33B':avg>=85?'#FACC15':'#FF6666';
+  _hs.innerHTML = (avg != null ? avg.toFixed(2) : '—') + (_dk&&avg!=null?`<span class="ind-farol dk" style="background:${_cor}"></span>`:'');
   const period = selVig.length===0 ? 'Todos os períodos' : (selVig.length===1 ? vigLabel(selVig[0]) : `${selVig.length} períodos`);
   document.getElementById('hero-period').textContent = period;
   document.getElementById('podio-period').textContent = period;
@@ -1239,11 +1242,22 @@ function renderPodio(data) {
 /* ── Gráfico Temporal ── */
 function buildIndSelector() {
   const sel = document.getElementById('ind-selector');
+  /* abreviados para caber numa linha, como o eixo X da RPM (Renan, 05/12/2026: "Abreviado pra caber tudo lá em cima") */
+  const CURTO={media_geral:'Média',pontuacao:'Pontuação',disp:'Disp.',prev:'Prev.',comb:'Comb.',pneus:'Pneus',checkT:'T1/T2',
+    checkWH:'WH',conf:'Conf.',stVeic:'ST Veíc.',stEmp:'ST Emp.',civf:'CIVF',sla:'SLA'};
   sel.innerHTML = Object.entries(IND_LABELS).map(([k,v]) =>
-    `<button class="ind-btn${k===activeInd?' active':''}" onclick="setActiveInd('${k}')">${v}</button>`
+    `<button class="ind-btn${k===activeInd?' active':''}" title="${v}" onclick="setActiveInd('${k}')">${CURTO[k]||v}</button>`
   ).join('');
+  /* numa linha só: se não couber, a fileira encolhe (zoom) até caber */
+  const _cabe=()=>{ sel.style.zoom=''; const cd=sel.closest('.card,.gcard,.chart-card')||sel.parentElement; if(!cd) return;
+    const rc=cd.getBoundingClientRect(), rs=sel.getBoundingClientRect(), pr=parseFloat(getComputedStyle(cd).paddingRight)||16;
+    const w=rc.right-pr-rs.left, n=rs.width; if(w>0&&n>w) sel.style.zoom=Math.max(.6,(w-2)/n).toFixed(3); };
+  requestAnimationFrame(_cabe); clearTimeout(window._indCabeT); window._indCabeT=setTimeout(_cabe,300);
+  /* a visão pode estar escondida agora: refaz quando o card do gráfico ganhar tamanho */
+  const _cd=sel.closest('.card,.gcard,.chart-card'); if(_cd&&!_cd._indRO&&window.ResizeObserver){ _cd._indRO=new ResizeObserver(()=>{ if(_cd.offsetWidth) _cabe(); }); _cd._indRO.observe(_cd); }
 }
 
+addEventListener('resize',()=>{ clearTimeout(window._indRz); window._indRz=setTimeout(()=>{ try{ buildIndSelector(); }catch(e){} },200); });
 function setActiveInd(ind) {
   activeInd = ind;
   buildIndSelector();
@@ -1640,7 +1654,7 @@ renderPesos();
 // a cortina decide se o painel carrega os dados ou mostra o aviso de apuração
 document.addEventListener('DOMContentLoaded',()=>{ initAccessLog(); cortinaInit(); });
 </script>
-<script src="../assets/mobile.js?v=202612041200"></script>
+<script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -1681,7 +1695,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612032000"></script>
+<script src="../assets/build-check.js?v=202612050400"></script>
 <script>
 /* layout novo: o Score vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */
@@ -1699,6 +1713,9 @@ DeckCards.auto();
   html.deck .el-top .ind-dupla{padding:10px 10px;gap:8px;}
   html.deck .el-top .ind-dupla .ind-meia+.ind-meia{padding-left:8px;}
   html.deck .el-top .ind-dupla .card-value{font-size:clamp(17px,1.5vw,24px);}
+  html.deck .el-top .dkc .v .ind-farol.dk{display:inline-block;width:.32em;height:.32em;min-width:11px;min-height:11px;border-radius:50%;box-shadow:none;margin-left:.3em;vertical-align:.2em;}
+  html.deck #ind-selector{flex-wrap:nowrap!important;width:max-content;max-width:none;margin-left:auto;}
+  html.deck #ind-selector .ind-btn{white-space:nowrap!important;flex:0 0 auto;width:auto!important;}
   html.deck .card-value .ind-farol.dk{display:inline-block;width:.42em;height:.42em;min-width:9px;min-height:9px;box-shadow:none;margin-left:.3em;vertical-align:.18em;}
 }
 </style>

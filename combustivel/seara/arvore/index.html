@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612032000">
+<meta name="build" content="202612050400">
 <title>Árvore de Combustível Seara · BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -336,7 +336,7 @@ body.claro .kpi-card{box-shadow:var(--luz-card), 0 6px 16px rgba(15,23,42,.10);}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../../../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../../../assets/gviz-cache.js?v=202611181300"></script>
-<link rel="stylesheet" href="../../../assets/deck.css?v=202612042240">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../../../assets/deck.css?v=202612050400">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../../../assets/deck-cards.js?v=202612032330"></script>
 </head>
@@ -1211,7 +1211,7 @@ function trocaTema(){ aplicaTema(document.body.classList.contains('claro')?'dark
 aplicaTema(localStorage.getItem('bi_theme')||'dark');
 </script>
 <script src="../../../assets/seara-bench-modelo.js?v=202610140010"></script>
-<script src="../../../assets/mobile.js?v=202612041200"></script>
+<script src="../../../assets/mobile.js?v=202612050400"></script>
 <script src="../../../assets/arvore-impacto.js?v=202612040210"></script>
 <script src="../../../assets/modo-tv.js?v=202611261200"></script>
 <script src="../../../assets/ctrlk.js"></script>
@@ -1228,7 +1228,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../../assets/build-check.js?v=202612032000"></script>
+<script src="../../../assets/build-check.js?v=202612050400"></script>
 <style>
 /* layout novo: nós da árvore quadrados, translúcidos, com filete de 1 px, sem brilho nem sombra (o desenho do /arvores/) */
 html.deck .tree-wrap .kpi-card,html.deck .kpi-card{border-radius:0;background:var(--dk-card);border:1px solid var(--dk-brd);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}

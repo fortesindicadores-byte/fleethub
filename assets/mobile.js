@@ -277,7 +277,7 @@
   /* ── 7b) mesmo vão entre as colunas das tabelas do layout novo (Renan, 03/12/2026): assets/tabela-vao.js ── */
   function carregaVao(){
     if(window.__tabelaVao||!_eu) return;
-    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'tabela-vao.js?v=202612041700'); (d.head||d.documentElement).appendChild(s);
+    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'tabela-vao.js?v=202612050400'); (d.head||d.documentElement).appendChild(s);
   }
   /* ── 7c) caixas que abrem por cima da tela no desenho do deck (Renan, 04/12/2026): assets/caixa-deck.js ── */
   function carregaCaixa(){
@@ -335,11 +335,11 @@
         for(var z2=.65;z2>=.5;z2-=.05){ grupo.forEach(function(g){ g.style.zoom=z2.toFixed(2); }); if(cabe()) return; }
       })();
       /* o que fica ao lado dos filtros (tema, ações) no mesmo centro deles (Renan, 02/12/2026: "Quando tiver filtros, alinhado aos filtros") */
-      var bt=[]; grupo.forEach(function(g){ (g.matches('.filtros')?[].slice.call(g.querySelectorAll('.ms-btn,.hfilter,button')):[g]).forEach(function(e){ var r=e.getBoundingClientRect(); if(r.height) bt.push(r); }); });
+      var bt=[]; grupo.forEach(function(g){ (g.matches('.filtros')?[].slice.call(g.querySelectorAll('.ms-btn,.hfilter,button')):[g]).forEach(function(e){ if(e.closest('.ms-panel,.farol-panel,[class*="-panel"],[role="listbox"]')) return; var r=e.getBoundingClientRect(); if(r.height) bt.push(r); }); });
       if(!bt.length) return;
       var cy=(Math.min.apply(null,bt.map(function(r){return r.top;}))+Math.max.apply(null,bt.map(function(r){return r.bottom;})))/2;
       outros.forEach(function(e){ var r=e.getBoundingClientRect(); if(!r.height||r.height>60) return;
-        var dlt=Math.round(cy-(r.top+r.bottom)/2); if(Math.abs(dlt)<2) return;
+        var dlt=Math.round(cy-(r.top+r.bottom)/2); if(Math.abs(dlt)<2||Math.abs(dlt)>40) return;   /* menu de filtro aberto não puxa o tema para baixo (Renan, 05/12/2026: "Que merda é essa?") */
         e.dataset.tcMt=e.style.marginTop||''; e.style.marginTop=(parseFloat(getComputedStyle(e).marginTop)||0)+dlt+'px'; });
     });
     setTimeout(function(){ _tcMexendo=false; },0);

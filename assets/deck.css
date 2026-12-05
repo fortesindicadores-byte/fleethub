@@ -233,3 +233,6 @@ html.deck .dkc .adv-kpi.k-verde>.kv::after,html.deck .dkc .adv-kpi.k-ambar>.kv::
 html.deck .dkc .adv-kpi.k-verde>.kv::after{background:var(--band-green);}
 html.deck .dkc .adv-kpi.k-ambar>.kv::after{background:var(--band-amber);}
 html.deck .dkc .adv-kpi.k-vermelho>.kv::after{background:var(--band-red);}
+/* Tabela na mesma grade dos gráficos (onde tudo tem card): card atrás e o mesmo respiro lateral dos gráficos
+   (Renan, 05/12/2026, Pressão dos Pneus: "Muito colado, parece que tá comendo a lateral. E nesse caso onde tudo tem card, coloque card atrás da tabela") */
+html.deck :is(.g-row,.gr2,.gr3,.orc-grid,.adh-tables,.saude-chart-row,.mx-grid2) > :is(.card.tsec,.tbl-section){background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;padding-left:16px!important;padding-right:16px!important;}

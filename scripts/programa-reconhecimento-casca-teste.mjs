@@ -136,7 +136,7 @@ const leNumeros = () => {
   out.vigs = [...document.querySelectorAll('#ms-vig-list .ms-opt:not(.all-opt)')].map(o => o.querySelector('input').value + '=' + o.querySelector('label').textContent + (o.querySelector('input').checked ? '*' : '')).join(',');
   // o Resumo Executivo saiu do painel (Renan, 06/10/2026) — não se compara mais
   out.pesos = (document.getElementById('peso-grid') || {}).textContent?.replace(/\s+/g, ' ').trim();
-  out.indBtns = [...document.querySelectorAll('#ind-selector .ind-btn')].map(b => b.textContent + (b.classList.contains('active') ? '*' : '')).join(',');
+  out.indBtns = [...document.querySelectorAll('#ind-selector .ind-btn')].map(b => (b.title || b.textContent) + (b.classList.contains('active') ? '*' : '')).join(',');
   const ch = id => { const k = window.Chart && Chart.getChart && Chart.getChart(document.getElementById(id)); return k ? JSON.stringify([k.data.labels, k.data.datasets.map(d => [d.label, d.data, d.backgroundColor])]) : null; };
   out.chartTemporal = ch('chartTemporal');
   out.chartIndicadores = ch('chartIndicadores');

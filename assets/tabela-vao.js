@@ -80,7 +80,11 @@
     var seg=R.length>1?R[1]:-1;
     // a ponta só encosta na borda quando a coluna não tem fundo pintado: com fundo (coluna Total, calor da matriz), o número
     // colado na borda da cor parecia cortado (Renan, 04/12/2026: "Sério que ainda tem coisa cortando?")
-    var PF=10, bF=fundo(t,fr)?PF:0, bL=fundo(t,lr)?PF:0;
+    // cabeçalho com fundo pintado: as pontas ganham folga, senão o "#" e o último número colam na borda da faixa
+    // (Renan, 05/12/2026: "Muito colado, parece que tá comendo a lateral")
+    var hp=false; if(hr&&hr.cells[fr]){ var hb=getComputedStyle(hr.cells[fr]).backgroundColor||'', hm=hb.match(/rgba?\(([^)]+)\)/);
+      if(hm){ var ha=hm[1].split(/[,\s/]+/).filter(Boolean); hp=ha.length<4||parseFloat(ha[3])>0.02; } }
+    var PF=12, bF=(hp||fundo(t,fr))?PF:0, bL=(hp||fundo(t,lr))?PF:0;
     if(bF||bL){ var G2=pos?Math.floor((W-S-PG-bF-bL)/(R.length-2)):Math.floor((W-S-bF-bL)/(R.length-1)); if(G2>=MIN) G=G2; else bF=bL=0; }
     w.forEach(function(x,j){ var real=x>3, pl=real&&j>fr?(pos&&j===seg?PG/2:G/2):(real&&j===fr?bF:0), pr=real&&j<lr?(pos&&j===fr?PG/2:G/2):(real&&j===lr?bL:0), c=d.createElement('col');
       c.style.width=(x+pl+pr)+'px'; tot+=x+pl+pr; cg.appendChild(c);

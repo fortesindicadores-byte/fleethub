@@ -1,5 +1,5 @@
 // GERADO por scripts/app-catalogo.mjs a partir do CLUSTERS do hub — não editar à mão.
-// 63 painéis em 9 grupos. Regerar quando o hub mudar.
+// 64 painéis em 9 grupos. Regerar quando o hub mudar.
 window.GEM_CATALOGO = {
  "ordem": [
   "Administração",
@@ -852,6 +852,20 @@ window.GEM_CATALOGO = {
    "vig": "ms-vig",
    "gav": false,
    "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 11l3 3L22 4\"/><path d=\"M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11\"/></svg>"
+  },
+  {
+   "id": "aderencia-processo",
+   "nome": "Aderência ao Processo",
+   "desc": "Pontuação da unidade em tudo o que ela precisa cumprir no portal: prazo e preenchimento do FCA, Indisponibilidade, Carta de Custos, Plano de Ação e reuniões salvas.",
+   "href": "aderencia-processo/",
+   "cluster": "Processos",
+   "adm": false,
+   "dono": false,
+   "modo": "web",
+   "rdz": "",
+   "vig": "ms-vig",
+   "gav": false,
+   "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.5 2.5L16 9.5\"/></svg>"
   },
   {
    "id": "programa-reconhecimento",
