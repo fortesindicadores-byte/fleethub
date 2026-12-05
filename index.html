@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612041600">
+<meta name="build" content="202612050200">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -695,6 +695,23 @@ table.acc-tbl{border:0;border-radius:0;background:transparent;}
 .user-card,body.claro .user-card{border-radius:0;box-shadow:none;background:var(--side);}
 .admin-cnt{border-radius:0;}
 @media(min-width:861px) and (max-width:1680px){ .hside{width:262px;flex:0 0 262px;} .adm-side:not(.mini){width:262px;flex:0 0 262px;} }
+
+/* ── caixas do hub (Gerenciar Acessos, Bases…) no padrão novo, direto no CSS (Renan, 05/12/2026: "Você não ia alterar todos
+   cards que abrem pra nosso padrão de layout novo?"). O assets/caixa-deck.js faz isso por JS depois que a caixa abre; aqui
+   a caixa já nasce quadrada, sem depender do tempo do script nem do cache dele. ── */
+@media(min-width:861px){
+  .mdl-cx{border-radius:0!important;border:1px solid var(--card-brd)!important;box-shadow:0 18px 48px rgba(0,0,0,.38)!important;}
+  .mdl-cx *:not(.mdl-x){border-radius:0!important;}
+  .mdl-cx :is(button,input,select,textarea):focus{outline:none!important;}
+  .mdl-cx :is(input,select,textarea):focus{border-color:var(--laranja)!important;box-shadow:none!important;}
+  .uc-cx .seg{display:inline-grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:0!important;padding:0!important;border:0!important;background:transparent!important;}
+  .uc-cx #uc-pf.seg{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));display:grid!important;align-self:stretch;}
+  .uc-cx .seg button{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:7px 14px;
+    background:rgba(255,255,255,.045)!important;border:1px solid var(--card-brd)!important;color:var(--txt2);margin:0 -1px -1px 0;}
+  body.claro .uc-cx .seg button{background:rgba(28,27,25,.045)!important;}
+  .uc-cx .seg button:hover{color:var(--txt);}
+  .uc-cx .seg button.on,body.claro .uc-cx .seg button.on{background:var(--laranja)!important;background-clip:padding-box!important;color:#1C1B19!important;}
+}
 </style>
 <script src="assets/gviz-cache.js?v=202611181300"></script>
 </head>
@@ -2343,6 +2360,6 @@ window.addEventListener('contextmenu',e=>{ if(!(e.target&&e.target.closest&&e.ta
 <script src="assets/excel-export.js?v=202612041000"></script>
 <script src="assets/modo-tv.js?v=202611261200"></script>
 <script src="assets/ctrlk.js"></script>
-<script src="assets/build-check.js?v=202612041600"></script>
+<script src="assets/build-check.js?v=202612050200"></script>
 </body>
 </html>

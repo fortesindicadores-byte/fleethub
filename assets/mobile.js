@@ -282,7 +282,7 @@
   /* ── 7c) caixas que abrem por cima da tela no desenho do deck (Renan, 04/12/2026): assets/caixa-deck.js ── */
   function carregaCaixa(){
     if(window.__caixaDeck||!_eu) return;
-    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'caixa-deck.js?v=202612041200'); (d.head||d.documentElement).appendChild(s);
+    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'caixa-deck.js?v=202612050200'); (d.head||d.documentElement).appendChild(s);
   }
   /* ── 8) filtros do topo SEMPRE numa linha, ao lado do título (Renan, 02/12/2026: "quando olho no notebook os
      filtros descem pra baixo. Isso não pode acontecer em nenhum painel. Deve se adaptar aos tamanhos… Nunca").
