@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612051000">
+<meta name="build" content="202612051100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -416,9 +416,6 @@ html.deck #vw-resumo>.fin-hero{display:none!important;}
 html.deck #vw-resumo{--sc-cols:repeat(6,minmax(0,1fr));}   /* cards do mesmo tamanho (Renan, 05/12/2026) */
 html.deck #cards{grid-template-columns:var(--sc-cols);gap:12px;}
 html.deck #cards .kpi.kpont{grid-row:span 3;justify-content:center;}
-html.deck #cards .kpi.kpont .kl{font-size:12px;min-height:0;}
-html.deck #cards .kpi.kpont .km{font-size:10px;margin-top:8px;}
-html.deck #cards .kpi.kpont .kv{font-size:clamp(34px,5.2vh,52px)!important;line-height:1;margin-top:8px;}
 html.deck #vw-resumo .gr2{grid-template-columns:var(--sc-cols)!important;gap:12px;}
 html.deck #vw-resumo .gr2>:first-child{grid-column:1 / span 4;}
 html.deck #vw-resumo .gr2>:last-child{grid-column:5 / span 2;}
@@ -807,8 +804,8 @@ function renderRanking(){
 }
 /* ── mês a mês: pontuação de cada unidade em cada mês ── */
 function renderEvolucao(){
-  if(!_last) return; const {unis}=_last;
-  const vks=VKS.slice(-12);
+  if(!_last) return; const {unis,vks:sel}=_last;
+  const vks=sel.slice(-12);   /* segue o filtro de Vigência (Renan, 05/12/2026: "Tirei o flag da vigência e continua aparecendo dezembro") */
   const linhas=unis.map(u=>({u,m:vks.map(v=>pont(notas(u,[v]))),tot:pont(notas(u,vks))})).filter(x=>x.tot!=null).sort((a,b)=>b.tot-a.tot);
   document.getElementById('evo-head').innerHTML=`<tr><th class="uni">Unidade</th>${vks.map(v=>`<th class="num">${vigLbl(v)}</th>`).join('')}<th class="num th-sc">Aderência</th></tr>`;
   const c=v=>`<td class="num ${cc(v)}">${v==null?'—':Math.round(v)}</td>`;
@@ -903,7 +900,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612051000"></script>
+<script src="../assets/build-check.js?v=202612051100"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
