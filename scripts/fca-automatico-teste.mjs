@@ -392,7 +392,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
       const sts = [...document.querySelectorAll('.kcard[data-k]')].map(c => c.closest('.kcol').dataset.status); vaiPara('tabela');
       const tb = [...document.querySelectorAll('tbody.fg td[data-c="status"]')].map(td => td.innerText.trim());
       const ids = [...document.querySelectorAll('.top .ms-wrap')].map(x => x.id); w._sel.clear(); w._render(''); vaiPara('kanban'); return { sts, tb, ids }; });
-    af('FILTROS DO ADMIN: os 11, na mesma ordem; Status = Concluída deixa só as concluídas no Kanban e na Tabela', fl.ids.join() === 'ms-uni,ms-vig,ms-proj,ms-org,ms-pac,ms-st,ms-prazo,ms-conta,ms-causa,ms-acao,ms-resp' && fl.sts.length >= 2 && fl.sts.every(x => x === 'Concluída') && fl.tb.length === fl.sts.length && fl.tb.every(x => x === 'Concluída'), JSON.stringify(fl));
+    af('FILTROS DO ADMIN: Ano primeiro (05/12/2026) e os 11, na mesma ordem; Status = Concluída deixa só as concluídas no Kanban e na Tabela', fl.ids.join() === 'ms-ano,ms-uni,ms-vig,ms-proj,ms-org,ms-pac,ms-st,ms-prazo,ms-conta,ms-causa,ms-acao,ms-resp' && fl.sts.length >= 2 && fl.sts.every(x => x === 'Concluída') && fl.tb.length === fl.sts.length && fl.tb.every(x => x === 'Concluída'), JSON.stringify(fl));
     await pg.dragAndDrop(`.kcard[data-id="CGR|ROTA|Combustíveis|2026-08"][data-k="${kc.k}"]`, '.kcol[data-status="Não iniciada"]'); await pg.waitForTimeout(250);
     const volta = await pg.evaluate(() => (window.__ups.slice(-1)[0] || {}).status);
     af('…e arrastar de volta para "Não iniciada" grava de novo', volta === 'Não iniciada', volta);

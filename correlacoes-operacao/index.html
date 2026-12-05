@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612051300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Correlações da Operação · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -468,6 +468,11 @@ html.deck .prod .tag{padding:0;border:0;border-radius:0;font-size:10.5px;font-we
         <button class="dimb" data-grao="mot">Motorista × mês</button>
       </div>
       <div class="filtros">
+        <div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+          Ano<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
         <div class="ms-wrap" id="ms-uni" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-uni')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
           Unidade<span class="ms-cnt"></span></button>
@@ -683,13 +688,35 @@ function montaVigs(){
      recente para o mais antigo (regra do portal, PADROES.md §6; Renan, 22/10/2026). O recorte
      continua abrindo em "Todos" (a conta precisa de vários meses). */
   const vigs=[...new Set(FATO.uni.filter(temRealizado).map(r=>r.vig))].sort().reverse();
-  const w=document.getElementById('ms-vig'); if(w._sel) w._sel=new Set([...w._sel].filter(v=>vigs.includes(v)));
+  VIGS_TODAS=vigs;
+  const anos=[...new Set(vigs.map(v=>v.slice(0,4)))].sort().reverse();
+  const wa=document.getElementById('ms-ano');
+  if(wa._sel) wa._sel=new Set([...wa._sel].filter(a=>anos.includes(a)));
+  /* padrão: o ano do último mês fechado (o mês antes do corrente, em Brasília) quando ele tem
+     dado; senão o ano mais recente. Dentro de iframe, todos os anos. */
+  if(!_anoIni&&anos.length){ _anoIni=true;
+    if(window.top===window.self){ const h=hojeBRT(), af=String(new Date(h.getFullYear(),h.getMonth()-1,1).getFullYear());
+      wa._sel=new Set([anos.includes(af)?af:anos[0]]); } }
+  buildMs('ms-ano',anos,()=>{ montaVig(); render(); });
+  montaVig();
+}
+/* ANO É O 1º FILTRO (Renan, 05/12/2026: "Estamos virando ano"): a Vigência lista só os meses dos
+   anos marcados; Vigência vazia = todos os meses DOS ANOS marcados (Ano vazio = todos os anos).
+   A conta continua sendo da rede inteira, e o aviso de poucos pontos vale igual com um ano só. */
+let VIGS_TODAS=[], _anoIni=false;
+const hojeBRT=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+const vigsAno=()=>{ const a=getSel('ms-ano'); return a.length?VIGS_TODAS.filter(v=>a.includes(v.slice(0,4))):VIGS_TODAS.slice(); };
+function montaVig(){
+  const vigs=vigsAno(), w=document.getElementById('ms-vig');
+  if(w._sel) w._sel=new Set([...w._sel].filter(v=>vigs.includes(v)));
   buildMs('ms-vig',vigs,render,vigRot);
 }
+/* eixo das barras por mês: os meses do(s) ano(s) do filtro; mês fora da Vigência fica sem dado */
+const eixoVigs=rows=>[...new Set(vigsAno().concat(rows.map(r=>r.vig)))].sort();
 /* recorte: todas as unidades nas vigências escolhidas (a conta precisa da rede); a unidade do perfil vem marcada */
 function recorte(grao){
-  const vs=getSel('ms-vig');
-  return FATO[grao||GRAO].filter(r=>!vs.length||vs.includes(r.vig));
+  const vs=getSel('ms-vig'), an=getSel('ms-ano');
+  return FATO[grao||GRAO].filter(r=>vs.length?vs.includes(r.vig):(!an.length||an.includes(String(r.vig).slice(0,4))));
 }
 const daUni=r=>r.cod===UNI;
 const col=(rows,id)=>rows.map(r=>r.v[id]);
@@ -772,7 +799,7 @@ const PERGUNTAS=[
       const mine=rows.filter(daUni), rede=rows.filter(r=>!daUni(r));
       const a=razao(mine,'comb_real','km_real'), b=razao(rede,'comb_real','km_real');
       const reta=E.reta(col(rows,'km_real'),col(rows,'comb_real')), c=E.pearson(col(rows,'km_real'),col(rows,'comb_real'));
-      const vigs=[...new Set(rows.map(r=>r.vig))].sort();
+      const vigs=eixoVigs(rows);
       return {a,b,reta,c,vigs,
         uniM:vigs.map(v=>razao(mine.filter(r=>r.vig===v),'comb_real','km_real')), redeM:vigs.map(v=>razao(rede.filter(r=>r.vig===v),'comb_real','km_real'))};
     },
@@ -786,7 +813,7 @@ const PERGUNTAS=[
       const mine=rows.filter(daUni), rede=rows.filter(r=>!daUni(r));
       const o=E.ols([col(rows,'km_real'),col(rows,'comb')],col(rows,'comb_real'));
       const coef=o.ok?o.coef[1]:null;
-      const vigs=[...new Set(rows.map(r=>r.vig))].sort();
+      const vigs=eixoVigs(rows);
       return {a:media(mine,'comb'),b:media(rede,'comb'),o,coef,vigs,uniM:vigs.map(v=>media(mine.filter(r=>r.vig===v),'comb')),redeM:vigs.map(v=>media(rede.filter(r=>r.vig===v),'comb'))};
     },
     numero:d=>d.coef&&fin(d.coef.b)?brl(Math.abs(d.coef.b)*0.1)+'/mês':'—', sub:d=>fin(d.a)?`sua unidade faz ${br(d.a,2)} km/L${fin(d.b)?` · rede ${br(d.b,2)} ${acimaAbaixo(d.a,d.b,false)}`:''}`:'sem km/L no recorte',
@@ -981,8 +1008,8 @@ const ROT_GRAO={uni:'unidade × mês',placa:'placa × mês',mot:'motorista × m�
 function render(){
   preencheSelects(); renderPerguntas();
   if(VW!=='resumo'){ renderDispersao(); renderQuadrante(); renderRegressao(); renderDefasagem(); }
-  const vs=getSel('ms-vig'), n=recorte('uni').length;
-  set('titSub',`${nomeUni(UNI)} contra a rede · ${br(n)} unidade-mês no recorte · ${vs.length?vs.length+' vigência(s)':'todas as vigências'} · tela carregada ${fmtDT(new Date())}`);
+  const vs=getSel('ms-vig'), an=getSel('ms-ano'), n=recorte('uni').length;
+  set('titSub',`${nomeUni(UNI)} contra a rede · ${br(n)} unidade-mês no recorte · ${vs.length?vs.length+' vigência(s)':an.length===1?'ano '+an[0]:an.length?'anos '+an.slice().sort().join(', '):'todas as vigências'} · tela carregada ${fmtDT(new Date())}`);
 }
 function renderAviso(){
   const slot=document.getElementById('aviso-slot'); const erros=FONTES.filter(f=>f.estado==='erro');
@@ -1062,7 +1089,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612051300"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

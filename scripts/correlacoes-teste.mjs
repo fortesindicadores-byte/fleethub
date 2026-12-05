@@ -184,6 +184,8 @@ const estado = pg => pg.evaluate(() => { const t = id => ((document.getElementBy
   af('as 5 fontes do grão lidas (DRE Frota, DRE Receita, Dispersão, Gerot, disp_resumo) — FCA não é mais fonte', e.kFontes === '5/5' && !e.fontes.some(f => /FCA/.test(f[0])) && e.fontes.some(f => /Receita/.test(f[0]) && f[1] === 'ok'), e.kFontes + ' · ' + JSON.stringify(e.fontes));
   af('FCA saiu das variáveis; custo_rem e km_rem também (rem × real não é correlação)', !e.vars.some(v => /^fca_/.test(v)) && !e.vars.includes('custo_rem') && !e.vars.includes('km_rem'), e.vars.join(','));
   af('13 unidades × 8 vigências = 104 pontos', e.fatoUni === 105 && e.hPontos === '105', `${e.fatoUni} (13×8 + a linha de GNA em ago)`);
+  const an = await pg.evaluate(() => ({ prim: document.querySelector('.filtros .ms-wrap').id, itens: document.getElementById('ms-ano')._itens, sel: [...document.getElementById('ms-ano')._sel], vigs: document.getElementById('ms-vig')._itens.length }));
+  af('Ano é o 1º filtro, aberto no ano do último mês fechado (2026); Vigência com os 8 meses do ano', an.prim === 'ms-ano' && an.sel.join() === '2026' && an.itens.join() === '2026' && an.vigs === 8 && /ano 2026/.test(e.sub), JSON.stringify(an) + ' · ' + e.sub);
   af('GNA entrou pelo DRE (GOIÂNIA + MOBILIZAÇÃO - GNA)', e.gna.length === 1 && e.gna[0][0] === '2026-08' && e.gna[0][1] === 120, JSON.stringify(e.gna));
   af('tier pelo Nível 3: CUIABÁ + EMPURRADA vira CBA T1', e.unis.includes('CBA T1') && e.unis.includes('CBA T1 WH') && e.unis.includes('CBA T2'), e.unis.join(','));
   const a = e.amostra || {};
@@ -360,7 +362,10 @@ const estadoOp = pg => pg.evaluate(() => { const t = id => ((document.getElement
   af('sem erro de página', errs.length === 0, errs[0] || '');
   af('sem gate: a unidade veio do perfil', !e.gate && e.uni === 'PIR' && e.admin === false, JSON.stringify([e.gate, e.uni, e.admin]));
   af('sem seletor de unidade nem chips (uma unidade só); grão escondido no resumo', !e.msUniVisivel && e.chips.length === 0 && e.grao === 'none', JSON.stringify([e.msUniVisivel, e.chips, e.grao]));
-  af('subtítulo: "PIR contra a rede" e o recorte inteiro', /^PIR contra a rede/.test(e.sub) && /105 unidade-mês/.test(e.sub) && /todas as vigências/.test(e.sub), e.sub);
+  // Ano (05/12/2026): a página abre no ano do último mês fechado (2026); "todas as vigências" virou "ano 2026"
+  af('subtítulo: "PIR contra a rede" e o recorte inteiro do ano', /^PIR contra a rede/.test(e.sub) && /105 unidade-mês/.test(e.sub) && /ano 2026/.test(e.sub), e.sub);
+  const ao = await pg.evaluate(() => ({ prim: document.querySelector('.filtros .ms-wrap').id, itens: document.getElementById('ms-ano')._itens, sel: [...document.getElementById('ms-ano')._sel] }));
+  af('Ano é o 1º filtro, aberto em 2026', ao.prim === 'ms-ano' && ao.sel.join() === '2026' && ao.itens.join() === '2026', JSON.stringify(ao));
   af('rodapé do usuário mostra a unidade', e.quemUni === 'PIR', e.quemUni);
   af('6 perguntas, 6 com número', e.nResumo === '6/6' && e.cards.length === 6, e.nResumo + ' · ' + JSON.stringify(e.cards.map(c => [c.id, c.num])));
   const c = Object.fromEntries(e.cards.map(x => [x.id, x]));

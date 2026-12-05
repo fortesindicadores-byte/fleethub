@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612051300">
 <title>Gerot</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -277,7 +277,7 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202611181300"></script>
-<link rel="stylesheet" href="../assets/deck.css?v=202612050400">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612051300">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612032330"></script>
 </head>
@@ -322,6 +322,8 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
         <div class="tit-sub" id="titSub">Carregando…</div>
       </div>
       <div class="filtros">
+        <div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>Ano<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-unidade"><button class="ms-btn" onclick="toggleMs('ms-unidade')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Unidade<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Vigência<span class="ms-cnt"></span></button>
@@ -403,8 +405,8 @@ function _buildMs(wrap,renderFn,getAllFn){
   wrap._render=render;
   if(!wrap._wired){
     wrap._wired=true;
-    list.addEventListener('change',e=>{const box=e.target;if(box.classList.contains('ms-all')){sel.clear();}else if(sel.size===0){if(!box.checked){const all=getAllFn?getAllFn():[];all.forEach(v=>{if(v!==box.dataset.v)sel.add(v);});}}else{if(box.checked)sel.add(box.dataset.v);else sel.delete(box.dataset.v);if(getAllFn){const all=getAllFn();if(all.length>0&&all.every(v=>sel.has(v)))sel.clear();}}render(srch.value);atualizar();});
-    list.addEventListener('click',e=>{const only=e.target.closest('.ms-only');if(!only)return;e.preventDefault();e.stopPropagation();sel.clear();sel.add(only.dataset.v);render(srch.value);atualizar();});
+    list.addEventListener('change',e=>{const box=e.target;if(box.classList.contains('ms-all')){sel.clear();}else if(sel.size===0){if(!box.checked){const all=getAllFn?getAllFn():[];all.forEach(v=>{if(v!==box.dataset.v)sel.add(v);});}}else{if(box.checked)sel.add(box.dataset.v);else sel.delete(box.dataset.v);if(getAllFn){const all=getAllFn();if(all.length>0&&all.every(v=>sel.has(v)))sel.clear();}}render(srch.value);if(wrap.id==='ms-ano')montaVig();atualizar();});
+    list.addEventListener('click',e=>{const only=e.target.closest('.ms-only');if(!only)return;e.preventDefault();e.stopPropagation();sel.clear();sel.add(only.dataset.v);render(srch.value);if(wrap.id==='ms-ano')montaVig();atualizar();});
     srch.addEventListener('input',()=>render(srch.value));srch.addEventListener('click',e=>e.stopPropagation());
   }
   render();
@@ -415,13 +417,24 @@ function toggleMs(id){document.querySelectorAll('.ms-panel.open').forEach(p=>{if
 function getMsValues(id){const wrap=document.getElementById(id);if(!wrap)return[];return wrap._sel?[...wrap._sel]:[];}
 document.addEventListener('click',e=>{if(!e.target.closest('.ms-wrap'))document.querySelectorAll('.ms-panel.open').forEach(p=>p.classList.remove('open'));});
 
+/* ANO É O 1º FILTRO (Renan, 05/12/2026: "Estamos virando ano"): abre no ano da vigência
+   padrão (a última com realizado; dentro de iframe, vazio = todos); a Vigência lista só os
+   meses dos anos marcados. Sem vigência marcada o período continua sendo a ÚLTIMA com
+   realizado, agora dentro dos anos marcados. */
+const anosSel=()=>getMsValues('ms-ano');
+const vigsAno=()=>{const a=anosSel();return a.length?VIGS_FILTRO.filter(k=>a.includes(k.slice(0,4))):VIGS_FILTRO.slice();};
+function montaVig(){
+  const lista=vigsAno().map(vigDisp), w=document.getElementById('ms-vig');
+  buildMsFilter('ms-vig',lista);
+  if(w&&w._sel){[...w._sel].forEach(v=>{if(!lista.includes(v))w._sel.delete(v);});w._render('');}
+}
 function atualizar(){
   if(!RECORDS.length)return;
   const tbl=document.getElementById('tbl');
   const selUnits=getMsValues('ms-unidade');
   const selVigDisp=getMsValues('ms-vig');
-  // período = vigências selecionadas (média delas); padrão: última com dados
-  const perVigs=(selVigDisp.length?selVigDisp.map(vigKeyFromDisp).filter(v=>VIGS.includes(v)):[VIGS_FILTRO[0]||VIGS[VIGS.length-1]]).sort();
+  // período = vigências selecionadas (média delas); padrão: última com dados (nos anos marcados)
+  const perVigs=(selVigDisp.length?selVigDisp.map(vigKeyFromDisp).filter(v=>VIGS.includes(v)):[vigsAno()[0]||VIGS_FILTRO[0]||VIGS[VIGS.length-1]]).sort();
   const selK=perVigs[perVigs.length-1];
   if(!selK){tbl.innerHTML='<div class="loading">Sem dados</div>';return;}
   const ytdVigs=VIGS.filter(k=>vigYear(k)===vigYear(selK)&&vigMonth(k)<=vigMonth(selK));
@@ -480,7 +493,11 @@ async function carregar(){
        cronológico (YTD). Sem seleção, o período é o último mês da lista. */
     const comReal=new Set(RECORDS.filter(r=>r.real!=null&&isFinite(r.real)).map(r=>r.vig));
     VIGS_FILTRO=(comReal.size?VIGS.filter(v=>comReal.has(v)):VIGS.slice()).reverse();
-    buildMsFilter('ms-vig',VIGS_FILTRO.map(vigDisp));
+    const anos=[...new Set(VIGS_FILTRO.map(k=>k.slice(0,4)))].sort().reverse();
+    buildMsFilter('ms-ano',anos);
+    const wa=document.getElementById('ms-ano');
+    if(window.top===window.self&&VIGS_FILTRO[0]&&!wa._init){ wa._init=true; wa._sel.clear(); wa._sel.add(VIGS_FILTRO[0].slice(0,4)); wa._render(''); }
+    montaVig();
     atualizar();
     const now=new Date();setCarga(`Atualizado ${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`);
   }catch(e){console.error(e);setCarga('Erro ao carregar');}
@@ -533,7 +550,7 @@ aplicaTema(localStorage.getItem('bi_theme')||'dark');
 
 carregar();
 </script>
-<script src="../assets/mobile.js?v=202612050400"></script>
+<script src="../assets/mobile.js?v=202612051300"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
@@ -549,7 +566,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612051300"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

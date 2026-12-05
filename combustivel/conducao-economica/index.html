@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612051300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Condução Econômica · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -595,6 +595,11 @@ table.dre thead th.sortable:hover{color:var(--laranja);}
       <div class="tit-wrap"><h1 id="tit">Resumo Gerencial</h1><div class="tit-sub" id="titSub">Carregando…</div></div>
 
       <div class="filtros">
+      <div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+        Ano<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+      </div>
       <div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         Vigência<span class="ms-cnt"></span></button>
@@ -645,7 +650,7 @@ table.dre thead th.sortable:hover{color:var(--laranja);}
         <div class="gr2 ce-gr">
           <div class="card gcard">
             <div class="thead-row" style="margin-bottom:0">
-              <div><div class="gtit">Evolução Temporal</div><div class="gsub">Média mensal por pilar · 2026</div></div>
+              <div><div class="gtit">Evolução Temporal</div><div class="gsub">Média mensal por pilar · <span class="sub-ano">2026</span></div></div>
               <div class="dims" id="ind-selector"></div>
             </div>
             <div class="gleg" id="g-leg"></div>
@@ -730,7 +735,7 @@ table.dre thead th.sortable:hover{color:var(--laranja);}
         <div class="gr2">
           <div class="card gcard">
             <div class="thead-row" style="margin-bottom:0">
-              <div><div class="gtit">Valor do programa por mês</div><div class="gsub">carteiras + pódios, pela mesma conta do app · 2026</div></div>
+              <div><div class="gtit">Valor do programa por mês</div><div class="gsub">carteiras + pódios, pela mesma conta do app · <span class="sub-ano">2026</span></div></div>
             </div>
             <div class="gleg" id="cg-leg"></div>
             <div class="gcv"><canvas id="chartCarteira"></canvas></div>
@@ -774,7 +779,7 @@ table.dre thead th.sortable:hover{color:var(--laranja);}
         <div class="gr2">
           <div class="card gcard">
             <div class="thead-row" style="margin-bottom:0">
-              <div><div class="gtit">Km/L por mês</div><div class="gsub">Σ km ÷ Σ litros das viagens com combustível reportado · 2026</div></div>
+              <div><div class="gtit">Km/L por mês</div><div class="gsub">Σ km ÷ Σ litros das viagens com combustível reportado · <span class="sub-ano">2026</span></div></div>
             </div>
             <div class="gleg" id="cons-leg"></div>
             <div class="gcv"><canvas id="chartConsumo"></canvas></div>
@@ -817,7 +822,7 @@ table.dre thead th.sortable:hover{color:var(--laranja);}
         <div class="gr2 ce-gr nk-gr">
           <div class="card gcard">
             <div class="thead-row" style="margin-bottom:0">
-              <div><div class="gtit">Nota × Km/L por mês</div><div class="gsub" id="nk-sub">Mesmos motoristas nas duas curvas: só quem tem litros reportados · 2026</div></div>
+              <div><div class="gtit">Nota × Km/L por mês</div><div class="gsub" id="nk-sub">Mesmos motoristas nas duas curvas: só quem tem litros reportados · <span class="sub-ano">2026</span></div></div>
             </div>
             <div class="gleg" id="nk-leg"></div>
             <div class="gcv"><canvas id="chartNotaKml"></canvas></div>
@@ -1194,13 +1199,13 @@ function _buildMs(wrap, renderFn, getAllItemsFn){
         if(box.checked) sel.add(box.dataset.v); else sel.delete(box.dataset.v);
         if(getAllItemsFn){ const all=getAllItemsFn(); if(all.length>0&&all.every(v=>sel.has(v))) sel.clear(); }
       }
-      render(); atualizar();
+      render(); if(wrap.id==='ms-ano') montaVig(); atualizar();
     });
     list.addEventListener('click',e=>{
       const only=e.target.closest('.ms-only'); if(!only) return;
       e.preventDefault(); e.stopPropagation();
       sel.clear(); sel.add(only.dataset.v);
-      render(); atualizar();
+      render(); if(wrap.id==='ms-ano') montaVig(); atualizar();
     });
     if(srch){
       srch.addEventListener('input',()=>render(srch.value));
@@ -1248,13 +1253,44 @@ function vigLabel(vig){
   return (MESES[parseInt(m,10)-1]||vig)+'/'+y;
 }
 let L2V = {};   // rótulo da vigência → chave 'YYYY/MM/DD'
+/* ANO É O 1º FILTRO (Renan, 05/12/2026: "Estamos virando ano"): a Vigência
+   lista só as competências dos anos marcados, e Vigência vazia = todas as
+   competências DOS ANOS marcados (Ano vazio = todos os anos, como antes). */
+function vigYM(vig){ const p=String(vig).split('/'); return p[0].length===4 ? p[0]+'-'+String(p[1]).padStart(2,'0') : p[1]+'-'+String(p[0]).padStart(2,'0'); }
+const vigAno = vig => vigYM(vig).slice(0,4);
+const anosSel = () => getMsValues('ms-ano');
+let VIGS_ORD = [];   // todas as competências, da mais recente
+function vigsAno(){ const a=anosSel(); return a.length ? VIGS_ORD.filter(v=>a.includes(vigAno(v))) : VIGS_ORD.slice(); }
+// a competência passa no recorte de Ano + Vigência do topo
+function vigOk(vig){ const sv=selVigKeys(); if(sv.length) return sv.includes(vig); const a=anosSel(); return !a.length || a.includes(vigAno(vig)); }
+function montaVig(){ setMsOptions('ms-vig', vigsAno().map(vigLabel)); }
+/* eixo dos gráficos mês a mês: os 12 meses de cada ano do recorte */
+const MES_EIXO=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
+function eixoMeses(){
+  const a=anosSel(), anos=(a.length ? a : [...new Set(VIGS_ORD.map(vigAno))]).slice().sort();
+  if(!anos.length) anos.push(String(new Date().getFullYear()));
+  const slots=[]; anos.forEach(y=>{ for(let m=1;m<=12;m++) slots.push(y+'-'+String(m).padStart(2,'0')); });
+  return { slots, labels: slots.map(s=>MES_EIXO[+s.slice(5)-1]+(anos.length>1?'/'+s.slice(2,4):'')) };
+}
+let _anoIni = false;
 function populateFilters(){
-  const vigs=[...new Set(RAW.map(r=>r.vig))].sort((a,b)=>{
-    const pa=a.split('/'), pb=b.split('/');
-    return (+pb[0]*12 + +pb[1]) - (+pa[0]*12 + +pa[1]);
-  });
+  const vigs=[...new Set(RAW.map(r=>r.vig))].sort((a,b)=>vigYM(b).localeCompare(vigYM(a)));
+  VIGS_ORD = vigs;
   L2V={}; vigs.forEach(v=>L2V[vigLabel(v)]=v);
-  setMsOptions('ms-vig',  vigs.map(vigLabel));
+  const anos=[...new Set(vigs.map(vigAno))].sort().reverse();
+  setMsOptions('ms-ano', anos);
+  /* padrão: o ano do último mês fechado (o mês antes do corrente, em Brasília)
+     quando ele tem dado; senão o ano mais recente. Dentro de iframe, todos. */
+  if(!_anoIni){
+    _anoIni = true;
+    const aw=$('ms-ano');
+    if(window.top===window.self && aw && anos.length){
+      const hoje=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+      const fech=new Date(hoje.getFullYear(), hoje.getMonth()-1, 1), af=String(fech.getFullYear());
+      aw._sel.clear(); aw._sel.add(anos.includes(af) ? af : anos[0]); aw._render();
+    }
+  }
+  montaVig();
   setMsOptions('ms-uni',  [...new Set(RAW.map(r=>COD_OF[r.unit]||'—'))].sort((a,b)=>a.localeCompare(b,'pt')));
   setMsOptions('ms-mot',  [...new Set(RAW.map(r=>r.unit))].sort((a,b)=>a.localeCompare(b,'pt')));
   setMsOptions('ms-mod',  [...new Set(RAW.map(r=>r.modelo))].sort((a,b)=>a===SEM_MOD?1:b===SEM_MOD?-1:a.localeCompare(b,'pt')));
@@ -1290,7 +1326,7 @@ function elegiveisDe(rows){
 }
 function getFiltered(){
   const sv=getMsValues('ms-vig').map(l=>L2V[l]).filter(Boolean);
-  const base = RAW.filter(r=>(!sv.length || sv.includes(r.vig)) && passaUMM(r));
+  const base = RAW.filter(r=>(sv.length ? sv.includes(r.vig) : vigOk(r.vig)) && passaUMM(r));
   const se = getMsValues('ms-eleg');
   if(!se.length || se.length > 1) return base;      // "Todos" ou Sim+Não
   const ok = elegiveisDe(base), quer = se.includes('Sim');
@@ -1312,6 +1348,8 @@ function passaUMM(r){
 /* ── Render ── */
 function atualizar(){
   const data=getFiltered();
+  { const an=anosSel().slice().sort(), txt=an.length ? an.join(', ') : [...new Set(VIGS_ORD.map(vigAno))].sort().join(', ');
+    document.querySelectorAll('.sub-ano').forEach(el=>{ el.textContent=txt; }); }
   renderHero(data);
   renderRanking(data);
   renderCarteira(data);
@@ -1326,7 +1364,8 @@ function renderHero(data){
   const avg=pts.length ? (pts.reduce((a,b)=>a+b,0)/pts.length) : null;
   set('h-score', avg!=null ? avg.toFixed(2) : '—');
   const sv=selVigKeys();
-  const period = sv.length===0 ? 'Todos os períodos' : (sv.length===1 ? vigLabel(sv[0]) : `${sv.length} períodos`);
+  const an=anosSel();
+  const period = sv.length===0 ? (an.length===1 ? 'Ano '+an[0] : an.length ? 'Anos '+an.slice().sort().join(', ') : 'Todos os períodos') : (sv.length===1 ? vigLabel(sv[0]) : `${sv.length} períodos`);
   set('h-per', period);
   set('h-mot', String(new Set(data.map(r=>r.unit)).size));
   set('h-fonte', ORIGEM==='banco' ? 'Geotab' : 'Exemplo');
@@ -1556,19 +1595,19 @@ function renderCartChart(){
   const tooltip = isLight
     ? {backgroundColor:'#FFFFFF',titleColor:'#D95E08',bodyColor:'#161D2B',borderColor:'rgba(15,23,42,.15)',borderWidth:1,titleFont:{family:'Montserrat'},bodyFont:{family:'Montserrat'}}
     : {backgroundColor:'#26262B',titleColor:'#F97316',bodyColor:'#EEF2FA',borderColor:'rgba(255,255,255,.12)',borderWidth:1,titleFont:{family:'Montserrat'},bodyFont:{family:'Montserrat'}};
-  const LABELS=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
-  // mesmo recorte de unidade/motorista/modelo do topo, o ano inteiro; a
-  // vigência selecionada fica em destaque (igual ao Km/L por mês)
+  const EX=eixoMeses(), LABELS=EX.labels;
+  // mesmo recorte de unidade/motorista/modelo do topo, os meses do(s) ano(s)
+  // do filtro Ano; a vigência selecionada fica em destaque (igual ao Km/L por mês)
   const base=RAW.filter(passaUMM);
-  const sv=selVigKeys(), allVigs=[...new Set(RAW.map(r=>r.vig))];
+  const sv=selVigKeys(), allVigs=vigsAno();
   const filtroAtivo = sv.length>0 && sv.length<allVigs.length;
-  const porMes=Array.from({length:12},(_,i)=>{
-    const rows=base.filter(r=>vigMonth(r.vig)===i+1);
+  const porMes=EX.slots.map(s=>{
+    const rows=base.filter(r=>vigYM(r.vig)===s);
     if(!rows.length) return null;
     const c=carteiraDe(rows);
     return { cart:c.reduce((s,r)=>s+r.cart,0), pod:c.reduce((s,r)=>s+r.pod,0) };
   });
-  const vigPos=Array.from({length:12},(_,i)=>{ const r=base.find(x=>vigMonth(x.vig)===i+1); return r?r.vig:null; });
+  const vigPos=EX.slots.map(s=>{ const r=base.find(x=>vigYM(x.vig)===s); return r?r.vig:null; });
   const sel=i=>!filtroAtivo||(vigPos[i]&&sv.includes(vigPos[i]));
   const isMobile=window.innerWidth<768;
   const AZ = isLight ? '#1B6FC4' : '#2E90E8';
@@ -1656,18 +1695,18 @@ function renderConsChart(){
   const tooltip = isLight
     ? {backgroundColor:'#FFFFFF',titleColor:'#D95E08',bodyColor:'#161D2B',borderColor:'rgba(15,23,42,.15)',borderWidth:1,titleFont:{family:'Montserrat'},bodyFont:{family:'Montserrat'}}
     : {backgroundColor:'#26262B',titleColor:'#F97316',bodyColor:'#EEF2FA',borderColor:'rgba(255,255,255,.12)',borderWidth:1,titleFont:{family:'Montserrat'},bodyFont:{family:'Montserrat'}};
-  const LABELS=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
-  // mesmo recorte de unidade/motorista do topo, o ano inteiro; a vigência
-  // selecionada só fica em destaque (igual à Evolução Temporal)
+  const EX=eixoMeses(), LABELS=EX.labels;
+  // mesmo recorte de unidade/motorista do topo, os meses do(s) ano(s) do
+  // filtro Ano; a vigência selecionada só fica em destaque (igual à Evolução Temporal)
   const base=RAW.filter(passaUMM);
-  const sv=selVigKeys(), allVigs=[...new Set(RAW.map(r=>r.vig))];
+  const sv=selVigKeys(), allVigs=vigsAno();
   const filtroAtivo = sv.length>0 && sv.length<allVigs.length;
-  const porMes=Array.from({length:12},(_,i)=>{
-    const rows=base.filter(r=>vigMonth(r.vig)===i+1 && r.lit>0 && r.kmLit>0);
+  const porMes=EX.slots.map(s=>{
+    const rows=base.filter(r=>vigYM(r.vig)===s && r.lit>0 && r.kmLit>0);
     const k=rows.reduce((s,r)=>s+r.kmLit,0), l=rows.reduce((s,r)=>s+r.lit,0);
     return l>0 ? k/l : null;
   });
-  const vigPos=Array.from({length:12},(_,i)=>{ const r=base.find(x=>vigMonth(x.vig)===i+1); return r?r.vig:null; });
+  const vigPos=EX.slots.map(s=>{ const r=base.find(x=>vigYM(x.vig)===s); return r?r.vig:null; });
   const sel=i=>!filtroAtivo||(vigPos[i]&&sv.includes(vigPos[i]));
   /* PADRÃO DE BARRA DO PAINEL KM (Renan, 20/09/2026): alfa D9 no foco / 33 fora /
      A6 sem foco, borda cheia, canto 3, rótulo 14px/700 no topo, eixo X 15px,
@@ -1724,12 +1763,12 @@ function renderNotaKml(){
   const E = window.Estat;
   const isLight=document.body.classList.contains('claro');
   const corNota = isLight ? '#111111' : '#FFFFFF', corKml = '#F97316';
-  const LABELS=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
+  const EX=eixoMeses(), LABELS=EX.labels, NM=EX.slots.length;
   const base=RAW.filter(r=>!r.semLogin && passaUMM(r));
-  const sv=selVigKeys(), allVigs=[...new Set(RAW.map(r=>r.vig))];
+  const sv=selVigKeys(), allVigs=vigsAno();
   const filtroAtivo = sv.length>0 && sv.length<allVigs.length;
-  const mes=Array.from({length:12},(_,i)=>{
-    const rows=base.filter(r=>vigMonth(r.vig)===i+1 && r.lit>0 && r.kmLit>0 && r.pont!=null);
+  const mes=EX.slots.map(s=>{
+    const rows=base.filter(r=>vigYM(r.vig)===s && r.lit>0 && r.kmLit>0 && r.pont!=null);
     const k=rows.reduce((s,r)=>s+r.kmLit,0), l=rows.reduce((s,r)=>s+r.lit,0);
     const fv=rows.filter(r=>r.rpm!=null).map(r=>r.rpm);
     return { nota: rows.length ? rows.reduce((s,r)=>s+r.pont,0)/rows.length : null, kml: l>0 ? k/l : null,
@@ -1747,7 +1786,7 @@ function renderNotaKml(){
      Só pares de meses CONSECUTIVOS com as duas curvas; o r dos níveis fica
      como informação secundária. ── */
   const dN=[], dK=[]; let mesmo=0, pares=0;
-  for(let i=1;i<12;i++){
+  for(let i=1;i<NM;i++){
     if(!nkFin(nota[i])||!nkFin(nota[i-1])||!nkFin(kml[i])||!nkFin(kml[i-1])) continue;
     const a=nota[i]-nota[i-1], b=kml[i]-kml[i-1];
     dN.push(a); dK.push(b); pares++;
@@ -1897,8 +1936,10 @@ function renderNotaKml(){
 function acessosFiltrados(semVig){
   const sv = semVig ? [] : selVigKeys().map(v => v.slice(0, 7).replace('/', '-'));
   const su = getMsValues('ms-uni'), sm = getMsValues('ms-mot');
+  const an = semVig ? [] : anosSel();
   return LOG.filter(r => { const m = MOT[r.chave] || {};
     if (sv.length && !sv.includes(r.dia.slice(0, 7))) return false;
+    if (!sv.length && an.length && !an.includes(r.dia.slice(0, 4))) return false;
     if (su.length && !su.includes(m.cod || '—')) return false;
     if (sm.length && !sm.includes(m.nome || r.chave)) return false;
     return true; });
@@ -1949,23 +1990,27 @@ function renderAcessos(){
   const tooltip = isLight
     ? { backgroundColor: '#FFFFFF', titleColor: '#D95E08', bodyColor: '#161D2B', borderColor: 'rgba(15,23,42,.15)', borderWidth: 1, titleFont: { family: 'Montserrat' }, bodyFont: { family: 'Montserrat' } }
     : { backgroundColor: '#26262B', titleColor: '#F97316', bodyColor: '#EEF2FA', borderColor: 'rgba(255,255,255,.12)', borderWidth: 1, titleFont: { family: 'Montserrat' }, bodyFont: { family: 'Montserrat' } };
-  const mLabels = [], mData = [];
-  for (let i = 11; i >= 0; i--) { const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
-    const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-    mLabels.push(MES_ABR[d.getMonth()] + '/' + String(d.getFullYear()).slice(2));
-    mData.push(rows.filter(r => r.dia.slice(0, 7) === k).length); }
+  /* com Ano marcado, os 12 meses de cada ano; sem Ano, os 12 últimos. Mês fora
+     da Vigência marcada fica no eixo, sem dado */
+  const mLabels = [], mData = [], anAc = anosSel().slice().sort(), svAc = selVigKeys().map(v => vigYM(v));
+  const mKeys = [];
+  if (anAc.length) anAc.forEach(y => { for (let m = 1; m <= 12; m++) mKeys.push(y + '-' + String(m).padStart(2, '0')); });
+  else for (let i = 11; i >= 0; i--) { const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1); mKeys.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
+  mKeys.forEach(k => { mLabels.push(MES_ABR[+k.slice(5) - 1] + '/' + k.slice(2, 4));
+    mData.push(svAc.length && !svAc.includes(k) ? null : rows.filter(r => r.dia.slice(0, 7) === k).length); });
   if (chartAcMes) chartAcMes.destroy();
   chartAcMes = new Chart(cv.getContext('2d'), { type: 'bar',
     /* PADRÃO DE BARRA DO PAINEL KM (Renan, 20/09/2026) */
     data: { labels: mLabels, datasets: [{ data: mData, backgroundColor: '#F97316A6', borderColor: '#F97316', borderWidth: 1, borderRadius: 3,
-      datalabels: { display: c => mData[c.dataIndex] > 0, color: isLight ? '#333333' : '#F1F5F9', font: { family: 'Montserrat', size: window.innerWidth < 768 ? 8 : 14, weight: '700' }, formatter: v => v.toLocaleString('pt-BR'), anchor: 'end', align: 'top' } }] },
+      datalabels: { display: c => (mData[c.dataIndex] || 0) > 0, color: isLight ? '#333333' : '#F1F5F9', font: { family: 'Montserrat', size: window.innerWidth < 768 ? 8 : 14, weight: '700' }, formatter: v => v.toLocaleString('pt-BR'), anchor: 'end', align: 'top' } }] },
     options: { responsive: true, maintainAspectRatio: false, animation: false, layout: { padding: { top: 30 } },
       plugins: { legend: { display: false }, tooltip, datalabels: { display: false } },
       scales: { x: { ticks: { ...tick, font: { family: 'Montserrat', size: window.innerWidth < 768 ? 9 : 15 }, autoSkip: true, maxRotation: 0 }, grid: { display: false }, border: { display: false } },
-                y: { display: false, beginAtZero: true, suggestedMax: Math.ceil(Math.max(1, ...mData) * 1.12) } } } });
+                y: { display: false, beginAtZero: true, suggestedMax: Math.ceil(Math.max(1, ...mData.map(v => v || 0)) * 1.12) } } } });
 
   const sv = selVigKeys();
-  const [calY, calM] = sv.length === 1 ? [+sv[0].slice(0, 4), +sv[0].slice(5, 7) - 1] : [hoje.getFullYear(), hoje.getMonth()];
+  const [calY, calM] = sv.length === 1 ? [+sv[0].slice(0, 4), +sv[0].slice(5, 7) - 1]
+    : (anAc.length && !anAc.includes(String(hoje.getFullYear())) ? [+anAc[anAc.length - 1], 11] : [hoje.getFullYear(), hoje.getMonth()]);
   const kMes = calY + '-' + String(calM + 1).padStart(2, '0');
   const porDia = new Map(); rows.forEach(r => { if (r.dia.slice(0, 7) !== kMes) return; const d = +r.dia.slice(8, 10); porDia.set(d, (porDia.get(d) || 0) + 1); });
   const maxDia = Math.max(1, ...porDia.values());
@@ -2029,19 +2074,19 @@ function renderChart(){
     ? {backgroundColor:'#FFFFFF',titleColor:'#D95E08',bodyColor:'#161D2B',borderColor:'rgba(15,23,42,.15)',borderWidth:1,titleFont:{family:'Montserrat'},bodyFont:{family:'Montserrat'}}
     : {backgroundColor:'#26262B',titleColor:'#F97316',bodyColor:'#EEF2FA',borderColor:'rgba(255,255,255,.12)',borderWidth:1,titleFont:{family:'Montserrat'},bodyFont:{family:'Montserrat'}};
 
-  const LABELS=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
+  const EX=eixoMeses(), LABELS=EX.labels, NM=EX.slots.length;
 
   const vigsByMonth={};
-  RAW.forEach(r=>{ const m=vigMonth(r.vig); (vigsByMonth[m]=vigsByMonth[m]||new Set()).add(r.vig); });
-  const allVigs=[...new Set(RAW.map(r=>r.vig))];
+  RAW.forEach(r=>{ const m=vigYM(r.vig); (vigsByMonth[m]=vigsByMonth[m]||new Set()).add(r.vig); });
+  const allVigs=vigsAno();
   const sv=selVigKeys();
   const filtroAtivo = sv.length>0 && sv.length<allVigs.length;
 
-  const avgByMonth=Array.from({length:12},(_,i)=>{
-    const rows=RAW.filter(r=>vigMonth(r.vig)===i+1);
+  const avgByMonth=EX.slots.map(s=>{
+    const rows=RAW.filter(r=>vigYM(r.vig)===s);
     return rows.length?getFieldAvg(rows,activeInd):null;
   });
-  const vigByMonthPos=Array.from({length:12},(_,i)=>[...(vigsByMonth[i+1]||[])][0]||null);
+  const vigByMonthPos=EX.slots.map(s=>[...(vigsByMonth[s]||[])][0]||null);
 
   /* PADRÃO DE BARRA DO PAINEL KM (Renan, 20/09/2026): cor da faixa em hex fixo,
      alfa D9 no foco / 33 fora / A6 sem foco, borda cheia, canto 3 */
@@ -2078,9 +2123,9 @@ function renderChart(){
           formatter:v=>v!=null?v.toFixed(1):'',
           anchor:'end', align:'top',
         } },
-      { label:'Bom 75',   data:Array(12).fill(75), type:'line', borderColor:metaClr, borderWidth:1.5,
+      { label:'Bom 75',   data:Array(NM).fill(75), type:'line', borderColor:metaClr, borderWidth:1.5,
         borderDash:[5,3], tension:0, fill:false, pointRadius:0, order:1, datalabels:{display:false} },
-      { label:'Elite 85', data:Array(12).fill(85), type:'line', borderColor:metaClr, borderWidth:1.5,
+      { label:'Elite 85', data:Array(NM).fill(85), type:'line', borderColor:metaClr, borderWidth:1.5,
         borderDash:[5,3], tension:0, fill:false, pointRadius:0, order:2, datalabels:{display:false} },
     ]},
     options:{
@@ -2220,7 +2265,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612050400"></script>
+<script src="../../assets/build-check.js?v=202612051300"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

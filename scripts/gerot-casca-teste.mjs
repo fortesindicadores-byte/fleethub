@@ -167,7 +167,8 @@ const leNumeros = () => {
   out.linhas = tb ? [...tb.querySelectorAll('tbody tr')].map(tr => [...tr.cells].map(c => c.textContent.replace(/\s+/g, ' ').trim()).join(' | ')) : [];
   out.pilulas = [...document.querySelectorAll('#tbl .atg')].map(s => s.style.background + '/' + s.style.color).join(',');
   out.sub = (document.getElementById('tbl-sub') || {}).textContent;
-  out.filtros = [...document.querySelectorAll('.ms-wrap')].map(w => w.id + ':' + w.querySelectorAll('.ms-opt input[data-v]').length + ':' + [...(w._sel || [])].join('/')).join(',');
+  // o Ano (05/12/2026) só existe no novo: fica fora da comparação antigo × novo
+  out.filtros = [...document.querySelectorAll('.ms-wrap')].filter(w => w.id !== 'ms-ano').map(w => w.id + ':' + w.querySelectorAll('.ms-opt input[data-v]').length + ':' + [...(w._sel || [])].join('/')).join(',');
   return out;
 };
 

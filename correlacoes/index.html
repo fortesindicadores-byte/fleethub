@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612051300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Correlações · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -480,6 +480,11 @@ table.mx td.diag{background:transparent;}
         <button class="dimb" data-grao="mot">Motorista × mês</button>
       </div>
       <div class="filtros">
+        <div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+          Ano<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
         <div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           Vigência<span class="ms-cnt"></span></button>
@@ -730,14 +735,33 @@ function montaFiltros(){
      continua abrindo em "Todos" (a conta precisa de vários meses). */
   const vigs=[...new Set(rows.filter(temRealizado).map(r=>r.vig))].sort().reverse();
   const unis=[...new Set(rows.map(r=>r.uni))].sort();
-  const wv=document.getElementById('ms-vig'), wu=document.getElementById('ms-uni');
-  if(wv._sel) wv._sel=new Set([...wv._sel].filter(v=>vigs.includes(v)));
+  VIGS_TODAS=vigs;
+  const anos=[...new Set(vigs.map(v=>v.slice(0,4)))].sort().reverse();
+  const wa=document.getElementById('ms-ano'), wu=document.getElementById('ms-uni');
+  if(wa._sel) wa._sel=new Set([...wa._sel].filter(a=>anos.includes(a)));
+  /* padrão: o ano do último mês fechado (o mês antes do corrente, em Brasília) quando ele tem
+     dado; senão o ano mais recente. Dentro de iframe, todos os anos. */
+  if(!_anoIni&&anos.length){ _anoIni=true;
+    if(window.top===window.self){ const af=String(new Date(hojeBRT().getFullYear(),hojeBRT().getMonth()-1,1).getFullYear());
+      wa._sel=new Set([anos.includes(af)?af:anos[0]]); } }
   if(wu._sel) wu._sel=new Set([...wu._sel].filter(v=>unis.includes(v)));
-  buildMs('ms-vig',vigs,render,vigRot); buildMs('ms-uni',unis,render);
+  buildMs('ms-ano',anos,()=>{ montaVig(); render(); });
+  montaVig(); buildMs('ms-uni',unis,render);
+}
+/* ANO É O 1º FILTRO (Renan, 05/12/2026: "Estamos virando ano"): a Vigência lista só os meses dos
+   anos marcados; Vigência vazia = todos os meses DOS ANOS marcados (Ano vazio = todos os anos).
+   As contas continuam exigindo o mínimo de pontos: com um ano só, o aviso de poucos pontos vale igual. */
+let VIGS_TODAS=[], _anoIni=false;
+const hojeBRT=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+const vigsAno=()=>{ const a=getSel('ms-ano'); return a.length?VIGS_TODAS.filter(v=>a.includes(v.slice(0,4))):VIGS_TODAS.slice(); };
+function montaVig(){
+  const vigs=vigsAno(), wv=document.getElementById('ms-vig');
+  if(wv._sel) wv._sel=new Set([...wv._sel].filter(v=>vigs.includes(v)));
+  buildMs('ms-vig',vigs,render,vigRot);
 }
 function recorte(){
-  const vs=getSel('ms-vig'), us=getSel('ms-uni');
-  return FATO[GRAO].filter(r=>(!vs.length||vs.includes(r.vig))&&(!us.length||us.includes(r.uni)));
+  const vs=getSel('ms-vig'), us=getSel('ms-uni'), an=getSel('ms-ano');
+  return FATO[GRAO].filter(r=>(vs.length?vs.includes(r.vig):(!an.length||an.includes(String(r.vig).slice(0,4))))&&(!us.length||us.includes(r.uni)));
 }
 /* variáveis com dado no recorte (≥ N_MIN valores) */
 function varsComDado(rows){ return VARS[GRAO].filter(v=>rows.reduce((n,r)=>n+(fin(r.v[v.id])?1:0),0)>=E.N_MIN); }
@@ -1011,8 +1035,8 @@ function render(){
   renderResumo(rows); renderMatriz();
   renderDispersao(rows); renderQuadrante(rows); renderRegressao(rows); renderDefasagem(rows);
   set('mx-nmin',E.N_MIN);
-  const vs=getSel('ms-vig'), us=getSel('ms-uni');
-  set('titSub',`${ROT_GRAO[GRAO]} · ${br(rows.length)} pontos · ${vs.length?vs.length+' vigência(s)':'todas as vigências'} · ${us.length?us.length+' unidade(s)':'todas as unidades'} · tela carregada ${fmtDT(new Date())}`);
+  const vs=getSel('ms-vig'), us=getSel('ms-uni'), an=getSel('ms-ano');
+  set('titSub',`${ROT_GRAO[GRAO]} · ${br(rows.length)} pontos · ${vs.length?vs.length+' vigência(s)':an.length===1?'ano '+an[0]:an.length?'anos '+an.slice().sort().join(', '):'todas as vigências'} · ${us.length?us.length+' unidade(s)':'todas as unidades'} · tela carregada ${fmtDT(new Date())}`);
 }
 function renderAviso(){
   const slot=document.getElementById('aviso-slot'); const erros=FONTES.filter(f=>f.estado==='erro');
@@ -1096,7 +1120,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612051300"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

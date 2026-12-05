@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612051300">
 <title>FCA · Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -835,7 +835,7 @@ table.adv-table tr.pre-total td{background:var(--cabec);font-weight:800;border-t
 <script src="../assets/fca-auto.js?v=202611260050"></script>
 <script src="../assets/fca-tabela.js?v=202610201330"></script>
 <script src="../assets/fca-caixa.js?v=202610170015"></script>
-<link rel="stylesheet" href="../assets/deck.css?v=202612050400">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612051300">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612032330"></script>
 </head>
@@ -905,6 +905,7 @@ table.adv-table tr.pre-total td{background:var(--cabec);font-weight:800;border-t
   <main class="board">
     <div class="top">
       <div class="tit-wrap"><h1 id="tituloVista">Tabela</h1><div class="tit-sub" id="subVista"></div></div>
+      <div class="hfilter"><label>Ano</label><div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')"><span class="ms-lbl">Ano</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Unidade</label><div class="ms-wrap" id="ms-uni"><button class="ms-btn" onclick="toggleMs('ms-uni')"><span class="ms-lbl">Unidade</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Vigência</label><div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')"><span class="ms-lbl">Vigência</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Projeto</label><div class="ms-wrap" id="ms-proj"><button class="ms-btn" onclick="toggleMs('ms-proj')"><span class="ms-lbl">Projeto</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
@@ -995,7 +996,20 @@ const respLabel=v=>{const t=String(v==null?'':v).trim();return t||'(Em branco)';
 function respFiltro(){return getMsValues('ms-resp');}
 function respOk(v,fr){return !fr.length||fr.includes(respLabel(v));}
 
-let UNI_OPTS=[],VIG_OPTS=[],ORG_OPTS=[],ST_OPTS=[],FATO_OPTS=[],CONTA_OPTS=[],RESP_OPTS=[],_vigInit=false,_vigAuto='';
+let UNI_OPTS=[],VIG_OPTS=[],ANO_OPTS=[],ORG_OPTS=[],ST_OPTS=[],FATO_OPTS=[],CONTA_OPTS=[],RESP_OPTS=[],_vigInit=false,_vigAuto='';
+// ANO É O 1º FILTRO (Renan, 05/12/2026: "Estamos virando ano"): a Vigência lista só
+// os meses dos anos marcados e, sem vigência marcada, vale o ano inteiro. Ano vazio =
+// todos os anos (o padrão aqui: ação aberta de ano passado continua sendo pendência).
+const anoDeVig=v=>{const n=vigNum(v);return n?String(Math.floor(n/100)):'';};
+const anosSel=()=>getMsValues('ms-ano');
+const anoOk=v=>{const a=anosSel();return !a.length||a.includes(anoDeVig(v));};
+function vigOk(v,fv){fv=fv||getMsValues('ms-vig');return fv.length?fv.includes(v):anoOk(v);}
+const vigItems=()=>{const a=anosSel();return a.length?VIG_OPTS.filter(v=>a.includes(anoDeVig(v))):VIG_OPTS;};
+// vigências em foco no gráfico mensal: as marcadas ou, sem nenhuma, as dos anos marcados
+const vigsFoco=()=>{const fv=getMsValues('ms-vig');return fv.length?fv:(anosSel().length?vigItems():[]);};
+function _onAnoChange(){_vigAuto='';const w=document.getElementById('ms-vig'),it=vigItems();
+  if(w&&w._sel){[...w._sel].forEach(v=>{if(!it.includes(v))w._sel.delete(v);});if(w._render)w._render('');}
+  render();}
 // nome limpo do fato: 1ª linha, sem o "Desvio de R$ …" dos fatos antigos e
 // sem o prefixo "Pacote " (formato anterior) — o filtro lista indicador/conta,
 // nunca o valor do desvio.
@@ -1033,7 +1047,7 @@ const projFiltra=arr=>PROJ_CANON.filter(c=>arr.some(v=>_pn(v)===_pn(c)));
 // filtros de Unidade, Vigência, Origem e Projeto. O que já está marcado continua
 // na lista, para poder desmarcar.
 function _rowsCascata(){const fu=getMsValues('ms-uni'),fv=getMsValues('ms-vig'),fo=getMsValues('ms-org'),fp=getMsValues('ms-proj');
-  return _ROWS.filter(r=>(!fu.length||fu.includes(r.unidade))&&(!fv.length||fv.includes(r.vigencia))&&(!fo.length||fo.includes(r.origem))&&(!fp.length||fp.includes(projLabel(r.projeto))));}
+  return _ROWS.filter(r=>(!fu.length||fu.includes(r.unidade))&&vigOk(r.vigencia,fv)&&(!fo.length||fo.includes(r.origem))&&(!fp.length||fp.includes(projLabel(r.projeto))));}
 const _comMarcados=(id,arr)=>[...new Set(arr.concat(getMsValues(id)))].sort();
 function fatoItems(){return _comMarcados('ms-fato',_rowsCascata().map(r=>r.fato).filter(Boolean));}
 function contaItems(){return _comMarcados('ms-conta',_rowsCascata().flatMap(contasDe).filter(Boolean));}
@@ -1041,6 +1055,7 @@ function projItems(){const fu=getMsValues('ms-uni');return projFiltra([...new Se
 function popFiltros(){
   UNI_OPTS=[...new Set(_ROWS.map(r=>r.unidade).filter(Boolean))].sort();
   VIG_OPTS=[...new Set(_ROWS.map(r=>r.vigencia).filter(Boolean))].sort((a,b)=>vigNum(b)-vigNum(a));
+  ANO_OPTS=[...new Set(VIG_OPTS.map(anoDeVig).filter(Boolean))].sort().reverse();
   ORG_OPTS=[...new Set(_ROWS.map(r=>r.origem).filter(Boolean))].sort();
   ST_OPTS=[...new Set(_ROWS.map(r=>r.status||DEFAULT_STATUS))].sort();
   FATO_OPTS=[...new Set(_ROWS.map(r=>r.fato).filter(Boolean))].sort();
@@ -1053,7 +1068,7 @@ function popFiltros(){
   // a escolha AUTOMÁTICA acompanha o dado novo (Renan, 22/10/2026): a tela pinta o cache e relê;
   // se o cache era de antes de set/26 entrar, o filtro ficava em ago/26. Escolha à mão não muda.
   else if(wv && wv._sel && _vigAuto && VIG_OPTS.length && wv._sel.size===1 && wv._sel.has(_vigAuto) && VIG_OPTS[0]!==_vigAuto){ wv._sel.clear(); wv._sel.add(VIG_OPTS[0]); _vigAuto=VIG_OPTS[0]; }
-  ['ms-uni','ms-vig','ms-org','ms-st','ms-proj','ms-fato','ms-conta','ms-prazo','ms-resp'].forEach(id=>{const w=document.getElementById(id);if(w&&w._render)w._render('');});
+  ['ms-ano','ms-uni','ms-vig','ms-org','ms-st','ms-proj','ms-fato','ms-conta','ms-prazo','ms-resp'].forEach(id=>{const w=document.getElementById(id);if(w&&w._render)w._render('');});
 }
 
 function autoResize(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';}
@@ -1199,7 +1214,7 @@ function render(){
   const fillState=v=>String(v||'').trim()?'Preenchida':'Em branco';
   // um filtro só, com as exceções passadas por fora — antes a mesma expressão
   // estava escrita duas vezes e qualquer filtro novo tinha de entrar nas duas
-  const filtra=(pula={})=>_ROWS.filter(r=>(!fu.length||fu.includes(r.unidade))&&(pula.vig||!fv.length||fv.includes(r.vigencia))&&(pula.origem||!fo.length||fo.includes(r.origem))&&(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fp.length||fp.includes(projLabel(r.projeto)))&&(!fc.length||fc.includes(fillState(r.causa)))&&(!fa.length||fa.includes(fillState(r.acao)))&&(!ff.length||ff.includes(r.fato))&&(!fct.length||contasDe(r).some(c=>fct.includes(c)))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.responsavel,fr)&&buscaRow(r));
+  const filtra=(pula={})=>_ROWS.filter(r=>(!fu.length||fu.includes(r.unidade))&&(pula.vig?anoOk(r.vigencia):vigOk(r.vigencia,fv))&&(pula.origem||!fo.length||fo.includes(r.origem))&&(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fp.length||fp.includes(projLabel(r.projeto)))&&(!fc.length||fc.includes(fillState(r.causa)))&&(!fa.length||fa.includes(fillState(r.acao)))&&(!ff.length||ff.includes(r.fato))&&(!fct.length||contasDe(r).some(c=>fct.includes(c)))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.responsavel,fr)&&buscaRow(r));
   const vis=filtra();
   vis.sort((a,b)=>String(a.unidade||'').localeCompare(String(b.unidade||''))||(vigNum(b.vigencia)-vigNum(a.vigencia))||String(a.projeto||'').localeCompare(String(b.projeto||''))||String(a.fato||'').localeCompare(String(b.fato||'')));  // unidade A→Z, vigência recente, projeto, fato
   let body;
@@ -1224,7 +1239,7 @@ function render(){
   if(VIEW==='resumo'||VIEW==='ranking'){
     // idem: a série mensal enxerga todas as vigências, e o filtro só acende as escolhidas
     const visSemVig=filtra({vig:true});
-    pintaResumoAdmin(vis,visSemVig,fv);
+    pintaResumoAdmin(vis,visSemVig,vigsFoco());
   }
 }
 
@@ -1621,7 +1636,8 @@ wireDelegation();
 // Ao mudar a Unidade, o filtro de Projeto reseta e recarrega só os projetos daquela(s) unidade(s) (cascata)
 function _onUniChange(){const p=document.getElementById('ms-proj');if(p&&p._sel){p._sel.clear();if(p._render)p._render('');}render();}
 _buildMs(document.getElementById('ms-uni'),()=>UNI_OPTS,_onUniChange);
-_buildMs(document.getElementById('ms-vig'),()=>VIG_OPTS);
+_buildMs(document.getElementById('ms-ano'),()=>ANO_OPTS,_onAnoChange);
+_buildMs(document.getElementById('ms-vig'),vigItems);
 document.querySelector('#ms-vig .ms-list').addEventListener('click',()=>{_vigAuto='';}); // mexeu no filtro = escolha à mão
 _buildMs(document.getElementById('ms-org'),()=>ORG_OPTS);
 _buildMs(document.getElementById('ms-st'),()=>ST_OPTS);
@@ -1668,14 +1684,14 @@ async function initApp(){
 }
 initApp();
 </script>
-<script src="../assets/mobile.js?v=202612050400"></script>
+<script src="../assets/mobile.js?v=202612051300"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/fca-busca.js?v=202610281400"></script>
 <script>FcaBusca.init(function(){ if(typeof render==='function') render(); });</script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202609042200"></script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612051300"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
