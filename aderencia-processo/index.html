@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050500">
+<meta name="build" content="202612050600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -608,8 +608,8 @@ const IND=[
    txt:'Linhas do FCA com causa e ação preenchidas (a mesma régua da visão Preenchimento FCA do FCA · Admin).'},
   {k:'dispD', lbl:'Preenchimento Indisp.', peso:1, fonte:'Indisponibilidade', item:'dias úteis',
    txt:'Dias úteis em que a unidade criou ou mexeu em evento, ou confirmou "Sem alterações hoje" (a mesma régua da visão Aderência da Indisponibilidade). Hoje só conta se já foi preenchido.'},
-  {k:'dispQ', lbl:'Previsão e RC/OC', peso:1, fonte:'Indisponibilidade', item:'eventos',
-   txt:'Eventos de indisponibilidade abertos no mês com a previsão de retorno (ou já fechados) e o RC/OC preenchidos.'},
+  {k:'dispQ', lbl:'Previsão de retorno', peso:1, fonte:'Indisponibilidade', item:'eventos',
+   txt:'Eventos de indisponibilidade do mês já fechados, ou abertos com previsão de retorno em dia. Aberto sem previsão, ou com a previsão vencida e o veículo ainda parado, conta contra.'},
   {k:'carta', lbl:'Carta de Custos', peso:1, fonte:'Carta de Custos', item:'documentos',
    txt:'Lançamentos da Carta com RC, OC e NF preenchidos (média das três). A aprovação de RC e OC é do coordenador e fica fora. Linhas de robô e o combustível do ERP não entram.'}
 ];
@@ -672,7 +672,10 @@ async function carregar(){
       const marca=(u,d)=>{ if(!u||!d||d<DISP_INICIO) return; (toque[u]=toque[u]||new Set()).add(d); };
       ev.forEach(e=>{ const u=SIGLA(e.unidade); marca(u,diaDe(e.created_at)); marca(u,diaDe(e.updated_at));
         const dp=String(e.data_parada||'').slice(0,10);
-        if(dp>=DISP_INICIO){ const ok=(temTxt(e.previsao_retorno)||temTxt(e.data_retorno))&&temTxt(e.rc_oc);
+        if(dp>=DISP_INICIO){ /* previsão de retorno em dia (Renan, 05/12/2026: "Previsão de retorno mantém"; o RC/OC saiu: nem toda parada gera compra):
+             evento fechado conta; aberto precisa de previsão, e previsão vencida com o veículo ainda parado conta contra */
+          const pv=String(e.previsao_retorno||'').slice(0,10);
+          const ok=temTxt(e.data_retorno)||(pv&&pv>=hoje);
           add(u,dp.slice(0,7),'dispQ',1,ok?1:0); } });
       ck.forEach(c=>marca(SIGLA(c.unidade),String(c.data).slice(0,10)));
       // dias úteis de DISP_INICIO até hoje; hoje só conta se já foi preenchido
@@ -892,7 +895,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050500"></script>
+<script src="../assets/build-check.js?v=202612050600"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
