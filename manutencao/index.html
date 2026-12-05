@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612051300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Manutenção — Detalhamento por NF</title>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
@@ -410,6 +410,7 @@ table.dre td b{color:var(--txt);font-weight:700;}
         <div class="tit-sub" id="titSub">Carregando…</div>
       </div>
       <div class="filtros" id="filters" style="display:none">
+        <div class="ms-wrap" id="ms-ano"></div>
         <div class="ms-wrap" id="ms-vig"></div>
         <div class="ms-wrap" id="ms-data"></div>
         <div class="ms-wrap" id="ms-uni"></div>
@@ -668,12 +669,36 @@ const FILT={vig:'ms-vig',data:'ms-data',uni:'ms-uni',proj:'ms-proj',cc:'ms-cc',f
 const dataSort=a=>{const[d,m,y]=String(a).split('/');return(+y||0)*10000+(+m||0)*100+(+d||0);};   // dd/mm/aaaa → aaaammdd
 const vigSort=a=>{const s=String(a),g=s.match(/^Date\((\d+),(\d+)/)||s.match(/^(\d{4})-(\d{2})/);if(g)return +g[1]*100+(+g[2]+(s[0]==='D'?1:0));
   const[m,y]=s.split('/');return(+y||0)*100+(+m||0);};                                                // mm/aaaa (ou Date(a,m)/aaaa-mm) → aaaamm
+/* Ano é o 1º filtro (Renan, 05/12/2026: o ano está virando). Vigência e Data listam só os meses/dias dos
+   anos marcados; vigência vazia = todos os meses dos anos marcados; ano vazio = todos os anos (como antes).
+   Abre no ano do último mês FECHADO (o mês antes do corrente, em Brasília) se ele tem dado; senão o mais recente.
+   Dentro de iframe (Check de Metas, app do celular) o ano começa vazio. */
+const anoDe=r=>{ const v=vigSort(r.vig); return v>100000?String(Math.floor(v/100)):(r.dt?String(r.dt.getFullYear()):''); };
+const anoDaData=d=>String(d).split('/')[2]||'';
+const anosSel=()=>getMsV('ms-ano');
+let _anoIni=false;
+function montaVig(){
+  const a=anosSel(), ok=y=>!a.length||a.includes(y);
+  const vigs=uniq(ROWS.filter(r=>r.real&&ok(anoDe(r))).map(r=>r.vig)).sort((x,y)=>vigSort(y)-vigSort(x));
+  const datas=uniq(ROWS.filter(r=>ok(anoDe(r))).map(r=>r.data)).sort((x,y)=>dataSort(x)-dataSort(y));
+  [['ms-vig',vigs],['ms-data',datas]].forEach(([id,it])=>{ const w=document.getElementById(id); if(w._sel instanceof Set) [...w._sel].forEach(v=>{ if(!it.includes(v)) w._sel.delete(v); }); });
+  mkFilter('ms-vig','Vigência',vigs);
+  mkFilter('ms-data','Data',datas);
+}
 function buildFilters(){
   document.getElementById('filters').style.display='';
+  const anos=uniq(ROWS.map(anoDe)).sort().reverse();
+  const aw=document.getElementById('ms-ano');
+  if(!_anoIni){ _anoIni=true;
+    if(window.top===window.self){
+      const h=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})), fech=new Date(h.getFullYear(),h.getMonth()-1,1), y=String(fech.getFullYear());
+      aw._sel=new Set(anos.includes(y)?[y]:anos.slice(0,1));
+    } else aw._sel=new Set();
+  } else if(aw._sel instanceof Set) [...aw._sel].forEach(v=>{ if(!anos.includes(v)) aw._sel.delete(v); });
+  mkFilter('ms-ano','Ano',anos);
   // vigência: só mês com realizado (lançamento com valor ≠ 0), do mais recente para o
-  // mais antigo (regra do portal, PADROES.md §6; Renan, 22/10/2026). Abre em "Todas", como sempre
-  mkFilter('ms-vig','Vigência',uniq(ROWS.filter(r=>r.real).map(r=>r.vig)).sort((a,b)=>vigSort(b)-vigSort(a)));
-  mkFilter('ms-data','Data',uniq(ROWS.map(r=>r.data)).sort((a,b)=>dataSort(a)-dataSort(b)));
+  // mais antigo (regra do portal, PADROES.md §6; Renan, 22/10/2026). Abre em "Todas" (do ano)
+  montaVig();
   mkFilter('ms-uni','Unidade',uniq(ROWS.map(r=>r.uni)));
   mkFilter('ms-proj','Projeto',uniq(ROWS.map(r=>r.proj)));
   mkFilter('ms-cc','Centro de Custo',uniq(ROWS.map(r=>r.cc)));
@@ -690,7 +715,8 @@ function getMsV(id){const w=document.getElementById(id);if(!w)return[];if(w._non
 function filtered(){
   const fv=getMsV('ms-vig'),fd=getMsV('ms-data'),fu=getMsV('ms-uni'),fp=getMsV('ms-proj'),fc=getMsV('ms-cc'),fcl=getMsV('ms-cluster'),fr=getMsV('ms-ramo'),fn=getMsV('ms-forn'),fk=getMsV('ms-conta'),fo=getMsV('ms-doc');
   const has=(a,v)=>!a.length||a.includes(v);
-  return ROWS.filter(r=>has(fv,r.vig)&&has(fd,r.data)&&has(fu,r.uni)&&has(fp,r.proj)&&has(fc,r.cc)&&has(fcl,r.cluster)&&has(fr,r.ramo)&&has(fn,r.forn)&&has(fk,r.conta)&&has(fo,r.doc));
+  const fa=anosSel();
+  return ROWS.filter(r=>has(fa,anoDe(r))&&has(fv,r.vig)&&has(fd,r.data)&&has(fu,r.uni)&&has(fp,r.proj)&&has(fc,r.cc)&&has(fcl,r.cluster)&&has(fr,r.ramo)&&has(fn,r.forn)&&has(fk,r.conta)&&has(fo,r.doc));
 }
 
 // ── multi-select component ──
@@ -708,8 +734,8 @@ function mkFilter(id,label,items){
     if(b.classList.contains('ms-all')){sel.clear();w._none=!b.checked;}
     else if(sel.size===0&&!w._none){if(!b.checked)w._items.forEach(v=>{if(String(v)!==b.dataset.v)sel.add(v);});}
     else{w._none=false;if(b.checked)sel.add(b.dataset.v);else sel.delete(b.dataset.v);if(w._items.length&&w._items.every(v=>sel.has(String(v))))sel.clear();}
-    draw(srch.value);render();};
-  list.onclick=e=>{const o=e.target.closest('.ms-only');if(!o)return;e.preventDefault();e.stopPropagation();w._none=false;w._sel.clear();w._sel.add(o.dataset.v);draw(srch.value);render();};
+    draw(srch.value);if(id==='ms-ano')montaVig();render();};
+  list.onclick=e=>{const o=e.target.closest('.ms-only');if(!o)return;e.preventDefault();e.stopPropagation();w._none=false;w._sel.clear();w._sel.add(o.dataset.v);draw(srch.value);if(id==='ms-ano')montaVig();render();};
   srch.oninput=()=>draw(srch.value);srch.onclick=e=>e.stopPropagation();
   w._render=draw;   // contrato do /check-metas/: wrap._sel + wrap._render('') + redesenho
   draw();
@@ -912,7 +938,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612051300"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

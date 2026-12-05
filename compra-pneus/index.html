@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612051300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Compra de Pneus · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -429,7 +429,11 @@ tr.vazio:hover td{color:var(--laranja);}
       </div>
       <!-- unidade da tela Pedidos: o MESMO filtro dos painéis (Renan, 05/10/2026:
            "Aqui é filtro. Não toggle" e "Totalmente fora do padrão o filtro") -->
-      <div class="filtros"><div class="ms-wrap" id="ms-uped" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-uped')">
+      <div class="filtros"><div class="ms-wrap" id="ms-ano" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-ano')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Ano<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+      </div><div class="ms-wrap" id="ms-uped" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-uped')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
           Unidade<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
@@ -752,16 +756,34 @@ function toggleMs(id){ const w=document.getElementById(id); if(!w) return; const
   document.querySelectorAll('.ms-panel.open').forEach(x=>x.classList.remove('open')); if(!ab){ p.classList.add('open'); const i=w.querySelector('.ms-search input'); if(i) setTimeout(()=>i.focus(),30); } }
 document.addEventListener('click',e=>{ if(!e.target.closest('.ms-wrap')) document.querySelectorAll('.ms-panel.open').forEach(p=>p.classList.remove('open')); });
 
+/* Ano é o 1º filtro (Renan, 05/12/2026: o ano está virando), no Resumo Gerencial e em Pedidos: a Vigência lista
+   só os meses dos anos marcados; vigência vazia = todos os meses dos anos marcados; ano vazio = todos os anos.
+   Abre no ano do último mês FECHADO (o mês antes do corrente, em Brasília) se ele tem pedido; senão o mais recente.
+   Dentro de iframe (app do celular, Check de Metas) o ano começa vazio. */
+const anosSel=()=>getSel('ms-ano');
+const anoOk=r=>{ const a=anosSel(); return !a.length||a.includes(String(r.vigencia||'').slice(0,4)); };
+let VIGS_PED=[], _anoIni=false;
+function montaVig(){
+  const a=anosSel(), lista=VIGS_PED.filter(v=>!a.length||a.includes(v.slice(0,4))), w=document.getElementById('ms-vig');
+  if(w._sel instanceof Set) [...w._sel].forEach(v=>{ if(!lista.includes(v)) w._sel.delete(v); });
+  buildMs('ms-vig',lista,render,vigRot);
+}
 function montaFiltros(){
   // vigência: só mês com pedido, do mais recente para o mais antigo (regra do portal,
   // PADROES.md §6; Renan, 22/10/2026). O mês corrente só entra sozinho quando não há pedido nenhum
   const comPed=[...new Set(PEDIDOS.map(r=>r.vigencia).filter(Boolean))];
-  const vigs=(comPed.length?comPed:[vigAgora()]).sort().reverse();
-  buildMs('ms-vig',vigs,render,vigRot);
+  VIGS_PED=(comPed.length?comPed:[vigAgora()]).sort().reverse();
+  const anos=[...new Set(VIGS_PED.map(v=>v.slice(0,4)))], aw=document.getElementById('ms-ano');
+  if(!_anoIni){ _anoIni=true;
+    const h=vigAgora(), [y,m]=h.split('-').map(Number), fech=String(m===1?y-1:y);
+    aw._sel=new Set(window.top!==window.self?[]:anos.includes(fech)?[fech]:anos.slice(0,1));
+  } else if(aw._sel instanceof Set) [...aw._sel].forEach(v=>{ if(!anos.includes(v)) aw._sel.delete(v); });
+  buildMs('ms-ano',anos,()=>{ montaVig(); render(); });
+  montaVig();
   buildMs('ms-uni',siglas(UNIDADES),render);
 }
 const recorteAdm=()=>{ const vs=getSel('ms-vig'), us=getSel('ms-uni');
-  return PEDIDOS.filter(r=>(!vs.length||vs.includes(r.vigencia))&&(!us.length||us.includes(SIGLA(r.unidade)))); };
+  return PEDIDOS.filter(r=>anoOk(r)&&(!vs.length||vs.includes(r.vigencia))&&(!us.length||us.includes(SIGLA(r.unidade)))); };
 
 /* ── unidade da tela Pedidos: o filtro do padrão (buildMs). A unidade vê as do
    perfil, o admin as 14; nada marcado = todas as permitidas ── */
@@ -814,6 +836,8 @@ async function enviaPedido(){
   if(error||!data||!data.length){ msg.className='fmsg erro'; msg.textContent='O banco recusou o pedido: '+((error&&error.message)||'nenhuma linha gravada'); return; }
   const ok=document.getElementById('f-ok'); ok.className='fmsg ok'; ok.textContent=`Pedido enviado: ${SIGLA(unidade)} · ${qtd} pneu(s) ${medida} · ${banda} · ${projeto}.`;
   document.getElementById('f-qtd').value=''; fechaPedido();
+  // o pedido novo é do mês corrente: se o filtro Ano não tem o ano dele, o ano entra, para o pedido aparecer na lista
+  { const aw=document.getElementById('ms-ano'), y=vigAgora().slice(0,4); if(aw._sel instanceof Set&&aw._sel.size&&!aw._sel.has(y)) aw._sel.add(y); }
   await lePedidos(); montaFiltros(); render();
 }
 async function apagaPedido(id){
@@ -827,7 +851,7 @@ async function apagaPedido(id){
 /* ═════════════ RENDER ═════════════ */
 function renderMeus(){
   const us=unisVistas(), varias=siglas(us).length>1;
-  const linhas=PEDIDOS.filter(r=>us.includes(r.unidade));
+  const linhas=PEDIDOS.filter(r=>us.includes(r.unidade)&&anoOk(r));
   set('tit-meus',varias?'Pedidos das unidades':`Pedidos da unidade · ${SIGLA(us[0])||'—'}`);
   set('sub-meus',linhas.length?`${linhas.length} pedido(s) · do mais recente para o mais antigo · ${ADMIN?'o admin pode apagar qualquer pedido':'pedido ainda não avaliado pode ser apagado'}`:'Nenhum pedido lançado ainda.');
   const tb=document.getElementById('tb-meus'), nc=varias?10:9;
@@ -965,7 +989,7 @@ async function apagaPreco(id){
 function render(){
   montaUnidade(); renderMeus();
   if(ADMIN){ renderResumo(); renderPrecos(); }
-  const n=ADMIN?recorteAdm().length:PEDIDOS.length;
+  const n=ADMIN?recorteAdm().length:PEDIDOS.filter(anoOk).length;
   set('titSub',`${ADMIN?'Todas as unidades':PERFIL_UNIS.join(' · ')} · ${br(n)} pedido(s) · tela carregada ${fmtDT(new Date())}`);
 }
 
@@ -1004,6 +1028,9 @@ function setVw(v){
   document.querySelectorAll('.vw').forEach(x=>x.classList.toggle('on',x.id==='vw-'+v));
   set('tit',TIT[v]||'');
   document.getElementById('filtros').style.display=ADMIN&&v==='resumo'?'':'none';
+  // o Ano fica colado nos filtros da visão: no Resumo antes da Vigência, em Pedidos antes da Unidade
+  { const a=document.getElementById('ms-ano'), alvo=ADMIN&&v==='resumo'?document.getElementById('filtros'):document.getElementById('ms-uped').parentElement;
+    if(a.parentElement!==alvo) alvo.insertBefore(a,alvo.firstChild); a.style.display=v==='precos'?'none':''; }
   if(sb) render();
 }
 document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.addEventListener('click',()=>setVw(b.dataset.vw)));
@@ -1047,7 +1074,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612051300"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

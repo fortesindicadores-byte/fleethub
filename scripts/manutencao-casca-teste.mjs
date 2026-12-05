@@ -129,7 +129,8 @@ const leNumeros = () => {
   out.diag = linhas(tDia, 99).join(' ;; ');
   const ch = id => { const c = document.getElementById(id); const k = c && window.Chart && Chart.getChart(c); return k ? JSON.stringify([k.data.labels, k.data.datasets[0].data]) : null; };
   out.chVal = ch('ch-val'); out.chPct = ch('ch-pct');
-  out.filtros = [...document.querySelectorAll('.ms-wrap')].map(w => w.id + ':' + (w._items || []).length).join(',');
+  out.filtros = [...document.querySelectorAll('.ms-wrap')].filter(w => w.id !== 'ms-ano').map(   // ms-ano: filtro Ano novo (05/12/2026), não existe no antigo
+    w => w.id + ':' + (w._items || []).length).join(',');
   return out;
 };
 

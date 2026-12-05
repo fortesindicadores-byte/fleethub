@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612051300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -566,6 +566,8 @@ html.deck .deck-foot img{height:100%;width:auto;display:block;} html.deck .deck-
         <div class="tit-sub" id="titSub">Carregando…</div>
       </div>
       <div class="filtros">
+        <div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg> Ano<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Vigência<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-uni"><button class="ms-btn" onclick="toggleMs('ms-uni')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Unidade<span class="ms-cnt"></span></button>
@@ -679,7 +681,15 @@ function toggleMs(id){ const w=document.getElementById(id); if(!w) return; const
 document.addEventListener('click',e=>{ if(!e.target.closest('.ms-wrap')) document.querySelectorAll('.ms-panel.open').forEach(p=>p.classList.remove('open')); });
 const passa=(op,uni)=>{ const u=getSel('ms-uni'), o=getSel('ms-op'); return (!u.length||u.includes(uni))&&(!o.length||o.includes(op)); };
 let VIGS=[], _vigAuto=true;
-function vigsSel(){ const s=getSel('ms-vig'); return (s.length?s:VIGS.slice(0,1)).slice().sort(); }
+/* Ano é o 1º filtro (Renan, 05/12/2026: o ano está virando): a Vigência lista só os meses dos anos marcados;
+   vigência vazia = todos os meses dos anos marcados; ano vazio = como antes (o mês mais recente) */
+const anosSel=()=>getSel('ms-ano');
+const vksAno=()=>{ const a=anosSel(); return a.length?VIGS.filter(v=>a.includes(v.slice(0,4))):VIGS.slice(); };
+function vigsSel(){ const a=anosSel(), base=vksAno(), s=getSel('ms-vig').filter(v=>base.includes(v));
+  return (s.length?s:a.length?base:VIGS.slice(0,1)).slice().sort(); }
+function montaVig(){ const w=$('ms-vig'), lista=vksAno();
+  buildMs('ms-vig',lista,()=>{ _vigAuto=false; render(); },vigRot);
+  [...w._sel].forEach(v=>{ if(!lista.includes(v)) w._sel.delete(v); }); w._render(''); }
 
 /* ── leitura do banco ── */
 async function todas(q){ const out=[]; for(let off=0;off<300000;off+=1000){ const {data,error}=await q.range(off,off+999); if(error) throw error; out.push(...(data||[])); if(!data||data.length<1000) break; } return out; }
@@ -1502,7 +1512,10 @@ async function initApp(){
   VIGS=Object.keys(comRec).filter(v=>comRec[v]>0).sort().reverse();
   if(!VIGS.length){ gate('Sem DRE','As tabelas do DRE não têm receita realizada.'); return; }
   const abre=VIGS.find(v=>DEP_MESES.has(v))||VIGS[0];
-  buildMs('ms-vig',VIGS,()=>{ _vigAuto=false; render(); },vigRot); $('ms-vig')._sel=new Set([abre]); $('ms-vig')._render('');
+  const anos=[...new Set(VIGS.map(v=>v.slice(0,4)))];
+  buildMs('ms-ano',anos,()=>{ _vigAuto=false; montaVig(); render(); });
+  $('ms-ano')._sel=new Set(window.top===window.self?[abre.slice(0,4)]:[]); $('ms-ano')._render('');   // dentro de iframe (Árvore de Combustível, app, Check de Metas) o ano começa vazio
+  montaVig(); $('ms-vig')._sel=new Set([abre]); $('ms-vig')._render('');
   buildMs('ms-uni',UNIS,render);
   buildMs('ms-op',OP_ORD,render,v=>OPS[v]);
   if(EMB){ CT_AB.clear(); CT_AB.add('p:C'); VW='custo'; embFiltro(window._embF); setVw('custo'); try{ parent.postMessage({gem:'arvcomb-pronto'},'*'); }catch(e){} return; }
@@ -1511,7 +1524,9 @@ async function initApp(){
 /* filtros vindos da Árvore de Combustível: vigências (AAAA-MM), unidades e projetos (códigos da página) */
 function embFiltro(f){ if(!f||!VIGS.length) return; window._embF=f;
   const v=(f.vigs||[]).filter(x=>VIGS.includes(x)), u=(f.unis||[]).filter(x=>UNIS.includes(x)), o=(f.ops||[]).filter(x=>OP_ORD.includes(x));
-  $('ms-vig')._sel=new Set(v.length?v:[VIGS[0]]); _vigAuto=false; $('ms-uni')._sel=new Set(u); $('ms-op')._sel=new Set(o);
+  // mês de outro ano que veio da página de fora: o ano deixa de restringir, para o mês valer
+  const vv=v.length?v:[VIGS[0]], aw=$('ms-ano'); if(aw._sel.size&&vv.some(x=>!aw._sel.has(x.slice(0,4)))){ aw._sel.clear(); aw._render(''); montaVig(); }
+  $('ms-vig')._sel=new Set(vv); _vigAuto=false; $('ms-uni')._sel=new Set(u); $('ms-op')._sel=new Set(o);
   ['ms-vig','ms-uni','ms-op'].forEach(id=>$(id)._render&&$(id)._render('')); }
 window.addEventListener('message',e=>{ const d=e.data; if(!EMB||!d||d.gem!=='arvcomb-filtro') return; window._embF=d; if(!VIGS.length) return; embFiltro(d); render(); });
 function recarregar(){ if(window.ctLimpa) ctLimpa(); Object.keys(CAP_P).forEach(k=>delete CAP_P[k]); Object.keys(CAP).forEach(k=>delete CAP[k]); KM=null; KM_P=null; REV={}; KMPL=null;
@@ -1575,7 +1590,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612051300"></script>
 <script>
 /* abertura sem barra lateral: aperta o espaço e depois 1 px de letra até caber */
 (function(){ const t=document.getElementById('ab-tab'); if(!t) return;

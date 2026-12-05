@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612051300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Acessos · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -440,6 +440,8 @@ table.dre td.num,table.dre th.num{white-space:nowrap;}
         <div class="tit-sub" id="titSub">Carregando…</div>
       </div>
       <div class="filtros">
+        <div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>Ano<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-usr"><button class="ms-btn" onclick="toggleMs('ms-usr')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Usuário<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-pan"><button class="ms-btn" onclick="toggleMs('ms-pan')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>Painel<span class="ms-cnt"></span></button>
@@ -471,7 +473,7 @@ table.dre td.num,table.dre th.num{white-space:nowrap;}
         <div class="res-cols">
           <div class="card gcard res-graf">
             <div class="gtit">Acessos por mês</div>
-            <div class="gsub">Últimos 12 meses · respeita os filtros</div>
+            <div class="gsub" id="sub-mes">Últimos 12 meses · respeita os filtros</div>
             <div class="gcv"><canvas id="ch-mes"></canvas></div>
           </div>
           <div class="card res-cal">
@@ -548,8 +550,8 @@ function buildMs(id,items,lblFn){
     if(b.classList.contains('ms-all')){sel.clear();}
     else if(sel.size===0){if(!b.checked)items.forEach(v=>{if(String(v)!==b.dataset.v)sel.add(v);});}
     else{const v=items.find(x=>String(x)===b.dataset.v);if(b.checked)sel.add(v);else sel.delete(v);if(items.every(x=>sel.has(x)))sel.clear();}
-    w._render(srch.value);render();};
-  list.onclick=e=>{const o=e.target.closest('.ms-only');if(!o)return;e.preventDefault();e.stopPropagation();sel.clear();sel.add(items.find(x=>String(x)===o.dataset.v));w._render(srch.value);render();};
+    w._render(srch.value);if(id==='ms-ano')montaMes();render();};
+  list.onclick=e=>{const o=e.target.closest('.ms-only');if(!o)return;e.preventDefault();e.stopPropagation();sel.clear();sel.add(items.find(x=>String(x)===o.dataset.v));w._render(srch.value);if(id==='ms-ano')montaMes();render();};
   srch.oninput=()=>w._render(srch.value);srch.onclick=e=>e.stopPropagation();
   w._render();
 }
@@ -560,9 +562,20 @@ function gate(title,msg){
   set('titSub','—'); document.querySelector('.side').style.visibility='hidden';
 }
 
+/* Ano é o 1º filtro (Renan, 05/12/2026: o ano está virando): o filtro Mês lista só os meses dos anos marcados;
+   mês vazio = todos os meses dos anos marcados; ano vazio = todos os anos. Abre no ano do último mês FECHADO
+   (o mês antes do corrente) se ele tem acesso; senão o mais recente. Dentro de iframe o ano começa vazio. */
+const anosSel=()=>getMsValues('ms-ano');
+const mesesAno=()=>{ const a=anosSel(); return MESES_ALL.filter(m=>!a.length||a.includes(m.slice(0,4))); };
+let MESES_ALL=[];
+function montaMes(){
+  const w=document.getElementById('ms-mes'), lista=mesesAno();
+  if(w._sel instanceof Set) [...w._sel].forEach(v=>{ if(!lista.includes(v)) w._sel.delete(v); });
+  buildMs('ms-mes',lista,mesLbl);
+}
 function filtered(){
-  const fu=new Set(getMsValues('ms-usr')),fp=new Set(getMsValues('ms-pan')),fm=new Set(getMsValues('ms-mes'));
-  return ROWS.filter(r=>(!fu.size||fu.has(r.email))&&(!fp.size||fp.has(r.painel))&&(!fm.size||fm.has(r.mes)));
+  const fu=new Set(getMsValues('ms-usr')),fp=new Set(getMsValues('ms-pan')),fm=new Set(getMsValues('ms-mes')),fa=new Set(anosSel());
+  return ROWS.filter(r=>(!fa.size||fa.has(r.mes.slice(0,4)))&&(!fu.size||fu.has(r.email))&&(!fp.size||fp.has(r.painel))&&(!fm.size||fm.has(r.mes)));
 }
 const getGrid=()=>({color:document.body.classList.contains('claro')?'rgba(15,23,42,.08)':'rgba(255,255,255,.06)'});
 const getTick=(sz=10)=>({color:document.body.classList.contains('claro')?'#4A5568':'#B2BCD2',font:{family:'Montserrat',size:sz}});
@@ -596,10 +609,14 @@ function render(){
   const tooltip={backgroundColor:isLight?'#FFFFFF':'#1B1B1E',titleColor:'#F97316',
     bodyColor:isLight?'#161D2B':'#EEF2FA',borderColor:isLight?'#d7dce4':'#33343A',borderWidth:1,
     titleFont:{family:'Montserrat'},bodyFont:{family:'Montserrat'}};
-  const mLabels=[],mData=[];
-  for(let i=11;i>=0;i--){const d=new Date(hoje.getFullYear(),hoje.getMonth()-i,1);const k=mesKey(d);
-    mLabels.push(MESES_PT[d.getMonth()]+'/'+String(d.getFullYear()).slice(2));
-    mData.push(rows.filter(r=>r.dia.slice(0,7)===k).length);}
+  // com ano marcado: os 12 meses de cada ano marcado; sem ano, os últimos 12 meses (como antes).
+  // mês fora do filtro Mês (ou ainda por vir) fica com a coluna e sem dado
+  const mLabels=[],mData=[], fmS=new Set(getMsValues('ms-mes')), anosM=anosSel().slice().sort(), hojeK7=mesKey(hoje);
+  const mesesG=anosM.length?[].concat(...anosM.map(y=>MESES_PT.map((_,i)=>y+'-'+String(i+1).padStart(2,'0'))))
+    :[...Array(12)].map((_,j)=>mesKey(new Date(hoje.getFullYear(),hoje.getMonth()-(11-j),1)));
+  set('sub-mes',(anosM.length?(anosM.length===1?'Ano '+anosM[0]:'Anos '+anosM.join(', ')):'Últimos 12 meses')+' · respeita os filtros');
+  mesesG.forEach(k=>{ mLabels.push(mesLbl(k));
+    mData.push((fmS.size&&!fmS.has(k))||k>hojeK7?null:rows.filter(r=>r.dia.slice(0,7)===k).length); });
   if(chMes)chMes.destroy();
   chMes=new Chart(document.getElementById('ch-mes'),{type:'bar',
     data:{labels:mLabels,datasets:[{data:mData,backgroundColor:'#F97316A6',borderColor:'#F97316',borderWidth:1,borderRadius:3}]},
@@ -609,12 +626,14 @@ function render(){
         datalabels:{display:c=>mData[c.dataIndex]>0,anchor:'end',align:'top',color:dlColor,
           font:{family:'Montserrat',size:isMobile?8:14,weight:'700'},formatter:v=>v.toLocaleString('pt-BR')}},
       scales:{x:{ticks:{...tick,autoSkip:true,maxRotation:0},grid:{display:false},border:{display:false}},
-              y:{display:false,beginAtZero:true,suggestedMax:Math.ceil(Math.max(1,...mData)*1.12)}}}});
+              y:{display:false,beginAtZero:true,suggestedMax:Math.ceil(Math.max(1,...mData.filter(v=>v!=null))*1.12)}}}});
 
   // ── acessos por dia: calendário de calor do mês (mesmo componente do
   //    Indisponibilidade). Mostra o mês filtrado; sem filtro, o mês atual. ──
   const fmSel=getMsValues('ms-mes');
-  const mesCal=(fmSel.length===1?fmSel[0]:mesKey(hoje)).split('-');
+  // sem um mês só no filtro: o mês atual, ou, se ele está fora do ano marcado, o último mês do ano com acesso
+  const _mAno=mesesAno(), _mHoje=mesKey(hoje);
+  const mesCal=(fmSel.length===1?fmSel[0]:(!anosSel().length||anosSel().includes(_mHoje.slice(0,4)))?_mHoje:(_mAno[0]||_mHoje)).split('-');
   const calY=+mesCal[0], calM=+mesCal[1]-1;
   const porDia=new Map();
   rows.forEach(r=>{ if(r.dia.slice(0,7)!==calY+'-'+String(calM+1).padStart(2,'0')) return;
@@ -731,7 +750,12 @@ async function initApp(){
   ROWS=all.map(r=>{const dt=new Date(r.created_at);return {uid:r.user_id||null,email:r.email||'(sem e-mail)',painel:r.painel||'hub',dt,dia:diaKey(dt),mes:mesKey(dt)};}).filter(r=>r.painel!=='hub');
   buildMs('ms-usr',[...new Set(ROWS.map(r=>r.email))].sort());
   buildMs('ms-pan',[...new Set(ROWS.map(r=>r.painel))].sort((a,b)=>nomePainel(a).localeCompare(nomePainel(b))),nomePainel);
-  buildMs('ms-mes',[...new Set(ROWS.map(r=>r.mes))].sort().reverse(),mesLbl);
+  MESES_ALL=[...new Set(ROWS.map(r=>r.mes))].sort().reverse();
+  { const anos=[...new Set(MESES_ALL.map(m=>m.slice(0,4)))], h=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})),
+      fech=String(new Date(h.getFullYear(),h.getMonth()-1,1).getFullYear()), w=document.getElementById('ms-ano');
+    w._sel=new Set(window.top!==window.self?[]:anos.includes(fech)?[fech]:anos.slice(0,1));
+    buildMs('ms-ano',anos); }
+  montaMes();
   render();
   renderUnidades();
   const now=new Date();
@@ -813,7 +837,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612051300"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
