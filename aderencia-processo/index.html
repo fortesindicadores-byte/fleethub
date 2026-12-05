@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050900">
+<meta name="build" content="202612051000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -413,7 +413,7 @@ table.meto td.peso{color:var(--laranja);font-weight:800;}
    destaques embaixo seguem as MESMAS colunas dos cards (Renan, 02/12/2026: "deixe apenas o pontuação geral, do lado" ·
    "Sempre precisa estar alinhado a cards"); melhor, a recuperar e evolução foram para a visão Evolução */
 html.deck #vw-resumo>.fin-hero{display:none!important;}
-html.deck #vw-resumo{--sc-cols:minmax(0,1.35fr) repeat(5,minmax(0,1fr));}
+html.deck #vw-resumo{--sc-cols:repeat(6,minmax(0,1fr));}   /* cards do mesmo tamanho (Renan, 05/12/2026) */
 html.deck #cards{grid-template-columns:var(--sc-cols);gap:12px;}
 html.deck #cards .kpi.kpont{grid-row:span 3;justify-content:center;}
 html.deck #cards .kpi.kpont .kl{font-size:12px;min-height:0;}
@@ -458,7 +458,7 @@ html.deck .faixas{display:none!important;}
 #cards .kfx-l i.far{margin-left:0!important;}
 #cards .kab-l b{font-weight:800;white-space:nowrap;} #cards .kab-l em{font-style:normal;font-size:10.5px;color:var(--dk-txt3);}
 /* ── Aderência ao Processo: 7 indicadores + a pontuação geral ── */
-html.deck #vw-resumo{--sc-cols:minmax(0,1.35fr) repeat(5,minmax(0,1fr));}
+html.deck #vw-resumo{--sc-cols:repeat(6,minmax(0,1fr));}   /* cards do mesmo tamanho (Renan, 05/12/2026) */
 html.deck #cards .kpi.kpont{grid-row:span 1;}
 html.deck #vw-resumo .gr2>:first-child{grid-column:1 / span 4;}
 html.deck #vw-resumo .gr2>:last-child{grid-column:5 / span 2;}
@@ -473,10 +473,10 @@ table.dre td.sc{text-align:center!important}
 .ap-pill{display:inline-block;min-width:38px;padding:2px 8px;border-radius:5px;font-weight:800;font-size:11.5px;color:#121214;text-align:center}
 .ap-pill.g{background:#3BB33B} .ap-pill.y{background:#EAB308} .ap-pill.o{background:#F97316} .ap-pill.r{background:#FF6666}
 table.dre th.th-sc{text-align:center!important}
-html.deck #cards .kpi:not(.kpont){justify-content:center;padding:12px 16px!important;}
-html.deck #cards .kpi:not(.kpont) .kl{font-size:12.5px!important;}
-html.deck #cards .kpi:not(.kpont) .kv{font-size:clamp(24px,3.6vh,34px)!important;margin-top:6px;}
-html.deck #cards .kpi:not(.kpont) .km{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.deck #cards .kpi{justify-content:center;padding:12px 16px!important;}
+html.deck #cards .kpi .kl{font-size:12.5px!important;}
+html.deck #cards .kpi .kv{font-size:clamp(24px,3.6vh,34px)!important;margin-top:6px;}
+html.deck #cards .kpi .km{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #vw-resumo #cards{height:clamp(150px,19.5vh,200px);grid-auto-rows:1fr;}
 table.dre td.conta,table.dre th.uni{text-align:left!important}
 i.fd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;vertical-align:1px}
@@ -767,7 +767,7 @@ function faixasDe(v){ const b=band(v);
 function renderCards(){
   const box=document.getElementById('cards'); if(!box||!_last) return;
   const {geral,rede,rk}=_last;
-  const kp=`<div class="kpi kpont kgrupo ${band(geral)}"><div class="kl">Aderência geral · Processo</div>`+
+  const kp=`<div class="kpi kpont kgrupo ${band(geral)}"><div class="kl">Aderência geral</div>`+
     `<div class="kv ${band(geral)}">${geral!=null?n1(geral):'—'}</div><div class="km">média de ${rk.length} unidade(s)</div>`+
     `<div class="kab">${faixasDe(geral)}</div></div>`;
   box.innerHTML=kp+IND.map(i=>{ const t=rede[i.k], v=t.n?t.ok/t.n*100:null, c=band(v);
@@ -903,7 +903,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612050900"></script>
+<script src="../assets/build-check.js?v=202612051000"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
