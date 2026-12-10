@@ -1,0 +1,17 @@
+name: Abas Manuais Check (o que ainda é preenchido à mão)
+
+# Só leitura: baixa os workbooks que o portal lê e diz, aba por aba, se os dados
+# são digitados/colados ou se puxam de outra planilha por fórmula.
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm i --no-save xlsx@0.18.5
+      - run: node scripts/abas-manuais-check.mjs
