@@ -104,20 +104,38 @@ async function longo(caminho, nome) {
   } catch (e) { log('  não é JSON'); return null; }
 }
 if (!TOKEN) { log('sem token: parei'); process.exit(1); }
-// RAZAO=filial:conta,filial:conta → só o razão (Excel), para ver se ele passa pelo banco
+// RAZAO=filial:conta,… → o razão (Excel) pela Edge Function dre-razao (o banco só guarda texto)
 if (process.env.RAZAO) {
+  const FN = process.env.RAZAO_FN || 'dre-razao';
+  const sr = await fetch(`${SB}/rest/v1/portal_segredo?select=valor&chave=eq.dre_ponte_token`, { headers: { apikey: KEY, authorization: 'Bearer ' + KEY } });
+  const ponte = ((await sr.json())[0] || {}).valor;
+  if (!ponte) { log('sem dre_ponte_token em portal_segredo (rodar o SQL da ponte)'); process.exit(1); }
+  let XLSX = null; try { XLSX = (await import('xlsx')).default; } catch {}
   for (const par of process.env.RAZAO.split(',')) {
     const [fil, cta] = par.split(':');
     const nome = `razao-${fil}-${cta}`;
-    const c = `/api/v1/benner/download-razao-dre?ano=${ANO}&mes=${MES}&handle_filial=${fil}&handle_conta=${cta}`;
     const t0 = Date.now();
-    const id = await rpc('dre_api_pede', { p_caminho: c, p_token: TOKEN, p_timeout_ms: 600000 });
-    let r = null;
-    while (!r && Date.now() - t0 < 660000) { await new Promise(ok => setTimeout(ok, 4000)); r = await rpc('dre_api_resposta', { p_id: id }); }
-    if (!r) { log(`${nome}: sem resposta`); continue; }
-    const corpo = r.corpo || '';
-    fs.writeFileSync(`${OUT}/${nome}.txt`, corpo);
-    log(`${nome}: HTTP ${r.status} · ${corpo.length} caracteres · tipo ${r.tipo || ''} · começa com ${JSON.stringify(corpo.slice(0, 4))}${r.erro ? ' · ' + r.erro : ''}`);
+    const r = await fetch(`${SB}/functions/v1/${FN}`, {
+      method: 'POST',
+      headers: { apikey: KEY, authorization: 'Bearer ' + KEY, 'content-type': 'application/json', 'x-region': 'sa-east-1', 'x-ponte': ponte },
+      body: JSON.stringify({ caminho: `/api/v1/benner/download-razao-dre?ano=${ANO}&mes=${MES}&handle_filial=${fil}&handle_conta=${cta}` }),
+      signal: AbortSignal.timeout(300000),
+    });
+    const buf = Buffer.from(await r.arrayBuffer());
+    log(`${nome}: HTTP ${r.status} · ${buf.length} bytes · ${Date.now() - t0} ms · região ${r.headers.get('x-sb-edge-region') || '?'} · ${r.headers.get('content-type') || ''}`);
+    if (!r.ok) { log('  ' + buf.toString().slice(0, 300)); continue; }
+    fs.writeFileSync(`${OUT}/${nome}.xlsx`, buf);
+    if (!XLSX) continue;
+    const wb = XLSX.read(buf);
+    for (const sn of wb.SheetNames) {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: null });
+      const iCab = rows.findIndex(x => x && x.some(c => /hist/i.test(String(c || ''))));
+      const cab = iCab >= 0 ? rows[iCab] : rows[0];
+      const iH = cab ? cab.findIndex(c => /hist/i.test(String(c || ''))) : -1;
+      const bm = iH >= 0 ? rows.slice(iCab + 1).filter(x => x && /balan[cç]o\s+de\s+massa/i.test(String(x[iH] || ''))).length : 0;
+      log(`  aba ${sn}: ${rows.length} linhas · cabeçalho na linha ${iCab + 1}: ${(cab || []).map(c => String(c ?? '')).join(' | ')}`);
+      log(`  linhas com "balanço de massa" no histórico: ${bm}`);
+    }
   }
   process.exit(0);
 }

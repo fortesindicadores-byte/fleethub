@@ -106,3 +106,8 @@ revoke all on function public.dre_api_pede(text, text, int) from public, anon, a
 revoke all on function public.dre_api_resposta(bigint) from public, anon, authenticated;
 grant execute on function public.dre_api_pede(text, text, int) to service_role;
 grant execute on function public.dre_api_resposta(bigint) to service_role;
+
+-- ── ponte dos arquivos (Excel do razão): a Edge Function dre-razao confere este segredo
+insert into public.portal_segredo (chave, valor)
+values ('dre_ponte_token', encode(extensions.gen_random_bytes(24), 'hex'))
+on conflict (chave) do nothing;

@@ -45,6 +45,9 @@ jobs:
         if: ${{ github.event.inputs.so_apagar != 'true' }}
         with:
           node-version: '22'
+      - name: SheetJS
+        if: ${{ github.event.inputs.so_apagar != 'true' && github.event.inputs.razao != '' }}
+        run: npm i --no-audit --no-fund xlsx@0.18.5
       - name: Sonda
         if: ${{ github.event.inputs.so_apagar != 'true' }}
         env:
