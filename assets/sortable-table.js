@@ -41,11 +41,19 @@
 
     // número (aceita R$, %, pp, anos/dias, ▲▼, parênteses p/ negativo)
     let t = s.replace(/^[▲▼\s]+/,'').replace(/^R\$\s*/i,'').trim();
-    t = t.replace(/\s*(pp|anos?|dias?|km\/l|km|l|%)\s*$/i,'').trim();
+    t = t.replace(/\s*(pp|anos?|dias?|km\/l|km|(?<!mi)l|%)\s*$/i,'').trim();
     const neg = /^-/.test(t) || /^\(.*\)$/.test(t);
     t = t.replace(/^[-+]/,'').replace(/^\(|\)$/g,'').trim();
     let num = null;
-    if(/^\d{1,3}(\.\d{3})+,\d+$/.test(t)) num = parseFloat(t.replace(/\./g,'').replace(',','.'));
+    // número abreviado do portal: 158.10k · 468k · 1,25 mi · 1.09 mi · 2 bi
+    // (bug real, 11/12/2026: "158.10k" virava texto e a coluna Δ BRL ordenava
+    // misturando número e texto). Com sufixo, ponto ou vírgula é decimal.
+    const ab = t.match(/^(\d+(?:[.,]\d+)?)\s*(k|mil|mi|bi)$/i);
+    if(ab){
+      const mult = {k:1e3, mil:1e3, mi:1e6, bi:1e9}[ab[2].toLowerCase()];
+      num = parseFloat(ab[1].replace(',','.')) * mult;
+    }
+    else if(/^\d{1,3}(\.\d{3})+,\d+$/.test(t)) num = parseFloat(t.replace(/\./g,'').replace(',','.'));
     else if(/^\d+,\d+$/.test(t)) num = parseFloat(t.replace(',','.'));
     else if(/^\d{1,3}(\.\d{3})+$/.test(t)) num = parseFloat(t.replace(/\./g,''));
     else if(/^\d+\.\d{1,2}$/.test(t)) num = parseFloat(t);
