@@ -106,7 +106,7 @@ async function longo(caminho, nome) {
 if (!TOKEN) { log('sem token: parei'); process.exit(1); }
 // RAZAO=filial:conta,… → o razão (Excel) pela Edge Function dre-razao (o banco só guarda texto)
 if (process.env.RAZAO) {
-  const FN = process.env.RAZAO_FN || 'dre-razao';
+  const FN = process.env.RAZAO_FN || 'smart-function';
   const sr = await fetch(`${SB}/rest/v1/portal_segredo?select=valor&chave=eq.dre_ponte_token`, { headers: { apikey: KEY, authorization: 'Bearer ' + KEY } });
   const ponte = ((await sr.json())[0] || {}).valor;
   if (!ponte) { log('sem dre_ponte_token em portal_segredo (rodar o SQL da ponte)'); process.exit(1); }
