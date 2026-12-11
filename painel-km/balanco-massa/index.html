@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612111730">
 <title>Balanço de Massa · Importar · BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -87,7 +87,7 @@ tbody tr:hover{background:var(--hover);}
   <div id="miolo" style="display:none">
     <div class="card">
       <div class="ctit">Subir o export</div>
-      <div class="csub">Vale o export do DRE a nível de lançamento (colunas <b>NÍVEL 3 · CONTA GERENCIAL · HISTÓRICO · DATA · REMUNERADO</b>).
+      <div class="csub">Vale o export do DRE a nível de lançamento (colunas <b>NÍVEL 3 · CONTA GERENCIAL · HISTÓRICO · DATA · REMUNERADO</b>) e o formato novo do balanço (<b>Nome Projeto · Histórico · Período · Conta Gerencial · Remunerado</b>).
         Só entram os lançamentos cujo histórico fala em balanço de massa; o mês é o da <b>DATA</b>. Subir de novo
         <b>substitui</b> o que havia nas unidades e meses que vêm no arquivo.</div>
       <div class="drop" id="drop">
@@ -190,13 +190,16 @@ function lePlanilha(buf, arquivo){
   const aba=wb.SheetNames[0];
   const g=XLSX.utils.sheet_to_json(wb.Sheets[aba],{header:1,defval:null,blankrows:false,raw:true});
   if(!g.length) throw new Error(`a aba "${aba}" está vazia`);
-  // o cabeçalho é a linha que tem "NÍVEL 3" (no export é a 1ª, mas não se confia nisso)
-  const iCab=g.findIndex(l=>(l||[]).some(c=>/n[ií]vel\s*3/i.test(String(c==null?'':c))));
-  if(iCab<0) throw new Error('não achei a linha de cabeçalho (nenhuma coluna "NÍVEL 3") — é o export do DRE a nível de lançamento?');
+  // o cabeçalho é a linha que tem "NÍVEL 3" (export antigo do DRE) ou "Nome Projeto" (formato novo do
+  // balanço, Renan, 11/12/2026: Cenário · Unidade · Nome Projeto · Histórico · Período · Conta Gerencial · Remunerado)
+  const iCab=g.findIndex(l=>(l||[]).some(c=>/n[ií]vel\s*3|^nome projeto$/i.test(String(c==null?'':c).trim())));
+  if(iCab<0) throw new Error('não achei a linha de cabeçalho (nenhuma coluna "NÍVEL 3" ou "Nome Projeto") — é o export do balanço de massa?');
   const hdr=(g[iCab]||[]).map(v=>String(v==null?'':v).trim());
-  const C={ n3:acha(hdr,'nivel 3','nível 3'), cta:acha(hdr,'conta gerencial'), hist:acha(hdr,'historico','histórico'),
-            data:acha(hdr,'data'), doc:acha(hdr,'documento'), rem:acha(hdr,'remunerado') };
-  const falta=Object.entries(C).filter(([k,i])=>i<0&&k!=='doc').map(([k])=>({n3:'NÍVEL 3',cta:'CONTA GERENCIAL',hist:'HISTÓRICO',data:'DATA',rem:'REMUNERADO'}[k]));
+  const C={ n3:acha(hdr,'nivel 3','nível 3','nome projeto'), cta:acha(hdr,'conta gerencial'), hist:acha(hdr,'historico','histórico'),
+            data:acha(hdr,'data','periodo','período'), doc:acha(hdr,'documento contabil','documento'), rem:acha(hdr,'remunerado'),
+            cen:acha(hdr,'cenario','cenário'), mes:acha(hdr,'mes','mês'), ano:acha(hdr,'ano') };
+  if(C.data<0&&C.mes>=0&&C.ano>=0) C.data=-2;   // sem DATA/Período: monta do Mês e do Ano
+  const falta=Object.entries(C).filter(([k,i])=>i===-1&&!['doc','cen','mes','ano'].includes(k)).map(([k])=>({n3:'NÍVEL 3 ou NOME PROJETO',cta:'CONTA GERENCIAL',hist:'HISTÓRICO',data:'DATA ou PERÍODO',rem:'REMUNERADO'}[k]));
   if(falta.length) throw new Error('faltam as colunas: '+falta.join(', '));
 
   const agg=new Map(); let lidas=0, foraBalanco=0, semVig=0, semN3=0, semValor=0;
@@ -204,13 +207,16 @@ function lePlanilha(buf, arquivo){
     const l=g[i]||[]; const hist=l[C.hist];
     if(l.every(c=>c==null||c==='')) continue;
     lidas++;
+    if(C.cen>=0 && l[C.cen]!=null && String(l[C.cen]).trim() && NK(l[C.cen])!=='REMUNERADO'){ foraBalanco++; continue; }
     if(!ehBalanco(hist)){ foraBalanco++; continue; }
     const p=n3Parte(l[C.n3]); if(!p){ semN3++; continue; }
-    const vig=vigDe(l[C.data], C.doc>=0?l[C.doc]:null); if(!vig){ semVig++; continue; }
+    const vig=C.data===-2 ? (+l[C.ano]>2000&&+l[C.mes]>=1&&+l[C.mes]<=12 ? l[C.ano]+'-'+String(+l[C.mes]).padStart(2,'0') : '')
+                          : vigDe(l[C.data], C.doc>=0?l[C.doc]:null);
+    if(!vig){ semVig++; continue; }
     const rem=num(l[C.rem]); if(!rem){ semValor++; continue; }
     const conta=String(l[C.cta]==null?'':l[C.cta]).trim(); if(!conta){ semN3++; continue; }
     const k=[p.unidade,p.projeto,vig,conta].join('|');
-    const a=agg.get(k)||{ unidade:p.unidade, projeto:p.projeto, vigencia:vig, conta, nivel3:String(l[C.n3]).trim(),
+    const a=agg.get(k)||{ unidade:p.unidade, projeto:p.projeto, vigencia:vig, conta, nivel3:String(l[C.n3]).trim().toUpperCase(),
                           valor:0, linhas:0, historicos:{}, arquivo, updated_by:EMAIL };
     // custo na DRE vem NEGATIVO: o custo cobrado no balanço é −remunerado; crédito vira negativo e abate
     a.valor+=-rem; a.linhas++;
@@ -352,6 +358,6 @@ async function carregaResumo(){
 </script>
 <script src="../../assets/mobile.js?v=202612050400"></script>
 <script src="../../assets/modo-tv.js?v=202611261200"></script>
-<script src="../../assets/build-check.js?v=202612050400"></script>
+<script src="../../assets/build-check.js?v=202612111730"></script>
 </body>
 </html>
