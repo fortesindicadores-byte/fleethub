@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612111800">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -782,7 +782,7 @@ body.claro input[type=date]{color-scheme:light;}
         <label class="mf"><span>Vigência</span><select id="f-vigencia"></select></label>
       </div>
       <div class="mgrid">
-        <label class="mf"><span>Data</span><input type="date" id="f-data" onchange="dataMudou()"></label>
+        <label class="mf"><span>Data</span><input type="date" id="f-data" onchange="dataMudou();travaCaixa()"></label>
         <label class="mf"><span>Projeto</span><select id="f-projeto"></select></label>
         <label class="mf"><span>Equipamento</span><input id="f-equipamento" placeholder="Placa" oninput="this.value=this.value.toUpperCase()"></label>
         <label class="mf"><span>Fornecedor</span><input id="f-fornecedor" placeholder="FORNECEDOR" oninput="this.value=this.value.toUpperCase()"></label>
@@ -798,7 +798,7 @@ body.claro input[type=date]{color-scheme:light;}
             <label class="semrc" title="Custo que nasce direto na OC"><input type="checkbox" id="f-semrc" onchange="aplicaSemRC()"> sem RC</label>
           </div>
         </label>
-        <label class="mf"><span>OC</span><input id="f-oc" placeholder="nº"></label>
+        <label class="mf"><span>OC</span><input id="f-oc" placeholder="nº" oninput="travaCaixa()"></label>
         <label class="mf"><span>NF</span><input id="f-nf" placeholder="nº"></label>
       </div>
       <p class="mhint" id="m-hint"></p>
@@ -1364,13 +1364,25 @@ function aplicaSemRC(){
   else   { if(String(rc.value).trim().toUpperCase()==='N/A') rc.value=''; rc.disabled=false; rc.title=''; }
   travaCaixa();
 }
+/* NF RETROATIVA (Renan, 11/12/2026: unidades sem conseguir subir as NFs de setembro — "NFs na carta
+   devem conseguir subir retroativo"). A trava da NF não é por mês: é a 2ª aprovação (a da OC), e as OCs
+   dos meses passados ficaram sem o farol verde. Lançamento de mês ANTERIOR ao corrente (data, senão a
+   vigência) com a OC preenchida libera a NF sem esperar o coordenador; o mês corrente segue a regra. */
+function mesPassado(r){
+  const h=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+  const cur=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0');
+  const v=vigDaData($('f-data').value) || (r&&r.vigencia) || '';
+  return !!v && v<cur;
+}
 function travaCaixa(){
   const r = LANC_ABERTO ? ROWS.find(x=>x.id===LANC_ABERTO) : null;
   const okRc = $('f-semrc').checked || !!(r && r.aprovado);
-  const okOc = !!(r && r.aprovado_oc);
+  const temOc = !!String($('f-oc').value||'').trim();
+  const retro = mesPassado(r) && temOc;
+  const okOc = !!(r && r.aprovado_oc) || retro;
   const s=(k,ok,msg)=>{ const e=$(k); if(!e) return; e.disabled=!ok; e.title=ok?'':msg; };
-  s('f-oc', okRc, 'Aguardando aprovação da RC (farol verde) para preencher');
-  s('f-nf', okOc, 'Aguardando aprovação da OC (farol verde) para preencher');
+  s('f-oc', okRc || mesPassado(r), 'Aguardando aprovação da RC (farol verde) para preencher');
+  s('f-nf', okOc, mesPassado(r) ? 'Preencha a OC para lançar a NF' : 'Aguardando aprovação da OC (farol verde) para preencher');
 }
 function ctxUnidadeMudou(){
   const sel=$('f-projeto'), atual=sel.value;
@@ -2082,6 +2094,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612111800"></script>
 </body>
 </html>
