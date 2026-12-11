@@ -1,0 +1,24 @@
+name: FCA Geracao Check
+
+# O que a última geração do FCA de Custos mexeu, por vigência (só leitura, log só com contagens).
+on:
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: 'data AAAA-MM-DD (padrão: ontem)'
+        required: false
+        default: ''
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/fca-geracao-check.mjs
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          DESDE: ${{ github.event.inputs.desde }}
