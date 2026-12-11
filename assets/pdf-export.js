@@ -222,13 +222,33 @@ body.exporting .pdf-wrap,body.exporting .dica{display:none!important;}
         }
         const volta=await iframesViramImagem(el);   // o html2canvas não desenha iframe
         const nodes=prep?prep.preparar(el,achatar):null;
-        if(prep) o=Object.assign({},o,{onclone:prep.onclone});
+        o=Object.assign({},o,{onclone:comSemTranslate(prep?prep.onclone:null)});
         try{ const c=await html2canvas(el,o); return {canvas:c, nat:c.height*uw/c.width, head: !!topo}; }
         finally{ if(prep) prep.limpar(nodes); volta(); }
       };
       // Iframe da mesma origem (a Árvore de Combustível, os painéis dentro da Integração Abastecimentos)
       // saía VAZIO no PDF: o html2canvas pula iframes. Cada iframe visível é fotografado por dentro e
       // trocado por uma imagem do mesmo tamanho só durante a captura (Renan, 11/12/2026).
+      // O html2canvas 1.4.1 recorta errado um nó com overflow:hidden deslocado por translate (o nó da
+      // árvore usa translateY(-50%)): saía sem o título e com o número cortado ao meio. Na cópia da
+      // captura o translate vira deslocamento de top/left, que dá o mesmo lugar na tela.
+      function comSemTranslate(orig){
+        return function(cdoc, cel){
+          try{
+            const W=cdoc.defaultView||window, mov=[];
+            for(const e of cdoc.querySelectorAll('*')){
+              const cs=W.getComputedStyle(e), t=cs.transform;
+              if(!t||t==='none'||!/^(absolute|relative|fixed)$/.test(cs.position)) continue;
+              const m=t.match(/^matrix\(([^)]+)\)$/); if(!m) continue;
+              const v=m[1].split(',').map(Number); if(v[0]!==1||v[1]!==0||v[2]!==0||v[3]!==1||(!v[4]&&!v[5])) continue;
+              const l=parseFloat(cs.left), tp=parseFloat(cs.top); if(isNaN(l)||isNaN(tp)) continue;
+              mov.push([e,l+v[4],tp+v[5]]);
+            }
+            mov.forEach(([e,l,tp])=>{ e.style.transform='none'; e.style.left=l+'px'; e.style.top=tp+'px'; });
+          }catch(err){}
+          if(orig) return orig(cdoc, cel);
+        };
+      }
       async function iframesViramImagem(el){
         const trocas=[];
         for(const fr of el.querySelectorAll('iframe')){
@@ -241,7 +261,7 @@ body.exporting .pdf-wrap,body.exporting .dica{display:none!important;}
             const ns=fp?fp.preparar(doc.body,true):null;
             let c;
             try{ c=await (w.html2canvas||html2canvas)(alvo,{scale:2,backgroundColor:fbg,useCORS:true,logging:false,width:r.width,height:r.height,
-              windowWidth:Math.round(r.width),windowHeight:Math.round(r.height),x:0,y:0,scrollX:0,scrollY:0,onclone:fp?fp.onclone:undefined}); }
+              windowWidth:Math.round(r.width),windowHeight:Math.round(r.height),x:0,y:0,scrollX:0,scrollY:0,onclone:comSemTranslate(fp?fp.onclone:null)}); }
             finally{ if(fp) fp.limpar(ns); }
             const img=document.createElement('img'); img.src=c.toDataURL('image/png');
             ['position','top','left','right','bottom','margin','flex','alignSelf','gridArea','zIndex','boxSizing','border','borderRadius'].forEach(k=>{ img.style[k]=cs[k]; });

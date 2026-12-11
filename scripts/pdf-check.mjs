@@ -63,7 +63,7 @@ for (const a of arqs) {
     // no antigo há a moldura .app recuada e o canto é o fundo #E1E2E5 (≈226).
     const pgN = np > 1 ? 2 : 1; execSync(`pdftoppm -r 72 -gray -f ${pgN} -l ${pgN} ${f} ${TMP}/c`);
     const cf = fs.readdirSync(TMP).find(x => /^c-\d+\.pgm$/.test(x)); const C = pgm(path.join(TMP, cf)); fs.unlinkSync(path.join(TMP, cf));
-    let cs = 0, cn = 0; for (let y = 2; y < 6; y++) for (let x = C.w - 6; x < C.w - 2; x++) { cs += C.px[y * C.w + x]; cn++; }
+    let cs = 0, cn = 0; for (let y = C.h - 6; y < C.h - 2; y++) for (let x = C.w - 6; x < C.w - 2; x++) { cs += C.px[y * C.w + x]; cn++; }
     const canto = Math.round(cs / cn);
     const novo = deck && canto >= 239;
     if (PRINTS) { const d = path.join(PRINTS, a.replace(/\/index\.html$/, '').replace(/[\/.]/g, '_')); fs.mkdirSync(d, { recursive: true }); execSync(`pdftoppm -r 40 -png ${f} ${d}/p`); }
