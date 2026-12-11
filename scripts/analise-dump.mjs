@@ -238,7 +238,7 @@ if (SO_COMB) {
 }
 if (SO_KM) {
   for (const [t, o] of [['dispersao_km', 'vigencia'], ['dispersao_placa', 'vigencia'], ['dispersao_placa_viagem', 'vigencia'], ['balanco_massa', 'vigencia'],
-    ['consumo_auto_base', 'slug'], ['ca_dre_frota', 'linha'], ['ca_consumo_km_litro', 'linha']]) {
+    ['consumo_auto_base', 'slug'], ['ca_dre_frota', 'linha'], ['ca_consumo_km_litro', 'linha'], ['remun_viagem', 'vigencia']]) {
     try { grava(`tb-${t}`, await tudo(t, o)); } catch (e) { console.log(`${t}: falhou (${e.message})`); }
   }
   console.log('recorte km: o resto ficou fora'); process.exit(0);
