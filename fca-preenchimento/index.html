@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612051300">
+<meta name="build" content="202612111700">
 <title>FCA</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -378,7 +378,10 @@ body{
 /* ── área do quadro ── */
 .board{flex:1;min-width:0;display:flex;flex-direction:column;}
 .top{display:flex;align-items:center;gap:6px;padding:12px 24px 10px;}
-.top h1{flex:1;font-size:21px;font-weight:600;letter-spacing:-.3px;}
+.top h1{font-size:21px;font-weight:600;letter-spacing:-.3px;white-space:nowrap;}
+.top .tit-wrap{flex:1 1 auto;min-width:min-content;}
+.top .tit-sub{font-size:10.5px;color:var(--txt3);font-weight:600;margin-top:2px;line-height:1.35;}
+.top .tit-sub:empty{display:none;}
 .tool{display:flex;align-items:center;gap:7px;background:transparent;border:0;border-radius:7px;
   padding:6px 10px;color:var(--txt2);font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer;}
 .tool:hover{background:var(--hover);color:var(--txt);}
@@ -834,7 +837,7 @@ body.light-mode .kcard-fato{color:#000000!important;}
 
   <main class="board">
     <div class="top">
-      <h1 id="tituloVista">Tabela</h1>
+      <div class="tit-wrap"><h1 id="tituloVista">Tabela</h1><div class="tit-sub" id="subVista"></div></div>
       <div class="hfilter"><label>Ano</label><div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')"><span class="ms-lbl">Ano</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Vigência</label><div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')"><span class="ms-lbl">Vigência</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Projeto</label><div class="ms-wrap" id="ms-proj"><button class="ms-btn" onclick="toggleMs('ms-proj')"><span class="ms-lbl">Projeto</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
@@ -843,7 +846,7 @@ body.light-mode .kcard-fato{color:#000000!important;}
       <div class="hfilter"><label>Indicador/Conta</label><div class="ms-wrap" id="ms-conta"><button class="ms-btn" onclick="toggleMs('ms-conta')"><span class="ms-lbl">Indicador/Conta</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Status</label><div class="ms-wrap" id="ms-st"><button class="ms-btn" onclick="toggleMs('ms-st')"><span class="ms-lbl">Status</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Status Prazo</label><div class="ms-wrap" id="ms-prazo"><button class="ms-btn" onclick="toggleMs('ms-prazo')"><span class="ms-lbl">Status Prazo</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
-      <div class="hfilter"><label>Responsável</label><input type="text" id="f-resp" class="f-resp" placeholder="Responsável" autocomplete="off" oninput="aplicar()"></div>
+      <div class="hfilter"><label>Responsável</label><div class="ms-wrap" id="ms-resp"><button class="ms-btn" onclick="toggleMs('ms-resp')"><span class="ms-lbl">Responsável</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <button class="tool ico" id="themeBtn" title="Claro / escuro"></button>
       <button class="tool" id="adminBtn" title="Modo admin">Admin</button>
       <span class="saved-msg" id="savedMsg">Salvo ✓</span>
@@ -1331,10 +1334,10 @@ async function gerarTodas(){
   const acoesUni=u=>ofi?ofi.P.upd.filter(x=>x.f.uni===u).length+ofi.P.ins.filter(r=>r.unidade===u).length:0;
   const logO=log.map((h,i)=>h.replace('</td><td>',`</td><td class="num">${ofi?acoesUni(units[i]):'—'}</td><td>`));
   const F=window.FcaAuto;
-  const sub=ofi?`${ofi.r.upd+ofi.r.ins} ação(ões) gravada(s) em ${ofi.fatosN} fato(s) de ${F.vigLbl(F.OFICIAL_INICIO)} em diante`
-      +(ofi.P.pulados.length?` · ${ofi.P.pulados.length} fato(s) já preenchido(s) à mão ficaram como estavam: ${esc(ofi.P.pulados.map(f=>f.uni+' '+f.proj+' '+f.pac+' '+f.vigLbl).join('; '))}`:'')
+  const sub=ofi?`${ofi.r.upd+ofi.r.ins} ação(ões) gravada(s) em ${ofi.fatosN} fato(s) de ${F.vigLbl(ofi.vigG)}`
+      +(ofi.P.pulados.length?` · ${ofi.P.pulados.length} fato(s) já preenchido(s) à mão ficaram como estavam`:'')
       +(ofi.P.semAcao.length?` · ${ofi.P.semAcao.length} sem ação (tolerância ou sem evidência)`:'')
-      +(F.OFICIAL_FORA.size?` · fora: ${esc([...F.OFICIAL_FORA].map(k=>k.split('|')[0]+' '+F.vigLbl(k.split('|')[1])).join(', '))}`:'')
+
     :`<span style="color:var(--vermelho)">Causas e ações automáticas NÃO gravadas: ${esc(ofiErr)}. Os fatos ficaram vazios; gerar de novo preenche.</span>`;
   list.innerHTML=`<div class="genres"><h2 class="genres-h">Geração concluída — ${tot} fato(s) novo(s)${ofi?` · ${ofi.r.upd+ofi.r.ins} ação(ões) automática(s)`:''}</h2>
     <div class="genres-sub">${sub}</div>
@@ -1352,12 +1355,16 @@ async function oficialNaGeracao(etapa){
   etapa('Prolog de hoje (pneus)');
   try{ L.prolog=await F.carregarProlog(sb); }catch(e){ console.warn('prolog',e); L.prolog={}; }
   etapa('diagnóstico');
-  const CTX=F.contexto(L,{}), fatos=CTX.todos.filter(f=>f.estourou);
+  // SÓ O MÊS QUE ESTÁ SENDO GERADO (Renan, 11/12/2026: "Porque está falando de setembro e outubro aqui?"):
+  // os meses já fechados não são reescritos nem listados; é o último mês com fato de Custos estourado.
+  const CTX=F.contexto(L,{}), est=CTX.todos.filter(f=>f.estourou);
+  const vigG=est.reduce((m,f)=>f.vig>m?f.vig:m,'');
+  const fatos=est.filter(f=>f.vig===vigG);
   const P=F.planoOficial(fatos,L.fca||[],CTX);
   const fatosN=new Set(P.ins.map(r=>r.unidade+'|'+r.vigencia+'|'+r.projeto+'|'+r.fato).concat(P.upd.map(x=>x.f.id))).size;
   etapa(`gravando ${P.upd.length+P.ins.length} ação(ões)`);
   const r=await F.aplicaOficial(sb,P,L.fca);
-  return {P,r,fatosN};
+  return {P,r,fatosN,vigG};
 }
 // Importação ÚNICA do FCA Total (histórico preenchido de Custos + RPM). Substitui a base (cutover). Só admin.
 async function importarFCATotal(){
@@ -1576,13 +1583,16 @@ function toggleMs(id){
   }
 }
 function getMsValues(id){const w=document.getElementById(id);return w&&w._sel?[...w._sel]:[];}
-function respFiltro(){const e=document.getElementById('f-resp');return e?e.value.trim().toLowerCase():'';}
+const respLabel=v=>{const t=String(v==null?'':v).trim();return t||'(Em branco)';};
+function respFiltro(){return getMsValues('ms-resp');}
+// Responsável em lista, como no FCA · Admin (Renan, 11/12/2026: topo fora do padrão)
+function respItems(){const s=new Set();Object.values(_DBROWS||{}).forEach(a=>(a||[]).forEach(r=>s.add(respLabel(r.responsavel))));return [...s].sort((a,b)=>(a==='(Em branco)')-(b==='(Em branco)')||a.localeCompare(b,'pt'));}
 // pesquisa por palavra-chave (assets/fca-busca.js): fato e ação juntos, todas as palavras.
 // r é linha do banco (responsavel, acompanhamento) ou ação do loadAcoes (resp, obs)
 function buscaAc(r,f){ if(!window.FcaBusca||!FcaBusca.ativa()) return true; f=f||{};
   return FcaBusca.ok(UNIDADE_COD,f.proj,projLabel(f.proj),f.vig,f.origem,f.fato,f.nome,stripTags(f.desvio||''),
     r.causa,r.acao,r.responsavel,r.resp,r.acompanhamento,r.obs,r.status||DEFAULT_STATUS,r.fato_desvio,r.fdesv); }
-function respOk(v,fr){return !fr||String(v||'').toLowerCase().includes(fr);}
+function respOk(v,fr){return !fr.length||fr.includes(respLabel(v));}
 // INDICADOR E INDICADOR/CONTA EM CASCATA (Renan, 13/10/2026): as opções saem só
 // dos fatos que passam em Vigência, Origem e Projeto; o já marcado fica na lista.
 function _fatosCascata(){const fv=getMsValues('ms-vig'),fo=getMsValues('ms-org'),fp=getMsValues('ms-proj');
@@ -1643,15 +1653,15 @@ function aplicar(){
   setTimeout(function(){alinhaCabecalhos();focaQuadro();},0);
   if(!_FATOS.length){list.innerHTML='<div class="empty">✓ Nenhum desvio encontrado para esta unidade na vigência mais recente — sem fatos a tratar.</div>';return;}
   const fv=getMsValues('ms-vig'), fo=getMsValues('ms-org'), fp=getMsValues('ms-proj'), fi=getMsValues('ms-ind'), fct=getMsValues('ms-conta'), fs=getMsValues('ms-st'), fpz=getMsValues('ms-prazo'), fr=respFiltro();
-  const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp,fr)&&buscaAc(r,f);
+  const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp!=null?r.resp:r.responsavel,fr)&&buscaAc(r,f);
   const vis=_FATOS.filter(f=>vigOk(f.vig,fv)&&(!fo.length||fo.includes(f.origem))&&(!fp.length||fp.includes(projLabel(f.proj)))&&(!fi.length||fi.includes(f.fato))&&(!fct.length||contasDeF(f).some(c=>fct.includes(c)))
-    &&(!(fs.length||fpz.length||fr||(window.FcaBusca&&FcaBusca.ativa())) || loadAcoes(keyOf(f),f.causaAuto).some(r=>acMatch(r,f))));
+    &&(!(fs.length||fpz.length||fr.length||(window.FcaBusca&&FcaBusca.ativa())) || loadAcoes(keyOf(f),f.causaAuto).some(r=>acMatch(r,f))));
   if(!vis.length){list.innerHTML='<div class="empty">Nenhum fato para o filtro selecionado.</div>';return;}
   if(VIEW==='resumo'){
     // a série mensal ignora o filtro de VIGÊNCIA: os outros meses continuam
     // no gráfico, apagados, como no Painel KM e na Visão Financeira
     const visSemVig=_FATOS.filter(f=>anoOk(f.vig)&&(!fo.length||fo.includes(f.origem))&&(!fp.length||fp.includes(projLabel(f.proj)))&&(!fi.length||fi.includes(f.fato))&&(!fct.length||contasDeF(f).some(c=>fct.includes(c)))
-      &&(!(fs.length||fpz.length||fr||(window.FcaBusca&&FcaBusca.ativa())) || loadAcoes(keyOf(f),f.causaAuto).some(r=>acMatch(r,f))));
+      &&(!(fs.length||fpz.length||fr.length||(window.FcaBusca&&FcaBusca.ativa())) || loadAcoes(keyOf(f),f.causaAuto).some(r=>acMatch(r,f))));
     list.innerHTML=AderenciaView.html({dims:DIMS_ADER}); pintaResumoFCA(vis,visSemVig,vigsFoco()); return; }
   if(VIEW==='kanban'){ list.innerHTML=kanbanHTMLpre(vis); return; }
   if(VIEW==='gantt'){ list.innerHTML=ganttHTMLpre(vis); return; }
@@ -1741,7 +1751,7 @@ function showGantt(){VIEW=VIEW==='gantt'?'kanban':'gantt';updateViewBtnsPre();ap
 // Mesmo desenho do Planner — o texto da ação quebra em vez de ser cortado.
 function ganttHTMLpre(vis){
   const fs=getMsValues('ms-st'), fpz=getMsValues('ms-prazo'), fr=respFiltro();
-  const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp,fr)&&buscaAc(r,f);
+  const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp!=null?r.resp:r.responsavel,fr)&&buscaAc(r,f);
   const itens=[]; vis.forEach(f=>{const key=keyOf(f);(_DBROWS[key]||[]).forEach(r=>{
     if(acMatch(r,f)&&r.id) itens.push({r,f});});});
   if(!itens.length) return '<div class="cvazia">Nenhuma ação com os filtros atuais</div>';
@@ -1817,7 +1827,7 @@ function kcardHTMLpre(x){const r=x.r,f=x.f;
 const DIMS_ADER=[{k:'conta',rot:'Conta / Indicador'}];
 function linhasAderenciaFCA(vis){
   const fs=getMsValues('ms-st'), fpz=getMsValues('ms-prazo'), fr=respFiltro();
-  const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp,fr)&&buscaAc(r,f);
+  const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp!=null?r.resp:r.responsavel,fr)&&buscaAc(r,f);
   const out=[];
   vis.forEach(f=>{const key=keyOf(f);(_DBROWS[key]||[]).forEach(r=>{
     if(!acMatch(r,f))return;
@@ -1841,7 +1851,7 @@ function pintaResumoFCA(vis,visSemVig,vigsSel){
 }
 function kanbanHTMLpre(vis){
   const fs=getMsValues('ms-st'), fpz=getMsValues('ms-prazo'), fr=respFiltro();
-  const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp,fr)&&buscaAc(r,f);
+  const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp!=null?r.resp:r.responsavel,fr)&&buscaAc(r,f);
   const cards=[]; vis.forEach(f=>{const key=keyOf(f);(_DBROWS[key]||[]).forEach(r=>{if(acMatch(r,f))cards.push({r,f,key});});});
   const COLS=[{k:'Não iniciada',cls:'nao'},{k:'Em andamento',cls:'and'},{k:'Concluída',cls:'con'}];
   // Os títulos ficam numa faixa FORA da área que rola — o quadro continua com
@@ -1868,7 +1878,7 @@ function chipStatusRel(st){
 }
 function relatorioHTMLpre(vis){
   const fs=getMsValues('ms-st'), fpz=getMsValues('ms-prazo'), fr=respFiltro();
-  const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp,fr)&&buscaAc(r,f);
+  const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp!=null?r.resp:r.responsavel,fr)&&buscaAc(r,f);
   const rows=[]; vis.forEach(f=>{const key=keyOf(f);loadAcoes(key,f.causaAuto).forEach(a=>{if(acMatch(a,f))rows.push({f,a});});});
   if(!rows.length)return '<div class="empty">Nenhuma ação com os filtros selecionados.</div>';
   // A situação manda primeiro: as vencidas encabeçam a tabela, da mais
@@ -2136,6 +2146,7 @@ _buildMs(document.getElementById('ms-ind'),indItems);
 _buildMs(document.getElementById('ms-conta'),contaItems);
 _buildMs(document.getElementById('ms-st'),()=>STATUS);
 _buildMs(document.getElementById('ms-prazo'),()=>PRZ_OPTS);
+_buildMs(document.getElementById('ms-resp'),respItems);
 document.addEventListener('click',e=>{if(!e.target.closest('.ms-wrap'))document.querySelectorAll('.ms-panel.open').forEach(p=>p.classList.remove('open'));});
 
 // ── Início: exige login (hub), carrega perfil (unidade/admin) e os fatos ──
@@ -2269,7 +2280,7 @@ initApp();
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
-<script src="../assets/build-check.js?v=202612051300"></script>
+<script src="../assets/build-check.js?v=202612111700"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

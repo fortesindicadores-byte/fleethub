@@ -521,7 +521,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
   af('GRL ago/26 Manutenções: a linha vazia e1 virou a 1ª ação (causa "1. ", ação "1.1. ", gestor JOSE SANTOS, Não iniciada) e as demais ações são linhas novas com auto_chave', !!R.e1 && !!R.e1.auto_chave && /^1\. /.test(R.e1.causa || '') && /^1\.1\. /.test(R.e1.acao || '') && R.e1.responsavel === 'JOSE SANTOS' && R.grl.length > 1 && R.grl.every(r => r.ch && r.resp === 'JOSE SANTOS' && r.st === 'Não iniciada'), JSON.stringify(R.grl).slice(0, 300));
   af('CGR ago/26 Combustíveis, preenchido à mão (h2): não ganha linha automática nem é tocado', R.cgr.length === 1 && !R.cgr[0].ch && /rota nova/.test(R.cgr[0].causa), JSON.stringify(R.cgr));
   af('ANG ago/26 (fora, a reunião) fica sem ação automática; toda ação gravada tem dono', R.ang === 0 && R.comAuto > 0 && R.semDono === 0, JSON.stringify({ ang: R.ang, comAuto: R.comAuto, semDono: R.semDono }));
-  af('o resumo diz os fatos pulados à mão e o fora (ANG ago/26)', /preenchido\(s\) à mão/.test(R.sub) && /CGR ROTA Combustíveis ago\/26/.test(R.sub) && /fora: ANG ago\/26/.test(R.sub), R.sub.slice(0, 240));
+  af('o resumo fala só do mês gerado: quantos ficaram à mão, sem a lista de fatos e sem outros meses', /preenchido\(s\) à mão/.test(R.sub) && /fato\(s\) de ago\/26/.test(R.sub) && !/CGR ROTA Combustíveis/.test(R.sub) && !/em diante|fora:/.test(R.sub), R.sub.slice(0, 240));
   // gerar de novo é idempotente: nenhum insert nem update a mais (a 2ª rodada acha os fatos e as ações iguais)
   const antes = await pg.evaluate(() => ({ ins: (window.__ins || []).length, upd: (window.__upd || []).length }));
   await pg.evaluate(() => gerarTodas());
