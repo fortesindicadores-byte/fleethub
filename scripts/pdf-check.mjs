@@ -51,6 +51,7 @@ for (const a of arqs) {
     await pg.waitForFunction(() => typeof window.exportarPDF === 'function', null, { timeout: 60000 });
     await pg.waitForTimeout(15000);
     const deck = await pg.evaluate(() => document.documentElement.classList.contains('deck'));
+    if (PRINTS) { const d = path.join(PRINTS, a.replace(/\/index\.html$/, '').replace(/[\/.]/g, '_')); fs.mkdirSync(d, { recursive: true }); await pg.screenshot({ path: d + '/tela.png' }).catch(() => {}); }
     const [dl] = await Promise.all([pg.waitForEvent('download', { timeout: 600000 }), pg.evaluate(() => { window.exportarPDF('light'); })]);
     const f = path.join(TMP, 'x.pdf'); await dl.saveAs(f);
     const np = +(execSync(`pdfinfo ${f}`).toString().match(/Pages:\s+(\d+)/) || [])[1];
