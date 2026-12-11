@@ -22,7 +22,7 @@ async function pega(url, opt = {}) {
     log(`${opt.method || 'GET'} ${url.replace(BASE, '')} → HTTP ${r.status} · ${buf.length} bytes · ${Date.now() - t0} ms · ${r.headers.get('content-type') || ''}`);
     return { r, buf };
   } catch (e) {
-    log(`${opt.method || 'GET'} ${url.replace(BASE, '')} → FALHOU ${e.name}: ${e.message}`);
+    log(`${opt.method || 'GET'} ${url.replace(BASE, '')} → FALHOU ${e.name}: ${e.message}${e.cause ? ' · ' + (e.cause.code || '') + ' ' + (e.cause.message || '') : ''}`);
     return null;
   }
 }

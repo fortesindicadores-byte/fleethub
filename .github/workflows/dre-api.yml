@@ -40,6 +40,13 @@ jobs:
         if: ${{ github.event.inputs.so_apagar != 'true' }}
         with:
           node-version: '22'
+      - name: Rede (DNS e conexão)
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
+        run: |
+          getent ahosts operacionalms.conlogsa.com.br | head -3 || echo "DNS não resolveu"
+          curl -sS -o /dev/null -m 20 -w "https: %{http_code} · ip %{remote_ip} · %{time_total}s\n" https://operacionalms.conlogsa.com.br/external-api/docs || true
+          curl -sS -o /dev/null -m 20 -w "http: %{http_code} · ip %{remote_ip}\n" http://operacionalms.conlogsa.com.br/external-api/docs || true
+          curl -sS -o /dev/null -m 20 -w "conlogsa.com.br: %{http_code}\n" https://conlogsa.com.br/ || true
       - name: Sonda
         if: ${{ github.event.inputs.so_apagar != 'true' }}
         env:
