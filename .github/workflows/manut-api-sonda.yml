@@ -1,0 +1,70 @@
+name: Manut API Sonda
+
+# Sonda da Manutenção pela API da TI: razão das contas 4.1.02.02 por filial e requisições de frota,
+# contra a planilha de Manutenção (sh_manutencao). Log só com contagens; publicar=true manda tudo
+# CIFRADO (scripts/analise-dump.pub.pem) para o branch tmp-manut-api; apagar com so_apagar=true.
+on:
+  workflow_dispatch:
+    inputs:
+      ano:
+        description: 'ano'
+        required: false
+        default: '2026'
+      meses:
+        description: 'meses separados por vírgula'
+        required: false
+        default: '10,11'
+      publicar:
+        description: 'publicar cifrado no branch tmp-manut-api'
+        required: false
+        default: 'true'
+      so_apagar:
+        description: 'só apagar o branch tmp-manut-api'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Apagar o branch temporário
+        if: ${{ github.event.inputs.so_apagar == 'true' }}
+        run: git init -q _apaga && git -C _apaga push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" --delete tmp-manut-api || echo "branch já não existia"
+      - uses: actions/checkout@v4
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
+      - uses: actions/setup-node@v4
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
+        with:
+          node-version: '22'
+      - name: SheetJS
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
+        run: npm i --no-audit --no-fund xlsx@0.18.5
+      - name: Sonda
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          ANO: ${{ github.event.inputs.ano }}
+          MESES: ${{ github.event.inputs.meses }}
+          OUT: /tmp/manut-api
+        run: node scripts/manut-api-sonda.mjs
+      - name: Cifrar e publicar
+        if: ${{ always() && github.event.inputs.publicar == 'true' && github.event.inputs.so_apagar != 'true' }}
+        run: |
+          set -e
+          [ -d /tmp/manut-api ] || { echo "nada"; exit 0; }
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          tar -C /tmp/manut-api -czf /tmp/p.tgz .
+          openssl rand -out /tmp/k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in /tmp/p.tgz -out /tmp/pub/dados.tgz.enc -pass file:/tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/scripts/analise-dump.pub.pem" \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in /tmp/k.bin -out /tmp/pub/chave.enc
+          rm -f /tmp/k.bin /tmp/p.tgz
+          cd /tmp/pub && ls -la
+          git init -q -b tmp-manut-api
+          git config user.email "actions@github.com" && git config user.name "github-actions"
+          git add . && git commit -qm "Manut API: dados cifrados temporários (apagar depois de ler)"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tmp-manut-api
