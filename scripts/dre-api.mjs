@@ -1,116 +1,111 @@
 // DRE pela API da TI (Benner): sonda.
-// Lê a documentação (OpenAPI) da external-api e, com DRE_API_USER/DRE_API_PASS,
-// tenta entrar e pedir um mês das duas rotas: DRE a nível conta e o razão.
+// A external-api só responde para dentro do Brasil, então todo pedido passa pela
+// função public.dre_api do banco (scripts/dre-api.sql), chamada com a service key.
+// Usuário e senha ficam no banco: aqui só vão os marcadores {{USER}}/{{PASS}}/{{BASIC}}.
 // O log leva só forma (status, nomes de parâmetros e colunas, contagens);
-// o conteúdo vai CIFRADO para /tmp/pub quando PUB=1.
+// o conteúdo vai para OUT, que o workflow cifra quando publicar=true.
 import fs from 'node:fs';
 
-const BASE = 'https://operacionalms.conlogsa.com.br/external-api';
+const SB = 'https://lozwipoeacpvplgkrxkq.supabase.co';
+const KEY = process.env.GEM_SUPABASE_SERVICE_KEY || '';
 const OUT = process.env.OUT || '/tmp/dre-api';
 fs.mkdirSync(OUT, { recursive: true });
-const USER = process.env.DRE_API_USER || '';
-const PASS = process.env.DRE_API_PASS || '';
 const ANO = process.env.ANO || '2026';
-const MES = process.env.MES || '11';
-
+const MES = String(process.env.MES || '11');
+const MM = MES.padStart(2, '0');
 const log = (...a) => console.log(...a);
-async function pega(url, opt = {}) {
+if (!KEY) { log('sem GEM_SUPABASE_SERVICE_KEY'); process.exit(1); }
+
+async function api(metodo, caminho, { cab = {}, corpo = null, tipo = null } = {}) {
   const t0 = Date.now();
-  try {
-    const r = await fetch(url, { ...opt, signal: AbortSignal.timeout(120000) });
-    const buf = Buffer.from(await r.arrayBuffer());
-    log(`${opt.method || 'GET'} ${url.replace(BASE, '')} → HTTP ${r.status} · ${buf.length} bytes · ${Date.now() - t0} ms · ${r.headers.get('content-type') || ''}`);
-    return { r, buf };
-  } catch (e) {
-    log(`${opt.method || 'GET'} ${url.replace(BASE, '')} → FALHOU ${e.name}: ${e.message}${e.cause ? ' · ' + (e.cause.code || '') + ' ' + (e.cause.message || '') : ''}`);
-    return null;
-  }
+  const r = await fetch(SB + '/rest/v1/rpc/dre_api', {
+    method: 'POST',
+    headers: { apikey: KEY, authorization: 'Bearer ' + KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({ p_metodo: metodo, p_caminho: caminho, p_cabecalhos: cab, p_corpo: corpo, p_tipo: tipo }),
+    signal: AbortSignal.timeout(300000),
+  });
+  const txt = await r.text();
+  if (!r.ok) { log(`${metodo} ${caminho} → banco HTTP ${r.status}: ${txt.slice(0, 300)}`); return null; }
+  const j = JSON.parse(txt);
+  const n = (j.corpo || '').length;
+  log(`${metodo} ${caminho.replace(/\?.*/, '')} → HTTP ${j.status} · ${n} caracteres · ${Date.now() - t0} ms · ${j.tipo || ''}`);
+  return j;
 }
 
 // 1) documentação
-let spec = null;
-for (const u of [BASE + '/openapi.json', BASE + '/api/openapi.json', BASE + '/docs/openapi.json']) {
-  const x = await pega(u);
-  if (x && x.r.ok) {
-    try { spec = JSON.parse(x.buf.toString()); fs.writeFileSync(OUT + '/openapi.json', x.buf); break; } catch {}
-  }
-}
-if (!spec) { const d = await pega(BASE + '/docs'); if (d) fs.writeFileSync(OUT + '/docs.html', d.buf); }
-if (!spec) { log('sem a documentação'); process.exit(USER ? 1 : 0); }
-
+const d = await api('GET', '/openapi.json');
+if (!d || d.status !== 200) { log('sem a documentação (rodou o scripts/dre-api.sql?)'); process.exit(1); }
+fs.writeFileSync(OUT + '/openapi.json', d.corpo);
+const spec = JSON.parse(d.corpo);
 const paths = Object.keys(spec.paths || {});
-log(`\nOpenAPI ${spec.openapi || spec.swagger} · ${paths.length} rotas`);
+log(`\nOpenAPI ${spec.openapi} · ${paths.length} rotas`);
 const sec = spec.components?.securitySchemes || {};
-for (const [k, v] of Object.entries(sec)) log(`segurança ${k}: ${v.type} ${v.scheme || ''} ${v.flows ? Object.entries(v.flows).map(([f, o]) => f + ' ' + (o.tokenUrl || '')).join(' ') : ''}`);
-const alvo = paths.filter(p => /benner|dre|razao|login|token|auth/i.test(p));
-for (const p of alvo) for (const [m, op] of Object.entries(spec.paths[p])) {
-  const ps = (op.parameters || []).map(x => `${x.name}${x.required ? '*' : ''}:${x.schema?.type || ''}${x.schema?.enum ? '[' + x.schema.enum.join('|') + ']' : ''}`);
+for (const [k, v] of Object.entries(sec)) log(`segurança ${k}: ${v.type} ${v.scheme || ''} ${v.in || ''} ${v.name || ''} ${v.flows ? Object.entries(v.flows).map(([f, o]) => f + ' ' + (o.tokenUrl || '')).join(' ') : ''}`);
+for (const p of paths) for (const [m, op] of Object.entries(spec.paths[p])) {
+  const ps = (op.parameters || []).map(x => `${x.in === 'query' ? '' : x.in + ':'}${x.name}${x.required ? '*' : ''}:${x.schema?.type || x.schema?.anyOf?.map(a => a.type).join('|') || ''}`);
   const body = op.requestBody ? Object.keys(op.requestBody.content || {}).join(',') : '';
-  log(`${m.toUpperCase()} ${p} · ${op.operationId || ''} · params ${ps.join(' ') || '-'}${body ? ' · body ' + body : ''}`);
+  log(`${m.toUpperCase()} ${p} · ${(op.tags || []).join(',')} · params ${ps.join(' ') || '-'}${body ? ' · body ' + body : ''}`);
 }
 
-if (!USER || !PASS) { log('\nsem DRE_API_USER/DRE_API_PASS: parei na documentação'); process.exit(0); }
-
-// 2) login: procura a rota de token/login pela documentação
-let token = null;
-const rotaLogin = paths.find(p => /token/i.test(p)) || paths.find(p => /login|auth/i.test(p));
-const flow = Object.values(sec).map(s => s.flows?.password?.tokenUrl).find(Boolean);
-const tentativas = [];
-if (flow) tentativas.push({ url: new URL(flow, BASE + '/').href, form: true });
-if (rotaLogin) {
-  tentativas.push({ url: BASE + rotaLogin, form: true });
-  tentativas.push({ url: BASE + rotaLogin, form: false });
-}
-for (const t of tentativas) {
-  const body = t.form
-    ? new URLSearchParams({ username: USER, password: PASS, grant_type: 'password' }).toString()
-    : JSON.stringify({ username: USER, password: PASS });
-  const x = await pega(t.url, { method: 'POST', headers: { 'content-type': t.form ? 'application/x-www-form-urlencoded' : 'application/json' }, body });
-  if (x && x.r.ok) {
+// 2) login
+let H = null;
+const rotaTok = Object.values(sec).map(s => s.flows?.password?.tokenUrl).find(Boolean);
+const candidatos = [];
+if (rotaTok) candidatos.push('/' + rotaTok.replace(/^\/+/, '').replace(/^external-api\//, ''));
+for (const p of paths) if (/token|login|auth/i.test(p) && spec.paths[p].post) candidatos.push(p);
+for (const c of [...new Set(candidatos)]) {
+  const req = spec.paths[c]?.post?.requestBody?.content || {};
+  const json = !!req['application/json'] && !req['application/x-www-form-urlencoded'];
+  const r = json
+    ? await api('POST', c, { corpo: '{"username":"{{USER}}","password":"{{PASS}}"}', tipo: 'application/json' })
+    : await api('POST', c, { corpo: 'grant_type=password&username={{USER}}&password={{PASS}}', tipo: 'application/x-www-form-urlencoded' });
+  if (r && r.status >= 200 && r.status < 300) {
     try {
-      const j = JSON.parse(x.buf.toString());
-      log('resposta do login: chaves ' + Object.keys(j).join(', '));
-      token = j.access_token || j.token || j.accessToken || j.jwt || null;
-      if (token) break;
+      const j = JSON.parse(r.corpo);
+      log('login: chaves da resposta ' + Object.keys(j).join(', '));
+      const tok = j.access_token || j.token || j.accessToken || j.jwt;
+      if (tok) { H = { Authorization: 'Bearer ' + tok }; break; }
     } catch {}
   }
 }
-log(token ? 'login ok' : 'login NÃO deu token');
-const H = token ? { authorization: 'Bearer ' + token } : { authorization: 'Basic ' + Buffer.from(USER + ':' + PASS).toString('base64') };
+if (!H) { log('sem rota de token: tentando Basic'); H = { Authorization: 'Basic {{BASIC}}' }; }
 
-// 3) as duas rotas, com os parâmetros que a documentação pede
-function urlDe(p, op) {
+// 3) as rotas do DRE, um mês
+function caminhoDe(p, op) {
   const q = new URLSearchParams();
+  const fim = new Date(+ANO, +MES, 0).getDate();
   for (const x of op.parameters || []) {
     if (x.in !== 'query') continue;
     const n = x.name.toLowerCase();
     let v = null;
     if (/^ano|year/.test(n)) v = ANO;
     else if (/^mes|month/.test(n)) v = MES;
-    else if (/compet|period|vigen/.test(n)) v = `${ANO}-${MES}`;
-    else if (/inicio|ini|from|start|de$/.test(n)) v = `${ANO}-${MES}-01`;
-    else if (/fim|final|to$|end|ate$/.test(n)) v = `${ANO}-${MES}-${new Date(+ANO, +MES, 0).getDate()}`;
+    else if (/compet|period|vigen/.test(n)) v = `${ANO}-${MM}`;
+    else if (/inicio|inicial|ini|from|start|^de$|_de$/.test(n)) v = `${ANO}-${MM}-01`;
+    else if (/fim|final|to$|end|ate$/.test(n)) v = `${ANO}-${MM}-${fim}`;
     else if (x.schema?.default != null) v = x.schema.default;
-    else if (x.required && x.schema?.enum) v = x.schema.enum[0];
     if (v != null) q.set(x.name, v);
+    else if (x.required) log(`  parâmetro obrigatório sem valor: ${x.name}`);
   }
-  return BASE + p + (q.toString() ? '?' + q : '');
+  return p + (q.toString() ? '?' + q : '');
 }
-for (const p of paths.filter(p => /lancamentos_dre|razao/i.test(p))) {
+for (const p of paths.filter(p => /dre|razao/i.test(p))) {
   const op = spec.paths[p].get; if (!op) continue;
-  const u = urlDe(p, op);
-  const x = await pega(u, { headers: H });
-  if (!x) continue;
+  const c = caminhoDe(p, op);
+  log(`\n${p} com ${c.split('?')[1] || '(sem parâmetros)'}`);
+  const r = await api('GET', c, { cab: H });
+  if (!r) continue;
   const nome = p.split('/').filter(Boolean).pop();
-  const ct = x.r.headers.get('content-type') || '';
-  const ext = /json/.test(ct) ? 'json' : /csv|text/.test(ct) ? 'csv' : /sheet|excel|octet|zip/.test(ct) ? 'bin' : 'out';
-  fs.writeFileSync(`${OUT}/${nome}.${ext}`, x.buf);
-  if (ext === 'json') {
-    try {
-      const j = JSON.parse(x.buf.toString());
-      const arr = Array.isArray(j) ? j : (j.data || j.items || j.registros || j.result || null);
-      log(`  forma: ${Array.isArray(j) ? 'lista' : 'objeto com ' + Object.keys(j).join(', ')}`);
-      if (Array.isArray(arr)) log(`  ${arr.length} linhas · colunas: ${Object.keys(arr[0] || {}).join(', ')}`);
-    } catch {}
-  } else log(`  primeiros bytes: ${JSON.stringify(x.buf.subarray(0, 4).toString('hex'))}`);
+  log(`  cabeçalhos: ${Object.keys(r.cab || {}).filter(k => /content|disposition|length|total|page/i.test(k)).map(k => k + '=' + String(r.cab[k]).slice(0, 60)).join(' · ')}`);
+  fs.writeFileSync(`${OUT}/${nome}.txt`, r.corpo || '');
+  if (r.status !== 200) { log(`  corpo: ${(r.corpo || '').slice(0, 200)}`); continue; }
+  try {
+    const j = JSON.parse(r.corpo);
+    const arr = Array.isArray(j) ? j : (j.data || j.items || j.registros || j.result || j.lancamentos || null);
+    log(`  forma: ${Array.isArray(j) ? 'lista' : 'objeto com ' + Object.keys(j).join(', ')}`);
+    if (Array.isArray(arr)) log(`  ${arr.length} linhas · colunas: ${Object.keys(arr[0] || {}).join(', ')}`);
+  } catch {
+    const linhas = (r.corpo || '').split(/\r?\n/);
+    log(`  texto: ${linhas.length} linhas · 1ª linha: ${linhas[0].slice(0, 300)}`);
+  }
 }

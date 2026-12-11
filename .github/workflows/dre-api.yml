@@ -1,6 +1,7 @@
 name: DRE API
 
-# DRE pela API da TI (Benner). Por enquanto só a sonda: documentação, login e um mês das duas rotas.
+# DRE pela API da TI (Benner). Por enquanto só a sonda: documentação, login e um mês das rotas do DRE.
+# A API só responde para dentro do Brasil: os pedidos passam pela função public.dre_api do banco (scripts/dre-api.sql).
 # O log leva só forma e contagens. publicar=true: o que veio vai CIFRADO (scripts/analise-dump.pub.pem)
 # para o branch tmp-dre-api; apagar com so_apagar=true.
 on:
@@ -40,18 +41,10 @@ jobs:
         if: ${{ github.event.inputs.so_apagar != 'true' }}
         with:
           node-version: '22'
-      - name: Rede (DNS e conexão)
-        if: ${{ github.event.inputs.so_apagar != 'true' }}
-        run: |
-          getent ahosts operacionalms.conlogsa.com.br | head -3 || echo "DNS não resolveu"
-          curl -sS -o /dev/null -m 20 -w "https: %{http_code} · ip %{remote_ip} · %{time_total}s\n" https://operacionalms.conlogsa.com.br/external-api/docs || true
-          curl -sS -o /dev/null -m 20 -w "http: %{http_code} · ip %{remote_ip}\n" http://operacionalms.conlogsa.com.br/external-api/docs || true
-          curl -sS -o /dev/null -m 20 -w "conlogsa.com.br: %{http_code}\n" https://conlogsa.com.br/ || true
       - name: Sonda
         if: ${{ github.event.inputs.so_apagar != 'true' }}
         env:
-          DRE_API_USER: ${{ secrets.DRE_API_USER }}
-          DRE_API_PASS: ${{ secrets.DRE_API_PASS }}
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
           ANO: ${{ github.event.inputs.ano }}
           MES: ${{ github.event.inputs.mes }}
           OUT: /tmp/dre-api
