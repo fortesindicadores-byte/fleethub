@@ -104,6 +104,23 @@ async function longo(caminho, nome) {
   } catch (e) { log('  não é JSON'); return null; }
 }
 if (!TOKEN) { log('sem token: parei'); process.exit(1); }
+// RAZAO=filial:conta,filial:conta → só o razão (Excel), para ver se ele passa pelo banco
+if (process.env.RAZAO) {
+  for (const par of process.env.RAZAO.split(',')) {
+    const [fil, cta] = par.split(':');
+    const nome = `razao-${fil}-${cta}`;
+    const c = `/api/v1/benner/download-razao-dre?ano=${ANO}&mes=${MES}&handle_filial=${fil}&handle_conta=${cta}`;
+    const t0 = Date.now();
+    const id = await rpc('dre_api_pede', { p_caminho: c, p_token: TOKEN, p_timeout_ms: 600000 });
+    let r = null;
+    while (!r && Date.now() - t0 < 660000) { await new Promise(ok => setTimeout(ok, 4000)); r = await rpc('dre_api_resposta', { p_id: id }); }
+    if (!r) { log(`${nome}: sem resposta`); continue; }
+    const corpo = r.corpo || '';
+    fs.writeFileSync(`${OUT}/${nome}.txt`, corpo);
+    log(`${nome}: HTTP ${r.status} · ${corpo.length} caracteres · tipo ${r.tipo || ''} · começa com ${JSON.stringify(corpo.slice(0, 4))}${r.erro ? ' · ' + r.erro : ''}`);
+  }
+  process.exit(0);
+}
 await longo('/api/v1/benner/filiais', 'filiais');
 await longo('/api/v1/benner/plano-contas', 'plano-contas');
 await longo('/api/v1/projects', 'projects');

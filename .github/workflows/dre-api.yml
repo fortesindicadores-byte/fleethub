@@ -15,6 +15,10 @@ on:
         description: 'mês (1 a 12)'
         required: false
         default: '11'
+      razao:
+        description: 'só o razão: filial:conta separados por vírgula'
+        required: false
+        default: ''
       publicar:
         description: 'publicar o que veio, cifrado, no branch tmp-dre-api'
         required: false
@@ -47,6 +51,7 @@ jobs:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
           ANO: ${{ github.event.inputs.ano }}
           MES: ${{ github.event.inputs.mes }}
+          RAZAO: ${{ github.event.inputs.razao }}
           OUT: /tmp/dre-api
         run: node scripts/dre-api.mjs
       - name: Cifrar e publicar
