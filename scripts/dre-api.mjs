@@ -70,42 +70,49 @@ for (const c of [...new Set(candidatos)]) {
 }
 if (!H) { log('sem rota de token: tentando Basic'); H = { Authorization: 'Basic {{BASIC}}' }; }
 
-// 3) as rotas do DRE, um mês
-function caminhoDe(p, op) {
-  const q = new URLSearchParams();
-  const fim = new Date(+ANO, +MES, 0).getDate();
-  for (const x of op.parameters || []) {
-    if (x.in !== 'query') continue;
-    const n = x.name.toLowerCase();
-    let v = null;
-    if (/^ano|year/.test(n)) v = ANO;
-    else if (/^mes|month/.test(n)) v = MES;
-    else if (/compet|period|vigen/.test(n)) v = `${ANO}-${MM}`;
-    else if (/inicio|inicial|ini|from|start|^de$|_de$/.test(n)) v = `${ANO}-${MM}-01`;
-    else if (/fim|final|to$|end|ate$/.test(n)) v = `${ANO}-${MM}-${fim}`;
-    else if (x.schema?.default != null) v = x.schema.default;
-    if (v != null) q.set(x.name, v);
-    else if (x.required) log(`  parâmetro obrigatório sem valor: ${x.name}`);
-  }
-  return p + (q.toString() ? '?' + q : '');
+// 3) pedido demorado: o banco pede pelo pg_net e o robô busca a resposta
+async function rpc(fn, args) {
+  const r = await fetch(SB + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { apikey: KEY, authorization: 'Bearer ' + KEY, 'content-type': 'application/json' },
+    body: JSON.stringify(args), signal: AbortSignal.timeout(120000),
+  });
+  const t = await r.text();
+  if (!r.ok) throw new Error(`${fn} HTTP ${r.status}: ${t.slice(0, 200)}`);
+  return t ? JSON.parse(t) : null;
 }
-for (const p of paths.filter(p => /dre|razao/i.test(p))) {
-  const op = spec.paths[p].get; if (!op) continue;
-  const c = caminhoDe(p, op);
-  log(`\n${p} com ${c.split('?')[1] || '(sem parâmetros)'}`);
-  const r = await api('GET', c, { cab: H });
-  if (!r) continue;
-  const nome = p.split('/').filter(Boolean).pop();
-  log(`  cabeçalhos: ${Object.keys(r.cab || {}).filter(k => /content|disposition|length|total|page/i.test(k)).map(k => k + '=' + String(r.cab[k]).slice(0, 60)).join(' · ')}`);
-  fs.writeFileSync(`${OUT}/${nome}.txt`, r.corpo || '');
-  if (r.status !== 200) { log(`  corpo: ${(r.corpo || '').slice(0, 200)}`); continue; }
+const TOKEN = H && H.Authorization && H.Authorization.startsWith('Bearer ') ? H.Authorization.slice(7) : null;
+async function longo(caminho, nome) {
+  const t0 = Date.now();
+  const id = await rpc('dre_api_pede', { p_caminho: caminho, p_token: TOKEN, p_timeout_ms: 600000 });
+  let r = null;
+  while (Date.now() - t0 < 660000) {
+    await new Promise(ok => setTimeout(ok, 4000));
+    r = await rpc('dre_api_resposta', { p_id: id });
+    if (r) break;
+  }
+  const seg = Math.round((Date.now() - t0) / 1000);
+  if (!r) { log(`${nome}: sem resposta em ${seg}s`); return null; }
+  log(`${nome}: HTTP ${r.status} · ${(r.corpo || '').length} caracteres · ${seg}s${r.timed_out ? ' · TEMPO ESGOTADO' : ''}${r.erro ? ' · ' + r.erro : ''}`);
+  fs.writeFileSync(`${OUT}/${nome}.json`, r.corpo || '');
+  if (r.status !== 200) { log(`  corpo: ${(r.corpo || '').slice(0, 200)}`); return null; }
   try {
     const j = JSON.parse(r.corpo);
-    const arr = Array.isArray(j) ? j : (j.data || j.items || j.registros || j.result || j.lancamentos || null);
-    log(`  forma: ${Array.isArray(j) ? 'lista' : 'objeto com ' + Object.keys(j).join(', ')}`);
-    if (Array.isArray(arr)) log(`  ${arr.length} linhas · colunas: ${Object.keys(arr[0] || {}).join(', ')}`);
-  } catch {
-    const linhas = (r.corpo || '').split(/\r?\n/);
-    log(`  texto: ${linhas.length} linhas · 1ª linha: ${linhas[0].slice(0, 300)}`);
-  }
+    const arr = Array.isArray(j) ? j : (j.items || j.data || null);
+    log(`  ${Array.isArray(j) ? 'lista' : 'objeto ' + Object.keys(j).join(',') + (j.total != null ? ' · total ' + j.total : '')} · ${arr ? arr.length + ' itens · colunas ' + Object.keys(arr[0] || {}).join(', ') : ''}`);
+    return arr;
+  } catch (e) { log('  não é JSON'); return null; }
 }
+if (!TOKEN) { log('sem token: parei'); process.exit(1); }
+await longo('/api/v1/benner/filiais', 'filiais');
+await longo('/api/v1/benner/plano-contas', 'plano-contas');
+await longo('/api/v1/projects', 'projects');
+const dre = await longo(`/api/v1/benner/lancamentos-dre?ano=${ANO}&mes=${MES}`, 'lancamentos-dre');
+if (dre) {
+  const cont = {};
+  for (const x of dre) { cont[x.cenario] = (cont[x.cenario] || 0) + 1; }
+  log('  linhas por cenário: ' + Object.entries(cont).map(([k, v]) => k + ' ' + v).join(' · '));
+  log('  contas distintas ' + new Set(dre.map(x => x.handle_conta)).size + ' · projetos ' + new Set(dre.map(x => x.handle_projeto)).size + ' · filiais ' + new Set(dre.map(x => x.handle_filial)).size);
+}
+await longo(`/api/v1/benner/lancamento-dre-frota?ano=${ANO}&mes=${MES}`, 'lancamento-dre-frota');
+await longo(`/api/v1/benner/km-realizado?ano=${ANO}&mes=${MES}`, 'km-realizado');

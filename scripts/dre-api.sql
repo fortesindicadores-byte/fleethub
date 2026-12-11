@@ -70,3 +70,39 @@ grant execute on function public.dre_api(text, text, jsonb, text, text) to servi
 -- conferência: tem de voltar status 200 e o começo da documentação
 select (public.dre_api('GET', '/openapi.json'))->>'status' as status,
        left((public.dre_api('GET', '/openapi.json'))->>'corpo', 80) as inicio;
+
+-- ── pedido demorado: o banco pede pelo pg_net (sem o limite de tempo do comando)
+--    e o robô busca a resposta depois. Só a service_role chama.
+create or replace function public.dre_api_pede(p_caminho text, p_token text, p_timeout_ms int default 600000)
+returns bigint
+language plpgsql
+security definer
+set search_path = public, net
+as $$
+begin
+  if p_caminho !~ '^/' or p_caminho ~ '\.\.' or p_caminho ~ '[[:space:]]' then
+    raise exception 'caminho inválido';
+  end if;
+  return net.http_get(
+    url := 'https://operacionalms.conlogsa.com.br/external-api' || p_caminho,
+    headers := jsonb_build_object('Authorization', 'Bearer ' || p_token),
+    timeout_milliseconds := least(greatest(p_timeout_ms, 5000), 900000)
+  );
+end;
+$$;
+
+create or replace function public.dre_api_resposta(p_id bigint)
+returns jsonb
+language sql
+security definer
+set search_path = public, net
+as $$
+  select jsonb_build_object('status', status_code, 'timed_out', timed_out, 'erro', error_msg,
+                            'tipo', coalesce(headers->>'content-type', headers->>'Content-Type'), 'corpo', content)
+  from net._http_response where id = p_id
+$$;
+
+revoke all on function public.dre_api_pede(text, text, int) from public, anon, authenticated;
+revoke all on function public.dre_api_resposta(bigint) from public, anon, authenticated;
+grant execute on function public.dre_api_pede(text, text, int) to service_role;
+grant execute on function public.dre_api_resposta(bigint) to service_role;
