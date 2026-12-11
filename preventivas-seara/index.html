@@ -486,6 +486,8 @@ table.tab th.gapL,table.tab td.gapL{padding-left:34px;}
   <div class="f"><label>Observação</label><textarea id="mObs"></textarea></div>
   <div class="msub" id="mHist" style="margin-top:2px"></div>
   <div class="macoes">
+    <button class="b del" id="mBtRem" onclick="pedeRemocao()">Solicitar remoção da placa</button>
+    <span style="flex:1"></span>
     <button class="b gho" onclick="fecharModal()">Cancelar</button>
     <button class="b pri" onclick="salvar()">Salvar</button>
   </div>
@@ -854,6 +856,7 @@ function abrirModal(placa){
   const hist=LANCS.filter(x=>x.placa===placa&&x.escopo===VISAO).slice(-3).reverse()
     .map(x=>`${dataBR(x.data)} · ${esc(x.tipo||'—')}${x.km?' · '+num(x.km)+' km':''}`).join(' | ');
   $('mHist').textContent=hist?('Últimas: '+hist):'Sem preventiva lançada nesta placa.';
+  $('mBtRem').textContent=ADMIN?'Remover placa':'Solicitar remoção da placa';
   modoModal('nova');
   $('mbg').classList.add('open');
 }
@@ -888,6 +891,15 @@ function modoModal(m){
   }
 }
 function fecharModal(){$('mbg').classList.remove('open');PLACA=null;}
+/* remoção de placa: a unidade solicita, o admin valida em Remoção de Placas
+   (Renan, 11/12/2026); pedido de admin já sai aprovado */
+function pedeRemocao(){
+  if(!PLACA||!window.RemocaoPlaca)return;
+  const v=VEICS.find(x=>x.placa===PLACA), placa=PLACA;
+  fecharModal();
+  RemocaoPlaca.abre({sb,placa,unidade:(v&&v.unidade)||MY_UNITS[0],admin:ADMIN,
+    aoTerminar:async r=>{ if(r.status==='aprovado'){ await loadVeics(); calcular(); render(); } }});
+}
 async function salvar(){
   if(!PLACA)return;
   const data=$('mData').value;
@@ -959,6 +971,7 @@ async function iniciar(){
 iniciar();
 </script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
+<script src="../assets/remocao-placa.js?v=202612111500"></script>
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>

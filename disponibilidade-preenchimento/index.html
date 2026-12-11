@@ -571,7 +571,7 @@ html.deck .cols .tab-wrap.res-graf,html.deck .cols .tab-wrap.res-cal{background:
       <div class="f"><label>Ano Fabricação</label><input id="vAno" type="number" min="1990" max="2100" placeholder="2024"></div>
     </div>
     <div class="macoes">
-      <button class="b del" id="vDel" onclick="excluirVeiculo()">Excluir</button>
+      <button class="b del" id="vDel" onclick="excluirVeiculo()">Remover placa</button>
       <div style="display:flex;gap:10px">
         <button class="b gho" onclick="fechaVeic()">Fechar</button>
         <button class="b pri" onclick="salvarVeiculo()">Salvar</button>
@@ -1580,10 +1580,14 @@ async function salvarVeiculo(){
   fechaVeic(); await loadAtivos(); render();
 }
 async function excluirVeiculo(){
-  if(!VEIC_PLACA||!confirm('Excluir este veículo do cadastro da '+UNIT+'?'))return;
-  const {error}=await sb.from('ativos_manual').delete().eq('placa',VEIC_PLACA);
-  if(error){alert('Erro ao excluir: '+error.message);return;}
-  fechaVeic(); await loadAtivos(); render();
+  // a unidade não apaga mais direto: solicita a remoção e o admin valida em
+  // Remoção de Placas (Renan, 11/12/2026); pedido de admin já sai aprovado
+  if(!VEIC_PLACA)return;
+  const placa=VEIC_PLACA, a=ATIVOS.find(x=>x.placa===placa&&x.manual);
+  fechaVeic();
+  if(!window.RemocaoPlaca){alert('Recarregue a página para solicitar a remoção.');return;}
+  RemocaoPlaca.abre({sb,placa,unidade:(a&&a.cod)||unitEscrita(),admin:ADMIN,
+    aoTerminar:async r=>{ if(r.status==='aprovado'){ await loadAtivos(); render(); } }});
 }
 
 /* ── menu lateral recolhido (mesma ideia do Planner) ── */
@@ -1859,6 +1863,7 @@ async function iniciar(){
 iniciar();
 </script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
+<script src="../assets/remocao-placa.js?v=202612111500"></script>
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
