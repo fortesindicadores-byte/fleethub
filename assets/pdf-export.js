@@ -314,16 +314,31 @@ body.exporting .pdf-wrap,body.exporting .dica{display:none!important;}
         for(const v of vistas){
           i++; const t=document.getElementById('pdf-ov-txt');
           if(t) t.textContent='Gerando PDF… '+(v.label||'')+' ('+i+'/'+vistas.length+')';
-          if(typeof v.ativar==='function'){ v.ativar(); await espera(520); }
+          if(typeof v.ativar==='function'){ v.ativar(); await espera(520); await esperaVisaoPronta(); }
           out.push([await cap(app, false)]);
           for(const extra of await tabelasCortadas()) out.push(extra);
         }
         return out;
       }
+      // Visão que lê os dados ao ser aberta (Revisão no Ano do Painel KM, Árvore do Custo e de Km) era
+      // fotografada ainda em "Carregando…". Espera o texto de carregando sumir e a tela parar de mudar
+      // (três leituras iguais), até 40 s.
+      async function esperaVisaoPronta(){
+        const vw=()=>document.querySelector('.vw.on')||document.querySelector('.app')||document.body;
+        const CARR=/carregando|lendo |aguarde|buscando/i;
+        const foto=()=>{ const v=vw(); return (v.innerHTML.length)+'|'+v.querySelectorAll('canvas,svg,tr,.tn').length; };
+        let ant='', iguais=0; const t0=Date.now();
+        while(Date.now()-t0<40000){
+          const v=vw(), carr=[...v.querySelectorAll('.vazio,.loading,.carregando,.spin,div,span,p,td')].some(e=>e.childElementCount===0&&e.offsetParent!==null&&CARR.test(e.textContent||''));
+          const f=foto(); iguais = (!carr && f===ant) ? iguais+1 : 0; ant=f;
+          if(iguais>=3) return;
+          await espera(400);
+        }
+      }
       // Tabela que rola por dentro → páginas extras com ela inteira, PAGINADA: cada página leva o
       // cabeçalho e as linhas que cabem nela. Antes era uma página só com a tabela toda espremida
       // (uma tira ilegível) e, nas muito longas, a captura passava do limite do canvas e saía em branco.
-      const PAG_MAX=30;   // páginas extras por tabela; o que passar disso fica para o Excel
+      const PAG_MAX=10;   // páginas extras por tabela; o que passar disso fica para o Excel
       async function tabelasCortadas(){
         const vw=document.querySelector('.vw.on'); if(!vw) return [];
         const wraps=[...vw.querySelectorAll('.twrap,.tab-wrap')].filter(w=>w.scrollHeight>w.clientHeight+4 && w.offsetWidth>40);
@@ -343,7 +358,7 @@ body.exporting .pdf-wrap,body.exporting .dica{display:none!important;}
             linhas.forEach(r=>{ esc.push([r,r.style.display]); r.style.display='none'; });
             await espera(30);
             const base=alvo.getBoundingClientRect().height+28, larg=alvo.getBoundingClientRect().width;
-            const cabe=Math.max(120, larg*uh/uw - base);   // altura de linhas que cabe numa página
+            const cabe=Math.max(160, 1.6*larg*uh/uw - base);   // altura de linhas por página (a página leva até 1,6× a altura da tela, um pouco reduzida)
             const grupos=[]; let g=[], soma=0;
             linhas.forEach((r,k)=>{ if(g.length && soma+hs[k]>cabe){ grupos.push(g); g=[]; soma=0; } g.push(r); soma+=hs[k]; });
             if(g.length) grupos.push(g);
