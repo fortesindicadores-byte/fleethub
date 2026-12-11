@@ -127,6 +127,13 @@ if (SO === 'carencia') {
   process.exit(0);
 }
 
+// DUMP_SO=dreger: o DRE da Bússola importado (dre_gerencial) de out/26 em diante, para conferir o DRE da API da TI
+if (SO === 'dreger') {
+  const g = await tudo('dre_gerencial', 'id', '&ano=eq.2026&mes=gte.10');
+  grava('dre-gerencial', g.map(({ id, arquivo, updated_by, ...r }) => r));
+  process.exit(0);
+}
+
 // DUMP_SO=cgr: o consumo remunerado do CDD Rio de Janeiro (Renan, 02/12/2026, e-mail do limpa-pauta do
 // Km/L benchmark): o cadastro de caminhão do FT da unidade desde 2024 (Km/L da placa, benchmark, perda por
 // ano, fator região), o Resumo e o combustível do FT, o Km/L da aba e o automático, os abastecimentos do
