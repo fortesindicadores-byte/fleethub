@@ -11,7 +11,7 @@ const tipo = u => u.endsWith('.js') ? 'text/javascript; charset=utf-8' : u.endsW
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]).replace(/^\//, ''); if (!u || u.endsWith('/')) u += 'index.html';
   const f = path.join(ROOT, u); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': tipo(u) }); r.end(fs.readFileSync(f)); }).listen(0);
-const port = srv.address().port, KEY = process.env.GEM_SUPABASE_SERVICE_KEY;
+const port = srv.address().port, KEY = process.env.GEM_SUPABASE_SERVICE_KEY, PRINTS = process.env.PRINTS || '';
 const b = await chromium.launch();
 async function liga(ctx) {
   await ctx.route('**/assets/build-check.js*', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
@@ -29,7 +29,7 @@ async function liga(ctx) {
       return r.fulfill({ status: resp.status, headers: out, body: Buffer.from(await resp.arrayBuffer()) }); } catch (e) { return r.fulfill({ status: 599, headers: CORS, body: String(e) }); } });
   await ctx.addInitScript(em => { const exp = Math.floor(Date.now() / 1000) + 86400 * 30;
     localStorage.setItem('sb-lozwipoeacpvplgkrxkq-auth-token', JSON.stringify({ access_token: 'x.eyJzdWIiOiJjaGVjayJ9.x', refresh_token: 'r', token_type: 'bearer', expires_in: 86400 * 30, expires_at: exp, user: { id: 'check', email: em, aud: 'authenticated', role: 'authenticated' } }));
-    try { sessionStorage.setItem('gem_hub', '1'); } catch (e) {} }, process.env.DONO_EMAIL || 'check@x');
+    try { sessionStorage.setItem('gem_hub', '1'); localStorage.setItem('bi_user_name', 'Check'); } catch (e) {} }, process.env.DONO_EMAIL || 'check@x');
 }
 // PGM (P5) → { w, h, px }
 function pgm(f) { const buf = fs.readFileSync(f); let i = 0, tok = []; while (tok.length < 4) { while (/\s/.test(String.fromCharCode(buf[i]))) i++; if (buf[i] === 35) { while (buf[i] !== 10) i++; continue; } let s = ''; while (!/\s/.test(String.fromCharCode(buf[i]))) s += String.fromCharCode(buf[i++]); tok.push(s); } i++;
@@ -59,9 +59,16 @@ for (const a of arqs) {
     const pgs = fs.readdirSync(TMP).filter(x => /^p-\d+\.pgm$/.test(x)).sort((x, y) => parseInt(x.slice(2)) - parseInt(y.slice(2))).map(x => mede(pgm(path.join(TMP, x))));
     const vazias = pgs.map((m, i) => i > 0 && m.tinta < 0.004 ? i + 1 : 0).filter(Boolean);
     const bg = pgs[1] ? pgs[1].bg : pgs[0].bg;
-    const novo = deck && Math.abs(bg - 242) <= 4;
+    // Layout: o canto superior direito da 2ª página é o fundo da página. No novo (deck claro) é #F3F2EE (≈242);
+    // no antigo há a moldura .app recuada e o canto é o fundo #E1E2E5 (≈226).
+    const pgN = np > 1 ? 2 : 1; execSync(`pdftoppm -r 72 -gray -f ${pgN} -l ${pgN} ${f} ${TMP}/c`);
+    const cf = fs.readdirSync(TMP).find(x => /^c-\d+\.pgm$/.test(x)); const C = pgm(path.join(TMP, cf)); fs.unlinkSync(path.join(TMP, cf));
+    let cs = 0, cn = 0; for (let y = 2; y < 6; y++) for (let x = C.w - 6; x < C.w - 2; x++) { cs += C.px[y * C.w + x]; cn++; }
+    const canto = Math.round(cs / cn);
+    const novo = deck && canto >= 239;
+    if (PRINTS) { const d = path.join(PRINTS, a.replace(/\/index\.html$/, '').replace(/[\/.]/g, '_')); fs.mkdirSync(d, { recursive: true }); execSync(`pdftoppm -r 40 -png ${f} ${d}/p`); }
     const falhou = vazias.length || avisos.length || !novo;
-    res = `${falhou ? 'PROBLEMA' : 'ok      '} ${a} · ${np} pág · ${Math.round((Date.now() - t0) / 1000)} s · layout ${novo ? 'novo' : 'ANTIGO (deck=' + deck + ', fundo ' + bg + ')'}` + (vazias.length ? ` · VAZIAS: ${vazias.join(',')}` : '') + (avisos.length ? ' · ' + avisos.join(' | ') : '')
+    res = `${falhou ? 'PROBLEMA' : 'ok      '} ${a} · ${np} pág · ${Math.round((Date.now() - t0) / 1000)} s · layout ${novo ? 'novo' : 'ANTIGO (deck=' + deck + ', canto ' + canto + ')'}` + (vazias.length ? ` · VAZIAS: ${vazias.join(',')}` : '') + (avisos.length ? ' · ' + avisos.join(' | ') : '')
       + ` · tinta ${pgs.map(m => (m.tinta * 100).toFixed(1)).join('/')}`;
     falhou ? ruim++ : ok++;
   } catch (e) { ruim++; res = `PROBLEMA ${a} · não gerou: ${e.message.split('\n')[0].slice(0, 120)}${avisos.length ? ' · ' + avisos.join(' | ') : ''}`; }

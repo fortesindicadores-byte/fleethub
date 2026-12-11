@@ -2,6 +2,7 @@ name: PDF Check
 
 # Só leitura. Abre cada painel com os dados reais, gera o PDF (claro) e confere página por página:
 # página vazia, alerta de erro e se saiu no layout novo. O log leva só contagens.
+# publicar=true: as páginas em PNG vão CIFRADAS (scripts/analise-dump.pub.pem) para o branch tmp-pdf-check.
 on:
   workflow_dispatch:
     inputs:
@@ -9,28 +10,61 @@ on:
         description: 'painéis separados por vírgula (vazio = todos com Gerar PDF)'
         required: false
         default: ''
+      publicar:
+        description: 'publicar as páginas cifradas no branch tmp-pdf-check'
+        required: false
+        default: 'false'
+      so_apagar:
+        description: 'só apagar o branch tmp-pdf-check'
+        required: false
+        default: 'false'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
+      - name: Apagar o branch temporário
+        if: ${{ github.event.inputs.so_apagar == 'true' }}
+        run: git init -q _apaga && git -C _apaga push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" --delete tmp-pdf-check || echo "branch já não existia"
       - uses: actions/checkout@v4
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
       - uses: actions/setup-node@v4
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
         with:
           node-version: '22'
       - name: Playwright e poppler
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
         run: |
           sudo apt-get install -y poppler-utils >/dev/null
           npm init -y >/dev/null 2>&1
           npm i --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
       - name: Gerar os PDFs
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
         env:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
           DONO_EMAIL: ${{ secrets.DONO_EMAIL }}
           ARQS: ${{ github.event.inputs.arqs }}
+          PRINTS: ${{ github.event.inputs.publicar == 'true' && '/tmp/prints' || '' }}
         run: node scripts/pdf-check.mjs
+      - name: Cifrar e publicar as páginas
+        if: ${{ always() && github.event.inputs.publicar == 'true' && github.event.inputs.so_apagar != 'true' }}
+        run: |
+          set -e
+          [ -d /tmp/prints ] || { echo "sem páginas"; exit 0; }
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          tar -C /tmp/prints -cf /tmp/p.tar .
+          openssl rand -out /tmp/k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in /tmp/p.tar -out /tmp/pub/paginas.tar.enc -pass file:/tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/scripts/analise-dump.pub.pem" \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in /tmp/k.bin -out /tmp/pub/chave.enc
+          rm -f /tmp/k.bin /tmp/p.tar
+          cd /tmp/pub && ls -la
+          git init -q -b tmp-pdf-check
+          git config user.email "actions@github.com" && git config user.name "github-actions"
+          git add . && git commit -qm "páginas cifradas temporárias (apagar depois de ler)"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tmp-pdf-check
