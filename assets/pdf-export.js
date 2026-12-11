@@ -320,19 +320,46 @@ body.exporting .pdf-wrap,body.exporting .dica{display:none!important;}
         }
         return out;
       }
-      // tabela que rola por dentro → uma página extra com ela inteira
+      // Tabela que rola por dentro → páginas extras com ela inteira, PAGINADA: cada página leva o
+      // cabeçalho e as linhas que cabem nela. Antes era uma página só com a tabela toda espremida
+      // (uma tira ilegível) e, nas muito longas, a captura passava do limite do canvas e saía em branco.
+      const PAG_MAX=30;   // páginas extras por tabela; o que passar disso fica para o Excel
       async function tabelasCortadas(){
         const vw=document.querySelector('.vw.on'); if(!vw) return [];
-        const wraps=[...vw.querySelectorAll('.twrap,.tab-wrap')].filter(w=>w.scrollHeight>w.clientHeight+4);
+        const wraps=[...vw.querySelectorAll('.twrap,.tab-wrap')].filter(w=>w.scrollHeight>w.clientHeight+4 && w.offsetWidth>40);
         const out=[];
         for(const w of wraps){
           const alvo=w.closest('.tsec,.card')||w;
-          const mexidos=[[w,w.style.cssText],[alvo,alvo.style.cssText]];
+          const mexidos=[[w,w.style.cssText],[alvo,alvo.style.cssText]], W0=Math.round(alvo.getBoundingClientRect().width);
           w.style.cssText+=';height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important;';
-          alvo.style.cssText+=';height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important;';
-          await espera(60);
-          try{ out.push([await cap(alvo, false)]); }
-          finally{ mexidos.forEach(([el,css])=>{ el.style.cssText=css; }); }
+          alvo.style.cssText+=`;height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important;width:${W0}px!important;max-width:none!important;align-self:flex-start!important;min-height:0!important;`;
+          const tb=w.querySelector('table'); const linhas=tb?[...tb.querySelectorAll(':scope > tbody > tr')].filter(r=>r.offsetParent!==null):[];
+          const esc=[]; const nota=document.createElement('div');
+          nota.style.cssText='font:600 12px Montserrat,sans-serif;padding:8px 2px 0;opacity:.75;';
+          try{
+            await espera(60);
+            if(linhas.length<2){ out.push([await cap(alvo, false)]); continue; }
+            const hs=linhas.map(r=>r.getBoundingClientRect().height);
+            linhas.forEach(r=>{ esc.push([r,r.style.display]); r.style.display='none'; });
+            await espera(30);
+            const base=alvo.getBoundingClientRect().height+28, larg=alvo.getBoundingClientRect().width;
+            const cabe=Math.max(120, larg*uh/uw - base);   // altura de linhas que cabe numa página
+            const grupos=[]; let g=[], soma=0;
+            linhas.forEach((r,k)=>{ if(g.length && soma+hs[k]>cabe){ grupos.push(g); g=[]; soma=0; } g.push(r); soma+=hs[k]; });
+            if(g.length) grupos.push(g);
+            const usa=grupos.slice(0,PAG_MAX);
+            for(let k=0;k<usa.length;k++){
+              linhas.forEach(r=>{ r.style.display='none'; }); usa[k].forEach(r=>{ r.style.display=''; });
+              const resto=grupos.slice(k+1).reduce((a,x)=>a+x.length,0);
+              nota.textContent= k===usa.length-1 && grupos.length>PAG_MAX
+                ? `Mais ${resto} linha(s) não couberam no PDF · exporte a tabela em Excel (botão direito na tabela)`
+                : (grupos.length>1 ? `Página ${k+1} de ${usa.length}` : '');
+              if(nota.textContent) alvo.appendChild(nota); else nota.remove();
+              await espera(30);
+              out.push([await cap(alvo, true)]);   // no topo da página, como uma folha de relatório
+            }
+          }
+          finally{ nota.remove(); esc.forEach(([r,d])=>{ r.style.display=d; }); mexidos.forEach(([el,css])=>{ el.style.cssText=css; }); }
         }
         return out;
       }
