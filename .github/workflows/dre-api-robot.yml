@@ -1,0 +1,54 @@
+name: DRE API Robot
+
+# Realizado do DRE pela API da TI (Benner) → dre_api_gerencial → abas montadas
+# (dre_gerencial_monta). Orçado e remunerado seguem do import da Bússola.
+# Quem dá a hora é o pg_cron (dre-api-6h, dre-api-13h: scripts/dre-api-realizado.sql);
+# o cron daqui é rede. O log leva só contagens e percentuais.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'ensaio (só lê e compara) ou gravar'
+        required: false
+        default: 'ensaio'
+      meses:
+        description: 'AAAA-MM separados por vírgula (vazio = mês anterior e corrente)'
+        required: false
+        default: ''
+  schedule:
+    - cron: '40 10 * * *'
+    - cron: '40 17 * * *'
+
+concurrency:
+  group: dre-api-robot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  carga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Realizado do DRE pela API
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          MODO: ${{ github.event_name == 'schedule' && 'gravar' || github.event.inputs.modo }}
+          MESES: ${{ github.event.inputs.meses }}
+        run: |
+          echo "modo=$MODO meses=${MESES:-padrão}"
+          node scripts/dre-api-robot.mjs
+      - name: Avisar por e-mail se falhar
+        if: failure() && github.event_name == 'schedule'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_FROM:      ${{ vars.MAIL_FROM }}
+          MAIL_TO:        ${{ vars.MAIL_TO }}
+          WORKFLOW:       ${{ github.workflow }}
+          RUN_URL:        ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash scripts/avisa-falha.sh
