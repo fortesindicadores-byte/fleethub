@@ -32,10 +32,10 @@ async function rpc(fn, args, ms = 120000) {
   if (!r.ok) throw new Error(`${fn} HTTP ${r.status}: ${t.slice(0, 200)}`);
   return t ? JSON.parse(t) : null;
 }
-async function tudo(tabela, select, filtro = '') {
+async function tudo(tabela, select, filtro = '', ordem = 'id') {
   const out = [];
   for (let de = 0; ; de += 1000) {
-    const r = await fetch(`${SB}/rest/v1/${tabela}?select=${select}${filtro}&order=${select.split(',')[0]}`, { headers: { ...H, range: `${de}-${de + 999}` } });
+    const r = await fetch(`${SB}/rest/v1/${tabela}?select=${select}${filtro}&order=${ordem}`, { headers: { ...H, range: `${de}-${de + 999}` } });
     if (!r.ok) throw new Error(`${tabela} HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
     const j = await r.json();
     out.push(...j);
@@ -82,11 +82,11 @@ async function pede(caminho, nome) {
 }
 
 // ── de-paras: projeto (Bússola) e unidade (como as abas escrevem) ──────────────
-const bus = await tudo('dre_gerencial', 'handle_projeto,projeto,unidade,ano,mes,cod_dre,nivel,realizado');
+const bus = await tudo('dre_gerencial', 'handle_projeto,projeto,unidade,ano,mes,cod_dre,nivel,realizado', '', 'id');
 const FIX = { RONDONOPOLIS: 'RONDONÓPOLIS', CUIABA: 'CUIABÁ', PIRAI: 'PIRAÍ', GOIANIA: 'GOIÂNIA' };
 const unidadeDe = {};
 for (const s of ['sh_dre_frota', 'sh_dre_receita', 'sh_dre_ebitda']) {
-  for (const r of await tudo(s, 'nivel_3,unidade', '&vigencia=like.*2026')) if (r.nivel_3 && r.unidade) unidadeDe[up(r.nivel_3)] = r.unidade;
+  for (const r of await tudo(s, 'nivel_3,unidade', '&vigencia=like.*2026', 'linha')) if (r.nivel_3 && r.unidade) unidadeDe[up(r.nivel_3)] = r.unidade;
 }
 for (const r of bus) { const u = up(r.unidade); unidadeDe[up(r.projeto)] = FIX[u] || u; }
 log(`de-para: ${bus.length} linhas da Bússola · ${Object.keys(unidadeDe).length} projetos conhecidos nas abas`);
