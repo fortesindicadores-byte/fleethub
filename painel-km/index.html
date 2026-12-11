@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612111600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Painel KM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -446,7 +446,7 @@ body.vidro .cg,body.vidro .cg-t{color:#6EE7A8!important;}
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script>window.__gvizDispBanco=false;/* este painel junta set/26+ da dispersao_km por conta própria (fetchDispBanco/indexaDispTudo): sem isto o shim poria o mês na aba e ele entraria duas vezes ou sem o detalhe por placa */</script>
-<script src="../assets/gviz-cache.js?v=202611181300"></script>
+<script src="../assets/gviz-cache.js?v=202612111600"></script>
 <script src="../assets/balanco-massa.js?v=202610131400"></script>
 <script src="../assets/dispersao-km.js?v=202611181300"></script>
 <script src="../assets/remun-mapas.js?v=202611181700"></script>
@@ -855,7 +855,7 @@ function supaAuth(){
 }
 // → { 'MM/AAAA|UNI|PROJ': { CONTA_NK: valor } } — TODAS as vigências do banco (o corte entre aba e banco é feito depois)
 async function fetchBalancoBanco(){
-  const h = { apikey: SUPA_KEY, Authorization: 'Bearer ' + supaAuth() };
+  if(window.GvizCache&&GvizCache.renova){try{await GvizCache.renova();}catch(e){}} const h = { apikey: SUPA_KEY, Authorization: 'Bearer ' + supaAuth() };
   const out = {}; const passo = 1000;
   for (let i = 0; ; i += passo) {
     const r = await fetch(`${SUPA_URL}/rest/v1/balanco_massa?select=unidade,projeto,vigencia,conta,valor&order=vigencia,unidade&limit=${passo}&offset=${i}`, { headers: h });
@@ -1048,7 +1048,7 @@ const DISP_BANCO_LIGADO = window.__dispBanco !== false;
 const DISP_PROJ = { 'Rota':'ROTA', 'Auto Serviço':'AUTO SERVIÇO', 'Van':'ROTA (VAN)',
   'Empurrada - 28 Palets':'EMPURRADA', 'Empurrada - 42 Palets':'EMPURRADA', 'Empurrada - Insumos':'EMPURRADA' };
 async function fetchDispBanco(){
-  const h = { apikey: SUPA_KEY, Authorization: 'Bearer ' + supaAuth() };
+  if(window.GvizCache&&GvizCache.renova){try{await GvizCache.renova();}catch(e){}} const h = { apikey: SUPA_KEY, Authorization: 'Bearer ' + supaAuth() };
   const todas = async (tab, cols) => { const out = []; const passo = 1000;
     for (let i = 0; ; i += passo) {
       const r = await fetch(`${SUPA_URL}/rest/v1/${tab}?select=${cols}&limit=${passo}&offset=${i}`, { headers: h });
@@ -1239,7 +1239,7 @@ async function fetchData() {
   }
   if (semTaxa) console.warn(`Impacto: ${semTaxa} linha(s) sem R$/km (vigência sem custo fechado no DRE, ou projeto sem custo próprio) — impacto zerado nelas.`);
   // sem o balanço do banco a conta está incompleta: não vira cache
-  if (BM_FONTE.fonte !== 'erro') try{ localStorage.setItem(CACHE_KEY, JSON.stringify({t:Date.now(),rows:ALL,placas:PLACAS})); }catch(e){}
+  if (BM_FONTE.fonte !== 'erro' && (!DISP_BANCO_LIGADO || (dispBanco.linhas||[]).length)) try{ localStorage.setItem(CACHE_KEY, JSON.stringify({t:Date.now(),rows:ALL,placas:PLACAS})); }catch(e){}
   const savedVig = getSel('ms-vig'), vigAutoAntes = _vigAuto;   // o populateFilters zera o _vigAuto
   populateFilters();
   if (savedVig.length > 0) {
@@ -1595,7 +1595,7 @@ function rvProjOS(po) {
 const RV = { viag: null, erro: null, mes: {}, carregando: {} };
 const rvVW = () => { try { return VW; } catch (e) { return ''; } };   // VW nasce mais abaixo no script
 async function rvLe(tab, sel, filtro) {
-  const h = { apikey: SUPA_KEY, Authorization: 'Bearer ' + supaAuth() }; const out = []; const passo = 1000;
+  if(window.GvizCache&&GvizCache.renova){try{await GvizCache.renova();}catch(e){}} const h = { apikey: SUPA_KEY, Authorization: 'Bearer ' + supaAuth() }; const out = []; const passo = 1000;
   for (let i = 0; ; i += passo) {
     const r = await fetch(`${SUPA_URL}/rest/v1/${tab}?select=${sel}${filtro || ''}&limit=${passo}&offset=${i}`, { headers: h });
     if (!r.ok) throw new Error(tab + ' HTTP ' + r.status);
@@ -2232,7 +2232,7 @@ function vidroCharts(){
   });
 }
 
-const CACHE_KEY='bi_cache_km_v19';  // v19: linhas com o km da 1ª viagem, recarga e noturna (Revisão de km) · v18: de out/26 em diante o banco (2artd + CT-e) vence a aba · v17: planilha de viagens também em ago/26 (T2) · v16: placa T1 pela Km/L fora das placas de T2 · v15: placas de set/26+ pela planilha de viagens, T1 fora · v14: placas de set/26+ pela aba Abertura · v13: set/26 do banco ligado (com o balanço dele) · v12: balanço sem resposta do banco não cai na aba · v11: set/26 do banco desligado até validar · v10: set/26 em diante do banco (Dispersão de km importada) · v9: balanço só de mês com realizado · v8: balanço rateado pela diferença do mês · v7: balanço de massa rateado no ano · v6: balanço de massa pela coluna Valor 85% · v5: placas
+const CACHE_KEY='bi_cache_km_v20';  // v20: sessão vencida renovada antes de ler (sem ela set/26 sumia e nov/26 ficava sem impacto) · v19: linhas com o km da 1ª viagem, recarga e noturna (Revisão de km) · v18: de out/26 em diante o banco (2artd + CT-e) vence a aba · v17: planilha de viagens também em ago/26 (T2) · v16: placa T1 pela Km/L fora das placas de T2 · v15: placas de set/26+ pela planilha de viagens, T1 fora · v14: placas de set/26+ pela aba Abertura · v13: set/26 do banco ligado (com o balanço dele) · v12: balanço sem resposta do banco não cai na aba · v11: set/26 do banco desligado até validar · v10: set/26 em diante do banco (Dispersão de km importada) · v9: balanço só de mês com realizado · v8: balanço rateado pela diferença do mês · v7: balanço de massa rateado no ano · v6: balanço de massa pela coluna Valor 85% · v5: placas
 const CACHE_TTL=60*60*1000; // 1 hora
 
 async function atualizar() {
@@ -2404,6 +2404,6 @@ DeckCards.monta('vw-balanco',[
   {t:'R$ recuperado', v:'bm-val', s:['Km recuperado','bm-km']},
   {kpi:'bm-share'}, {kpi:'bm-taxa'}, {kpi:'bm-unis'}, {kpi:'bm-vigs'}]);
 </script>
-<script src="../assets/build-check.js?v=202612050400"></script>
+<script src="../assets/build-check.js?v=202612111600"></script>
 </body>
 </html>

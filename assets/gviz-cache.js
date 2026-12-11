@@ -195,10 +195,40 @@
     } catch (e) { /* sem sessão */ }
     return KEY;
   }
+  // SESSÃO VENCIDA É RENOVADA ANTES DE LER (Renan, 11/12/2026: o Painel KM perdeu setembro e o
+  // impacto de novembro). O JWT do hub vence em 1 h e só o supabase-js do hub o renovava; com
+  // ele vencido ia a chave pública, a RLS `to authenticated` devolvia lista VAZIA sem erro e o
+  // painel caía na aba (sem set/26) e no DRE do Sheets (nov/26 sem remunerado). Aqui a sessão
+  // guardada é renovada pelo refresh_token e gravada de volta no mesmo lugar, uma vez só por vez.
+  var STO = 'sb-lozwipoeacpvplgkrxkq-auth-token', _renova = null;
+  function renova() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(STO) || 'null'); } catch (e) { s = null; }
+    if (!s || !s.refresh_token) return Promise.resolve(false);
+    if (s.access_token && s.expires_at && s.expires_at * 1000 > Date.now() + 60000) return Promise.resolve(true);
+    if (_renova) return _renova;
+    _renova = fetchOrig(SUPA + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({ refresh_token: s.refresh_token })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.access_token) return false;
+      var atual = null; try { atual = JSON.parse(localStorage.getItem(STO) || 'null'); } catch (e) {}
+      // o hub pode ter renovado no meio do caminho: vale a sessão mais nova
+      if (atual && atual.expires_at && atual.expires_at * 1000 > Date.now() + 60000) return true;
+      var n = Object.assign({}, s, j);
+      if (!n.expires_at && j.expires_in) n.expires_at = Math.floor(Date.now() / 1000) + j.expires_in;
+      try { localStorage.setItem(STO, JSON.stringify(n)); } catch (e) {}
+      return true;
+    }).catch(function () { return false; }).then(function (ok) { _renova = null; return ok; });
+    return _renova;
+  }
+  window.GvizCache.renova = renova;
   function rest(path, extra) {
-    var h = { apikey: KEY, Authorization: 'Bearer ' + auth() };
-    if (extra) for (var k in extra) h[k] = extra[k];
-    return fetchOrig(SUPA + '/rest/v1/' + path, { headers: h });
+    return renova().then(function () {
+      var h = { apikey: KEY, Authorization: 'Bearer ' + auth() };
+      if (extra) for (var k in extra) h[k] = extra[k];
+      return fetchOrig(SUPA + '/rest/v1/' + path, { headers: h });
+    });
   }
 
   // ── 1) banco ───────────────────────────────────────────────

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612111600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvore de Combustível · BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -430,7 +430,7 @@ html.arv-nova #treeWrap,html.arv-nova #arvDiag{display:none!important;}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script>window.__gvizDispBanco=false;/* este painel junta set/26+ da dispersao_km por conta própria (fetchDispBanco/indexaDispTudo): sem isto o shim poria o mês na aba e ele entraria duas vezes ou sem o detalhe por placa */</script>
-<script src="../../assets/gviz-cache.js?v=202611181300"></script>
+<script src="../../assets/gviz-cache.js?v=202612111600"></script>
 <script src="../../assets/balanco-massa.js?v=202610131400"></script>
 <script src="../../assets/dispersao-km.js?v=202611181300"></script>
 <link rel="stylesheet" href="../../assets/deck.css?v=202612050400">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
@@ -1134,7 +1134,7 @@ const ctaNK=c=>{ const n=_nk(c); return CTA_ALIAS_BM[n]||n; };
 let BM_NOVO={porChave:{},avisos:[]};
 // → { 'MM/YYYY|EMPURRADA - PIR': { CONTA: valor } } — TODAS as vigências do banco (o corte aba × banco é no recompoeTudo)
 async function fetchBalancoBanco(){
-  const h={apikey:SUPA_KEY, Authorization:'Bearer '+supaAuth()}; const out={}; const passo=1000;
+  if(window.GvizCache&&GvizCache.renova){try{await GvizCache.renova();}catch(e){}} const h={apikey:SUPA_KEY, Authorization:'Bearer '+supaAuth()}; const out={}; const passo=1000;
   for(let i=0;;i+=passo){
     const r=await fetch(`${SUPA_URL}/rest/v1/balanco_massa?select=unidade,projeto,vigencia,conta,valor&order=vigencia,unidade&limit=${passo}&offset=${i}`,{headers:h});
     if(!r.ok) throw new Error('balanco_massa HTTP '+r.status);
@@ -1171,7 +1171,7 @@ const DISP_PROJ_BANCO={'Rota':'ROTA','Auto Serviço':'AUTO SERVIÇO','Van':'ROTA
 let DISP_BANCO_INFO={vigs:[], sem:[], erro:null};
 async function fetchDispBanco(){
   if(!window.DispersaoKm) throw new Error('assets/dispersao-km.js não carregou');
-  const h={apikey:SUPA_KEY, Authorization:'Bearer '+supaAuth()};
+  if(window.GvizCache&&GvizCache.renova){try{await GvizCache.renova();}catch(e){}} const h={apikey:SUPA_KEY, Authorization:'Bearer '+supaAuth()};
   const todas=async(tab,cols)=>{ const out=[]; const passo=1000;
     for(let i=0;;i+=passo){ const r=await fetch(`${SUPA_URL}/rest/v1/${tab}?select=${cols}&limit=${passo}&offset=${i}`,{headers:h});
       if(!r.ok) throw new Error(tab+' HTTP '+r.status); const rows=await r.json(); out.push(...rows); if(rows.length<passo)break; }
@@ -1410,7 +1410,7 @@ async function fetchAll(){
 
 let allRows = [];
 
-const CACHE_KEY='bi_cache_arvore_v4';  // v4: de out/26 em diante o banco (2artd + CT-e) vence a aba
+const CACHE_KEY='bi_cache_arvore_v5';  // v5: sessão vencida renovada antes de ler · v4: de out/26 em diante o banco (2artd + CT-e) vence a aba
 const CACHE_TTL=60*60*1000; // 1 hora
 
 async function atualizar() {
@@ -1625,7 +1625,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612050400"></script>
+<script src="../../assets/build-check.js?v=202612111600"></script>
 <style>
 /* layout novo: nós da árvore quadrados, translúcidos, com filete de 1 px, sem brilho nem sombra (o desenho do /arvores/) */
 html.deck .tree-wrap .kpi-card,html.deck .kpi-card{border-radius:0;background:var(--dk-card);border:1px solid var(--dk-brd);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
