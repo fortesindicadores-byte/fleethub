@@ -1,0 +1,68 @@
+name: DRE API
+
+# DRE pela API da TI (Benner). Por enquanto só a sonda: documentação, login e um mês das duas rotas.
+# O log leva só forma e contagens. publicar=true: o que veio vai CIFRADO (scripts/analise-dump.pub.pem)
+# para o branch tmp-dre-api; apagar com so_apagar=true.
+on:
+  workflow_dispatch:
+    inputs:
+      ano:
+        description: 'ano'
+        required: false
+        default: '2026'
+      mes:
+        description: 'mês (1 a 12)'
+        required: false
+        default: '11'
+      publicar:
+        description: 'publicar o que veio, cifrado, no branch tmp-dre-api'
+        required: false
+        default: 'false'
+      so_apagar:
+        description: 'só apagar o branch tmp-dre-api'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Apagar o branch temporário
+        if: ${{ github.event.inputs.so_apagar == 'true' }}
+        run: git init -q _apaga && git -C _apaga push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" --delete tmp-dre-api || echo "branch já não existia"
+      - uses: actions/checkout@v4
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
+      - uses: actions/setup-node@v4
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
+        with:
+          node-version: '22'
+      - name: Sonda
+        if: ${{ github.event.inputs.so_apagar != 'true' }}
+        env:
+          DRE_API_USER: ${{ secrets.DRE_API_USER }}
+          DRE_API_PASS: ${{ secrets.DRE_API_PASS }}
+          ANO: ${{ github.event.inputs.ano }}
+          MES: ${{ github.event.inputs.mes }}
+          OUT: /tmp/dre-api
+        run: node scripts/dre-api.mjs
+      - name: Cifrar e publicar
+        if: ${{ always() && github.event.inputs.publicar == 'true' && github.event.inputs.so_apagar != 'true' }}
+        run: |
+          set -e
+          [ -d /tmp/dre-api ] || { echo "nada"; exit 0; }
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          tar -C /tmp/dre-api -cf /tmp/p.tar .
+          openssl rand -out /tmp/k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in /tmp/p.tar -out /tmp/pub/dados.tar.enc -pass file:/tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/scripts/analise-dump.pub.pem" \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in /tmp/k.bin -out /tmp/pub/chave.enc
+          rm -f /tmp/k.bin /tmp/p.tar
+          cd /tmp/pub && ls -la
+          git init -q -b tmp-dre-api
+          git config user.email "actions@github.com" && git config user.name "github-actions"
+          git add . && git commit -qm "DRE API: dados cifrados temporários (apagar depois de ler)"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tmp-dre-api
