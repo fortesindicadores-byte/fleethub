@@ -1,0 +1,36 @@
+name: PDF Check
+
+# Só leitura. Abre cada painel com os dados reais, gera o PDF (claro) e confere página por página:
+# página vazia, alerta de erro e se saiu no layout novo. O log leva só contagens.
+on:
+  workflow_dispatch:
+    inputs:
+      arqs:
+        description: 'painéis separados por vírgula (vazio = todos com Gerar PDF)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Playwright e poppler
+        run: |
+          sudo apt-get install -y poppler-utils >/dev/null
+          npm init -y >/dev/null 2>&1
+          npm i --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Gerar os PDFs
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          DONO_EMAIL: ${{ secrets.DONO_EMAIL }}
+          ARQS: ${{ github.event.inputs.arqs }}
+        run: node scripts/pdf-check.mjs

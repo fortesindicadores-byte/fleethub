@@ -220,11 +220,39 @@ body.exporting .pdf-wrap,body.exporting .dica{display:none!important;}
           const t=el.querySelector('table')||el; const ww=Math.max(1560, Math.min(2800, (t.scrollWidth||1560)+60));
           o=Object.assign({},baseOpts,{windowWidth:ww});
         }
+        const volta=await iframesViramImagem(el);   // o html2canvas não desenha iframe
         const nodes=prep?prep.preparar(el,achatar):null;
         if(prep) o=Object.assign({},o,{onclone:prep.onclone});
         try{ const c=await html2canvas(el,o); return {canvas:c, nat:c.height*uw/c.width, head: !!topo}; }
-        finally{ if(prep) prep.limpar(nodes); }
+        finally{ if(prep) prep.limpar(nodes); volta(); }
       };
+      // Iframe da mesma origem (a Árvore de Combustível, os painéis dentro da Integração Abastecimentos)
+      // saía VAZIO no PDF: o html2canvas pula iframes. Cada iframe visível é fotografado por dentro e
+      // trocado por uma imagem do mesmo tamanho só durante a captura (Renan, 11/12/2026).
+      async function iframesViramImagem(el){
+        const trocas=[];
+        for(const fr of el.querySelectorAll('iframe')){
+          const r=fr.getBoundingClientRect(); if(r.width<60||r.height<60) continue;
+          const cs=getComputedStyle(fr); if(cs.display==='none'||cs.visibility==='hidden') continue;
+          let doc=null, w=null; try{ doc=fr.contentDocument; w=fr.contentWindow; }catch(e){} if(!doc||!doc.body) continue;
+          try{
+            const fp=w.H2CPrep||null, alvo=doc.documentElement;
+            const fbg=fp?fp.fundoDe(doc.body):(getComputedStyle(doc.body).backgroundColor||bg);
+            const ns=fp?fp.preparar(doc.body,true):null;
+            let c;
+            try{ c=await (w.html2canvas||html2canvas)(alvo,{scale:2,backgroundColor:fbg,useCORS:true,logging:false,width:r.width,height:r.height,
+              windowWidth:Math.round(r.width),windowHeight:Math.round(r.height),x:0,y:0,scrollX:0,scrollY:0,onclone:fp?fp.onclone:undefined}); }
+            finally{ if(fp) fp.limpar(ns); }
+            const img=document.createElement('img'); img.src=c.toDataURL('image/png');
+            ['position','top','left','right','bottom','margin','flex','alignSelf','gridArea','zIndex','boxSizing','border','borderRadius'].forEach(k=>{ img.style[k]=cs[k]; });
+            img.style.width=r.width+'px'; img.style.height=r.height+'px'; img.style.display='block'; img.style.objectFit='fill';
+            await new Promise(ok=>{ if(img.complete) ok(); else { img.onload=ok; img.onerror=ok; } });
+            const disp=fr.style.display; fr.parentNode.insertBefore(img, fr.nextSibling); fr.style.display='none';
+            trocas.push(()=>{ img.remove(); fr.style.display=disp; });
+          }catch(e){ console.warn('PDF: iframe não fotografado', e); }
+        }
+        return ()=>trocas.forEach(f=>f());
+      }
       // monta os slides de UM container (uma visão, ou a página inteira nos painéis antigos)
       async function slidesDe(main, headEl, label){
         const kids=[...main.children].filter(e=>e.id!=='pdf-report-head' && !e.classList.contains('pdf-view-tit')
