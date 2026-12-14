@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612050100">
+<meta name="build" content="202612141200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Plano de Trabalho 2027 · Fleet Hub</title>
 <link rel="icon" href="../assets/img/fleethub/fleet-hub-simbolo.svg">
@@ -124,6 +124,27 @@ table.et.cmp th{font-size:calc(14px*var(--k));}
 .sl:has(table.et.cmp){padding-top:64px;}
 .sl:has(table.et.cmp) .kick{margin-bottom:14px;}
 .sl:has(table.et.cmp) .tt{font-size:52px;margin-bottom:calc(30px*var(--k));}
+/* papéis (Renan, 14/12/2026: "Muito colado os dados um no outro"): a tabela ocupa a altura do slide e as linhas dividem a sobra */
+.corpo.est{align-content:stretch;grid-template-rows:minmax(0,1fr);}
+.tbw{display:flex;flex-direction:column;min-width:0;}
+.tbw.est{min-height:0;height:100%;}
+.tbw.est table.et.cmp{flex:1 1 auto;height:100%;}
+.tbw.est table.et.cmp td{vertical-align:middle;}
+/* três itens em cards (O que estamos devendo): a mesma tabela editável, desenhada como cards */
+table.et.cards{display:block;flex:1 1 auto;min-height:0;}
+table.et.cards colgroup,table.et.cards thead{display:none;}
+table.et.cards tbody{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(26px*var(--k));height:100%;counter-reset:it;}
+table.et.cards tr{display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--brd);padding:calc(56px*var(--k)) calc(52px*var(--k));counter-increment:it;}
+table.et.cards tr::before{content:counter(it,decimal-leading-zero);font-size:calc(20px*var(--k));font-weight:600;letter-spacing:5px;color:var(--lar);margin-bottom:calc(26px*var(--k));}
+table.et.cards td{display:block;border:0;padding:0;}
+table.et.cards td.c0{font-size:calc(54px*var(--k));font-weight:600;letter-spacing:-.4px;line-height:1.15;color:var(--t1);}
+table.et.cards td.c1{font-size:calc(27px*var(--k));color:var(--t2);margin-top:calc(18px*var(--k));min-height:1.5em;}
+table.et.cards tr:hover td.c1:empty::before,table.et.cards td.c1:empty:focus::before{content:'Para quem';color:var(--ph);font-style:italic;}
+table.et.cards td.xc{display:none;}
+.exp table.et.cards td.c1:empty::before{content:''!important;}
+/* conclusão: seis cards em duas linhas, com menos moldura para a letra ficar grande */
+.sl.conc .cd{padding:calc(32px*var(--k)) calc(34px*var(--k)) calc(28px*var(--k));}
+.sl.conc .tx p:last-child{margin-bottom:0;}
 /* arrastar a linha pela alça (⠿) ao lado do × (Renan, 04/12/2026: "queria poder arrastar também as linhas pra ordenar") */
 table.et td.xc{white-space:nowrap;}
 table.et td.xc .gr{opacity:0;color:var(--t3);cursor:grab;font-size:calc(18px*var(--k));user-select:none;vertical-align:middle;margin-right:2px;}
@@ -239,7 +260,7 @@ const SEC=[
      '<b>Somos pagos pelo que rodamos e pelo que a Ambev remunera.</b> Entender o Freightech (premissas, km por mapa, revisões, Book do Operador) mostrou que boa parte do resultado se decide fora da oficina.',
      '<b>Combustível se explica por três alavancas:</b> dispersão de km, eficiência Km/L e preço R$/L. Quando elas não explicam, o problema está no lançamento ou na base.',
      '<b>Manutenção não é só contrato.</b> Carência, contrato do fabricante e oficina precisam ser lidos juntos, placa a placa.',
-     '<b>Indicador sem rito não muda nada.</b> FCA, Gestão à Vista, RPM e RPS só funcionam com presença, preenchimento e follow.',
+     '<b>Indicador sem rito não muda nada.</b> FCA, Gestão à Vista, RPM e RPQ só funcionam com presença, preenchimento e follow.',
      '<b>O campo pode ser visto à distância.</b> Telemetria, Prolog, APIs e ERP já permitem conferir o que é declarado.',
      '<b>Reconhecimento move indicador.</b> Frota de Elite e DriverPro mostraram isso.'])},
    {t:'txt',k:'chegar',span:12,tit:'Onde queremos chegar',sub:'2027 em uma frase (proposta para discutir)',
@@ -256,9 +277,9 @@ const SEC=[
      ['Pessoas','Motorista e time reconhecidos pelo resultado','Frota de Elite · DriverPro · Scorecard','Scorecard 90 na média','']]}
   ]},
  {id:'ritos', nome:'Ritos de Gestão', ico:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-  res:'Papéis e responsabilidades, RPM, RPS, Reunião Demarco, Checkpoint Auditoria e a metodologia dos 3 piores.',
+  res:'Papéis e responsabilidades, RPM, RPQ, Reunião Demarco, Checkpoint Auditoria e o Pareto dos desvios.',
   b:[
-   {t:'tab',k:'papeis',span:12,tit:'Papéis e responsabilidades',sub:'Cada bloco com um dono. É a mesma tabela do painel Papéis e Responsabilidades',
+   {t:'tab',k:'papeis',fixo:true,span:12,tit:'Papéis e responsabilidades',sub:'Cada bloco com um dono. É a mesma tabela do painel Papéis e Responsabilidades',
     cols:['Bloco','Responsabilidade','Dono'],w:[16,74,10],
     def:[['Governança','Definir metodologias e ritos de gestão do corporativo, garantindo rotina, padrões e execução das decisões.','Renan Fortes'],
   ['Custos','Garantir controle de orçamento e remunerado, com gestão à vista e fechamento mensal padronizado.','Renan Fortes'],
@@ -279,147 +300,80 @@ const SEC=[
   ['Demarco','Garantir Nível 1 nas auditorias com qualidade e segurança.','Pedro Pieroni'],
   ['DPO/VPO','Garantir sustentabilidade nas auditorias via aderência ao checkpoint e plano de ação.','Marina Siqueira'],
   ['Combustível','Garantir eficiência e controle de custo do combustível (consumo e preço).','Emili Ariza']]},
-   {t:'tab',k:'ritos',span:12,tit:'Os ritos de 2027',sub:'Para quê, frequência, quem participa, de onde vêm os números e o que sai de cada um',
-    cols:['Rito','Para quê','Frequência','Duração','Quem','Base','Saída'],w:[12,22,12,8,15,16,15],
+   {t:'tab',k:'ritos',span:12,tit:'Os ritos de 2027',sub:'Para quê, frequência e duração',
+    cols:['Rito','Para quê','Frequência','Duração'],w:[18,52,16,14],
     def:[
-     ['RPM','Reunião de Performance Mensal da unidade: fechamento do mês, desvios de custo e indicadores','Mensal, até o __º dia útil','1h30','Gestor de frota, time da unidade e corporativo','RPM (Reuniões de Rotina) · FCA · Scorecard · Visão Financeira','FCA preenchido, ações com dono e prazo'],
-     ['RPS','Rotina do dia a dia: indicadores do Gerot, bottoms de placas e ações da semana','Semanal (RPS) ou quinzenal (RPQ)','45 min','Gestor de frota e líderes da unidade','RPS de Frota · Gestão à Vista','Ações RPS no Plano de Ação'],
-     ['Reunião Demarco','Checklist presencial pelo Book, rápido, com o time no pátio, e as ações do que ficou NOK','Mensal (a definir)','30 min','Gestor de frota e time de oficina','Checklist Demarco (a criar) · Auditorias','Ações do checklist no Plano de Ação'],
-     ['Checkpoint Auditoria','Status de DPO/VPO e Demarco, pendências e evidências','Mensal','1h','Corporativo e gestores','Auditorias · Conformidade','Plano de pendências com dono'],
-     ['Reunião Mensal do Corporativo','Olhar todos os painéis, os gaps e definir as nossas ações','Mensal, manhã ou tarde inteira','4h','Time corporativo','Todos os painéis','Ações corporativas no Planner']]},
-   {t:'dir',span:5,tit:'Regras de todo rito',html:ul([
-     'Todo rito começa com o <b>follow das ações</b> do rito anterior.',
-     'A ata é o <b>Plano de Ação</b> (unidade) ou o <b>Planner</b> (corporativo). Ação sem dono e sem prazo não existe.',
-     'Rito tem dia e hora fixos. <b>Ausência é avisada antes</b>, com substituto.',
-     'Presença e preenchimento são medidos e aparecem no rito seguinte.'])},
-   {t:'txt',k:'ritos_decisoes',span:7,tit:'Decisões do time',sub:'O que fechamos hoje',
-    ph:'RPS semanal ou quinzenal (RPQ)? Dia e horário de cada rito? Quem conduz cada um? Como será o checklist Demarco presencial?'},
-   {t:'dir',span:7,tit:'Metodologia dos 3 piores (proposta)',html:
-     '<p><b>RPM (mensal)</b></p>'+ul([
-       'Ranking das unidades pelo <b>Scorecard</b> do mês fechado. As <b>3 piores</b> apresentam primeiro e com mais tempo.',
-       'Em cada unidade, os <b>3 indicadores</b> mais longe da meta e os <b>pacotes de custo fora da tolerância</b> do FCA (acima de 2% e de R$ 5 mil).',
-       'Desempate pelo maior desvio em R$.'])+
-     '<p><b>RPS (semanal ou quinzenal)</b></p>'+ul([
-       'Score do <b>Gerot</b> da semana: as 3 piores unidades.',
-       'Em cada uma, os 3 indicadores mais longe da meta, com o bottom de placas.'])+
-     '<p><b>Regras</b></p>'+ul([
-       'Estar entre os 3 piores não é punição: é onde o corporativo coloca energia.',
-       'Repetiu 2 vezes seguidas entre os 3 piores: plano com o gerente.',
-       '<b>Os 3 piores não isentam ninguém.</b> 100% das unidades preenchem FCA, RPM e RPS no prazo. Quem não preencheu entra na pauta como pior, qualquer que seja o resultado.'])},
-   {t:'txt',k:'piores_ajustes',span:5,tit:'Ajustes do time na metodologia',sub:'O que muda na proposta ao lado',
-    ph:'Ex.: 3 piores ou 20% piores? Usar Scorecard ou Gerot na RPM? A aderência de preenchimento vira indicador?'}
+     ['RPM','Reunião de Performance Mensal da unidade: fechamento do mês, desvios de custo e indicadores','Mensal','1h30'],
+     ['RPQ','Reunião quinzenal com as unidades: Gerot, plano de ação, planejamento do mês e follow da RPM','Quinzenal','1h'],
+     ['Reunião Demarco','Checklist presencial pelo Book, rápido, com o time no pátio, e as ações do que ficou NOK','Quinzenal','30 min'],
+     ['Checkpoint Auditoria','Status de DPO/VPO e Demarco, pendências e evidências','Mensal','1h'],
+     ['Reunião Mensal do Corporativo','Olhar todos os painéis, os gaps e definir as nossas ações','Mensal','4h']]},
+   /* Renan, 14/12/2026: "Não são os 3 piores. São os principais dentro do pareto (80% do desvio)" */
+   {t:'dir',span:12,tit:'A regra do Pareto',html:
+     '<p>Ordenamos os desvios do maior para o menor e somamos até chegar a <b>80% do desvio total</b>. Quem está dentro desses 80% são os principais: é neles que o rito coloca tempo e ação.</p>'},
+   {t:'dir',span:4,tit:'RPM (mensal)',html:ul([
+       'Desvios do mês fechado: entram na pauta, primeiro e com mais tempo, as <b>unidades que somam 80% do desvio</b>.',
+       'Em cada unidade, os <b>pacotes de custo e os indicadores</b> que somam 80% do desvio dela.'])},
+   {t:'dir',span:4,tit:'RPQ (quinzenal)',html:ul([
+       'Desvios do <b>Gerot</b> na quinzena, contra a meta: os indicadores que somam 80% do desvio.',
+       'Em cada indicador, as <b>placas</b> que somam 80% do desvio dele.'])},
+   {t:'dir',span:4,tit:'Regras',html:ul([
+       'Estar no Pareto não é punição: é onde colocamos energia.',
+       'Repetiu no Pareto 2 vezes seguidas: plano com o gerente.',
+       '<b>O Pareto não isenta ninguém.</b> 100% das unidades preenchem FCA, RPM e RPQ no prazo, priorizadas ou não.'])}
   ]},
  {id:'mensal', nome:'Reunião Mensal do Corporativo', ico:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M8 21h8"/><path d="M7 13l3-3 2 2 4-4"/>',
-  res:'Uma manhã ou tarde inteira para olhar todos os painéis, os gaps e as nossas ações.',
+  res:'A agenda da reunião, bloco a bloco: onde olhar e a pergunta que cada bloco responde.',
   b:[
-   {t:'txt',k:'mensal_formato',span:4,tit:'Formato',sub:'Quando e quanto tempo',
-    def:'Manhã ou tarde inteira (<b>4 horas</b>), na semana seguinte ao fechamento da DRE. Data fixa no calendário do ano.'},
-   {t:'txt',k:'mensal_prep',span:4,tit:'Preparação',sub:'O que cada um traz',
-    def:'Cada dono de bloco traz os <b>3 principais gaps</b> do seu tema, com o número, a causa provável e uma proposta de ação.'},
-   {t:'txt',k:'mensal_saidas',span:4,tit:'Saídas',sub:'O que sai da reunião',
-    def:ul(['Ações corporativas no Planner, com dono e prazo','Pauta das RPMs do mês (os 3 piores)','Pedidos para Ambev, planejamento, fiscal e TI'])},
    {t:'tab',k:'mensal_agenda',span:12,tit:'Agenda',sub:'Bloco, tempo, onde olhar e a pergunta que o bloco responde',
-    cols:['Bloco','Tempo','Painéis','Pergunta que responde','Dono'],w:[18,8,30,32,12],
+    cols:['Bloco','Tempo','Painéis','Pergunta que responde'],w:[20,9,35,36],
     def:[
-     ['1. Follow das ações','20 min','Planner Corporativo','O que prometemos no mês passado foi feito?',''],
-     ['2. Resultado','40 min','Visão Financeira · Ponte do Custo · Rem Meta × Rem DRE · Remuneração','Onde o custo passou do remunerado e por quê?',''],
-     ['3. Km e combustível','40 min','Painel KM · Árvore do Custo · Km/L · R$/L · Integração Abastecimentos','Rodamos o que fomos pagos para rodar? Gastamos o diesel certo?',''],
-     ['4. Manutenção e pneus','30 min','Carta de Custos · Manutenção · Pneus · Compra de Pneus','Onde a manutenção e os pneus custaram mais?',''],
-     ['5. Indicadores','30 min','Scorecard · Gestão à Vista · Frota de Elite · Termômetro','Quais unidades e indicadores estão fora?',''],
-     ['6. Processos','20 min','FCA · Auditorias · Indisponibilidade · Conferência de Locação','Os processos estão sendo cumpridos?',''],
-     ['7. Gaps e ações nossas','40 min','Os blocos acima','O que o corporativo vai fazer neste mês?',''],
-     ['8. Fechamento','10 min','Reuniões de Rotina','O que levamos para as RPMs?','']]}
+     ['1. Follow das ações','20 min','Planner Corporativo','O que prometemos no mês passado foi feito?'],
+     ['2. Resultado','40 min','Visão Financeira · Ponte do Custo · Rem Meta × Rem DRE · Remuneração','Onde o custo passou do remunerado e por quê?'],
+     ['3. Km e combustível','40 min','Painel KM · Árvore do Custo · Km/L · R$/L · Integração Abastecimentos','Rodamos o que fomos pagos para rodar? Gastamos o diesel certo?'],
+     ['4. Manutenção e pneus','30 min','Carta de Custos · Manutenção · Pneus · Compra de Pneus','Onde a manutenção e os pneus custaram mais?'],
+     ['5. Indicadores','30 min','Scorecard · Gestão à Vista · Frota de Elite · Termômetro','Quais unidades e indicadores estão fora?'],
+     ['6. Processos','20 min','FCA · Indisponibilidade · Conferência de Locação','Os processos estão sendo cumpridos?'],
+     ['7. Gaps e ações nossas','20 min','Os blocos acima','O que o corporativo vai fazer neste mês?'],
+     ['8. Auditorias','20 min','Planejamento e organização','Qual unidade precisa de apoio?'],
+     ['9. Fechamento','10 min','Reuniões de Rotina','O que levamos para as RPMs?']]}
   ]},
  {id:'devendo', nome:'O que estamos devendo', ico:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
-  res:'O que o corporativo deve às unidades e à operação. Preencher com o time.',
+  res:'O que o corporativo deve às unidades: treinamentos, proximidade e padronização.',
   b:[
-   {t:'dir',span:12,tit:'Direcionamento',html:
-     '<p>Pergunta para o time: <b>o que as unidades esperam de nós e ainda não entregamos?</b> Olhar por estas frentes:</p>'+
-     '<div class="c2">'+ul([
-       '<b>Respostas e retornos</b>: dúvidas de remuneração, pedidos de aprovação, chamados que ficaram parados.',
-       '<b>Padrões que ainda não escrevemos</b>: checklist Demarco, manual do variável para as unidades, regras de carência e de contratos.',
-       '<b>Bases que dependem de nós</b>: revisão do Km/L remunerado com a Ambev, competência do balanço de massa com o planejamento, conta do seguro na DRE.',
-       '<b>Ferramentas pela metade</b>: tanque interno sem a API do SUMA, controle dos contratos de manutenção, Gerot da Anhanguera.',
-       '<b>Presença e treinamento</b>: visitas às unidades, treinamento do variável do Freightech, DriverPro.',
-       '<b>Compromissos com a diretoria</b>: o que prometemos no Check de Metas e ainda está aberto.'])+'</div>'},
-   {t:'tab',k:'devendo',span:12,tit:'O que devemos',sub:'Preencher na reunião',
-    cols:['O que devemos','Para quem','Dono','Prazo','Status'],w:[42,18,14,12,14],def:[['','','','',''],['','','','',''],['','','','','']]}
+   /* Renan, 14/12/2026: "Crie esse slide falando apenas com o que escrevi ali (Treinamentos, Proximidade e Padronização)" */
+   {t:'tab',k:'devendo',cards:true,fixo:true,span:12,tit:'O que devemos',sub:'O que devemos e para quem',
+    cols:['O que devemos','Para quem'],w:[60,40],def:[['Treinamentos','Time novo'],['Proximidade','Time do campo'],['Padronização','']]}
   ]},
  {id:'fazer', nome:'Fazer e não fazer em 2027', ico:'<path d="M9 11l3 3L22 4"/><path d="M18 6 6 18"/>',
   res:'As escolhas do ano: o que entra e o que fica de fora.',
   b:[
-   {t:'dir',span:12,tit:'Critério',html:
-     '<p>Entra no <b>vamos fazer</b> o que muda resultado em R$, auditoria ou segurança, e tem dono. Entra no <b>não vamos fazer</b> o que consome tempo sem mudar resultado, ou depende de terceiro sem data.</p>'+
-     '<div class="c2">'+ul([
-       '<b>Candidatos para fazer</b>: levar o DriverPro às outras unidades · Rem Meta × Rem DRE todo mês com o planejamento · checklist Demarco presencial · auditoria à distância com amostragem mensal · revisão trimestral do Km/L remunerado com a Ambev · controle dos contratos de manutenção.',
-       '<b>Candidatos para não fazer</b>: painel novo sem dono e sem rito · planilha paralela às bases do portal · reunião sem pauta e sem ata · cobrar a unidade por número que o corporativo não conferiu · ação sem prazo.'])+'</div>'},
-   {t:'tab',k:'fazer',span:7,tit:'Vamos fazer',sub:'Iniciativa, por quê, dono e quando',
-    cols:['Iniciativa','Por quê','Dono','Quando'],w:[34,38,14,14],def:[['','','',''],['','','',''],['','','','']]},
-   {t:'tab',k:'naofazer',span:5,tit:'Não vamos fazer',sub:'E por quê',
-    cols:['O quê','Por quê'],w:[50,50],def:[['',''],['',''],['','']]}
+   {t:'tab',k:'fazer',span:6,tit:'Vamos fazer',sub:'Iniciativa e por quê',
+    cols:['Iniciativa','Por quê'],w:[44,56],def:[['',''],['',''],['','']]},
+   {t:'tab',k:'naofazer',span:6,tit:'Não vamos fazer',sub:'E por quê',
+    cols:['O quê','Por quê'],w:[44,56],def:[['',''],['',''],['','']]}
   ]},
- {id:'dinheiro', nome:'Onde perdemos dinheiro', ico:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
-  res:'O que não estamos vendo e as frentes de perda. Direção pronta, números com o time.',
+ /* Renan, 14/12/2026: "gere uma conclusão sobre todo o plano de trabalho" (escrita com o que ficou no plano; fica fora da Pauta) */
+ {id:'conclusao', nome:'Conclusão', semPauta:true, ico:'<path d="M20 6 9 17l-5-5"/>',
+  res:'O Plano de Trabalho 2027 em uma página.',
   b:[
-   {t:'dir',span:8,tit:'Frentes já mapeadas em 2026',html:ul([
-     '<b>Km rodado acima do remunerado</b> (dispersão): Painel KM, Árvore do Custo.',
-     '<b>Mapas que não rodaram</b> com o caminhão ativo: Árvore de Km, Remuneração.',
-     '<b>Eficiência Km/L abaixo do previsto por placa</b> e efeito do mix de placas: Km/L, Mix da Frota, Ativação por Modelo.',
-     '<b>Preço do diesel</b> acima da ANP e postos fora do negociado: Integração Abastecimentos.',
-     '<b>Manutenção descoberta</b>: oficina além do que o FT paga, contrato do fabricante, placa zerada fora da carência: Árvore do Custo, Carta.',
-     '<b>Pneus</b>: recapagem × novo, calibragem e aferição: Pneus, Compra de Pneus.',
-     '<b>Descontos da Ambev</b>: Stress Test, CIVF, checklist: Gestão à Vista.',
-     '<b>Locação</b> cobrada × remunerada: Conferência de Locação.',
-     '<b>Balanço de massa</b> e viagem sem CT-e cobrada depois: Painel KM.',
-     '<b>Frota parada</b> e indisponível: Indisponibilidade.',
-     '<b>Remunerado da DRE × o que deveríamos receber</b> (a confirmar com o planejamento): Rem Meta × Rem DRE.'])},
-   {t:'dir',span:4,tit:'O que não estamos vendo',html:
-     '<p>Onde ainda <b>não temos dado</b>, e por isso não enxergamos perda:</p>'+ul([
-       'Fatura por mapa do Freightech (hoje o pago é reconstruído)',
-       'Tanque interno sem API (SUMA)',
-       'Seguro sem conta própria na DRE',
-       'Custo de manutenção por placa antes de 2026',
-       'Motorista sem login na telemetria (km sem dono)'])+'<p><small>Perguntar ao time: que perda acontece sem aparecer em nenhum painel?</small></p>'},
-   {t:'tab',k:'dinheiro',span:12,tit:'Frentes de 2027',sub:'Preencher com o time: hipótese, como medir e dono',
-    cols:['Frente','Hipótese','Como medir','Dono','Prazo'],w:[18,32,26,12,12],def:[['','','','',''],['','','','',''],['','','','','']]},
-   {t:'txt',k:'naovemos',span:12,tit:'O que o time acha que não estamos vendo',sub:'Ideias livres da reunião',ph:'Escreva aqui…'}
-  ]},
- {id:'auditoria', nome:'Auditoria à distância', ico:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M8 11l2 2 4-4"/>',
-  res:'Como auditar processos e a gestão do campo sem estar lá, e não ser enganado.',
-  b:[
-   {t:'dir',span:5,tit:'Princípios',html:'<ol>'+[
-     '<b>Dado de sistema vale mais que dado declarado.</b>',
-     'Toda informação importante é conferida por <b>duas fontes independentes</b>.',
-     '<b>Amostragem surpresa</b> todo mês (ex.: 5 placas por unidade), com evidência: foto com data e local.',
-     '<b>Ação concluída precisa de evidência.</b> Amostramos e reabrimos a que não tiver.',
-     'Regra clara e conhecida: <b>declaração errada vai para o rito</b>.'].map(x=>'<li>'+x+'</li>').join('')+'</ol>'},
-   {t:'dir',span:7,tit:'Cruzamentos que o portal já permite',html:ul([
-     'Veículo <b>indisponível que abasteceu ou rodou</b>: Indisponibilidade × APIs de abastecimento × telemetria.',
-     '<b>Hodômetro</b> declarado no abastecimento × telemetria: Hodômetro por placa.',
-     'Abastecimento do ERP × APIs (Pró-Frotas, Gasola) e <b>Km/L fora do normal</b>: Correção de Anomalias.',
-     '<b>Aferição e calibragem</b> com data e hora do Prolog × placa rodando no dia.',
-     '<b>Checklist e conformidade</b> do Ginfo × mapa do dia (2art).',
-     'Carta de Custos: RC, OC e NF, e <b>lançamento manual alto</b> (Quebras Grandes).',
-     '<b>FCA concluído</b> × indicador que não melhorou no mês seguinte.',
-     'Placa <b>inativa no FT rodando</b> e placa ativa sem mapa.'])},
-   {t:'tab',k:'auditoria',span:12,tit:'Rotina de auditoria à distância',sub:'Processo, o que o campo declara, como conferimos, frequência e dono',
-    cols:['Processo','O que o campo declara','Como conferimos','Frequência','Dono'],w:[16,24,32,14,14],
-    def:[['Indisponibilidade','Veículo parado, com previsão de retorno','Telemetria e abastecimento no período parado','Semanal',''],
-         ['Checklist e conformidade','Checklist feito antes da saída','Hora do checklist × saída do mapa · amostra com foto','Mensal',''],
-         ['Ações do FCA','Ação concluída','Evidência anexada · indicador no mês seguinte','Mensal',''],
-         ['','','','','']]},
-   {t:'txt',k:'auditoria_ideias',span:12,tit:'Como não sermos enganados',sub:'Ideias do time',ph:'Escreva aqui…'}
-  ]},
- {id:'proximos', nome:'Próximos passos', ico:'<polyline points="9 18 15 12 9 6"/>',
-  res:'O que sai desta reunião, com dono e prazo.',
-  b:[
-   {t:'tab',k:'proximos',span:12,tit:'Plano de ação da reunião',sub:'Ação, dono, prazo e status',
-    cols:['Ação','Dono','Prazo','Status'],w:[56,16,14,14],
-    def:[['Fechar a versão final do Plano de Trabalho 2027','','',''],['Publicar o calendário de ritos de 2027','','',''],['Criar o checklist Demarco presencial pelo Book','','',''],['','','','']]}
+   {t:'dir',tag:'01',span:4,tit:'Onde queremos chegar',html:
+     '<p>Custo de frota <b>igual ou abaixo do remunerado</b> na rede, nenhuma unidade abaixo de <b>90 no Scorecard</b> e todo desvio <b>explicado e com dono</b> 2 dias após o fechamento.</p>'},
+   {t:'dir',tag:'02',span:4,tit:'Como medimos',html:
+     '<p><b>Nove pilares</b>, cada um com indicador, meta e dono: custo, km, combustível, disponibilidade, conformidade, gestão, pessoas, desenvolvimento do time e confiabilidade.</p>'},
+   {t:'dir',tag:'03',span:4,tit:'Quem responde',html:
+     '<p>Cada responsabilidade do corporativo tem <b>um dono</b>, da governança ao combustível.</p>'},
+   {t:'dir',tag:'04',span:4,tit:'Como gerimos',html:
+     '<p>Cinco ritos no calendário, com a <b>RPM</b> mensal e a <b>RPQ</b> quinzenal. A pauta são os <b>principais do Pareto</b> (80% do desvio), e 100% das unidades preenchem.</p>'},
+   {t:'dir',tag:'05',span:4,tit:'O que devemos às unidades',html:
+     '<p><b>Treinamentos</b> para o time novo, <b>proximidade</b> com o time do campo e <b>padronização</b>.</p>'},
+   {t:'dir',tag:'06',span:4,tit:'As escolhas de 2027',html:
+     '<p><b>Vamos fazer:</b> farol de sustentabilidade das auditorias, confiabilidade da frota, cumprimento dos processos e responsabilização.</p>'+
+     '<p><b>Não vamos:</b> salvar unidade em auditoria, tolerar processo não cumprido, bases paralelas e justificativa sem ação.</p>'}
   ]}
 ];
 
-const OBJ_DEF='Definir a governança de 2027: o planejamento estratégico com o aprendizado de 2026, os ritos de gestão, o que o corporativo deve, o que vamos e não vamos fazer, onde perdemos dinheiro e como auditamos o campo à distância. O resultado vira o nosso <b>Plano de Trabalho 2027</b>.';
+const OBJ_DEF='Definir a governança de 2027: o planejamento estratégico com o aprendizado de 2026, os ritos de gestão, o que o corporativo deve às unidades e o que vamos e não vamos fazer. O resultado vira o nosso <b>Plano de Trabalho 2027</b>.';
 /* direcionamento também se edita (Renan, 04/12/2026: "Quero conseguir editar o que não estamos vendo"): chave d_<título> */
 const slugK=t=>'d_'+t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 const B={}; SEC.forEach(s=>s.b.forEach(b=>{ if(b.t==='dir'){ b.k=slugK(b.tit); b.def=b.html; } B[b.t==='dir'?'dir:'+b.tit:b.k]=b; }));
@@ -428,26 +382,21 @@ const B={}; SEC.forEach(s=>s.b.forEach(b=>{ if(b.t==='dir'){ b.k=slugK(b.tit); b
 const SL=[
  {id:'capa',tipo:'capa',nome:'Capa'},
  {id:'chegar',tipo:'tese',sec:'estrategia',kick:'Onde queremos chegar',nome:'Onde queremos chegar',k:'chegar'},
- {id:'pauta',tipo:'pauta',kick:'Pauta',nome:'Pauta',tit:'Oito temas para fechar 2027'},
+ {id:'pauta',tipo:'pauta',kick:'Pauta',nome:'Pauta'},
  {id:'missao',sec:'estrategia',kick:'Planejamento estratégico',nome:'Missão e visão',tit:'Por que existimos e onde queremos estar',g:'1fr 1fr',bl:['missao','visao']},
  {id:'valores',sec:'estrategia',kick:'Planejamento estratégico',nome:'Valores',tit:'Como trabalhamos',g:'1fr',bl:['valores'],cls:{valores:'c3'}},
  {id:'aprend',sec:'estrategia',kick:'Planejamento estratégico',nome:'O que 2026 nos ensinou',tit:'O que 2026 nos ensinou',g:'1fr',bl:['aprendizados'],cls:{aprendizados:'c2l'}},
  {id:'pilares',sec:'estrategia',kick:'Planejamento estratégico',nome:'Pilares de 2027',tit:'Os pilares de 2027',g:'1fr',bl:['pilares']},
- {id:'papeis',sec:'ritos',kick:'Governança',nome:'Papéis e responsabilidades',tit:'Cada responsabilidade com um dono',g:'1fr',bl:['papeis'],cls:{papeis:'cmp'}},
- {id:'ritos',sec:'ritos',kick:'Ritos de gestão',nome:'Os ritos',tit:'Cada rito com frequência, participantes e entrega',g:'1fr',bl:['ritos']},
+ {id:'papeis',sec:'ritos',kick:'Governança',nome:'Papéis e responsabilidades',tit:'Cada responsabilidade com um dono',g:'1fr',bl:['papeis'],cls:{papeis:'cmp'},est:true},
+ {id:'ritos',sec:'ritos',kick:'Ritos de gestão',nome:'Os ritos',tit:'Cada rito com objetivo, frequência e duração',g:'1fr',bl:['ritos']},
  {id:'calendario',tipo:'cal',sec:'ritos',kick:'Ritos de gestão',nome:'Calendário dos ritos',tit:'O mês de ritos, encaixado'},
- {id:'regras',sec:'ritos',kick:'Ritos de gestão',nome:'Regras de todo rito',tit:'As regras que valem para todo rito',g:'1fr 1fr',bl:['dir:Regras de todo rito','ritos_decisoes']},
- {id:'piores',sec:'ritos',kick:'Ritos de gestão',nome:'Os 3 piores',tit:'Os 3 piores, sem isentar ninguém',g:'1.55fr 1fr',bl:['dir:Metodologia dos 3 piores (proposta)','piores_ajustes']},
- {id:'mensal1',sec:'mensal',kick:'Reunião mensal do corporativo',nome:'Reunião mensal',tit:'Uma manhã inteira olhando tudo',g:'1fr 1fr 1fr',bl:['mensal_formato','mensal_prep','mensal_saidas']},
+ {id:'pareto',sec:'ritos',kick:'Ritos de gestão',nome:'Pareto dos desvios',tit:'Os principais do Pareto, sem isentar ninguém',g:'1fr 1fr 1fr',
+  bl:['dir:A regra do Pareto','dir:RPM (mensal)','dir:RPQ (quinzenal)','dir:Regras'],col:{'dir:A regra do Pareto':'1 / -1'}},
  {id:'mensal2',sec:'mensal',kick:'Reunião mensal do corporativo',nome:'Agenda da reunião mensal',tit:'A agenda, bloco a bloco',g:'1fr',bl:['mensal_agenda']},
- {id:'devendo',sec:'devendo',kick:'O que estamos devendo',nome:'O que estamos devendo',tit:'O que as unidades esperam de nós',g:'1fr',bl:['dir:Direcionamento','devendo'],cls:{'dir:Direcionamento':'compacta'}},
- {id:'fazer1',sec:'fazer',kick:'Fazer e não fazer em 2027',nome:'Critério',tit:'As escolhas de 2027',g:'1fr',bl:['dir:Critério']},
- {id:'fazer2',sec:'fazer',kick:'Fazer e não fazer em 2027',nome:'Vamos e não vamos fazer',tit:'O que entra e o que fica de fora',g:'1.4fr 1fr',bl:['fazer','naofazer']},
- {id:'dinheiro1',sec:'dinheiro',kick:'Onde perdemos dinheiro',nome:'Frentes mapeadas',tit:'As frentes que já conhecemos',g:'1.6fr 1fr',bl:['dir:Frentes já mapeadas em 2026','dir:O que não estamos vendo']},
- {id:'dinheiro2',sec:'dinheiro',kick:'Onde perdemos dinheiro',nome:'Frentes de 2027',tit:'O que vamos atacar em 2027',g:'1fr',bl:['dinheiro','naovemos']},
- {id:'aud1',sec:'auditoria',kick:'Auditoria à distância',nome:'Princípios e cruzamentos',tit:'Conferir o campo sem estar lá',g:'1fr 1.35fr',bl:['dir:Princípios','dir:Cruzamentos que o portal já permite']},
- {id:'aud2',sec:'auditoria',kick:'Auditoria à distância',nome:'Rotina de auditoria',tit:'A rotina para não sermos enganados',g:'1fr',bl:['auditoria','auditoria_ideias']},
- {id:'proximos',sec:'proximos',kick:'Próximos passos',nome:'Próximos passos',tit:'O que sai desta reunião',g:'1fr',bl:['proximos']}
+ {id:'devendo',sec:'devendo',kick:'O que estamos devendo',nome:'O que estamos devendo',tit:'O que as unidades esperam de nós',g:'1fr',bl:['devendo'],cls:{devendo:'cards'},est:true},
+ {id:'fazer2',sec:'fazer',kick:'Fazer e não fazer em 2027',nome:'Vamos e não vamos fazer',tit:'O que entra e o que fica de fora',g:'1fr 1fr',bl:['fazer','naofazer']},
+ {id:'conclusao',sec:'conclusao',kick:'Conclusão',nome:'Conclusão',tit:'O Plano de Trabalho 2027 em uma página',g:'1fr 1fr 1fr',sc:'conc',
+  bl:['dir:Onde queremos chegar','dir:Como medimos','dir:Quem responde','dir:Como gerimos','dir:O que devemos às unidades','dir:As escolhas de 2027']}
 ];
 
 /* ── valores ───────────────────────────────────────────────────────────── */
@@ -467,7 +416,7 @@ const vazioHtml=h=>!String(h||'').replace(/<br\s*\/?>/gi,'').replace(/<[^>]+>/g,
 function progresso(s){
   let n=0,f=0; s.b.forEach(b=>{ if(b.t==='dir') return;
     if(b.t==='txt'){ n++; if(!vazioHtml(valDe(b))) f++; }
-    else { let rows=[]; try{ rows=JSON.parse(valDe(b)); }catch(e){} rows.forEach(r=>{ n++; if(r.some(x=>String(x||'').trim())&&r.slice(1).some(x=>String(x||'').trim())) f++; }); } });
+    else { let rows=[]; try{ rows=JSON.parse(valDe(b)); }catch(e){} rows.forEach(r=>{ n++; if(b.cards?String(r[0]||'').trim():(r.some(x=>String(x||'').trim())&&r.slice(1).some(x=>String(x||'').trim()))) f++; }); } });
   if(s.id==='ritos'){ n++; if(Object.keys(calVal()).length) f++; }
   return {n,f};
 }
@@ -480,12 +429,12 @@ function blocoHtml(key,sl,so){
   if(b.t==='tab'){
     let rows=[]; try{ rows=JSON.parse(valDe(b))||[]; }catch(e){ rows=[]; }
     const cg=b.cols.map((c,i)=>`<col style="width:${b.w?b.w[i]:Math.floor(100/b.cols.length)}%">`).join('')+'<col class="xcol" style="width:62px">';
-    return `<div style="display:flex;flex-direction:column;min-width:0">${so?'':`<div class="lb">${esc(b.tit)}</div>`}<table class="et ${extra}" data-k="${b.k}"><colgroup>${cg}</colgroup><thead><tr>${b.cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th class="xc"></th></tr></thead><tbody>`+
+    return `<div class="tbw${sl.est?' est':''}">${so?'':`<div class="lb">${esc(b.tit)}</div>`}<table class="et ${extra}" data-k="${b.k}"><colgroup>${cg}</colgroup><thead><tr>${b.cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th class="xc"></th></tr></thead><tbody>`+
       rows.map((r,ri)=>`<tr${r.some(x=>String(x||'').trim())?'':' class="vazia"'}>${b.cols.map((c,ci)=>`<td class="c${ci}" contenteditable="true" data-r="${ri}" data-c="${ci}">${esc(r[ci]||'')}</td>`).join('')}<td class="xc"><span class="gr" title="Arrastar para mudar a ordem">⠿</span><button title="Tirar a linha" data-del="${ri}">×</button></td></tr>`).join('')+
-      `</tbody></table><button class="addl" data-add="${b.k}">+ linha</button></div>`;
+      `</tbody></table>${b.fixo?'':`<button class="addl" data-add="${b.k}">+ linha</button>`}</div>`;
   }
-  const tag=b.t==='dir'?'<div class="ck">Direcionamento</div>':(b.def?'<div class="ck">Proposta</div>':'<div class="ck time">O time define</div>');
-  return `<div class="cd">${tag}<h3>${esc(b.tit)}</h3><div class="tx ed ${extra}" contenteditable="true" data-k="${b.k}" data-ph="${esc(b.ph||b.sub||'Escreva aqui…')}">${limpa(valDe(b))}</div></div>`;
+  const tag=b.tag?`<div class="ck">${esc(b.tag)}</div>`:b.t==='dir'?'<div class="ck">Direcionamento</div>':(b.def?'<div class="ck">Proposta</div>':'<div class="ck time">O time define</div>');
+  return `<div class="cd"${sl.col&&sl.col[key]?` style="grid-column:${sl.col[key]}"`:''}>${tag}<h3>${esc(b.tit)}</h3><div class="tx ed ${extra}" contenteditable="true" data-k="${b.k}" data-ph="${esc(b.ph||b.sub||'Escreva aqui…')}">${limpa(valDe(b))}</div></div>`;
 }
 const CLARO=()=>document.body.classList.contains('claro');
 const LOGO=()=>IMG+(CLARO()?'fleet-hub-preto.svg':'fleet-hub-branco.svg');
@@ -508,21 +457,22 @@ function slideHtml(sl,i){
     return `${wm}${cab}<div class="corpo" style="align-content:center"><div><div class="grande ed" contenteditable="true" data-k="${b.k}" data-ph="2027 em uma frase">${limpa(valDe(b))}</div><div class="fil"></div><div class="nota">2027 em uma frase. Proposta para discutir com o time e fechar hoje.</div></div></div>${pe(i)}`; }
   if(sl.tipo==='pauta'){
     const ini={}; SL.forEach((s,j)=>{ if(s.sec&&ini[s.sec]==null) ini[s.sec]=j; });
-    return `${wm}${cab}<div class="tt">${esc(sl.tit)}</div><div class="corpo" style="grid-template-columns:repeat(4,minmax(0,1fr))">`+
-      SEC.map((s,j)=>{ const g=progresso(s), pc=g.n?Math.round(g.f/g.n*100):0;
+    const tm=SEC.filter(s=>!s.semPauta), NUM=['','Um','Dois','Três','Quatro','Cinco','Seis','Sete','Oito','Nove'];
+    return `${wm}${cab}<div class="tt">${NUM[tm.length]||tm.length} temas para fechar ${ANO}</div><div class="corpo" style="grid-template-columns:repeat(${Math.min(tm.length,5)},minmax(0,1fr))">`+
+      tm.map((s,j)=>{ const g=progresso(s), pc=g.n?Math.round(g.f/g.n*100):0;
         return `<div class="cd pt" data-ir="${ini[s.id]}"><div class="ck">${n2(j+1)}</div><h3>${esc(s.nome)}</h3><div class="tx">${esc(s.res)}</div>
           <div class="pr"><i><em style="width:${pc}%"></em></i>${g.f} de ${g.n}</div></div>`; }).join('')+`</div>${pe(i)}`; }
   if(sl.tipo==='cal') return calHtml(sl,i);
   const so=sl.bl.length===1;
-  return `${wm}${cab}<div class="tt">${esc(sl.tit)}</div><div class="corpo" style="grid-template-columns:${sl.g}">${sl.bl.map(k=>blocoHtml(k,sl,so)).join('')}</div>${pe(i)}`;
+  return `${wm}${cab}<div class="tt">${esc(sl.tit)}</div><div class="corpo${sl.est?' est':''}" style="grid-template-columns:${sl.g}">${sl.bl.map(k=>blocoHtml(k,sl,so)).join('')}</div>${pe(i)}`;
 }
 
 /* ── calendário dos ritos (Renan, 04/12/2026: "Quero um calendário preenchível, pra colocarmos os ritos. Encaixarmos. Pra
    simular, resumido executivo"): mês típico, semanas 1 a 5 × seg a sex. Escolhe o rito na legenda e clica nos dias; clicar
    no rito dentro do dia tira. Grava em "2027|calendario" como {"s1-0":["RPM",...]}. */
-const RITO=[{c:'RPM',n:'RPM',cor:'#F97316',min:90},{c:'RPS',n:'RPS',cor:'var(--rps)',min:45},{c:'DEM',n:'Reunião Demarco',cor:'#4FA3E0',min:30},
+const RITO=[{c:'RPM',n:'RPM',cor:'#F97316',min:90},{c:'RPS',n:'RPQ',cor:'var(--rps)',min:60},{c:'DEM',n:'Reunião Demarco',cor:'#4FA3E0',min:30},
  {c:'AUD',n:'Checkpoint Auditoria',cor:'#3BB33B',min:60},{c:'MEN',n:'Mensal do corporativo',cor:'#F4A100',min:240}];
-const RI={}; RITO.forEach(r=>RI[r.c]=r);
+const RI={}; RITO.forEach(r=>RI[r.c]=r);   /* 'RPS' é só o código gravado no calendário; o nome na tela é RPQ (Renan, 14/12/2026) */
 const DIAS=['Seg','Ter','Qua','Qui','Sex'];
 let RITO_SEL=null;
 function calVal(){ try{ const o=JSON.parse(VAL[K('calendario')]||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
@@ -559,7 +509,7 @@ function ajusta(el){ const c=el.querySelector('.corpo'); if(!c) return; let k=1;
 function desenhaSlide(i){
   const sl=SL[i]; let el=$('palco').querySelector(`.sl[data-i="${i}"]`);
   if(!el){ el=document.createElement('section'); el.dataset.i=i; $('palco').appendChild(el); }
-  el.className='sl'+(sl.tipo==='capa'?' capa':'')+(sl.tipo==='tese'?' tese':'')+(i===ATUAL?' on':'');
+  el.className='sl'+(sl.tipo==='capa'?' capa':'')+(sl.tipo==='tese'?' tese':'')+(sl.sc?' '+sl.sc:'')+(i===ATUAL?' on':'');
   el.innerHTML=slideHtml(sl,i); ajusta(el); return el;
 }
 function desenha(){ $('palco').innerHTML=''; SL.forEach((s,i)=>desenhaSlide(i));
@@ -643,6 +593,11 @@ async function grava(){
     if(/plano_trabalho|relation|PGRST205/i.test(m)){ BANCO=false; set('salvo','Guardado neste navegador'); }
     else set('salvo','Não salvou: '+m); }
 }
+/* Renan, 14/12/2026: "RPS, em todos os slides, será RPQ, pois será quinzenal". O texto e as tabelas já salvos trocam
+   RPS por RPQ uma vez e são regravados; o calendário guarda o código do rito e não muda; papéis é do painel Papéis. */
+function migraRpq(){ let n=0; Object.values(B).forEach(b=>{ if(!b.k||b.k==='papeis') return; const k=K(b.k), v=VAL[k];
+    if(typeof v!=='string'||!/\bRPS\b/.test(v)) return; VAL[k]=v.replace(/\bRPS\b/g,'RPQ'); PEND[k]=VAL[k]; n++; });
+  if(n) grava(); }
 async function carrega(){
   VAL={}; META={};
   try{ const { data, error } = await sb.from('plano_trabalho').select('chave,valor,updated_nome,updated_at').like('chave',ANO+'|%');
@@ -652,6 +607,7 @@ async function carrega(){
     const loc=lsLe(); if(!(data||[]).length&&Object.keys(loc).length){ VAL=loc; Object.keys(loc).forEach(k=>PEND[k]=loc[k]); grava(); }
     BANCO=true;
   }catch(e){ BANCO=false; VAL=lsLe(); }
+  migraRpq();
   let ult=null; Object.values(META).forEach(m=>{ if(m.updated_at&&(!ult||m.updated_at>ult.updated_at)) ult=m; });
   set('salvo', !BANCO?'Guardando neste navegador':ult?`Última edição ${new Date(ult.updated_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${ult.updated_nome?' por '+ult.updated_nome:''}`:'');
   try{ ATUAL=Math.min(SL.length-1,+sessionStorage.getItem('plano_trabalho_sl')||0); }catch(e){}
@@ -668,7 +624,7 @@ async function gerarPdf(){
     const pdf=new jsPDF({orientation:'landscape',unit:'px',format:[W,H],hotfixes:['px_scaling']});
     const ex=$('exp');
     for(let i=0;i<SL.length;i++){ if(rot) rot.textContent=`Gerando ${i+1}/${SL.length}…`;
-      const el=document.createElement('section'); el.className='sl on exp'+(SL[i].tipo==='capa'?' capa':'')+(SL[i].tipo==='tese'?' tese':'');
+      const el=document.createElement('section'); el.className='sl on exp'+(SL[i].tipo==='capa'?' capa':'')+(SL[i].tipo==='tese'?' tese':'')+(SL[i].sc?' '+SL[i].sc:'');
       el.innerHTML=slideHtml(SL[i],i); ex.innerHTML=''; ex.appendChild(el);
       el.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));
       el.querySelectorAll('col.xcol').forEach(x=>x.remove());
@@ -727,6 +683,6 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 window.addEventListener('beforeunload',()=>{ if(Object.keys(PEND).length) grava(); });
 escala(); initApp();
 </script>
-<script src="../assets/build-check.js?v=202612050100"></script>
+<script src="../assets/build-check.js?v=202612141200"></script>
 </body>
 </html>
