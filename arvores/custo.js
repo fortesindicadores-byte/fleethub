@@ -468,6 +468,8 @@ function ctCartaKids(px,vigs,filtro,ids,nome){ const n=vigs.length, L=ctCarta(vi
 function ctCartaNos(px,vigs,filtro,ids,nome){ const k=ctCartaKids(px,vigs,filtro,ids,nome)[0]; k.id=px; k.t='Gasto na Carta · Grupos';
   const out=[k]; if(!k.abp) return out;
   let r=null; try{ const c=CT_CTX||{vigs,filtro}; r=k.abp(c.vigs,c.filtro); }catch(e){}
+  // o nó de cima (R$/km) não repete essas listas: ele confere o _topF dos filhos
+  k._topF=r&&r.top&&r.top.length?r.top:null; k._top2F=r&&r.top2||null;
   if(r&&r.top&&r.top.length) out.push(ctNo({id:px+'|plr',semBot:true,abp:k.abp,t:'Gasto na Carta · Placas R$',v:'',kl:'bot',s:'placas contra nós, em R$ por mês',rows:r.top.map(x=>[x[0],x[1],'cr'])}));
   if(r&&r.top2&&r.top2.length) out.push(ctNo({id:px+'|plk',semBot:true,abp:k.abp,t:'Gasto na Carta · Placas R$/km',v:'',kl:'bot',s:'R$/km da placa e o impacto no mês',rows:r.top2.map(x=>[x[0],x[1],'cr',x[2]])}));
   return out; }
