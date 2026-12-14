@@ -461,9 +461,16 @@ function ctCartaKids(px,vigs,filtro,ids,nome){ const n=vigs.length, L=ctCarta(vi
   // um card só com os grupos que mais custaram e o maior fornecedor; o "por placa" é o bottom do R$/km (Renan, 04/12/2026:
   // "O que for demais no final do galho da árvore, tire")
   const f1=ctTop(L,'forn',1)[0];
-  return [ctNo({abp,id:px+'|grp',t:'Por grupo',v:fmtR(tot/n),s:`${nome} lançado na Carta, os grupos que mais custaram`,
+  return [ctNo({abp,semBot:true,id:px+'|grp',t:'Por grupo',v:fmtR(tot/n),s:`${nome} lançado na Carta, os grupos que mais custaram`,
     rows:[...ctTop(L,'grupo',5).map(([g,v])=>[ctAbrev(g,22),fmtR(v/n)+pct(v)]),...(f1?[['Maior fornecedor: '+ctAbrev(f1[0],16),fmtR(f1[1]/n)+pct(f1[1])]]:[])]})]; }
-function ctCartaNo(px,vigs,filtro,ids,nome){ const k=ctCartaKids(px,vigs,filtro,ids,nome)[0]; k.id=px; k.t='Gasto na Carta'; return k; }
+/* Gasto na Carta em caixas separadas, uma por divisão: Grupos · Placas R$ · Placas R$/km (Renan, 14/12/2026: "abra em 3 caixas.
+   São 3 divisões… Assim fica confuso"); as duas de placa só existem quando a Carta tem a referência por placa (manutenção) */
+function ctCartaNos(px,vigs,filtro,ids,nome){ const k=ctCartaKids(px,vigs,filtro,ids,nome)[0]; k.id=px; k.t='Gasto na Carta · Grupos';
+  const out=[k]; if(!k.abp) return out;
+  let r=null; try{ const c=CT_CTX||{vigs,filtro}; r=k.abp(c.vigs,c.filtro); }catch(e){}
+  if(r&&r.top&&r.top.length) out.push(ctNo({id:px+'|plr',semBot:true,abp:k.abp,t:'Gasto na Carta · Placas R$',v:'',kl:'bot',s:'placas contra nós, em R$ por mês',rows:r.top.map(x=>[x[0],x[1],'cr'])}));
+  if(r&&r.top2&&r.top2.length) out.push(ctNo({id:px+'|plk',semBot:true,abp:k.abp,t:'Gasto na Carta · Placas R$/km',v:'',kl:'bot',s:'R$/km da placa e o impacto no mês',rows:r.top2.map(x=>[x[0],x[1],'cr',x[2]])}));
+  return out; }
 /* pago pelo FT na manutenção, placa a placa: carência (FT paga zero), BID/contrato e zero fora da carência */
 function ctManFT(px,vigs,filtro,K){ let car=0,rec=0,zero=0,soma=0,nv=vigs.length,tem=false;
   vigs.forEach(v=>(CAP[v]||[]).forEach(e=>{ if(!filtro(e.op,e.uni)||!e.ativo||e.man==null) return; tem=true;
@@ -478,7 +485,7 @@ function ctManKids(px,vigs,filtro,ids,K){
   
   const sin=(pf,id,t,v,s,rows,cls)=>({id:px+'|ind|'+pf+'|'+id,t,v,s,rows,cls,kl:'sinal'});
   return [ctManFT(px,vigs,filtro,K),
-    ctCartaNo(px+'|gas',vigs,filtro,ids,'manutenção'),
+    ...ctCartaNos(px+'|gas',vigs,filtro,ids,'manutenção'),
     ctNo({id:px+'|ind',t:'Indicadores',v:'4 famílias',s:'sinal: não soma no R$, explica',kl:'fam'},()=>[
       ctFam(px+'|ind|prev','Prevenção','o que evita a quebra',['prev','conf','checkT','checkWH','osCritica'],vigs,filtro,'M'),
       ctFam(px+'|ind|resp','Resposta da oficina','quanto demora para voltar',['sla','mttr','osVenc'],vigs,filtro,'M'),
@@ -488,7 +495,7 @@ function ctManKids(px,vigs,filtro,ids,K){
 function ctPneuKids(px,vigs,filtro,ids,K){ const n=vigs.length;
   const ftp=ctFT(vigs,filtro,['pneu']);
   return [{id:px+'|ftp',t:'R$/km pago (FT)',v:fR2(ftp!=null&&K&&K.rem?ftp/K.rem:null),s:'(pneus × preço + recapes × preço do recape) ÷ vida em km',rows:[['Pago FT no mês (pacote)',fmtR(ftp==null?null:ftp/n)]]},
-    ctCartaNo(px+'|gas',vigs,filtro,ids,'pneu'),
+    ...ctCartaNos(px+'|gas',vigs,filtro,ids,'pneu'),
     ctFam(px+'|ind','Indicadores','Prolog e Frota de Elite: vida do pneu',['pneus','pneuCalib','pneuAmp'],vigs,filtro,'P')]; }
 
 
