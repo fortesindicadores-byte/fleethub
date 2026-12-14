@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612111800">
+<meta name="build" content="202612141030">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -542,7 +542,7 @@ body.claro input[type=date]{color-scheme:light;}
   .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
 }
 </style>
-<link rel="stylesheet" href="../assets/deck.css?v=202612050400">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612141000">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202612111600"></script>
 <script src="../assets/carta-calc.js?v=202610132000"></script>
@@ -646,6 +646,11 @@ body.claro input[type=date]{color-scheme:light;}
         <div class="ms-wrap" id="ms-forn"><button class="ms-btn" onclick="toggleMs('ms-forn')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/></svg>
           Fornecedor<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h3M11 12h7"/></svg>
+          Placa<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
         </div>
         <div class="ms-wrap" id="ms-rc"><button class="ms-btn" onclick="toggleMs('ms-rc')">
@@ -942,6 +947,10 @@ const selUni=new Set(), selVig=new Set(), selProj=new Set(), selAno=new Set();
    do lançamento. Recortam NO CLIENTE — as opções nascem do que já foi lido
    para o filtro de unidade/vigência, então não há nova consulta ao banco. */
 const selGrupo=new Set(), selForn=new Set(), selConta=new Set(), selData=new Set();
+/* PLACA (Renan, 14/12/2026: "coloque um filtro de placa nos lançamentos da carta de custos"):
+   o campo Equipamento do lançamento, em maiúsculo e sem traço/espaço. */
+const selPlaca=new Set();
+const plDe=r=>String(r.equipamento||'').toUpperCase().replace(/[^A-Z0-9]/g,'')||'—';
 /* FILTROS DE RC, OC E NF (Renan, 22/10/2026: "Coloque filtros de RC, OC e NF").
    Pela situação de cada documento, a mesma dos faróis da tabela. Só os custos
    lançados à mão passam pelo processo: com um destes filtros ligado, o
@@ -976,6 +985,7 @@ const selContrato=new Set();
 const passaExtras=r=>(!selPac.size||selPac.has(pacDe(r)))
   && (!selGrupo.size||selGrupo.has(r.grupo||'—'))
   && (!selForn.size||selForn.has(r.fornecedor||'—'))
+  && (!selPlaca.size||selPlaca.has(plDe(r)))
   && (!selConta.size||selConta.has(r.conta||'—'))
   && (!selData.size||selData.has(String(r.data||'').slice(0,10)||'—'))
   && (!selRC.size||selRC.has(stRC(r)))
@@ -1133,9 +1143,11 @@ const opsDe=k=>[...new Set(ROWS.concat(COMB).map(r=>k==='data'?(String(r.data||'
 function buildExtras(){
   const limpa=(sel,ops)=>[...sel].forEach(v=>{ if(!ops.includes(v)) sel.delete(v); });
   const g=opsDe('grupo'), f=opsDe('fornecedor'), c=opsDe('conta'), d=opsDe('data').reverse();
-  limpa(selGrupo,g); limpa(selForn,f); limpa(selConta,c); limpa(selData,d);
+  const pl=[...new Set(ROWS.concat(COMB).map(plDe))].sort();
+  limpa(selGrupo,g); limpa(selForn,f); limpa(selConta,c); limpa(selData,d); limpa(selPlaca,pl);
   buildMs('ms-grupo', ()=>g, v=>v, selGrupo, render, 'Todos');
   buildMs('ms-forn',  ()=>f, v=>v, selForn,  render, 'Todos');
+  buildMs('ms-placa', ()=>pl, v=>v, selPlaca, render, 'Todas');
   buildMs('ms-rc',    ()=>OPS_RC, v=>v, selRC, render, 'Todas');
   buildMs('ms-oc',    ()=>OPS_OC, v=>v, selOC, render, 'Todas');
   buildMs('ms-nf',    ()=>OPS_NF, v=>v, selNF, render, 'Todas');
@@ -2094,6 +2106,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612111800"></script>
+<script src="../assets/build-check.js?v=202612141030"></script>
 </body>
 </html>
