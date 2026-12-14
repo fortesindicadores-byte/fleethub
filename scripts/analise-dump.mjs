@@ -134,6 +134,13 @@ if (SO === 'dreger') {
   process.exit(0);
 }
 
+// DUMP_SO=plano: o que está salvo no Plano de Trabalho (plano_trabalho), para conferir o conteúdo antes de mexer nos slides
+if (SO === 'plano') {
+  const g = await tudo('plano_trabalho', 'chave');
+  grava('plano-trabalho', g.map(({ chave, valor, updated_at }) => ({ chave, valor, updated_at })));
+  process.exit(0);
+}
+
 // DUMP_SO=cgr: o consumo remunerado do CDD Rio de Janeiro (Renan, 02/12/2026, e-mail do limpa-pauta do
 // Km/L benchmark): o cadastro de caminhão do FT da unidade desde 2024 (Km/L da placa, benchmark, perda por
 // ano, fator região), o Resumo e o combustível do FT, o Km/L da aba e o automático, os abastecimentos do
