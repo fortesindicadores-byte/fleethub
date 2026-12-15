@@ -793,14 +793,18 @@ function renderStressV(el,cod){
   const projs=[...new Set(rs.map(r=>r.proj))].filter(Boolean).sort();
   const desc=rs.filter(r=>r.desc>0).sort((a,b)=>b.desc-a.desc);
   const totDesc=sumA(desc.map(r=>r.desc));
+  // filtro Saída (Com saída · Sem saída): recorta só a TABELA; a aderência dos cards é a do recorte inteiro
+  const fSai=getMsValues('ms-saida'), saiDe=r=>r.saida==='COM SAIDA'?'Com saída':'Sem saída';
+  const tab=fSai.length?rs.filter(r=>fSai.includes(saiDe(r))):rs;
   let h=heroAder(p,100)+projDeltas('Aderência por projeto',projs.map(pj=>[pj,stressVPct(rs.filter(r=>r.proj===pj))]));
   h+=`<div class="blk-t">Descontos Stress Test ${totDesc>0?`<span class="cr">· ${brl(totDesc)}</span>`:''}</div>`+
       wrapT('<table>'+th(cod?'Placa':'Unidade · Placa','Projeto','Saída','Saída na Filial','Viagens','Desconto R$')+'<tbody>'+
-        rs.slice().sort((a,b)=>b.desc-a.desc||String(a.placa).localeCompare(b.placa)).map(r=>
+        tab.slice().sort((a,b)=>b.desc-a.desc||String(a.placa).localeCompare(b.placa)).map(r=>
           `<tr><td><b>${cod?escF(r.placa):escF(r.fil)+' · '+escF(r.placa)}</b></td><td>${escF(r.proj)}</td>
            <td class="${r.saida==='COM SAIDA'?'cg':'cr'}">${escF(r.saida==='COM SAIDA'?'Com saída':'Sem saída')}</td>
            <td>${escF(r.saidaF||'—')}</td><td class="num">${r.viagens==null?'—':r.viagens}</td>
-           <td class="num ${r.desc>0?'cr':'mut'}">${r.desc>0?brlFull(r.desc):'—'}</td></tr>`).join('')+'</tbody></table>');
+           <td class="num ${r.desc>0?'cr':'mut'}">${r.desc>0?brlFull(r.desc):'—'}</td></tr>`).join('')+
+        (tab.length?'':'<tr><td colspan="6" class="mut">Nenhuma placa com essa situação de saída no recorte.</td></tr>')+'</tbody></table>');
   el.innerHTML=h;
 }
 
@@ -1305,9 +1309,9 @@ function _buildMs(wrap,renderFn,getAll){
       if(box.classList.contains('ms-all')){sel.clear();}
       else if(sel.size===0){if(!box.checked){const all=getAll?getAll():[];all.forEach(v=>{if(v!==box.dataset.v)sel.add(v);});}}
       else{if(box.checked)sel.add(box.dataset.v);else sel.delete(box.dataset.v);if(getAll){const all=getAll();if(all.length>0&&all.every(v=>sel.has(v)))sel.clear();}}
-      render(srch.value);_farolRepaint();
+      render(srch.value);_farolRepaint(wrap.id);
     });
-    list.addEventListener('click',e=>{const only=e.target.closest('.ms-only');if(!only)return;e.preventDefault();e.stopPropagation();sel.clear();sel.add(only.dataset.v);render(srch.value);_farolRepaint();});
+    list.addEventListener('click',e=>{const only=e.target.closest('.ms-only');if(!only)return;e.preventDefault();e.stopPropagation();sel.clear();sel.add(only.dataset.v);render(srch.value);_farolRepaint(wrap.id);});
     srch.addEventListener('input',()=>render(srch.value));
     srch.addEventListener('click',e=>e.stopPropagation());
   }

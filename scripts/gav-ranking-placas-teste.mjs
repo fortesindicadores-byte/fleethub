@@ -158,5 +158,31 @@ for(const [w,h] of [[1366,768],[1600,900],[1920,1080]]){
   t(r.tab===r.soma,`CIFV: soma da tabela ${r.tab} = total ${r.soma}`);
   t(r.rolou&&r.t1>=r.topo-1&&r.t1<=r.topo+40,`CIFV: cabeçalho preso ao rolar (topo ${Math.round(r.topo)}, th ${Math.round(r.t0)} → ${Math.round(r.t1)})`);
   await pg.context().close(); }
+// Stress Test — Veículos: filtro Saída (Com saída · Sem saída), só nessa visão, recorta só a tabela
+{ const pg=await abre('gestao-a-vista/?u=admin',true,1600,900); await injeta(pg);
+  await pg.evaluate(()=>{ DATA.stressV.forEach((r,i)=>{ r.saida=i%3?'COM SAIDA':'SEM SAIDA'; r.fil=r.cod; }); });
+  await larg(pg,'ranking');
+  const fora=await pg.evaluate(()=>getComputedStyle(document.getElementById('ms-saida')).display);
+  await larg(pg,'stressv');
+  const le=()=>pg.evaluate(()=>({disp:getComputedStyle(document.getElementById('ms-saida')).display,
+    opts:[...document.querySelectorAll('#ms-saida .ms-opt input[data-v]')].map(i=>i.dataset.v),
+    sai:[...document.querySelectorAll('#body-stressv table tbody tr')].map(tr=>tr.children[2]?tr.children[2].textContent.trim():''),
+    hero:(document.querySelector('.dkc .v,#hero-stressv .hval,#body-stressv .hero-value')||{}).textContent||'',
+    tot:DATA.stressV.length,sem:DATA.stressV.filter(r=>r.saida!=='COM SAIDA').length}));
+  const a0=await le();
+  t(fora==='none'&&a0.disp!=='none'&&a0.opts.join()==='Com saída,Sem saída',`Stress Test Veículos: filtro Saída só nesta visão (${fora} → ${a0.disp}; ${a0.opts.join(' · ')})`);
+  t(a0.sai.length===a0.tot,`sem filtro: todas as ${a0.tot} placas`);
+  await pg.evaluate(()=>{ document.querySelector('#ms-saida .ms-only[data-v="Sem saída"]').click(); });
+  await pg.waitForTimeout(400);
+  const a1=await le();
+  t(a1.sai.length===a1.sem&&a1.sai.every(x=>x==='Sem saída'),`só Sem saída: ${a1.sai.length} linhas de ${a1.sem} sem saída`);
+  t(a1.hero===a0.hero,`a aderência dos cards não muda com o filtro (${a0.hero} = ${a1.hero})`);
+  await pg.evaluate(()=>{ document.querySelector('#ms-saida .ms-only[data-v="Com saída"]').click(); });
+  await pg.waitForTimeout(400);
+  const a2=await le();
+  t(a2.sai.length===a2.tot-a2.sem&&a2.sai.every(x=>x==='Com saída'),`só Com saída: ${a2.sai.length} linhas`);
+  const uni=await pg.evaluate(()=>[...(FILT.uni||[])].length);
+  t(!pg.__err.length,`sem erro de página (${pg.__err.length}); filtro de unidade intacto (${uni})`);
+  await pg.context().close(); }
 await b.close(); srv.close();
 console.log(`\n${ok} ok · ${fail} falha(s)`); process.exit(fail?1:0);

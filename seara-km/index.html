@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612151500">
+<meta name="build" content="202612151600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Painel KM · Seara · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -403,6 +403,10 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
       Atualizar dados
     </button>
+    <a class="s-item" href="../combustivel/seara/remunerado/" id="lnk-rem-import" style="text-decoration:none;display:none" title="Subir a planilha VariavelDeFrete_PorPlaca do mês: é dela que sai o km remunerado da Seara (só administradores)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Importar Remunerado
+    </a>
     <a class="s-item" href="../painel-km/" style="text-decoration:none" title="Voltar ao Painel KM">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
       Painel KM
@@ -1471,5 +1475,17 @@ initPdfExport({
 </script>
 <script src="../assets/build-check.js?v=202612141030"></script>
 <script>DeckCards.auto();</script>
+<script>
+/* "Importar Remunerado" só para admin: lê o perfil que o hub deixa em cache (gem_perfil_<uid>);
+   a página de importação confere de novo antes de gravar. */
+(function () {
+  try {
+    const s = JSON.parse(localStorage.getItem('sb-lozwipoeacpvplgkrxkq-auth-token') || 'null');
+    const uid = s && s.user && s.user.id; if (!uid) return;
+    const p = JSON.parse(localStorage.getItem('gem_perfil_' + uid) || 'null');
+    if (p && p.is_admin) { const a = document.getElementById('lnk-rem-import'); if (a) a.style.display = ''; }
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>

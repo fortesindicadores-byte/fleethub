@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612151500">
+<meta name="build" content="202612151600">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -575,6 +575,11 @@ html.deck #views .sec-body.uma-tab .blk-t{display:none;}
           Unidade<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…" data-ctrlk></div><div class="ms-list"></div></div>
         </div>
+        <div class="ms-wrap" id="ms-saida" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-saida')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Saída<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
         <button class="tool ico" id="btTema" onclick="trocaTema()" title="Modo claro/escuro"></button>
       </div>
     </div>
@@ -592,7 +597,7 @@ html.deck #views .sec-body.uma-tab .blk-t{display:none;}
 
 <!-- a conta da Carta de Custos (visão Custos = Carta do mês corrente, 13/10/2026) -->
 <script src="../assets/carta-calc.js?v=202610131800"></script>
-<script src="../farol-frota/farol-core.js?v=202612031600"></script>
+<script src="../farol-frota/farol-core.js?v=202612151600"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════
    Gestão à Vista — o Farol no layout padrão do portal (Renan, 21/08/2026).
@@ -1522,12 +1527,14 @@ function setVw(v){
   document.querySelectorAll('.vw').forEach(s=>s.classList.toggle('on',s.id==='vw-'+v));
   document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
   setTxt('tit',vDe(v).t); pintaSub(vDe(v));
+  // filtro Saída (Com saída · Sem saída): só no Stress Test — Veículos
+  {const ws=$('ms-saida'); if(ws){ if(!ws._wired) buildMsFilter('ms-saida',['Com saída','Sem saída']); ws.style.display=v==='stressv'?'':'none'; }}
   if(!PINTADA[v]) pinta(v);            // pinta sob demanda (abre mais rápido)
 }
 function repinta(){                     // filtro mudou: chips + visão aberta agora, resto depois
   PINTADA={}; renderChips(); pinta(VW);
 }
-_farolRepaint=()=>{const s=getMsValues('ms-uni');FILT.uni=s.length?new Set(s):new Set(MINHAS);marcaUnidade();repinta();};
+_farolRepaint=(id)=>{if(id==='ms-saida'){PINTADA.stressv=false;if(VW==='stressv')pinta('stressv');return;}const s=getMsValues('ms-uni');FILT.uni=s.length?new Set(s):new Set(MINHAS);marcaUnidade();repinta();};
 
 /* ══════════ tema / menu recolhido / dica ══════════ */
 /* tema: MESMA convenção dos painéis do padrão (classe .claro, chave bi_theme) */
