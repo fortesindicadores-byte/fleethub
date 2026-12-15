@@ -55,6 +55,15 @@ const PA = [
   { id: 'a3', unidade: 'CGR', vigencia: 'nov/26', origem: 'RPS', fato: 'Preventivas', projeto: null, fato_desvio: '17/11/2026 · 80% · RPS de 15/11/2026', causa: null, acao: 'Outra unidade', responsavel: null, prazo: null, status: 'Não iniciada', acompanhamento: null, created_at: '2026-11-16T12:00:00Z' },
 ];
 
+const FCA = [
+  { id: 'f1', unidade: 'MCC T2', vigencia: 'out/26', origem: 'Custos', projeto: 'ROTA - MCC', fato: 'Combustíveis', acao: '1.1. Vistoriar as placas listadas', responsavel: 'ERICK SILVA', prazo: '2026-11-10', status: 'Não iniciada' },
+  { id: 'f2', unidade: 'MCC T1', vigencia: 'out/26', origem: 'RPM', projeto: 'EMPURRADA - MCC', fato: 'Preventivas', acao: '1.1. Zerar as preventivas vencidas', responsavel: 'ERICK SILVA', prazo: '2026-12-20', status: 'Concluída' },
+  { id: 'f3', unidade: 'MCC T2', vigencia: 'set/26', origem: 'Custos', projeto: 'ROTA - MCC', fato: 'Pneus', acao: '1.1. Ação de setembro', responsavel: 'ERICK SILVA', prazo: null, status: 'Em andamento' },
+  { id: 'f4', unidade: 'MCC T2', vigencia: 'out/26', origem: 'Custos', projeto: 'ROTA - MCC', fato: 'Manutenções', acao: '', responsavel: null, prazo: null, status: 'Não iniciada' },
+  { id: 'f5', unidade: 'CGR', vigencia: 'out/26', origem: 'Custos', projeto: 'ROTA - CGR', fato: 'Pneus', acao: '1.1. De outra unidade', responsavel: null, prazo: null, status: 'Não iniciada' },
+  { id: 'f6', unidade: 'MCC T2', vigencia: 'nov/26', origem: 'Custos', projeto: 'ROTA - MCC', fato: 'Pneus', acao: '1.1. Do mês da própria semana', responsavel: null, prazo: null, status: 'Não iniciada' },
+];
+
 const SHIM = `(${function (T0) {
   if (window.top !== window) return;
   sessionStorage.setItem('gem_hub', '1'); window.__T = T0; window.__ins = []; window.__upd = []; window.__del = [];
@@ -75,7 +84,7 @@ const SHIM = `(${function (T0) {
         update: (p) => ({ eq: async (c, v) => { window.__upd.push({ tab, p, id: v }); (T[tab] || []).filter(r => r[c] === v).forEach(r => Object.assign(r, p)); return { error: null }; } }),
         delete: () => ({ eq: async (c, v) => { window.__del.push({ tab, id: v }); T[tab] = (T[tab] || []).filter(r => r[c] !== v); return { error: null }; } }) };
       return q; } }) };
-}})(${JSON.stringify({ gav_diario: GD, plano_acao: PA, erp_abastecimentos: ERP, ca_consumo_km_litro: KML, consumo_auto_base: CAB })});`;
+}})(${JSON.stringify({ gav_diario: GD, plano_acao: PA, fca: FCA, erp_abastecimentos: ERP, ca_consumo_km_litro: KML, consumo_auto_base: CAB })});`;
 
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const srv = http.createServer((req, res) => { const u = decodeURIComponent(req.url.split('?')[0]); let f = path.join(RAIZ, u); if (u.endsWith('/')) f = path.join(f, 'index.html');
@@ -106,7 +115,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
 {
   const { ctx, pg, errs } = await abre();
   const e = await pg.evaluate(() => ({ itens: DECK.map(d => d.item), vig: VIG, cods: CODS.join(','), sub: document.getElementById('titSub').textContent }));
-  t(JSON.stringify(e.itens) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'gerot', 'plano', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot · Calendário de manutenção e DTO · Ações · encerramento', e.itens);
+  t(JSON.stringify(e.itens) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'follow', 'gerot', 'plano', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot · Calendário de manutenção e DTO · Ações · encerramento', e.itens);
   t(e.vig === '2026-11-22', 'abre na semana do último dia com foto (22/11)', e.vig);
   t(e.cods === 'MCC T1,MCC T2', 'MCC = T1 + T2 (CGR fora)', e.cods);
   t(/S48 · 22\/11 a 28\/11/.test(e.sub), 'subtítulo com a semana', e.sub);
@@ -260,7 +269,16 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   // follow-up S-1
   const fw = await slideTxt(pg, 'follow');
   t(/Calibrar a frota/.test(fw) && /Fechar as OS/.test(fw) && !/Outra unidade/.test(fw), 'Follow-up S-1: as ações da RPS de 15/11 da unidade', fw.slice(0, 300));
-  t(/15\/11 a 21\/11/.test(fw), 'o follow-up diz a semana anterior');
+  t(/15\/11 a 21\/11/.test(fw) && /última RPQ/.test(fw), 'o follow-up diz de qual reunião são as ações (a última RPQ com ação)');
+  // follow-up da RPM: as ações do FCA do último mês tratado (out/26), num slide à parte
+  const fr = await pg.evaluate(() => { const ss = DECK.filter(d => d.item === 'follow'); const d = document.createElement('div'); d.innerHTML = ss[1] ? ss[1].html : ''; return { n: ss.length, tx: d.textContent.replace(/\s+/g, ' '), linhas: [...d.querySelectorAll('tr[data-fca]')].map(r => r.dataset.fca), ac: [...d.querySelectorAll('tr[data-fca] td.rps-txt')].map(c => c.textContent) }; });
+  if (SHOT) { await pg.evaluate(() => { POS = DECK.map(d => d.item).lastIndexOf('follow'); mostra(); }); await pg.waitForTimeout(500); await pg.screenshot({ path: path.join(SHOT, 'rps-follow-rpm.png') }); await pg.evaluate(() => { POS = DECK.findIndex(d => d.item === 'follow'); mostra(); }); await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(SHOT, 'rps-follow-rpq.png') }); }
+  t(fr.n === 2 && /ações da RPM · out\/26/.test(fr.tx), 'follow-up em dois slides: última RPQ e ações da RPM (out/26)', fr.tx.slice(0, 160));
+  t(JSON.stringify(fr.linhas) === JSON.stringify(['f1', 'f2']), 'RPM: só as ações da unidade no último mês tratado, a vencida primeiro (sem set/26, sem o mês da semana, sem fato sem ação, sem outra unidade)', fr.linhas);
+  t(fr.ac[0] === 'Vistoriar as placas listadas' && /Ações da RPM\s*2\s*Concluídas\s*1\s*Em aberto\s*1\s*Vencidas\s*1/.test(fr.tx), 'RPM: a ação sem o número, e as contagens (2 · 1 concluída · 1 em aberto · 1 vencida)', [fr.ac[0], fr.tx.slice(0, 200)]);
+  await pg.evaluate(() => { abreAc('f1', true); document.getElementById('acSt').value = 'Em andamento'; return salvaAc(); }); await pg.waitForTimeout(700);
+  const uf = await pg.evaluate(() => window.__upd.filter(u => u.tab === 'fca').pop());
+  t(uf && uf.id === 'f1' && uf.p.status === 'Em andamento' && !('acao' in uf.p), 'clicar na ação da RPM grava dono, prazo e status na tabela fca (o texto não é mexido)', uf);
 
   // editar uma ação no slide
   await pg.evaluate(() => abreAc('a2')); await pg.evaluate(() => { document.getElementById('acSt').value = 'Concluída'; }); await pg.evaluate(() => salvaAc()); await pg.waitForTimeout(300);
@@ -357,7 +375,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   // trocar de semana
   await pg.evaluate(() => { VIG = '2026-11-15'; ABERTAS = new Set(); filtros(); monta(); }); await pg.waitForTimeout(300);
   const fw2 = await slideTxt(pg, 'follow');
-  t(/Nenhuma ação da RPQ na semana anterior/.test(fw2), 'semana 15/11: o follow-up olha a semana de 08/11 (vazia)');
+  t(/Nenhuma ação de RPQ anterior a esta semana/.test(fw2), 'semana 15/11: não há RPQ anterior com ação');
   t(!errs.length, 'sem erro de JavaScript', errs);
   await ctx.close();
 }
