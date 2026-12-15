@@ -67,10 +67,10 @@ const SHIM = `(${function (T0) {
         eq(c, v) { if (tab === 'fca_profiles') rows = [{ nome: 'Renan', unidade: '', is_admin: true }]; else rows = rows.filter(r => r[c] === v); return q; },
         in(c, vs) { rows = rows.filter(r => vs.includes(r[c])); return q; }, gte(c, v) { rows = rows.filter(r => String(r[c]) >= v); return q; },
         maybeSingle: async () => ({ data: rows[0] || null, error: null }),
-        range: async (a, b) => { let r = rows.slice(a, b + 1); if (/score:dados->score/.test(sel)) r = r.map(x => ({ dia: x.dia, unidade: x.unidade, score: x.dados.score })); const mj = sel.match(/v:dados->ind->(\w+)->v/); if (mj) r = r.map(x => ({ dia: x.dia, unidade: x.unidade, v: x.dados.ind[mj[1]] ? x.dados.ind[mj[1]].v : null })); if (/v:dados->score/.test(sel)) r = r.map(x => ({ dia: x.dia, unidade: x.unidade, v: x.dados.score })); return { data: JSON.parse(JSON.stringify(r)), error: null }; },
+        range: async (a, b) => { if (tab === 'rps_dado' && window.__semRps) return { data: null, error: { code: 'PGRST205', message: "Could not find the table 'public.rps_dado' in the schema cache" } }; let r = rows.slice(a, b + 1); if (/score:dados->score/.test(sel)) r = r.map(x => ({ dia: x.dia, unidade: x.unidade, score: x.dados.score })); const mj = sel.match(/v:dados->ind->(\w+)->v/); if (mj) r = r.map(x => ({ dia: x.dia, unidade: x.unidade, v: x.dados.ind[mj[1]] ? x.dados.ind[mj[1]].v : null })); if (/v:dados->score/.test(sel)) r = r.map(x => ({ dia: x.dia, unidade: x.unidade, v: x.dados.score })); return { data: JSON.parse(JSON.stringify(r)), error: null }; },
         insert: (r0) => { const r = Object.assign({ id: 'n' + (window.__ins.length + 1), created_at: new Date().toISOString() }, r0); window.__ins.push({ tab, r: r0 }); (T[tab] = T[tab] || []).push(r);
           const q2 = { select: () => q2, single: async () => ({ data: Object.assign({}, r), error: null }) }; return q2; },
-        upsert: (r0) => { const r = Object.assign({ id: 90 + window.__ins.length, updated_at: new Date().toISOString() }, r0); window.__ins.push({ tab, r: r0 }); (T[tab] = T[tab] || []).push(r);
+        upsert: (r0) => { if (tab === 'rps_dado' && window.__semRps) return { error: { code: 'PGRST205', message: "Could not find the table 'public.rps_dado' in the schema cache" } }; const r = Object.assign({ id: 90 + window.__ins.length, updated_at: new Date().toISOString() }, r0); window.__ins.push({ tab, r: r0 }); (T[tab] = T[tab] || []).push(r);
           const q2 = { select: () => q2, single: async () => ({ data: Object.assign({}, r), error: null }) }; return q2; },
         update: (p) => ({ eq: async (c, v) => { window.__upd.push({ tab, p, id: v }); (T[tab] || []).filter(r => r[c] === v).forEach(r => Object.assign(r, p)); return { error: null }; } }),
         delete: () => ({ eq: async (c, v) => { window.__del.push({ tab, id: v }); T[tab] = (T[tab] || []).filter(r => r[c] !== v); return { error: null }; } }) };
@@ -83,9 +83,10 @@ const srv = http.createServer((req, res) => { const u = decodeURIComponent(req.u
 await new Promise(r => srv.listen(8796, r));
 const br = await chromium.launch({ executablePath: process.env.PW_CHROME || '/opt/pw-browsers/chromium' });
 
-async function abre({ w = 1600, h = 900, tema = 'dark' } = {}) {
+async function abre({ w = 1600, h = 900, tema = 'dark', semRps = false } = {}) {
   const ctx = await br.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  if (semRps) await pg.addInitScript(() => { window.__semRps = true; });
   await pg.addInitScript(SHIM);
   await pg.addInitScript(tm => { try { localStorage.setItem('bi_theme', tm); } catch (e) {} }, tema);
   await pg.route('**/cdn.jsdelivr.net/**', r => { const u = r.request().url(); r.fulfill({ status: 200, contentType: 'application/javascript', body: /supabase/.test(u) ? '/*dublê no initScript*/' : /chart\.js/.test(u) ? CHARTJS : /echarts/.test(u) ? ECHARTS : '/*stub*/' }); });
@@ -105,7 +106,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
 {
   const { ctx, pg, errs } = await abre();
   const e = await pg.evaluate(() => ({ itens: DECK.map(d => d.item), vig: VIG, cods: CODS.join(','), sub: document.getElementById('titSub').textContent }));
-  t(JSON.stringify(e.itens) === JSON.stringify(['capa', 'sumario', 'resumo', 'follow', 'gerot', 'acoes', 'fim']), 'capa · sumário · Resumo · Follow-up S-1 · Gerot · Ações · encerramento', e.itens);
+  t(JSON.stringify(e.itens) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'gerot', 'plano', 'dto', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot · Plano de manutenção · DTO · Ações · encerramento', e.itens);
   t(e.vig === '2026-11-22', 'abre na semana do último dia com foto (22/11)', e.vig);
   t(e.cods === 'MCC T1,MCC T2', 'MCC = T1 + T2 (CGR fora)', e.cods);
   t(/S48 · 22\/11 a 28\/11/.test(e.sub), 'subtítulo com a semana', e.sub);
@@ -177,7 +178,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   // layout novo (01/12/2026): o Resumo tem cards quadrados com filete de 1 px e fundo translúcido, sem as linhas soltas da versão branca
   const sep = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), cs = [...s.querySelectorAll('.card')].filter(x => x.offsetParent);
     const g = cs[0] ? getComputedStyle(cs[0]) : null; return { n: cs.length, deck: d.body.classList.contains('est-deck'), brd: g ? g.borderTopWidth : '', raio: g ? g.borderTopLeftRadius : '', sombra: g ? g.boxShadow : '', linhas: d.querySelectorAll('.sep-l').length }; });
-  t(sep.deck && sep.n >= 2 && sep.brd === '1px' && sep.raio === '0px' && sep.sombra === 'none' && sep.linhas === 0, 'Resumo no layout novo: cards quadrados com filete de 1 px, sem sombra', sep);
+  t(!sep.deck && sep.n >= 2 && sep.raio === '0px' && sep.linhas > 0, 'Resumo na versão branca (02/12/2026): sem card atrás, blocos separados por linhas', sep);
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(200);
   const scd = await pg.evaluate(() => { const r = document.getElementById('prev').contentDocument.querySelector('table.rps-mx tr.score'); return [...r.children].slice(0, 5).map(x => [x.textContent, x.className]); });
   t(/%$/.test(scd[3][0]) && /%$/.test(scd[4][0]) && /\bb\b/.test(scd[3][1]) && /\bb\b/.test(scd[4][1]) && !/\bb\b/.test(scd[2][1]) && /c[gr]/.test(scd[3][1]), 'Score com ▲ % e ▲ YTD % inteiros e em negrito, Real sem negrito', scd);
@@ -355,6 +356,91 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   await pg.evaluate(() => { VIG = '2026-11-15'; ABERTAS = new Set(); filtros(); monta(); }); await pg.waitForTimeout(300);
   const fw2 = await slideTxt(pg, 'follow');
   t(/Nenhuma ação da RPS na semana anterior/.test(fw2), 'semana 15/11: o follow-up olha a semana de 08/11 (vazia)');
+  t(!errs.length, 'sem erro de JavaScript', errs);
+  await ctx.close();
+}
+
+console.log('3 · TOR e chamada, plano de manutenção, DTO, indicadores personalizados e valor à mão (15/12/2026)');
+{
+  const { ctx, pg, errs } = await abre();
+  const pronto = () => pg.waitForFunction(() => { const f = document.getElementById('prev'); return f && f.contentWindow && f.contentWindow.__deckPronto; }, null, { timeout: 20000 }).then(() => pg.waitForTimeout(350));
+  const ups = () => pg.evaluate(() => window.__ins.filter(x => x.tab === 'rps_dado').map(x => x.r));
+  const clicaNoSlide = (sel, n = 0) => pg.evaluate(([s, i]) => { const d = document.getElementById('prev').contentDocument, sl = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), e = sl.querySelectorAll(s)[i]; if (!e) return false; e.click(); return true; }, [sel, n]);
+  // TOR
+  const tor = await pg.evaluate(() => { const ss = DECK.filter(d => d.item === 'tor').map(d => { const x = document.createElement('div'); x.innerHTML = d.html; return x.textContent.replace(/\s+/g, ' '); }); return ss; });
+  t(tor.length === 2 && /TOR · Termos de Referência/.test(tor[0]) && /Objetivo/.test(tor[0]) && /Regras básicas/.test(tor[0]) && /Input/.test(tor[0]) && /Output/.test(tor[0]), 'TOR: slide com reunião, objetivo, dono, participantes, regras, input e output', tor[0] && tor[0].slice(0, 120));
+  t(/KPIs/.test(tor[0]) && /Disponibilidade/.test(tor[0]) && /Quebras Grandes/.test(tor[0]), 'TOR: os KPIs são os indicadores do Gerot');
+  t(/Agenda e chamada/.test(tor[1]) && /Minuto de segurança/.test(tor[1]) && /Chamada dos participantes/.test(tor[1]) && /Plano de manutenção da semana/.test(tor[1]), 'Agenda e chamada: a agenda da reunião com quem conduz', tor[1] && tor[1].slice(0, 160));
+  t(/Gestor de Frota · ERICK SILVA|Gestor de Frota/.test(tor[0]), 'TOR: o dono é o gestor de frota da unidade');
+  // editar a TOR: participantes com nome
+  await pg.evaluate(() => { abreTor(); document.getElementById('toPa').value = 'ERICK SILVA | Gestor de Frota\nFULANO | GOD\n | Time de Frota'; document.getElementById('toL').value = 'Sala da Frota'; return salvaTor(); }); await pronto();
+  let u = await ups();
+  t(u.some(r => r.sigla === 'MCC' && r.chave === 'tor' && r.dados.local === 'Sala da Frota' && r.dados.part.length === 3 && r.dados.part[1].n === 'FULANO' && r.dados.part[2].p === 'Time de Frota'), 'editar a TOR grava em rps_dado (sigla MCC, chave tor), participantes como Nome | Papel', u.map(r => r.chave));
+  // chamada: clique marca presente → ausente
+  await pg.evaluate(() => { POS = DECK.map(d => d.item).lastIndexOf('tor'); mostra(); }); await pg.waitForTimeout(250);
+  t(await clicaNoSlide('tr[data-ch]', 1), 'a linha do participante é clicável'); await pronto();
+  await pg.evaluate(() => { POS = DECK.map(d => d.item).lastIndexOf('tor'); mostra(); }); await pg.waitForTimeout(200);
+  await clicaNoSlide('tr[data-ch]', 0); await pronto(); await pg.evaluate(() => { POS = DECK.map(d => d.item).lastIndexOf('tor'); mostra(); }); await pg.waitForTimeout(200);
+  await clicaNoSlide('tr[data-ch]', 0); await pronto();
+  u = await ups(); const ch = u.filter(r => r.chave === 'chamada|2026-11-22').pop();
+  t(ch && ch.dados.p.FULANO === 'P' && ch.dados.p['ERICK SILVA'] === 'A', 'chamada da semana gravada (chamada|2026-11-22): 1 clique = presente, 2 = ausente', ch && ch.dados.p);
+  const chTxt = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.filter(d => d.item === 'tor')[1].html; return x.textContent.replace(/\s+/g, ' '); });
+  t(/Presentes\s*1/.test(chTxt) && /Ausentes\s*1/.test(chTxt) && /Presença\s*50%/.test(chTxt), 'cards da chamada: presentes, ausentes e % de presença', chTxt.slice(-260));
+  // indicadores personalizados
+  await pg.evaluate(() => { abrePers(); document.querySelector('#piL input[value="docs"]').checked = false; maisPiX(); const x = document.querySelector('#piX .pi-x'); x.querySelector('.pi-n').value = 'MTTR (horas)'; x.querySelector('.pi-m').value = '8'; x.querySelector('.pi-u').value = 'num'; x.querySelector('.pi-s').value = '1'; return salvaPers(); }); await pronto();
+  u = await ups(); const cfg = u.filter(r => r.chave === 'ind').pop();
+  t(cfg && cfg.dados.off.join() === 'docs' && cfg.dados.extras.length === 1 && cfg.dados.extras[0].t === 'MTTR (horas)' && cfg.dados.extras[0].menor === true && cfg.dados.extras[0].un === 'num', 'personalizar: esconde Documentos vencidos e cria o indicador da unidade (rps_dado, chave ind)', cfg && cfg.dados);
+  const linhas = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.find(d => d.item === 'gerot').html; return [...x.querySelectorAll('table.rps-mx tbody td.ind')].map(e => e.textContent); });
+  t(!linhas.includes('Documentos vencidos') && linhas.includes('MTTR (horas)') && linhas[linhas.length - 1] === 'Score', 'Gerot sem a linha escondida e com o indicador da unidade', linhas);
+  const kpis = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.find(d => d.item === 'tor').html; return x.textContent; });
+  t(/MTTR \(horas\)/.test(kpis) && !/Documentos vencidos/.test(kpis), 'os KPIs da TOR acompanham os indicadores personalizados');
+  // valor à mão: célula sem leitura (Stress Test Empilhadeiras não tem leitura na fixture)
+  await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
+  const vz = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const c = d.querySelector('table.rps-mx td[data-mk="se"][data-d="2026-11-23"]'); if (!c) return null; c.click(); return { cls: c.className, aberto: document.getElementById('mnF').classList.contains('on'), tit: document.getElementById('mnT').textContent }; });
+  t(vz && /vz/.test(vz.cls) && vz.aberto && /Stress Test Empilhadeiras/.test(vz.tit), 'célula sem leitura abre o lançamento do valor à mão', vz);
+  await pg.evaluate(() => { document.getElementById('mnV').value = '97,5'; document.getElementById('mnO').value = 'tela do Ginfo'; salvaMan(); }); await pronto();
+  u = await ups(); const mn = u.filter(r => r.chave === 'manual|2026-11').pop();
+  t(mn && mn.dados.se['2026-11-23'].v === 97.5 && mn.dados.se['2026-11-23'].obs === 'tela do Ginfo' && mn.dados.se['2026-11-23'].por === 'Renan', 'valor à mão gravado (manual|2026-11) com a origem e quem lançou', mn && mn.dados);
+  const cm = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.find(d => d.item === 'gerot').html; const c = x.querySelector('td[data-mk="se"][data-d="2026-11-23"]'), lido = x.querySelector('td[data-k="dp"][data-d="2026-11-23"]'), w = [...x.querySelectorAll('td.sem.atual')].map(e => e.textContent); return { txt: c && c.textContent, tit: c && c.getAttribute('title'), lido: lido && lido.textContent, sem: w, vdia: valDia('se', '2026-11-23'), vl: valDiaL('se', '2026-11-23'), dpL: valDiaL('dp', '2026-11-23') === valDia('dp', '2026-11-23') }; });
+  t(cm.txt === '98%*' && /Lançado à mão por Renan: tela do Ginfo/.test(cm.tit) && cm.vdia === 97.5 && cm.vl == null, 'a célula mostra o valor com * e a dica diz quem lançou e de onde veio', cm);
+  t(cm.lido && !/\*/.test(cm.lido) && cm.dpL, 'célula lida continua abrindo o detalhe, sem *; o valor à mão não passa por cima da leitura', cm.lido);
+  // indicador da unidade: valor da semana
+  await pg.evaluate(() => { const k = cfgInd().extras[0].k; abreMan(k, null, VIG); document.getElementById('mnV').value = '6,5'; salvaMan(); }); await pronto();
+  const ex = await pg.evaluate(() => { const k = cfgInd().extras[0].k; return { sem: valSem(k, VIG), mes: valMes(k, mesDe(VIG)), fmt: fmtV(k, valSem(k, VIG)), cl: clDe(k, valSem(k, VIG)), cl9: clDe(k, 9) }; });
+  t(ex.sem === 6.5 && ex.mes === 6.5 && ex.fmt === '6,5' && ex.cl === 'g' && ex.cl9 === 'r', 'indicador da unidade: valor da semana lançado à mão, menor é melhor (6,5 verde, 9 vermelho contra a meta 8)', ex);
+  // plano de manutenção
+  await pg.evaluate(() => { abrePm(''); document.getElementById('pmPl').value = 'mcc1a11'; document.getElementById('pmSv').value = 'Revisão de 60 mil km'; document.getElementById('pmDia').value = '2026-11-24'; document.getElementById('pmSt').value = 'Concluída'; return salvaPm(); }); await pronto();
+  await pg.evaluate(() => sugerePm()); await pronto();
+  u = await ups(); const pl = u.filter(r => r.chave === 'plano|2026-11-22').pop();
+  t(pl && pl.dados.length === 2 && pl.dados[0].placa === 'MCC1A11' && pl.dados[0].tipo === 'Preventiva' && pl.dados[0].dia === '2026-11-24' && pl.dados[1].placa === 'ABC1D23' && pl.dados[1].tipo === 'Corretiva', 'plano de manutenção gravado (plano|2026-11-22): a linha digitada e a placa parada puxada do Gestão à Vista como corretiva', pl && pl.dados.map(r => [r.placa, r.tipo, r.status]));
+  const plTxt = await slideTxt(pg, 'plano');
+  t(/Plano de manutenção · S48/.test(plTxt) && /Planejadas\s*2/.test(plTxt) && /Preventivas\s*1/.test(plTxt) && /Corretivas\s*1/.test(plTxt) && /Concluídas\s*1\s*50%/.test(plTxt) && /ter 24\/11/.test(plTxt) && /MCC1A11/.test(plTxt), 'slide do plano: cards (planejadas, preventivas, corretivas, concluídas) e a tabela por dia', plTxt.slice(0, 260));
+  await pg.evaluate(() => sugerePm()); await pg.waitForTimeout(200);
+  t((await ups()).filter(r => r.chave === 'plano|2026-11-22').pop().dados.length === 2, 'puxar de novo não duplica a placa');
+  // DTO
+  await pg.evaluate(() => { abreDto(''); document.getElementById('dtTe').value = 'Checklist de saída'; document.getElementById('dtDa').value = '2026-11-26'; document.getElementById('dtHo').value = '14:00'; document.getElementById('dtSt').value = 'Realizada'; return salvaDto(); }); await pronto();
+  u = await ups(); const dto = u.filter(r => r.chave === 'dto').pop();
+  t(dto && dto.dados.length === 1 && dto.dados[0].tema === 'Checklist de saída' && dto.dados[0].data === '2026-11-26', 'DTO gravado no cronograma da unidade (chave dto)', dto && dto.dados);
+  const dtTxt = await slideTxt(pg, 'dto');
+  t(/Cronograma de DTO/.test(dtTxt) && /qui 26\/11\/2026/.test(dtTxt) && /14:00/.test(dtTxt) && /Checklist de saída/.test(dtTxt) && /Realizadas\s*1/.test(dtTxt), 'slide do DTO: cards e a tabela com data, horário e status', dtTxt.slice(0, 220));
+  // os links de edição não saem no PDF nem na apresentação
+  const fin = await pg.evaluate(() => { const h = docAtual(true); return { final: /<body[^>]*class="[^"]*final/.test(h), regra: /body\.final \.mais,body\.final \.so-ed\{display:none!important\}/.test(h), links: (h.match(/class="[^"]*so-ed/g) || []).length }; });
+  t(fin.final && fin.regra && fin.links >= 4, 'PDF e apresentação: os links de edição (so-ed) ficam escondidos', fin);
+  // cabem no slide
+  for (const it of ['tor', 'plano', 'dto', 'gerot']) { await vaiItem(pg, it); await pg.waitForTimeout(250);
+    const m = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); const mi = s && s.querySelector('.miolo'); return mi ? { sh: mi.scrollHeight, ch: mi.clientHeight, sw: mi.scrollWidth, cw: mi.clientWidth } : null; });
+    t(m && m.sh <= m.ch + 2 && m.sw <= m.cw + 2, `${it} cabe no slide`, m); }
+  const av = await pg.evaluate(() => document.getElementById('avisos').textContent);
+  t(!/rps_dado/.test(av), 'com a tabela no banco, sem aviso', av);
+  t(!errs.length, 'sem erro de JavaScript', errs);
+  await ctx.close();
+}
+{
+  const { ctx, pg, errs } = await abre({ semRps: true });
+  const r = await pg.evaluate(async () => { const a = document.getElementById('avisos').textContent; await gravaRD('dto', [{ id: 'z', tema: 'X', data: '2026-11-25', status: 'Planejada' }]); return { aviso: a, local: RD_LOCAL, ls: localStorage.getItem('rps_dado|MCC|dto'), ups: window.__ins.filter(x => x.tab === 'rps_dado').length }; });
+  t(r.local && /só neste navegador/.test(r.aviso) && /"tema":"X"/.test(r.ls || '') && r.ups === 0, 'sem a tabela rps_dado no banco: a tela abre, guarda neste navegador e avisa', r);
+  await pg.reload(); await pg.waitForFunction(() => window.__apresPronto === true, null, { timeout: 30000 });
+  t(await pg.evaluate(() => dtosDe().length === 1 && dtosDe()[0].tema === 'X'), 'o que foi guardado no navegador volta depois do F5');
   t(!errs.length, 'sem erro de JavaScript', errs);
   await ctx.close();
 }

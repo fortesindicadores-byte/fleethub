@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612151500">
+<meta name="build" content="202612151900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -528,6 +528,17 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
 .dr-modo button.on{background:var(--laranja);background-clip:padding-box;color:#1C1B19;}
 .dr-q,.dr-jx{border-left:0;}
 .dr-l label{margin-top:8px;}.dr-l :is(input,select){box-sizing:border-box;height:38px;margin-top:5px;padding:0 10px;}.dr-l .bt{height:38px;}
+/* caixas da TOR, do plano de manutenção, do DTO, do valor à mão e dos indicadores (15/12/2026) */
+.cx.cx-p{width:min(460px,96vw);}.cx.cx-m{width:min(760px,96vw);}.cx.cx-g{width:min(1040px,96vw);max-height:94vh;overflow:auto;}
+.cx.cx-p textarea,.cx.cx-m textarea,.cx.cx-g textarea{min-height:0;}
+.cx-tor .to-g{display:grid;grid-template-columns:1fr 1.1fr;gap:0 22px;}.cx-tor textarea{height:96px;resize:vertical;}.cx-tor #toRg,.cx-tor #toAg{height:150px;}.cx-tor #toPa{height:104px;}.cx-tor .dr-l textarea{margin-top:5px;height:92px;}
+.pi-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px;}
+.cx label.pi-c{display:flex;align-items:center;gap:8px;margin:0;padding:5px 0;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--txt);cursor:pointer;}
+.cx label.pi-c input{width:15px;height:15px;flex:none;accent-color:var(--laranja);padding:0;}
+.pi-x{display:grid;grid-template-columns:minmax(0,2.2fr) 90px 104px 150px 150px 30px;gap:8px;margin-top:8px;align-items:center;}
+.pi-x :is(input,select){height:36px;box-sizing:border-box;margin:0!important;padding:0 10px;}
+.pi-d{background:transparent;border:1px solid var(--card-brd);color:var(--txt2);height:36px;font-size:16px;line-height:1;cursor:pointer;}
+@media(max-width:860px){ .cx-tor .to-g,.pi-l{grid-template-columns:1fr;} .pi-x{grid-template-columns:1fr 1fr;} }
 </style>
 </head>
 <body>
@@ -645,6 +656,55 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
   <div class="dr-top"><div><h4 id="abT">Ações já abertas</h4><div class="dr-sub" id="abS"></div></div><button class="dr-x" onclick="fechaAb()" title="Fechar (Esc)">×</button></div>
   <div class="ab-tw" id="abB"></div>
 </div></div>
+<datalist id="dlNomes"></datalist>
+<div class="cx-fundo" id="mnF"><div class="cx cx-p">
+  <h4 id="mnT">Lançar valor à mão</h4><div class="dr-sub" id="mnS"></div>
+  <div class="dr-l"><label>Valor (<span id="mnU">%</span>)<input id="mnV" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 96,5"></label></div>
+  <label for="mnO">De onde veio o número</label><input id="mnO" type="text" maxlength="160" autocomplete="off" placeholder="ex.: tela do Ginfo às 9h, planilha da oficina">
+  <div class="dic">Use quando a leitura do portal não veio. O valor aparece com * no Gerot e some se a leitura chegar.</div>
+  <div class="dr-msg" id="mnM"></div>
+  <div class="cx-pe"><button class="bt esq" id="mnDel" onclick="excluiMan()">Apagar</button><button class="bt" onclick="fechaMan()">Cancelar</button><button class="bt pri" onclick="salvaMan()">Salvar</button></div>
+</div></div>
+<div class="cx-fundo" id="piF"><div class="cx cx-g">
+  <h4>Personalizar indicadores</h4><div class="dr-sub">O que aparece no Gerot, no Resumo e nos KPIs da TOR desta unidade. O Score não muda.</div>
+  <h5>Indicadores do portal</h5><div class="pi-l" id="piL"></div>
+  <h5>Indicadores da unidade (valor lançado à mão)</h5><div id="piX"></div>
+  <button class="dr-lk" style="margin:8px 0 0" onclick="maisPiX()">+ Adicionar indicador</button>
+  <div class="cx-pe"><button class="bt" onclick="fechaPers()">Cancelar</button><button class="bt pri" onclick="salvaPers()">Salvar</button></div>
+</div></div>
+<div class="cx-fundo" id="pmF"><div class="cx cx-m">
+  <h4 id="pmT">Manutenção planejada</h4><div class="dr-sub" id="pmS"></div>
+  <div class="dr-l"><label>Dia<select id="pmDia"></select></label><label>Placa ou equipamento<input id="pmPl" type="text" maxlength="20" autocomplete="off" style="text-transform:uppercase"></label><label>Tipo<select id="pmTp"><option>Preventiva</option><option>Corretiva</option></select></label></div>
+  <label for="pmSv">Serviço</label><input id="pmSv" type="text" maxlength="140" autocomplete="off" placeholder="ex.: revisão de 60 mil km, troca de embreagem">
+  <div class="dr-l"><label>Onde (oficina ou fornecedor)<input id="pmLo" type="text" maxlength="80" autocomplete="off"></label><label>Responsável<input id="pmRe" type="text" maxlength="60" list="dlNomes" autocomplete="off"></label><label>Status<select id="pmSt"><option>Planejada</option><option>Em execução</option><option>Concluída</option><option>Não realizada</option></select></label></div>
+  <label for="pmOb">Observação</label><input id="pmOb" type="text" maxlength="160" autocomplete="off">
+  <div class="dr-msg" id="pmM"></div>
+  <div class="cx-pe"><button class="bt esq" id="pmDel" onclick="excluiPm()">Excluir</button><button class="bt" onclick="fechaPm()">Cancelar</button><button class="bt pri" onclick="salvaPm()">Salvar</button></div>
+</div></div>
+<div class="cx-fundo" id="dtF"><div class="cx cx-m">
+  <h4 id="dtT">DTO</h4><div class="dr-sub" id="dtS"></div>
+  <label for="dtTe">DTO</label><input id="dtTe" type="text" maxlength="140" autocomplete="off">
+  <div class="dr-l"><label>Data<input id="dtDa" type="date"></label><label>Horário<input id="dtHo" type="time"></label><label>Status<select id="dtSt"><option>Planejada</option><option>Realizada</option><option>Reprogramada</option><option>Cancelada</option></select></label></div>
+  <div class="dr-l"><label>Local<input id="dtLo" type="text" maxlength="80" autocomplete="off"></label><label>Responsável<input id="dtRe" type="text" maxlength="60" list="dlNomes" autocomplete="off"></label></div>
+  <label for="dtPa">Participantes</label><input id="dtPa" type="text" maxlength="160" autocomplete="off">
+  <div class="dr-msg" id="dtM"></div>
+  <div class="cx-pe"><button class="bt esq" id="dtDel" onclick="excluiDto()">Excluir</button><button class="bt" onclick="fechaDto()">Cancelar</button><button class="bt pri" onclick="salvaDto()">Salvar</button></div>
+</div></div>
+<div class="cx-fundo" id="toF"><div class="cx cx-g cx-tor">
+  <h4>TOR · Termos de Referência</h4><div class="dr-sub">Vale para todas as semanas desta unidade. Nas listas, uma linha por item.</div>
+  <div class="to-g">
+    <div><label for="toR">1 · Reunião</label><input id="toR" type="text" maxlength="90" autocomplete="off">
+      <label for="toO">2 · Objetivo</label><textarea id="toO" maxlength="700"></textarea>
+      <div class="dr-l"><label>3 · Dono<input id="toD" type="text" maxlength="70" autocomplete="off"></label><label>5 · Local<input id="toL" type="text" maxlength="60" autocomplete="off"></label></div>
+      <div class="dr-l"><label>6 · Duração<input id="toDu" type="text" maxlength="30" autocomplete="off"></label><label>7 · Frequência<input id="toF2" type="text" maxlength="30" autocomplete="off"></label></div>
+      <label for="toPa">4 · Participantes (Nome | Papel)</label><textarea id="toPa" maxlength="900"></textarea></div>
+    <div><label for="toRg">8 · Regras básicas</label><textarea id="toRg" maxlength="1200"></textarea>
+      <div class="dr-l"><label>9 · Input<textarea id="toIn" maxlength="500"></textarea></label><label>10 · Output<textarea id="toOut" maxlength="500"></textarea></label></div>
+      <label for="toAg">12 · Agenda (Pauta | Quem)</label><textarea id="toAg" maxlength="1200"></textarea>
+      <div class="dic">11 · KPIs: são os indicadores do Gerot da unidade (Personalizar indicadores).</div></div>
+  </div>
+  <div class="cx-pe"><button class="bt esq" onclick="padraoTor()">Restaurar o padrão</button><button class="bt" onclick="fechaTor()">Cancelar</button><button class="bt pri" onclick="salvaTor()">Salvar</button></div>
+</div></div>
 <div class="cx-fundo" id="acF"><div class="cx">
   <h4 id="acT">Ação</h4><div class="dr-sub" id="acS"></div>
   <label for="acA">Ação</label><textarea id="acA" maxlength="900"></textarea>
@@ -707,9 +767,12 @@ let BANCO_ERR='';
    as ações vão para o Plano de Ação (plano_acao, origem RPS). */
 const CAP={};
 const CAT=[
+  {id:'tor',    t:'TOR e chamada',     s:'Termos de referência · agenda · chamada'},
   {id:'resumo', t:'Resumo Gerencial',  s:'Gestão à Vista · semana'},
   {id:'follow', t:'Follow-up S-1',     s:'Plano de Ação · ações da semana anterior'},
   {id:'gerot',  t:'Gerot',             s:'Indicadores dia a dia'},
+  {id:'plano',  t:'Plano de manutenção', s:'Preventivas e corretivas da semana'},
+  {id:'dto',    t:'Cronograma de DTO', s:'Planejamento dos DTOs de frota'},
   {id:'acoes',  t:'Ações da semana',   s:'Plano de Ação · RPS'},
 ];
 const baseId=inst=>String(inst).split('~')[0];
@@ -761,12 +824,48 @@ const IND=[
 ];
 const SCORE_K=['sv','se','cf','pv','al','os','dp','af','mm','ca'];   // a Média do Ranking do Gestão à Vista
 const clScore=v=>v>=90?'g':v>=80?'y':'r';
-const indDe=k=>IND.find(x=>x.k===k);
+const indDe=k=>IND.find(x=>x.k===k)||extraDe(k);
+/* ══════════════════ O QUE A UNIDADE ESCREVE NA RPS (Renan, 15/12/2026, sugestões da coordenação) ══════════════════
+   TOR e participantes, chamada da semana, indicadores personalizados, valor lançado à mão (quando a leitura não veio),
+   plano de manutenção semanal e cronograma de DTO. Tudo em rps_dado (sigla da reunião × chave → JSON;
+   scripts/rps-dado.sql). Sem a tabela no banco a tela abre igual e guarda neste navegador, com aviso. */
+let RD={}, RD_LOCAL=false, RD_ERR='', EU='';
+const rdLs=k=>'rps_dado|'+SEL+'|'+k;
+const rdFalta=e=>{ const m=((e&&e.message)||'')+' '+((e&&e.code)||''); return /rps_dado|PGRST205|42P01|schema cache/i.test(m); };
+async function leRD(){ RD={}; RD_LOCAL=false; RD_ERR='';
+  try{ (await pagina(()=>sb.from('rps_dado').select('chave,dados').eq('sigla',SEL).order('chave'))).forEach(r=>{ RD[r.chave]=r.dados; }); }
+  catch(e){ if(rdFalta(e)) RD_LOCAL=true; else RD_ERR=(e&&e.message)||String(e); }
+  if(RD_LOCAL){ try{ const p='rps_dado|'+SEL+'|'; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith(p)){ try{ RD[k.slice(p.length)]=JSON.parse(localStorage.getItem(k)); }catch(_){} } } }catch(_){} } }
+async function gravaRD(chave,dados){ RD[chave]=dados;
+  if(!RD_LOCAL){ try{ const r=await sb.from('rps_dado').upsert({sigla:SEL,chave,dados},{onConflict:'sigla,chave'}); const error=r&&r.error;
+      if(error){ if(rdFalta(error)) RD_LOCAL=true; else { alert('Não deu para gravar: '+error.message); return false; } } }
+    catch(e){ if(rdFalta(e)) RD_LOCAL=true; else { alert('Não deu para gravar: '+((e&&e.message)||e)); return false; } } }
+  if(RD_LOCAL){ try{ localStorage.setItem(rdLs(chave),JSON.stringify(dados)); }catch(_){} }
+  return true; }
+const novoId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const numBr=s=>{ s=String(s==null?'':s).trim().replace('%','').replace(/\s/g,''); if(!s) return null; if(/,/.test(s)) s=s.replace(/\./g,'').replace(',','.'); const n=Number(s); return isFinite(n)?n:null; };
+const refaz=()=>{ _foco=DECK[POS]&&DECK[POS].item; monta(); };
+const nomesUni=()=>{ const ns=window.FcaCaixa&&FcaCaixa.nomesDe?FcaCaixa.nomesDe(CODS[0]||COD,PERFIS):[]; return ns||[]; };
+const dlNomes=()=>{ const e=$('dlNomes'); if(e) e.innerHTML=nomesUni().map(n=>`<option value="${esc(n)}">`).join(''); };
+
+/* ── indicadores personalizados: quais do padrão aparecem e os que a unidade criou (só com valor à mão) ── */
+const cfgInd=()=>{ const c=RD.ind||{}; return {off:Array.isArray(c.off)?c.off:[],extras:Array.isArray(c.extras)?c.extras.filter(e=>e&&e.k&&e.t):[]}; };
+const extraInd=e=>{ const meta=e.meta==null||e.meta===''?null:+e.meta; return {k:e.k,t:e.t,meta,num:e.un==='num',menor:!!e.menor,soma:!!e.soma,man:1,dica:'Indicador da unidade, lançado à mão',
+  cl:v=>meta==null?'':((e.menor?v<=meta:v>=meta)?'g':'r')}; };
+function extraDe(k){ const e=cfgInd().extras.find(x=>x.k===k); return e?extraInd(e):null; }
+const INDS=()=>{ const c=cfgInd(); return IND.filter(x=>!c.off.includes(x.k)).concat(c.extras.map(extraInd)); };
+/* valor lançado à mão: no dia, ou na semana inteira quando a unidade só tem o número da semana */
+const manDia=(k,dia)=>{ const m=RD['manual|'+dia.slice(0,7)], o=m&&m[k]&&m[k][dia]; return o&&o.v!=null?o:null; };
+const manSem=(k,w)=>{ const m=RD['manual|'+w.slice(0,7)], o=m&&m[k]&&m[k]['w:'+w]; return o&&o.v!=null?o:null; };
+function valDia(k,dia){ const v=valDiaL(k,dia); if(v!=null||k==='score'||k==='cons'||k==='qg') return v; const m=manDia(k,dia); return m?+m.v:null; }
+const juntaV=(k,v)=>{ const it=indDe(k); if(k==='qg'||(it&&it.soma)) return v.reduce((a,b)=>a+b,0); if(it&&it.qtd) return v[v.length-1]; return v.reduce((a,b)=>a+b,0)/v.length; };
+
 
 let GD=[], GDL=[], PA=[], GD_ERR='', PA_ERR='';
 const DIAS_COM=()=>[...new Set(GDL.filter(r=>CODS.includes(r.unidade)).map(r=>r.dia))].sort();
 /* valor do indicador num dia (as unidades do recorte juntas: média; quantidades: soma) */
-function valDia(k,dia){
+/* valDiaL = o que foi LIDO (foto diária, ERP, Carta); valDia = o lido ou, sem leitura, o valor lançado à mão */
+function valDiaL(k,dia){
   if(k==='cons'){ const a=consAgg([dia]); return a?a.v:null; }
   /* quebra conta no dia do LANÇAMENTO, pela lista mais recente do mês: vale também nos dias sem foto do Gestão à Vista
      (antes de 27/11), senão as semanas fechadas ficavam vazias (Renan, 29/11/2026: "porque quebras grandes não aparecem na semana?") */
@@ -786,8 +885,8 @@ const RT_TIT={mes:'valor mensal do Frota de Elite (dia anterior à 1ª foto)',re
 const rtAttr=(k,c,v)=>{ const f=c.d&&v!=null?fonteDe(k,c.d):''; return f?{cl:' rt',tit:RT_TIT[f]}:{cl:'',tit:''}; };
 function ultimaFoto(dia){ const mes=dia.slice(0,7); const ds=[...new Set(GD.filter(r=>r.dia.slice(0,7)===mes&&CODS.includes(r.unidade)).map(r=>r.dia))].sort(); const u=ds[ds.length-1]; return u?GD.filter(r=>r.dia===u&&CODS.includes(r.unidade)):[]; }
 function valSem(k,w){ if(k==='cons'){ const a=consAgg(semDias(w)); return a?a.v:null; }
-  const ds=[0,1,2,3,4,5,6].map(i=>somaD(w,i)); const v=ds.map(d=>valDia(k,d)).filter(v=>v!=null); if(!v.length) return null;
-  const it=indDe(k); if(k==='qg') return v.reduce((a,b)=>a+b,0); if(it&&it.qtd) return v[v.length-1]; return v.reduce((a,b)=>a+b,0)/v.length; }
+  const ds=[0,1,2,3,4,5,6].map(i=>somaD(w,i)); const v=ds.map(d=>valDia(k,d)).filter(v=>v!=null); if(!v.length){ const m=manSem(k,w); return m?+m.v:null; }
+  return juntaV(k,v); }
 /* ── Δ YTD: o acumulado DE VERDADE, ponderado, de janeiro até a semana (Renan, 30/11/2026: "no Ginfo tem acumulado… quero o
    acumulado de verdade, ponderado, de todos"). Cada indicador sai da base que tem o ano inteiro: Frota de Elite (o escopo
    'ano' que o robô lê do Ginfo, jan→mês, pelo GerotBase.acumFor), Termômetro (blitz), tabela fca (aderência), consumo
@@ -796,8 +895,9 @@ function valSem(k,w){ if(k==='cons'){ const a=consAgg(semDias(w)); return a?a.v:
 let YTD={}, YTD_ERR='', YTD_OK=false;
 function ytdDias(){ const fim=somaD(VIG,6), ini=fim.slice(0,4)+'-01-01', ds=[]; for(let d=ini;d<=fim;d=somaD(d,1)) ds.push(d); return ds; }
 function valPer(k,ds){ if(k==='cons'){ const a=consAgg(ds); return a?a.v:null; }
-  const v=ds.map(d=>valDia(k,d)).filter(v=>v!=null); if(!v.length) return null;
-  const it=indDe(k); if(k==='qg') return v.reduce((a,b)=>a+b,0); if(it&&it.qtd) return v[v.length-1]; return v.reduce((a,b)=>a+b,0)/v.length; }
+  const v=ds.map(d=>valDia(k,d)).filter(v=>v!=null);
+  if(!v.length){ const vs=[...new Set(ds.map(domDe))].map(w=>manSem(k,w)).filter(Boolean).map(o=>+o.v); return vs.length?juntaV(k,vs):null; }   // só o número da semana, lançado à mão
+  return juntaV(k,v); }
 const valYtd=k=>valPer(k,ytdDias());
 /* o mês do Gerot é o do último dia que já acabou na semana (hoje às 30/11 olha novembro, não dezembro); numa semana passada, o do fim dela (Renan, 30/11/2026: "é semana a semana, mas é mês que olhamos no final de tudo. quero ver o mês hoje") */
 function mesDe(w){ const ont=dISO(new Date(Date.now()-864e5)), f=somaD(w,6), d=f<ont?f:ont; return (d<w?w:d).slice(0,7); }
@@ -845,7 +945,7 @@ async function leYtd(){
   }catch(e){ console.warn('YTD consumo',e); }
   YTD_OK=true;
 }
-const fmtV=(k,v)=>v==null?'—':(k==='cons'?nf(v,2):k==='score'?nf(v,1):(indDe(k)||{}).qtd?nf(v,0):Math.round(v)+'%');
+const fmtV=(k,v)=>v==null?'—':(k==='cons'?nf(v,2):k==='score'?nf(v,1):(x=>x.qtd?nf(v,0):x.num?nf(v,Number.isInteger(+v)?0:1):Math.round(v)+'%')(indDe(k)||{}));
 const clDe=(k,v,m)=>v==null?'':k==='cons'?(m?(v/m>=1?'g':v/m>=0.95?'y':'r'):''):k==='score'?clScore(v):(indDe(k)||{cl:()=>''}).cl(v);
 /* meta e cor num dia ou numa semana (o consumo tem a meta do próprio recorte: o Km/L remunerado dos projetos que abasteceram) */
 const metaDe=(k,dia,w)=>{ if(k!=='cons') return null; const a=consAgg(dia?[dia]:semDias(w)); return a?a.m:null; };
@@ -940,8 +1040,8 @@ const ORD_COR={'#FF0000':0,'#E9A400':2,'#00B300':3};
 function sResumo(inst){
   const e=semDados(); if(e) return vazioSl('Resumo Gerencial',inst,e);
   const sc=valSem('score',VIG), ant=valSem('score',somaD(VIG,-7)), d=sc!=null&&ant!=null?sc-ant:null;
-  const its=IND.filter(x=>!x.qtd&&!x.cons).map(x=>({x,v:valSem(x.k,VIG)})).filter(o=>o.v!=null);
-  const csm=consAgg(semDias(VIG)), csC=csm?clDe('cons',csm.v,csm.m):'';
+  const its=INDS().filter(x=>!x.qtd&&!x.cons&&!x.num&&x.meta!=null).map(x=>({x,v:valSem(x.k,VIG)})).filter(o=>o.v!=null);
+  const csm=cfgInd().off.includes('cons')?null:consAgg(semDias(VIG)), csC=csm?clDe('cons',csm.v,csm.m):'';
   const crit=its.filter(o=>o.x.cl(o.v)==='r').length+(csC==='r'?1:0);
   /* posição entre as unidades que a pessoa enxerga (score médio da semana) */
   const porU={}; GDL.filter(r=>r.dia>=VIG&&r.dia<=somaD(VIG,6)&&r.score!=null).forEach(r=>{ const o=String(r.unidade).startsWith('CBA ')?(r.unidade==='CBA T2'?'CBA T2':'CBA T1'):BASE(r.unidade); (porU[o]=porU[o]||[]).push(+r.score); });
@@ -1003,29 +1103,188 @@ function sGerot(inst){
   /* a semana aberta também: o nome dela fica no lugar do "Sem." e clicar fecha (Renan, 29/11/2026: "Aqui dentro") */
   const head1='';
   const head2=`<tr class="h2"><th class="ind">Indicadores</th><th class="n">Meta</th><th class="n" title="Acumulado do mês (${mesLb}) até o último dia fechado">Real</th><th class="n b">Δ %</th><th class="n b" title="Acumulado de janeiro até a semana contra a meta, em % (passe o mouse no valor para ver a fonte)">Δ YTD %</th>${cols.map(c=>c.d?`<th class="dia${c.fora?' fora':''}"><small>${DIAS_SEM[dDe(c.d).getDay()]}</small>${+c.d.slice(8,10)}</th>`:(c.fim?`<th class="dia sem sw ab" data-sem="${c.w}" title="Recolher os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">−</i></th>`:`<th class="dia sem sw" data-sem="${c.w}" title="Expandir os dias de ${ddmm(c.w)} a ${ddmm(somaD(c.w,6))}">S${semN(c.w)} <i class="pm">+</i></th>`)).join('')}</tr>`;
-  const cel=(k,c)=>{ const v=c.d?valDia(k,c.d):valSem(k,c.w), js=c.d&&v!=null?jusDe(k,c.d):[], cl=js.length?'j':clDe(k,v,c.d?metaDe(k,c.d):metaDe(k,null,c.w)), rt=rtAttr(k,c,v);
-    return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}"${js.length?` title="${esc('Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '))}"`:rt.tit?` title="${rt.tit}"`:''}${v!=null&&c.d?` data-k="${k}" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="${k}" data-w="${c.w}"`:''}>${v==null?'':fmtV(k,v)}</td>`; };
+  /* célula: o lido abre o detalhe (data-k); sem leitura, num dia que já acabou, abre o lançamento à mão (data-mk); o valor à mão leva * */
+  const HJ=dISO(new Date()), WHJ=domDe(HJ);
+  const cel=(k,c)=>{ const x=indDe(k)||{}, v=c.d?valDia(k,c.d):valSem(k,c.w), js=c.d&&v!=null?jusDe(k,c.d):[], cl=js.length?'j':clDe(k,v,c.d?metaDe(k,c.d):metaDe(k,null,c.w)), rt=rtAttr(k,c,v);
+    const dsV=c.d?null:semDias(c.w), lido=c.d?valDiaL(k,c.d)!=null:(dsV.some(d=>valDiaL(k,d)!=null)||(k==='cons'&&v!=null)), temDia=c.d?false:dsV.some(d=>valDia(k,d)!=null);
+    const mo=c.d?(lido?null:manDia(k,c.d)):(temDia?null:manSem(k,c.w)), mao=!!mo||(!c.d&&!lido&&temDia)||(!c.d&&dsV.some(d=>valDiaL(k,d)==null&&manDia(k,d)));
+    const pode=!x.cons&&k!=='qg'&&!lido&&(c.d?c.d<HJ:(c.w<=WHJ&&!temDia));
+    const at=lido&&v!=null?(c.d?` data-k="${k}" data-d="${c.d}"`:` data-k="${k}" data-w="${c.w}"`):pode?` data-mk="${k}"`+(c.d?` data-d="${c.d}"`:` data-w="${c.w}"`):'';
+    const tit=js.length?'Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '):mo?'Lançado à mão'+(mo.por?' por '+mo.por:'')+(mo.obs?': '+mo.obs:''):mao?'Inclui valor lançado à mão':rt.tit?rt.tit:(pode&&v==null?'Sem leitura: clique para lançar o valor à mão':'');
+    return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}${mao?' mn':''}${pode&&v==null?' vz':''}"${tit?` title="${esc(tit)}"`:''}${at}>${v==null?'':fmtV(k,v)+(mao?'*':'')}</td>`; };
   /* Δ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
-  const linha=x=>{ const r=valMes(x.k,mes), mt=x.cons?(()=>{ const a=consAgg(mesDias(mes)); return a?a.m:null; })():x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, ruim=x.qtd?dl>0:dl<0, tol=x.cons?0.005:0.05;
+  const linha=x=>{ const r=valMes(x.k,mes), mt=x.cons?(()=>{ const a=consAgg(mesDias(mes)); return a?a.m:null; })():x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, men=x.qtd||x.menor, ruim=men?dl>0:dl<0, tol=x.cons?0.005:0.05;
     const cDl=dl==null?'':Math.abs(dl)<tol||!ruim?'cg':'cr', cDp=dp==null?'':Math.abs(dp)<0.05||!ruim?'cg':'cr';
-    const dk=r!=null?` data-k="${x.k}" data-w="${VIG}"`:'';
-    const fD=d=>d==null?'—':x.cons?(d>0?'+':'')+nf(d,2):x.qtd?(d>0?'+':'')+nf(d,0):(d>0?'+':'')+nf(d,1)+' pp';
+    const dk=r!=null&&!x.man?` data-k="${x.k}" data-w="${VIG}"`:'';
+    const fD=d=>d==null?'—':x.cons?(d>0?'+':'')+nf(d,2):x.qtd?(d>0?'+':'')+nf(d,0):x.num?(d>0?'+':'')+nf(d,1):(d>0?'+':'')+nf(d,1)+' pp';
     const tDl=fD(dl);
-    const yo=ytdDe(x.k), ry=yo?yo.v:null, my=x.cons?(yo?yo.m:null):x.meta, dy=ry==null||my==null?null:ry-my, ry2=x.qtd?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
+    const yo=ytdDe(x.k), ry=yo?yo.v:null, my=x.cons?(yo?yo.m:null):x.meta, dy=ry==null||my==null?null:ry-my, ry2=men?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
     const dyp=ry==null||!my?null:(ry/my-1)*100, fP=v=>v==null?'—':(v>0?'+':'')+nf(v,0)+'%';   // Δ % e Δ YTD % inteiros, em % (Renan, 30/11/2026); contagem (meta 0) segue em unidades
-    const fM=v=>v==null?'—':x.cons?nf(v,2):x.qtd?nf(v,0):nf(v,1)+'%';   // Meta e Real com 1 casa (Renan, 30/11/2026)
+    const fM=v=>v==null?'—':x.cons?nf(v,2):x.qtd?nf(v,0):x.num?nf(v,1):nf(v,1)+'%';   // Meta e Real com 1 casa (Renan, 30/11/2026)
     return `<tr><td class="ind"${x.dica?` title="${esc(x.dica)}"`:''}>${esc(x.t)}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
       `<td class="n b ${cDp}"${dk} title="▲ ${esc(tDl)}">${fP(dp)}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))+(x.cons&&my!=null?' vs '+nf(my,2)+' rem.':'')+' · '+esc(yo.f)}">${x.qtd?fD(dy):fP(dyp)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
-  const corpo=IND.filter(x=>!x.custo).map(linha).join('')+IND.filter(x=>x.custo).map(linha).join('');
+  const INS=INDS(), corpo=INS.filter(x=>!x.custo).map(linha).join('')+INS.filter(x=>x.custo).map(linha).join('');
   /* todas as semanas fechadas: o Indicadores com 26% e as outras colunas repartindo o resto por igual (Renan, 29/11/2026: "Quando eu fechar as semanas, deixe melhor distribuído") */
   const fech=!cols.some(c=>c.d);
   const rs=valMes('score',mes);
   const yso=ytdDe('score'), ys=yso?yso.v:null, score=`<tr class="score"><td class="ind">Score</td><td class="n">90,0</td><td class="n"${rs!=null?` data-k="score" data-w="${VIG}"`:''}>${fmtV('score',rs)}</td>${(()=>{ const yt=ys==null?'<td class="n b">—</td>':`<td class="n b ${ys-90>=-0.05?'cg':'cr'}" title="YTD ${nf(ys,1)} (${(ys-90>0?'+':'')+nf(ys-90,1)} pts) · ${esc(yso.f)}">${(ys-90>0?'+':'')+nf((ys/90-1)*100,0)}%</td>`; if(rs==null) return '<td class="n b">—</td>'+yt; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}" title="▲ ${(dl>0?'+':'')+nf(dl,1)} pts">${(dp>0?'+':'')+nf(dp,0)}%</td>`+yt; })()}${cols.map(c=>{ const v=c.d?valDia('score',c.d):valSem('score',c.w); const cl=v==null?'':clScore(v), rt=rtAttr('score',c,v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}"${rt.tit?` title="${rt.tit}"`:''}${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="score" data-w="${c.w}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
-  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}${GD.some(r=>r.dados&&r.dados.retro)?' · pontilhado = reconstruído do histórico (antes da 1ª foto)':''}</span></div></div>`},inst,'Gerot')];
+  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}${GD.some(r=>r.dados&&r.dados.retro)?' · pontilhado = reconstruído do histórico (antes da 1ª foto)':''} · célula vazia: clique para lançar o valor à mão (sai com *)</span><span class="li so-ed rps-lk" data-pers="1">Personalizar indicadores</span></div></div>`},inst,'Gerot')];
 }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
   return {html:AS.conteudo({titulo:t.titulo||'Recado do gestor',uni:UNI(),per:PER(),corpo:`<div class="card" style="height:100%;padding:28px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px">${ls.map(l=>`<div style="display:flex;gap:14px;align-items:baseline"><span style="flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#F97316;transform:translateY(-3px)"></span><p style="font-size:calc(17px*var(--k));line-height:1.5">${esc(l)}</p></div>`).join('')||'<p>Escreva o recado.</p>'}</div>`}),sum:t.titulo||'Recado do gestor'}; }
-const FAZ={resumo:sResumo,follow:sFollow,gerot:sGerot,acoes:sAcoes};
+
+/* ══════════════════ TOR · CHAMADA · PLANO DE MANUTENÇÃO · DTO (Renan, 15/12/2026) ══════════════════ */
+/* ── a TOR (Termos de Referência) da RPS: o padrão é a TOR da reunião semanal de frota adaptada à nossa RPS; a unidade edita ── */
+function torPadrao(){ const g=window.FcaAuto&&FcaAuto.gestorDe?FcaAuto.gestorDe(CODS[0]||COD):'';
+  return {reuniao:'RPS de Frota · Reunião de Performance Semanal',
+    objetivo:'Analisar os resultados da semana no Gerot, com foco nos indicadores abaixo da meta, e definir ações para os desvios, com dono e prazo, no Plano de Ação.\nAlinhar com o GOD e os gerentes o plano de manutenção da semana e o cronograma de DTO, validando datas, horários, escopo dos reparos e impacto na operação.',
+    dono:'Gestor de Frota'+(g?' · '+g:''), local:'Sala Logística', duracao:'30 minutos', frequencia:'Semanal',
+    regras:['Respeite os outros: começar e terminar na hora, falar um de cada vez','Esteja onde estiver: ouvir uns aos outros','Desafie as ideias, não as pessoas','Faça o que você disse que faria','Sem hierarquia: todos são iguais','Venha preparado: 40% de preparação, 20% em reunião, 40% de acompanhamento','As ações são atualizadas durante a reunião, no Plano de Ação','Foco nas exceções: plano x real','Tenha um backup preparado para conduzir a reunião na ausência do dono'],
+    input:['Ações da semana anterior (Follow-up S-1)','Gerot da semana (Gestão à Vista dia a dia)','Plano de manutenção da semana','Comunicados da área'],
+    output:['Plano de Ação atualizado','Plano de manutenção da semana validado','Cronograma de DTO'],
+    agenda:[{t:'Minuto de segurança',q:'Gestor de Frota'},{t:'Chamada dos participantes',q:'Gestor de Frota'},{t:'Follow-up das ações da semana anterior',q:'Gestor de Frota'},{t:'Resumo Gerencial e Gerot: variações da semana, com foco no indicador crítico',q:'Gestor de Frota'},{t:'Aderência da ANS entre as áreas',q:'Gestor de Frota'},{t:'Plano de manutenção da semana: preventivas e corretivas',q:'Gestor de Frota'},{t:'Cronograma de DTO',q:'Gestor de Frota'},{t:'Atualização do Plano de Ação',q:'Gestor de Frota'}],
+    part:[{n:g||'',p:'Gestor de Frota'},{n:'',p:'GOD'},{n:'',p:'Gerente da unidade'},{n:'',p:'Time de Frota'}]}; }
+function torDe(){ const p=torPadrao(), t=RD.tor&&typeof RD.tor==='object'?RD.tor:{}; const o={};
+  ['reuniao','objetivo','dono','local','duracao','frequencia'].forEach(k=>{ o[k]=typeof t[k]==='string'?t[k]:p[k]; });
+  ['regras','input','output'].forEach(k=>{ o[k]=Array.isArray(t[k])?t[k].map(String).filter(Boolean):p[k]; });
+  o.agenda=Array.isArray(t.agenda)?t.agenda.filter(a=>a&&a.t).map(a=>({t:String(a.t),q:String(a.q||'')})):p.agenda;
+  o.part=Array.isArray(t.part)?t.part.filter(a=>a&&(a.n||a.p)).map(a=>({n:String(a.n||''),p:String(a.p||'')})):p.part;
+  return o; }
+const partChave=a=>(a.n||a.p).trim();
+const CH_ST={P:['Presente','#00B300'],A:['Ausente','#FF0000'],J:['Justificado','#8E96A6']}, CH_ORD=['','P','A','J'];
+const chamadaDe=w=>{ const c=RD['chamada|'+w]; return c&&c.p&&typeof c.p==='object'?c.p:{}; };
+const torBl=(n,t,x,cls)=>`<div class="card tor-b${cls?' '+cls:''}"><div class="rot"><i>${n}</i>${esc(t)}</div><div class="tor-x">${x}</div></div>`;
+const torLi=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+function sTor(inst){
+  const T=torDe(), ch=chamadaDe(VIG), ps=T.part, pres=ps.filter(a=>ch[partChave(a)]==='P').length, aus=ps.filter(a=>ch[partChave(a)]==='A').length, jus=ps.filter(a=>ch[partChave(a)]==='J').length, marc=pres+aus+jus;
+  const ed=`<div class="rps-ad so-ed"><span data-tor="1">Editar a TOR e os participantes</span></div>`;
+  const s1=`<div class="rps-col"><div class="tor-g">
+    <div class="tor-c">${torBl(1,'Reunião',`<b class="tor-n">${esc(T.reuniao)}</b>`)}${torBl(2,'Objetivo',esc(T.objetivo).replace(/\n/g,'<br>'),'cr')}<div class="tor-4">${torBl(3,'Dono',esc(T.dono))}${torBl(5,'Local',esc(T.local))}${torBl(6,'Duração',esc(T.duracao))}${torBl(7,'Frequência',esc(T.frequencia))}</div></div>
+    <div class="tor-c">${torBl(4,'Participantes',torLi(ps.map(a=>a.n&&a.p?a.n+' · '+a.p:(a.n||a.p))))}${torBl(9,'Input',torLi(T.input))}${torBl(10,'Output',torLi(T.output),'cr')}</div>
+    <div class="tor-c">${torBl(8,'Regras básicas',torLi(T.regras),'cr')}</div>
+    <div class="tor-c">${torBl(11,'KPIs',torLi(INDS().map(x=>x.t)),'cr kp2')}</div>
+  </div>${ed}</div>`;
+  const pct=marc?Math.round(pres/marc*100):null;
+  const top=`<div class="rps-kp"><div><span>Participantes</span><b>${ps.length}</b></div><div><span>Presentes</span><b style="color:#00B300">${pres}</b></div><div><span>Ausentes</span><b style="color:${aus?'#FF0000':'inherit'}">${aus}</b></div><div><span>Presença</span><b>${pct==null?'—':pct+'%'}</b></div></div>`;
+  const lin=ps.map(a=>{ const k=partChave(a), s=ch[k]||'', o=CH_ST[s];
+    return `<tr data-ch="${esc(k)}"><td class="nm">${esc(a.n||'—')}</td><td>${esc(a.p||'—')}</td><td>${o?`<span class="rps-st" style="background:${o[1]}">${o[0]}</span>`:'<span class="rps-st vz so-ed">Marcar</span>'}</td></tr>`; }).join('');
+  const s2=`<div class="rps-col"><div class="tor-2">
+    <div class="card tb rps-tb"><table class="dre rps-ac tor-ag"><thead><tr><th>#</th><th>Agenda</th><th>Quem</th></tr></thead><tbody>${T.agenda.map((a,i)=>`<tr><td class="nm">${i+1}</td><td class="rps-txt">${esc(a.t)}</td><td>${esc(a.q||'—')}</td></tr>`).join('')}</tbody></table></div>
+    <div class="rps-col">${top}<div class="card tb rps-tb"><table class="dre rps-ac tor-ch"><thead><tr><th>Participante</th><th>Papel</th><th>Chamada</th></tr></thead><tbody>${lin||'<tr><td colspan="3" class="rps-vz">Nenhum participante na TOR.</td></tr>'}</tbody></table></div></div>
+  </div><div class="rps-ad so-ed"><span data-tor="1">Editar a TOR e os participantes</span><em>Clique na chamada para marcar: presente, ausente ou justificado</em></div></div>`;
+  return [sl({titulo:'TOR · Termos de Referência',corpo:s1},inst,'TOR · Termos de Referência'),sl({titulo:'Agenda e chamada',corpo:s2},inst,'Agenda e chamada')];
+}
+async function marcaChamada(k){ const o=Object.assign({},chamadaDe(VIG)), i=CH_ORD.indexOf(o[k]||''); const n=CH_ORD[(i+1)%CH_ORD.length]; if(n) o[k]=n; else delete o[k];
+  await gravaRD('chamada|'+VIG,{p:o,por:EU,em:new Date().toISOString()}); refaz(); }
+const linhasTx=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+const parTx=l=>{ const i=l.indexOf('|'); return i<0?[l.trim(),'']:[l.slice(0,i).trim(),l.slice(i+1).trim()]; };
+function abreTor(){ const T=torDe();
+  $('toR').value=T.reuniao; $('toO').value=T.objetivo; $('toD').value=T.dono; $('toL').value=T.local; $('toDu').value=T.duracao; $('toF2').value=T.frequencia;
+  $('toRg').value=T.regras.join('\n'); $('toIn').value=T.input.join('\n'); $('toOut').value=T.output.join('\n');
+  $('toAg').value=T.agenda.map(a=>a.t+(a.q?' | '+a.q:'')).join('\n'); $('toPa').value=T.part.map(a=>(a.n||'')+' | '+(a.p||'')).join('\n');
+  $('toF').classList.add('on'); }
+function fechaTor(){ $('toF').classList.remove('on'); }
+async function salvaTor(){ const t={reuniao:$('toR').value.trim(),objetivo:$('toO').value.trim(),dono:$('toD').value.trim(),local:$('toL').value.trim(),duracao:$('toDu').value.trim(),frequencia:$('toF2').value.trim(),
+    regras:linhasTx('toRg'),input:linhasTx('toIn'),output:linhasTx('toOut'),agenda:linhasTx('toAg').map(parTx).map(a=>({t:a[0],q:a[1]})).filter(a=>a.t),part:linhasTx('toPa').map(parTx).map(a=>({n:a[0],p:a[1]})).filter(a=>a.n||a.p)};
+  if(await gravaRD('tor',t)){ fechaTor(); refaz(); } }
+async function padraoTor(){ if(!confirm('Voltar a TOR ao texto padrão? O que foi escrito aqui se perde.')) return; const p=torPadrao(); if(await gravaRD('tor',p)){ fechaTor(); refaz(); } }
+
+/* ── plano de manutenção semanal: preventivas e corretivas da semana da RPS ── */
+const PM_ST={'Planejada':'#8E96A6','Em execução':'#E9A400','Concluída':'#00B300','Não realizada':'#FF0000'};
+const planoDe=w=>{ const p=RD['plano|'+w]; return Array.isArray(p)?p.filter(r=>r&&r.id):[]; };
+const diaCurto=d=>d?DIAS_SEM[dDe(d).getDay()]+' '+ddmm(d):'A definir';
+function sPlano(inst){
+  const rs=planoDe(VIG).slice().sort((a,b)=>String(a.dia||'9').localeCompare(String(b.dia||'9'))||String(a.placa||'').localeCompare(String(b.placa||'')));
+  const n=rs.length, pv=rs.filter(r=>r.tipo==='Preventiva').length, co=rs.filter(r=>r.tipo==='Corretiva').length, fe=rs.filter(r=>r.status==='Concluída').length;
+  const ant=planoDe(somaD(VIG,-7)), antF=ant.filter(r=>r.status==='Concluída').length;
+  const top=`<div class="rps-kp"><div><span>Planejadas</span><b>${n}</b></div><div><span>Preventivas</span><b>${pv}</b></div><div><span>Corretivas</span><b>${co}</b></div><div><span>Concluídas</span><b style="color:${n&&fe===n?'#00B300':'inherit'}">${fe}${n?` <small>${Math.round(fe/n*100)}%</small>`:''}</b></div></div>`;
+  const MAX=16, vis=rs.slice(0,MAX);
+  const tab=n?`<div class="card tb rps-tb"><table class="dre rps-ac rps-pm"><thead><tr><th>Dia</th><th>Placa</th><th>Tipo</th><th>Serviço</th><th>Onde</th><th>Responsável</th><th>Status</th></tr></thead><tbody>${vis.map(r=>
+    `<tr data-pm="${esc(r.id)}"><td class="nm">${esc(diaCurto(r.dia))}</td><td class="nm">${esc(r.placa||'—')}</td><td>${esc(r.tipo||'—')}</td><td class="rps-txt">${esc(r.servico||'—')}${r.obs?`<small>${esc(r.obs)}</small>`:''}</td><td>${esc(r.local||'—')}</td><td>${esc(r.resp||'—')}</td><td><span class="rps-st" style="background:${PM_ST[r.status]||'#8E96A6'}">${esc(r.status||'Planejada')}</span></td></tr>`).join('')}${n>MAX?`<tr><td colspan="7" class="rps-vz">+ ${n-MAX} manutenções no plano</td></tr>`:''}</tbody></table></div>`
+    :`<div class="card tb rps-tb"><div class="rps-vz">Nenhuma manutenção planejada para a semana.</div></div>`;
+  const pe=`<div class="rps-ad"><span class="so-ed" data-pmn="1">+ Adicionar manutenção</span><span class="so-ed" data-pms="1">Puxar preventivas a vencer e placas paradas</span>${ant.length?`<em>Semana anterior: ${antF} de ${ant.length} concluídas (${Math.round(antF/ant.length*100)}%)</em>`:''}</div>`;
+  return [sl({titulo:'Plano de manutenção · '+semLb(VIG),corpo:`<div class="rps-col">${top}${tab}${pe}</div>`},inst,'Plano de manutenção semanal')];
+}
+let _pm=null;
+function abrePm(id){ const r=planoDe(VIG).find(x=>x.id===id)||null; _pm=r; dlNomes();
+  set('pmT',r?'Manutenção planejada':'Nova manutenção no plano'); set('pmS',UNI()+' · '+semLb(VIG));
+  $('pmDia').innerHTML='<option value="">A definir</option>'+semDias(VIG).map(d=>`<option value="${d}"${r&&r.dia===d?' selected':''}>${DIAS_SEM[dDe(d).getDay()]} ${ddmm(d)}</option>`).join('');
+  $('pmPl').value=r?r.placa||'':''; $('pmTp').value=r&&r.tipo||'Preventiva'; $('pmSv').value=r?r.servico||'':''; $('pmLo').value=r?r.local||'':''; $('pmRe').value=r?r.resp||'':'';
+  $('pmSt').value=r&&r.status||'Planejada'; $('pmOb').value=r?r.obs||'':''; $('pmDel').style.display=r?'':'none'; set('pmM',''); $('pmF').classList.add('on'); setTimeout(()=>$('pmPl').focus(),30); }
+function fechaPm(){ $('pmF').classList.remove('on'); _pm=null; }
+async function salvaPm(){ const placa=$('pmPl').value.trim().toUpperCase(), servico=$('pmSv').value.trim(); if(!placa&&!servico){ set('pmM','Informe a placa ou o serviço.'); return; }
+  const r={id:_pm?_pm.id:novoId(),dia:$('pmDia').value||'',placa,tipo:$('pmTp').value,servico,local:$('pmLo').value.trim(),resp:$('pmRe').value.trim(),status:$('pmSt').value,obs:$('pmOb').value.trim()};
+  const l=planoDe(VIG).filter(x=>x.id!==r.id).concat(r); if(await gravaRD('plano|'+VIG,l)){ fechaPm(); refaz(); } }
+async function excluiPm(){ if(!_pm||!confirm('Tirar esta manutenção do plano?')) return; const l=planoDe(VIG).filter(x=>x.id!==_pm.id); if(await gravaRD('plano|'+VIG,l)){ fechaPm(); refaz(); } }
+/* sugestão: as preventivas vencidas ou a vencer e as placas paradas da última foto do Gestão à Vista entram como linhas do plano */
+async function sugerePm(){ const fim=somaD(VIG,6), ds=[...new Set(GD.filter(r=>CODS.includes(r.unidade)&&r.dia<=fim).map(r=>r.dia))].sort(), u=ds[ds.length-1];
+  if(!u){ alert('Ainda não há foto do Gestão à Vista para puxar.'); return; }
+  const l=planoDe(VIG).slice(), tem=(p,t)=>l.some(x=>String(x.placa).toUpperCase()===p&&x.tipo===t); let n=0;
+  GD.filter(r=>r.dia===u&&CODS.includes(r.unidade)).forEach(f=>{ const I=(f.dados&&f.dados.ind)||{};
+    ((I.pv&&I.pv.b)||[]).forEach(b=>{ const p=String(b.Placa||'').toUpperCase(); if(!p||p==='—'||tem(p,'Preventiva')) return; const d=b['Dias p/ próxima'];
+      l.push({id:novoId(),dia:'',placa:p,tipo:'Preventiva',servico:'Preventiva'+(b.Modelo&&b.Modelo!=='—'?' · '+b.Modelo:''),local:'',resp:'',status:'Planejada',obs:typeof d==='number'?(d<0?'vencida há '+(-d)+' d':'vence em '+d+' d'):''}); n++; });
+    ((I.dp&&I.dp.b)||[]).forEach(b=>{ const p=String(b.Placa||'').toUpperCase(); if(!p||p==='—'||tem(p,'Corretiva')) return;
+      l.push({id:novoId(),dia:'',placa:p,tipo:'Corretiva',servico:b.Grupo&&b.Grupo!=='—'?String(b.Grupo):'Placa parada',local:'',resp:'',status:'Planejada',obs:[b.Parada&&b.Parada!=='—'?'parada desde '+b.Parada:'',b['Previsão']&&b['Previsão']!=='—'?'previsão '+b['Previsão']:''].filter(Boolean).join(' · ')}); n++; }); });
+  if(!n){ alert('Nada novo para puxar: as preventivas a vencer e as placas paradas da foto de '+ddmm(u)+' já estão no plano (ou não há nenhuma).'); return; }
+  if(await gravaRD('plano|'+VIG,l)) refaz(); }
+
+/* ── cronograma de DTO da frota: a lista é da unidade; o slide mostra as atrasadas e as das próximas semanas ── */
+const DTO_ST={'Planejada':'#8E96A6','Realizada':'#00B300','Reprogramada':'#E9A400','Cancelada':'#676F83'};
+const dtosDe=()=>Array.isArray(RD.dto)?RD.dto.filter(r=>r&&r.id):[];
+function sDto(inst){
+  const hj=dISO(new Date()), ini=somaD(VIG,-7), fim=somaD(VIG,34), todos=dtosDe();
+  const atras=r=>r.data&&r.data<hj&&(r.status||'Planejada')==='Planejada';
+  const rs=todos.filter(r=>atras(r)||!r.data||(r.data>=ini&&r.data<=fim)).sort((a,b)=>String(a.data||'9').localeCompare(String(b.data||'9'))||String(a.hora||'').localeCompare(String(b.hora||'')));
+  const mes=VIG.slice(0,7), doMes=todos.filter(r=>String(r.data||'').slice(0,7)===mes), re=doMes.filter(r=>r.status==='Realizada').length, at=todos.filter(atras).length;
+  const prox=todos.filter(r=>r.data&&r.data>=hj&&(r.status||'Planejada')==='Planejada').sort((a,b)=>a.data.localeCompare(b.data))[0];
+  const top=`<div class="rps-kp"><div><span>No mês</span><b>${doMes.length}</b></div><div><span>Realizadas</span><b style="color:${re?'#00B300':'inherit'}">${re}</b></div><div><span>Atrasadas</span><b style="color:${at?'#FF0000':'#00B300'}">${at}</b></div><div><span>Próxima</span><b>${prox?ddmm(prox.data):'—'}</b></div></div>`;
+  const MAX=14, vis=rs.slice(0,MAX);
+  const tab=rs.length?`<div class="card tb rps-tb"><table class="dre rps-ac rps-pm"><thead><tr><th>Data</th><th>Horário</th><th>DTO</th><th>Local</th><th>Responsável</th><th>Participantes</th><th>Status</th></tr></thead><tbody>${vis.map(r=>
+    `<tr data-dto="${esc(r.id)}"><td class="nm"${atras(r)?' style="color:#FF0000"':''}>${r.data?DIAS_SEM[dDe(r.data).getDay()]+' '+ddmmaa(r.data):'A definir'}</td><td>${esc(r.hora||'—')}</td><td class="rps-txt">${esc(r.tema||'—')}</td><td>${esc(r.local||'—')}</td><td>${esc(r.resp||'—')}</td><td class="rps-txt">${esc(r.part||'—')}</td><td><span class="rps-st" style="background:${DTO_ST[r.status]||'#8E96A6'}">${esc(r.status||'Planejada')}</span></td></tr>`).join('')}${rs.length>MAX?`<tr><td colspan="7" class="rps-vz">+ ${rs.length-MAX} no cronograma</td></tr>`:''}</tbody></table></div>`
+    :`<div class="card tb rps-tb"><div class="rps-vz">Nenhum DTO no cronograma das próximas semanas.</div></div>`;
+  return [sl({titulo:'Cronograma de DTO',corpo:`<div class="rps-col">${top}${tab}<div class="rps-ad so-ed"><span data-dton="1">+ Adicionar DTO</span></div></div>`},inst,'Cronograma de DTO')];
+}
+let _dto=null;
+function abreDto(id){ const r=dtosDe().find(x=>x.id===id)||null; _dto=r; dlNomes();
+  set('dtT',r?'DTO':'Novo DTO no cronograma'); set('dtS',UNI());
+  $('dtDa').value=r?r.data||'':''; $('dtHo').value=r?r.hora||'':''; $('dtTe').value=r?r.tema||'':''; $('dtLo').value=r?r.local||'':''; $('dtRe').value=r?r.resp||'':''; $('dtPa').value=r?r.part||'':'';
+  $('dtSt').value=r&&r.status||'Planejada'; $('dtDel').style.display=r?'':'none'; set('dtM',''); $('dtF').classList.add('on'); setTimeout(()=>$('dtTe').focus(),30); }
+function fechaDto(){ $('dtF').classList.remove('on'); _dto=null; }
+async function salvaDto(){ const tema=$('dtTe').value.trim(); if(!tema){ set('dtM','Informe o DTO.'); return; }
+  const r={id:_dto?_dto.id:novoId(),data:$('dtDa').value||'',hora:$('dtHo').value||'',tema,local:$('dtLo').value.trim(),resp:$('dtRe').value.trim(),part:$('dtPa').value.trim(),status:$('dtSt').value};
+  const l=dtosDe().filter(x=>x.id!==r.id).concat(r); if(await gravaRD('dto',l)){ fechaDto(); refaz(); } }
+async function excluiDto(){ if(!_dto||!confirm('Tirar este DTO do cronograma?')) return; const l=dtosDe().filter(x=>x.id!==_dto.id); if(await gravaRD('dto',l)){ fechaDto(); refaz(); } }
+
+/* ── valor lançado à mão no Gerot (célula sem leitura, ou indicador da unidade) ── */
+let _mn=null;
+function abreMan(k,dia,w){ const x=indDe(k); if(!x) return; const o=dia?manDia(k,dia):manSem(k,w); _mn={k,dia:dia||null,w:w||null};
+  set('mnT','Lançar valor à mão · '+x.t); set('mnS',UNI()+' · '+(dia?DIAS_SEM[dDe(dia).getDay()]+' '+ddmmaa(dia):'semana S'+semN(w)+' · '+ddmm(w)+' a '+ddmm(somaD(w,6)))+(x.meta!=null?' · meta '+(x.qtd||x.num?nf(x.meta,x.qtd?0:1):x.meta+'%'):''));
+  $('mnV').value=o?String(o.v).replace('.',','):''; $('mnO').value=o?o.obs||'':''; set('mnU',x.qtd||x.num?'número':'%'); $('mnDel').style.display=o?'':'none'; set('mnM',''); $('mnF').classList.add('on'); setTimeout(()=>$('mnV').focus(),30); }
+function fechaMan(){ $('mnF').classList.remove('on'); _mn=null; }
+async function gravaMan(v){ const m=_mn; if(!m) return; const ch='manual|'+(m.dia||m.w).slice(0,7), doc=JSON.parse(JSON.stringify(RD[ch]||{})), sub=m.dia||('w:'+m.w);
+  doc[m.k]=doc[m.k]||{}; if(v==null) delete doc[m.k][sub]; else doc[m.k][sub]={v,obs:$('mnO').value.trim(),por:EU,em:new Date().toISOString()};
+  if(await gravaRD(ch,doc)){ fechaMan(); refaz(); } }
+function salvaMan(){ const v=numBr($('mnV').value); if(v==null){ set('mnM','Informe o valor (só o número).'); return; } gravaMan(v); }
+function excluiMan(){ if(confirm('Apagar o valor lançado à mão?')) gravaMan(null); }
+
+/* ── personalizar indicadores: mostrar ou esconder os do padrão e criar os da unidade ── */
+let _piX=[];
+function abrePers(){ const c=cfgInd(); _piX=JSON.parse(JSON.stringify(c.extras));
+  $('piL').innerHTML=IND.map(x=>`<label class="pi-c"><input type="checkbox" value="${x.k}"${c.off.includes(x.k)?'':' checked'}><span>${esc(x.t)}</span></label>`).join(''); pintaPiX(); $('piF').classList.add('on'); }
+function pintaPiX(){ $('piX').innerHTML=_piX.length?_piX.map((e,i)=>`<div class="pi-x" data-i="${i}"><input class="pi-n" maxlength="40" placeholder="Nome do indicador" value="${esc(e.t||'')}"><input class="pi-m" placeholder="Meta" inputmode="decimal" value="${e.meta==null||e.meta===''?'':String(e.meta).replace('.',',')}">
+    <select class="pi-u"><option value="pct"${e.un==='num'?'':' selected'}>%</option><option value="num"${e.un==='num'?' selected':''}>Número</option></select>
+    <select class="pi-s"><option value="0"${e.menor?'':' selected'}>Maior é melhor</option><option value="1"${e.menor?' selected':''}>Menor é melhor</option></select>
+    <select class="pi-a"><option value="0"${e.soma?'':' selected'}>Semana = média</option><option value="1"${e.soma?' selected':''}>Semana = soma</option></select>
+    <button class="pi-d" onclick="tiraPiX(${i})" title="Excluir o indicador">×</button></div>`).join(''):'<div class="dic">Nenhum indicador da unidade. Use para o que o portal não lê: o valor é lançado à mão no Gerot, por dia ou por semana.</div>'; }
+function lePiX(){ document.querySelectorAll('#piX .pi-x').forEach(el=>{ const e=_piX[+el.dataset.i]; if(!e) return; e.t=el.querySelector('.pi-n').value.trim(); e.meta=numBr(el.querySelector('.pi-m').value); e.un=el.querySelector('.pi-u').value; e.menor=el.querySelector('.pi-s').value==='1'; e.soma=el.querySelector('.pi-a').value==='1'; }); }
+function maisPiX(){ lePiX(); _piX.push({k:'x'+novoId(),t:'',meta:null,un:'pct',menor:false,soma:false}); pintaPiX(); const ns=document.querySelectorAll('#piX .pi-n'); if(ns.length) ns[ns.length-1].focus(); }
+function tiraPiX(i){ lePiX(); _piX.splice(i,1); pintaPiX(); }
+function fechaPers(){ $('piF').classList.remove('on'); }
+async function salvaPers(){ lePiX(); const off=[...document.querySelectorAll('#piL input')].filter(i=>!i.checked).map(i=>i.value);
+  if(await gravaRD('ind',{off,extras:_piX.filter(e=>e.t)})){ fechaPers(); refaz(); } }
+['toF','pmF','dtF','mnF','piF'].forEach(i=>$(i).addEventListener('mousedown',e=>{ if(e.target===$(i)) ({toF:fechaTor,pmF:fechaPm,dtF:fechaDto,mnF:fechaMan,piF:fechaPers})[i](); }));
+
+const FAZ={tor:sTor,resumo:sResumo,follow:sFollow,gerot:sGerot,plano:sPlano,dto:sDto,acoes:sAcoes};
 const RPS_CSS=`
 /* as linhas do Resumo como na RPM (Renan, 01/12/2026: "linhas aqui também ajuste, que nem ajustou na reunião mensal"): o cinza claro --linha, 1 px; o Gerot segue com a régua própria */
 html:root,html body,html body.escuro{--fil:var(--linha)} .miolo:has(.hero){--fio:1px}
@@ -1088,6 +1347,31 @@ table.rps-mx.fech{table-layout:fixed}table.rps-mx.fech col.ci{width:22%}table.rp
 /* TODA coluna de dado (Meta, Real, Δ, Δ %, Δ YTD, dias e semanas) com a MESMA largura, abertas ou fechadas (Renan, 30/11/2026: "Porque ainda não estão distribuídas iguais as larguras das colunas quando abro e fecho as semanas?"): Indicadores 150 px e cada coluna 46 px numa grade fixa de 100%; sobrando largura, o Chrome reparte a sobra na proporção; faltando (as 5 semanas abertas), a tabela cresce e o --k encolhe */
 table.rps-mx.abr{table-layout:fixed}table.rps-mx.abr col.ci{width:calc(150px*var(--k))}table.rps-mx.abr col.ca{width:calc(46px*var(--k))}table.rps-mx.abr th.dia,table.rps-mx.abr td.v{width:auto;min-width:0;max-width:none;padding-left:2px;padding-right:2px}table.rps-mx.abr td.ind{overflow:hidden;text-overflow:ellipsis}
 table.rps-mx th.sw i.pm{font-style:normal;font-weight:700;color:#F97316;margin-left:3px}
+/* valor à mão e célula sem leitura (15/12/2026) */
+body:not(.final) table.rps-mx td.vz{cursor:pointer}body:not(.final) table.rps-mx td.vz:hover{background-image:linear-gradient(rgba(15,23,42,.10),rgba(15,23,42,.10))}body.escuro:not(.final) table.rps-mx td.vz:hover{background-image:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.10))}
+body:not(.final) table.rps-mx td.mn[data-mk]{cursor:pointer}
+.rps-leg .rps-lk{margin-left:auto;font-style:normal!important;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* pé dos slides que a unidade preenche: os links de edição não saem no PDF nem na apresentação (.so-ed) */
+.rps-ad{display:flex;gap:calc(18px*var(--k));align-items:baseline;flex:none;font-size:calc(11px*var(--k));min-height:calc(14px*var(--k))}
+.rps-ad span{font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.rps-ad em{margin-left:auto;font-style:italic;color:var(--txt3)}
+table.rps-pm tr[data-pm],table.rps-pm tr[data-dto],table.tor-ch tr[data-ch]{cursor:pointer}body.final table.rps-pm tr,body.final table.tor-ch tr{cursor:default}
+table.rps-ac td small{display:block;color:var(--txt3);font-size:.88em;margin-top:2px}
+.rps-kp b small{font-size:.5em;font-weight:700;color:var(--txt3);margin-left:4px}
+.rps-st.vz{background:transparent!important;color:var(--txt3);border:1px dashed var(--txt3)}
+/* TOR */
+.tor-g{display:grid;grid-template-columns:1.15fr .95fr 1.2fr 1.2fr;gap:calc(14px*var(--k));flex:1;min-height:0}
+.tor-c{display:flex;flex-direction:column;gap:calc(14px*var(--k));min-width:0;min-height:0}
+.tor-4{display:grid;grid-template-columns:1fr 1fr;gap:calc(14px*var(--k))}
+.tor-b{padding:calc(12px*var(--k)) calc(14px*var(--k));display:flex;flex-direction:column;gap:calc(7px*var(--k));min-width:0}.tor-b.cr{flex:1}
+.tor-b>.rot{display:flex;align-items:center;gap:calc(8px*var(--k));font-size:calc(10.5px*var(--k));font-weight:800;color:var(--txt)}
+.tor-b>.rot i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:calc(19px*var(--k));height:calc(19px*var(--k));padding:0 3px;background:#15181D;color:#fff;font-size:calc(9.5px*var(--k));font-weight:800;letter-spacing:0}
+body.escuro .tor-b>.rot i{background:#F97316;color:#111}
+.tor-x{font-size:calc(12px*var(--k));line-height:1.5;color:var(--txt2)}.tor-x b.tor-n{font-size:calc(14px*var(--k));font-weight:800;color:var(--txt)}
+.tor-x ul{margin:0;padding:0;list-style:none}.tor-x li{position:relative;padding:calc(2.5px*var(--k)) 0 calc(2.5px*var(--k)) calc(13px*var(--k))}
+.tor-x li::before{content:'';position:absolute;left:0;top:calc(9.5px*var(--k));width:calc(5px*var(--k));height:calc(5px*var(--k));background:#F97316}
+.tor-b.kp2 ul{columns:2;column-gap:calc(16px*var(--k))}.tor-b.kp2 li{break-inside:avoid}
+.tor-2{display:grid;grid-template-columns:1.25fr 1fr;gap:calc(18px*var(--k));flex:1;min-height:0}.tor-2>.rps-col{height:auto;min-height:0}
+table.tor-ag td.rps-txt{min-width:0}table.tor-ag td:last-child,table.tor-ag th:last-child{white-space:nowrap}
 `;
 
 /* ── detalhe do indicador num dia (clique na célula do Gerot) e "Gerar ação" → Plano de Ação (origem RPS) ── */
@@ -1098,7 +1382,7 @@ function fotoDe(cod,dia){ return GD.find(r=>r.dia===dia&&r.unidade===cod); }
    mostra as semanas, não os dias (Renan, 29/11/2026: "quando clica na semana, deve ter todas semanas, não dias") */
 function abreDrill(k,dia,w){
   const SEM=!dia&&!!w;
-  if(SEM){ const ds=semDias(w).filter(d=>valDia(k,d)!=null); dia=ds[ds.length-1]; if(!dia&&!(k==='cons'&&valSem(k,w)!=null)) return; if(!dia) dia=semDias(w).filter(d=>CONS[d]).pop(); if(!dia) return; }
+  if(SEM){ const ds=semDias(w).filter(d=>valDiaL(k,d)!=null); dia=ds[ds.length-1]; if(!dia&&!(k==='cons'&&valSem(k,w)!=null)) return; if(!dia) dia=semDias(w).filter(d=>CONS[d]).pop(); if(!dia) return; }
   const x=k==='score'?{k:'score',t:'Score',meta:90,cl:clScore}:indDe(k); if(!x) return;
   const v=SEM?valSem(k,w):valDia(k,dia), cl=SEM?clDe(k,v,metaDe(k,null,w)):clDia(k,dia);
   _dr={k,dia,x,w:SEM?w:null};
@@ -1337,7 +1621,7 @@ function monta(){
   const atual0=DECK[POS]&&DECK[POS].item;   /* o slide à vista ANTES de refazer o deck: quando um painel termina de ler e o deck cresce, a prévia fica no mesmo slide (Renan, 27/11/2026: clicava no Encerramento e caía no 18) */
   if(!window.FcaTabela&&!_ftTentou){ if(!_ftCarregando){ _ftCarregando=true; const sc=document.createElement('script'); sc.src='../assets/fca-tabela.js?v='+Date.now(); sc.onload=sc.onerror=()=>{ _ftCarregando=false; _ftTentou=true; monta(); }; document.head.appendChild(sc); } return; }
   const conhec=CAT.map(c=>c.id).concat(MOD.textos.map(t=>t.id));
-  const ordem=MOD.ordem.filter(id=>conhec.includes(baseId(id))); CAT.forEach(c=>{ if(!ordem.some(x=>baseId(x)===c.id)) ordem.push(c.id); }); MOD.textos.forEach(t=>{ if(!ordem.includes(t.id)) ordem.push(t.id); });
+  const ordem=MOD.ordem.filter(id=>conhec.includes(baseId(id))); CAT.forEach(c=>{ if(ordem.some(x=>baseId(x)===c.id)) return; if(c.id==='tor') ordem.unshift(c.id); else if(c.id==='plano'||c.id==='dto'){ const i=ordem.findIndex(x=>baseId(x)==='acoes'); if(i>=0) ordem.splice(i,0,c.id); else ordem.push(c.id); } else ordem.push(c.id); }); MOD.textos.forEach(t=>{ if(!ordem.includes(t.id)) ordem.push(t.id); });
   MOD.ordem=ordem;
   let cap=0;
   const meio=ordem.map(id=>{ const t=MOD.textos.find(x=>x.id===id), c=catDe(id), off=MOD.off.includes(id);
@@ -1369,6 +1653,7 @@ const OLHO_X='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke
 const LAPIS='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 const COPIA='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 const LIXO='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
+const SEQ_ED={tor:['Editar a TOR e os participantes',()=>abreTor()],gerot:['Personalizar indicadores',()=>abrePers()],plano:['Adicionar manutenção ao plano',()=>abrePm('')],dto:['Adicionar DTO ao cronograma',()=>abreDto('')]};
 function desenhaSeq(){
   const at=DECK[POS]&&DECK[POS].item;
   $('seq').innerHTML=SEQ.map(it=>{ const n=it.sl?it.sl.length:0, sub=it.fixo?it.s:it.off?'Fora da apresentação':it.esperando?`${it.s} · lendo…`:`${it.s} · ${n} ${n===1?'slide':'slides'}`;
@@ -1377,6 +1662,7 @@ function desenhaSeq(){
       <span class="sq-t"><b>${esc(it.div?String(it.t).replace(/^Cap[íi]tulo\s*·\s*/i,''):it.t)}</b><i>${esc(sub)}</i></span>
       ${it.id==='capa'?`<button class="sq-b" data-ac="tit" title="Editar o título da capa (${esc(MOD.titulo)})">${LAPIS}</button>`:''}
       ${it.txt?`<button class="sq-b" data-ac="edita" title="Editar o recado">${LAPIS}</button>`:''}
+      ${SEQ_ED[baseId(it.id)]&&!it.off?`<button class="sq-b" data-ac="ed2" title="${SEQ_ED[baseId(it.id)][0]}">${LAPIS}</button>`:''}
       ${it.filtro&&!it.off?`<button class="sq-b" data-ac="dup" title="Repetir este bloco com outro filtro">${COPIA}</button>`:''}
       ${it.dup?`<button class="sq-b" data-ac="del" title="Excluir esta cópia">${LIXO}</button>`:''}
       ${it.fixo||it.dup?'':`<button class="sq-b" data-ac="olho" title="${it.off?'Pôr na apresentação':'Tirar da apresentação'}">${it.off?OLHO_X:OLHO}</button>`}</div>`; }).join('');
@@ -1386,6 +1672,7 @@ $('seq').addEventListener('click',e=>{ const el=e.target.closest('.sq'); if(!el|
   if(b&&b.dataset.ac==='tit'){ editaTitulo(el); return; }
   if(b&&b.dataset.ac==='olho'){ MOD.off=MOD.off.includes(id)?MOD.off.filter(x=>x!==id):MOD.off.concat(id); salva(); monta(); return; }
   if(b&&b.dataset.ac==='edita'){ abreRecado(id); return; }
+  if(b&&b.dataset.ac==='ed2'){ const f=SEQ_ED[baseId(id)]; if(f) f[1](); return; }
   if(b&&b.dataset.ac==='dup'){ const bs=baseId(id); let k=2; while(MOD.ordem.includes(bs+'~'+k)) k++; const novo=bs+'~'+k, i=MOD.ordem.indexOf(id);
     let j=i+1; while(j<MOD.ordem.length&&baseId(MOD.ordem[j])===bs) j++; MOD.ordem.splice(j,0,novo); MOD.f[novo]=JSON.parse(JSON.stringify(MOD.f[id]||{})); _foco=novo; salva(); monta(); return; }
   if(b&&b.dataset.ac==='del'){ MOD.ordem=MOD.ordem.filter(x=>x!==id); delete MOD.f[id]; salva(); monta(); return; }
@@ -1431,7 +1718,13 @@ function ligaPrev(){
   d.addEventListener('mouseleave',limpa);
   d.addEventListener('click',e=>{ const fb=e.target.closest('.fbt[data-f]'); if(fb){ abreNoCab(fb.dataset.f,fb); return; } fechaUn(); const td=e.target.closest('td[data-k]'); if(td){ abreDrill(td.dataset.k,td.dataset.d||null,td.dataset.w||null); return; }
     const th=e.target.closest('th.sw[data-sem]'); if(th){ const w=th.dataset.sem; if(w===VIG) VIG_FECHADA=!VIG_FECHADA; else if(ABERTAS.has(w)) ABERTAS.delete(w); else ABERTAS.add(w); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
-    const tr=e.target.closest('tr[data-rps]'); if(tr) abreAc(tr.dataset.rps); });
+    const tr=e.target.closest('tr[data-rps]'); if(tr){ abreAc(tr.dataset.rps); return; }
+    const mk=e.target.closest('td[data-mk]'); if(mk){ abreMan(mk.dataset.mk,mk.dataset.d||null,mk.dataset.w||null); return; }
+    if(e.target.closest('[data-pers]')){ abrePers(); return; } if(e.target.closest('[data-tor]')){ abreTor(); return; }
+    if(e.target.closest('[data-pmn]')){ abrePm(''); return; } if(e.target.closest('[data-pms]')){ sugerePm(); return; } if(e.target.closest('[data-dton]')){ abreDto(''); return; }
+    const pm=e.target.closest('tr[data-pm]'); if(pm){ abrePm(pm.dataset.pm); return; }
+    const dt=e.target.closest('tr[data-dto]'); if(dt){ abreDto(dt.dataset.dto); return; }
+    const ch=e.target.closest('tr[data-ch]'); if(ch){ marcaChamada(ch.dataset.ch); return; } });
 }
 /* ── filtros no cabeçalho do slide (01/12/2026): as partes clicáveis do .cab e o menu aberto no lugar do clique ── */
 const CAB_CSS='.cab .fbt{cursor:pointer;border-radius:5px;padding:4px 7px;transition:background .12s}.cab .per .fbt{margin:0 -3px}.cab .fbt:hover{background:rgba(255,255,255,.16)}body.escuro .cab .fbt:hover{background:rgba(0,0,0,.13)}'+
@@ -1492,6 +1785,8 @@ function avisos(){
   if(GD_ERR) a.push('Não deu para ler a foto diária dos indicadores: '+GD_ERR+'.');
   else if(!DIAS_COM().length) a.push('Ainda não há foto diária dos indicadores desta unidade: a primeira entra na próxima rodada do robô do Ginfo (04:00).');
   if(PA_ERR) a.push('Não deu para ler o Plano de Ação: '+PA_ERR+'.');
+  if(RD_ERR) a.push('Não deu para ler a TOR, a chamada e os planos da reunião: '+RD_ERR+'.');
+  else if(RD_LOCAL) a.push('TOR, chamada, plano de manutenção, DTO, indicadores e valores à mão estão guardados só neste navegador: falta criar a tabela rps_dado no banco.');
   const e=$('avisos'); e.style.display=a.length?'':'none'; e.textContent=a.join(' ');
 }
 
@@ -1552,6 +1847,7 @@ $('show').addEventListener('click',()=>passo(1));
 document.addEventListener('fullscreenchange',()=>{ if(SHOW&&!document.fullscreenElement) sairShow(); else escala(); });
 window.addEventListener('resize',()=>{ if(SHOW) escala(); });
 document.addEventListener('keydown',e=>{
+  for(const [i,f] of [['mnF',fechaMan],['piF',fechaPers],['pmF',fechaPm],['dtF',fechaDto],['toF',fechaTor]]){ if($(i).classList.contains('on')){ if(e.key==='Escape') f(); return; } }
   if($('cxF').classList.contains('on')){ if(e.key==='Escape') fechaCx(); return; }
   if($('abF').classList.contains('on')){ if(e.key==='Escape') fechaAb(); return; }
   if($('drF').classList.contains('on')){ if(e.key==='Escape') fechaDr(); return; }
@@ -1631,7 +1927,7 @@ async function lePerfis(){ try{ let r=await sb.rpc('fca_perfis_resp'); if(r.erro
 async function carregar(){
   window.__apresPronto=false;
   set('titSub','Carregando…'); $('telaMsg').style.display=''; $('telaMsg').textContent='Montando os slides…';
-  await Promise.all([leGD(),lePA(),leCons(),leJU(),leAbertas()]);
+  await Promise.all([leGD(),lePA(),leCons(),leJU(),leAbertas(),leRD()]);
   const ds=DIAS_COM(), hoje=dISO(new Date());
   MESES=[...new Set(ds.concat(Object.keys(CONS)).map(domDe).concat([domDe(hoje)]))].sort().reverse();
   if(!VIG||!MESES.includes(VIG)) VIG=ds.length?domDe(ds[ds.length-1]):domDe(hoje);
@@ -1652,7 +1948,7 @@ async function initApp(){
   ADMIN=!!(prof&&prof.is_admin)||String(session.user.email||'').toLowerCase()===ADMIN_EMAIL;
   MINHAS=ADMIN?Object.keys(NOME):String((prof&&prof.unidade)||'').toUpperCase().split(',').map(s=>s.trim()).filter(c=>NOME[c]);
   const eu=((prof&&prof.nome)||'').trim()||(session.user.user_metadata&&session.user.user_metadata.name)||String(session.user.email||'').split('@')[0];
-  set('quem',eu); set('av',String(eu||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase()); set('quemUni',ADMIN?'Todas as unidades':[...new Set(MINHAS.map(BASE))].join(', ')||'—');
+  EU=String(eu||''); set('quem',eu); set('av',String(eu||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase()); set('quemUni',ADMIN?'Todas as unidades':[...new Set(MINHAS.map(BASE))].join(', ')||'—');
   SIGS=[...new Set(MINHAS.map(opcDe))].sort();
   if(!MINHAS.length){ gate('Sem unidade no perfil','Peça o acesso no Gerenciar Acessos do hub.'); return; }
   let u=''; try{ u=localStorage.getItem('rps_uni')||''; }catch(e){}
