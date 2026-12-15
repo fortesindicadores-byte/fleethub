@@ -231,12 +231,16 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(dr.linhas === 2, 'bottom do dia (as placas paradas das duas unidades)', dr.linhas);
   await pg.waitForTimeout(400);
   const ex = await pg.evaluate(() => ({ q: document.getElementById('drK').innerText.replace(/\s+/g, ' '), cols: getComputedStyle(document.getElementById('drK')).gridTemplateColumns.split(' ').length, ncard: document.getElementById('drK').children.length, graf: !!document.querySelector('#drF canvas'), rede: (document.getElementById('drRede') || {}).innerText || '', bt: document.getElementById('drAbB').textContent, btv: getComputedStyle(document.getElementById('drAbB')).display !== 'none', vis: [...document.querySelectorAll('#drB tbody tr')].filter(r => r.offsetHeight > 0 && !r.classList.contains('mais')).length, thc: getComputedStyle(document.querySelector('#drB th')).backgroundColor, gav: (document.getElementById('drGav') || {}).href || '', th: document.querySelector('#drB thead').textContent, re: (document.querySelector('#drB tbody td:nth-child(3)') || {}).textContent }));
-  t(/Real do dia/.test(ex.q) && /Meta/.test(ex.q) && /Semana · S48/.test(ex.q) && /Acumulado de nov\/26/.test(ex.q) && /Dias fora da meta/.test(ex.q) && !ex.graf, 'detalhe em cards no lugar do gráfico: real, meta, semana, acumulado do mês e dias fora da meta', ex.q);
+  t(/Real do dia/.test(ex.q) && /Meta \d/.test(ex.q) && /Semana · S48/.test(ex.q) && /Acumulado de nov\/26/.test(ex.q) && !/Dias fora da meta/.test(ex.q) && !ex.graf, 'detalhe em cards no lugar do gráfico: real com a meta dentro, semana e acumulado do mês (sem card só da meta)', ex.q);
   t(/Para bater a meta/.test(ex.q) && /sobe para/.test(ex.q) && /Score/.test(ex.q), 'card Para bater a meta: quantos itens, o % novo e quanto soma no Score', ex.q);
-  t(ex.ncard >= 7 && ex.cols >= 4 && ex.cols <= 6, 'os cards dividem a largura em colunas iguais (até 6 por linha)', [ex.ncard, ex.cols]);
+  t(ex.ncard >= 5 && ex.cols === Math.max(ex.ncard, 4), 'os cards ficam um do lado do outro, numa linha só', [ex.ncard, ex.cols]);
   t(ex.btv && /Verificar ações já abertas \(\d+\)/.test(ex.bt), 'botão "Verificar ações já abertas" no lugar da lista', ex.bt);
   t(ex.vis >= 1, 'a tabela das placas aparece com linhas', ex.vis);
   t(ex.thc === 'rgb(21, 24, 29)', 'tabela das placas no formato do Gerot (cabeçalho grafite)', ex.thc);
+  if (SHOT) { await pg.screenshot({ path: path.join(SHOT, 'rps-drill-dia.png') });
+    await pg.evaluate(() => { fechaDr(); const d = document.getElementById('prev').contentDocument; d.querySelector('td[data-k="ca"][data-d="2026-11-24"]').click(); }); await pg.waitForTimeout(700);
+    await pg.screenshot({ path: path.join(SHOT, 'rps-drill-posicao.png') });
+    await pg.evaluate(() => { fechaDr(); const d = document.getElementById('prev').contentDocument; d.querySelector('td[data-k="dp"][data-d="2026-11-24"]').click(); }); await pg.waitForTimeout(700); }
   await pg.evaluate(() => abreAbertas());
   const ab = await pg.evaluate(() => ({ on: document.getElementById('abF').classList.contains('on'), tx: document.getElementById('abB').innerText.replace(/\s+/g, ' ') }));
   t(ab.on && /Oficina/.test(ab.tx) && /ABC1D23/.test(ab.tx) && /Em andamento/.test(ab.tx), 'a caixa das ações já abertas lista as ações das placas do bottom', ab.tx);
@@ -268,13 +272,13 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
 
   // follow-up S-1
   const fw = await slideTxt(pg, 'follow');
-  t(/Calibrar a frota/.test(fw) && /Fechar as OS/.test(fw) && !/Outra unidade/.test(fw), 'Follow-up S-1: as ações da RPS de 15/11 da unidade', fw.slice(0, 300));
+  t(!/Calibrar a frota/.test(fw) && /Fechar as OS/.test(fw) && !/Outra unidade/.test(fw) && /Concluídas\s*1/.test(fw), 'Follow-up da última RPQ: só a ação em aberto na tabela (a concluída fica só na contagem)', fw.slice(0, 300));
   t(/15\/11 a 21\/11/.test(fw) && /última RPQ/.test(fw), 'o follow-up diz de qual reunião são as ações (a última RPQ com ação)');
   // follow-up da RPM: as ações do FCA do último mês tratado (out/26), num slide à parte
   const fr = await pg.evaluate(() => { const ss = DECK.filter(d => d.item === 'follow'); const d = document.createElement('div'); d.innerHTML = ss[1] ? ss[1].html : ''; return { n: ss.length, tx: d.textContent.replace(/\s+/g, ' '), linhas: [...d.querySelectorAll('tr[data-fca]')].map(r => r.dataset.fca), ac: [...d.querySelectorAll('tr[data-fca] td.rps-txt')].map(c => c.textContent) }; });
   if (SHOT) { await pg.evaluate(() => { POS = DECK.map(d => d.item).lastIndexOf('follow'); mostra(); }); await pg.waitForTimeout(500); await pg.screenshot({ path: path.join(SHOT, 'rps-follow-rpm.png') }); await pg.evaluate(() => { POS = DECK.findIndex(d => d.item === 'follow'); mostra(); }); await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(SHOT, 'rps-follow-rpq.png') }); }
   t(fr.n === 2 && /ações da RPM · out\/26/.test(fr.tx), 'follow-up em dois slides: última RPQ e ações da RPM (out/26)', fr.tx.slice(0, 160));
-  t(JSON.stringify(fr.linhas) === JSON.stringify(['f1', 'f2']), 'RPM: só as ações da unidade no último mês tratado, a vencida primeiro (sem set/26, sem o mês da semana, sem fato sem ação, sem outra unidade)', fr.linhas);
+  t(JSON.stringify(fr.linhas) === JSON.stringify(['f1']), 'RPM: só as ações EM ABERTO da unidade no último mês tratado (sem a concluída, sem set/26, sem o mês da semana, sem fato sem ação, sem outra unidade)', fr.linhas);
   t(fr.ac[0] === 'Vistoriar as placas listadas' && /Ações da RPM\s*2\s*Concluídas\s*1\s*Em aberto\s*1\s*Vencidas\s*1/.test(fr.tx), 'RPM: a ação sem o número, e as contagens (2 · 1 concluída · 1 em aberto · 1 vencida)', [fr.ac[0], fr.tx.slice(0, 200)]);
   await pg.evaluate(() => { abreAc('f1', true); document.getElementById('acSt').value = 'Em andamento'; return salvaAc(); }); await pg.waitForTimeout(700);
   const uf = await pg.evaluate(() => window.__upd.filter(u => u.tab === 'fca').pop());
