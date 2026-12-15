@@ -32,7 +32,7 @@ function mesesPadrao() {
   return [ant, [a, m]].map(([y, mm]) => y + '-' + String(mm).padStart(2, '0'));
 }
 const MESES = (process.env.MESES || '').split(',').map(s => s.trim()).filter(Boolean);
-const lista = (MESES.length ? MESES : mesesPadrao()).filter(m => m >= DESDE).sort();
+let lista = (MESES.length ? MESES : mesesPadrao()).filter(m => m >= DESDE).sort();
 
 async function rpc(fn, args, ms = 120000) {
   const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(args), signal: AbortSignal.timeout(ms) });
@@ -68,6 +68,15 @@ async function apaga(tabela, filtro) {
 if (MODO === 'gravar') {
   const t = await fetch(`${SB}/rest/v1/manut_api_carga?select=vigencia&limit=1`, { headers: H });
   if (!t.ok) { log(`::warning::manut_api_carga não existe no banco (HTTP ${t.status}): rodar scripts/manut-api.sql. Nada gravado.`); process.exit(0); }
+}
+// sem MESES, o mês de DESDE em diante que ainda não tem carga boa entra junto (a 1ª rodada traz o histórico)
+if (MODO === 'gravar' && !MESES.length) {
+  const r = await fetch(`${SB}/rest/v1/manut_api_carga?select=vigencia,linhas,erro`, { headers: H });
+  const ok = new Set((r.ok ? await r.json() : []).filter(c => !c.erro && c.linhas > 0).map(c => c.vigencia.slice(3) + '-' + c.vigencia.slice(0, 2)));
+  const fim = mesesPadrao()[1]; const falta = [];
+  for (let [a, m] = DESDE.split('-').map(Number); ; m === 12 ? (a++, m = 1) : m++) { const ym = a + '-' + String(m).padStart(2, '0'); if (ym > fim) break; if (!ok.has(ym)) falta.push(ym); }
+  lista = [...new Set([...lista, ...falta])].sort();
+  if (falta.length) log('meses sem carga: ' + falta.join(', '));
 }
 if (!lista.length) { log('nenhum mês a carregar (antes de ' + DESDE + ')'); process.exit(0); }
 
