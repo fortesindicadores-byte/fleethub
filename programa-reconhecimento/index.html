@@ -2,14 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612141030">
+<meta name="build" content="202612151000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/gerot-base.js?v=202611192000"></script>
+<script src="../assets/gerot-base.js?v=202612151000"></script>
 <style>
 /* ============================================================
    FROTA DE ELITE — Programa de Reconhecimento, no layout padrão do portal.
@@ -837,16 +837,18 @@ let chartIndicadores = null;
 let activeInd = 'media_geral';
 
 /* ── Fetch ── */
-/* v18 = combustível pela régua de litros esperados, a do painel Km/L (24/09/2026).
+/* v19 = consumo remunerado em contestação: o Combustível do CDD Rio de Janeiro, de abr/26 em
+   diante, é medido contra o remunerado do 1º trimestre (contestado:true no gerot-base, 15/12/2026).
+   v18 = combustível pela régua de litros esperados, a do painel Km/L (24/09/2026).
    v17 = a lista de vigências passou a ser refeita na hidratação (19/09/2026).
    Subir a chave é o que tem efeito IMEDIATO: sem isso, quem já tem o cache de
    antes de agosto continuaria com a lista velha até ele vencer. v15 = empurradas
    sem conformidade em jan/fev/mar · v16 = fusão do Macacu. */
-const CACHE_KEY='bi_cache_reconhecimento_v18';
+const CACHE_KEY='bi_cache_reconhecimento_v19';
 const CACHE_TTL=60*60*1000; // 1 hora
 
 async function fetchData() {
-  const records = await GerotBase.load({fundir:true});   // CDI MACACU + MACACU EMPURRADA = MACACU
+  const records = await GerotBase.load({fundir:true,contestado:true});   // CDI MACACU + MACACU EMPURRADA = MACACU
   RAW = buildEliteRows(records);
   try{ localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),rows:RAW})); }catch(e){}
   populateFilters();
@@ -876,7 +878,7 @@ function initData(){
       // atualizou mais frota de elite?"): os números vinham frescos, mas o cache e o
       // "Atualizado 25/09 (cache)" do topo ficavam parados na última vez em que o
       // painel abriu sem cache, e toda abertura pintava primeiro o dado de 25/09.
-      GerotBase.load({fundir:true})
+      GerotBase.load({fundir:true,contestado:true})
         .then(recs=>{ RAW=buildEliteRows(recs);
           try{ localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),rows:RAW})); }catch(e){}
           populateFilters(); renderAll();
@@ -1703,7 +1705,7 @@ document.addEventListener('DOMContentLoaded',()=>{ initAccessLog(); cortinaInit(
 <script src="../assets/sortable-table.js?v=202612111230"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../assets/elite-apresentacao.js?v=202611262000"></script>
+<script src="../assets/elite-apresentacao.js?v=202612151000"></script>
 <script>
 // Call de Resultados (Renan, 30/10/2026): indicadores gerais → premiações do
 // mês e do acumulado → recados do mês vigente pelo Gestão à Vista. A conta é

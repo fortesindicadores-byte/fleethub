@@ -58,7 +58,7 @@ vm.runInContext(fs.readFileSync(new URL('../assets/gerot-base.js', import.meta.u
 // ============================================================
 const GB = ctx.window.GerotBase;
 if (!GB) { console.log('GerotBase não carregou'); process.exit(1); }
-const recs = await GB.load({ fundir: true });
+const recs = await GB.load({ fundir: true, contestado: true });
 const NOMES = ['MACACU','CDD PELOTAS','CDD RONDONOPOLIS','CDD NOVA FRIBURGO','CDD RIO DE JANEIRO','CDD FLORIANOPOLIS',
   'CDD CUIABA','CDD GUARULHOS','CDD CAMBORIU','PIRAI EMPURRADA','CUIABA EMPURRADA','CUIABA'];
 const W = { disp:20, prev:15, comb:10, pneus:10, checkT:10, checkWH:10, conf:5, stVeic:5, stEmp:5, sla:5, civf:5 };

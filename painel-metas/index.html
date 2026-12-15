@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612141030">
+<meta name="build" content="202612151000">
 <title>Painel de Metas</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/gerot-base.js?v=202611192000"></script>
+<script src="../assets/gerot-base.js?v=202612151000"></script>
 <script src="../assets/dispersao-km.js?v=202611181300"></script>
 <script src="../assets/balanco-massa.js"></script>
 <script src="../assets/fca-auto.js?v=202611190400"></script>
@@ -797,7 +797,7 @@ function renderTable(){
 // A tela abre na hora com o resultado da última visita e a leitura nova roda por trás,
 // redesenhando quando chega (a vigência escolhida é mantida). Dentro do Check de Metas
 // (iframe) não usa a memória: o deck tem de sair com a leitura do momento.
-const PM_CACHE='pm_cache_v2', PM_CACHE_MAX=24*3600e3;
+const PM_CACHE='pm_cache_v3', PM_CACHE_MAX=24*3600e3;
 let _vigAuto='',_vigAutoFeito=false;
 function salvaCache(){try{localStorage.setItem(PM_CACHE,JSON.stringify({ts:Date.now(),herd:VIG_HERDADAS,fca:FCA_FONTE,
   disp:DISP_FONTE,
@@ -863,7 +863,7 @@ async function carregar(semCache){
     const [mRows,kmRows,dpoRows,fcaRecs,frotaTab,receitaTab,eliteRecords,dispBanco]=await Promise.all([
       gviz(SRC.metas),gviz(SRC.km),gviz(SRC.dpo),carregaFCA(),
       fetchDreTab(DRE_TAB_FROTA),fetchDreTab(DRE_TAB_RECEITA),
-      window.GerotBase.load({soChave:true}),  // só os indicadores-chave: a pontuação do Frota de Elite
+      window.GerotBase.load({soChave:true,contestado:true}),  // só os indicadores-chave: a pontuação do Frota de Elite
       carregaDispBanco()                       // dispersão de set/26 em diante + balanço de massa da Empurrada
     ]);
     const rankMap=compRankingElite(eliteRecords), dispMap=compDisp(kmRows,frotaTab,dispBanco), dpo=compDPO(dpoRows), custoMap=compCusto(frotaTab,receitaTab);

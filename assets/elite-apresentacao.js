@@ -418,7 +418,7 @@ tr.sep td{border-top:2px solid ${INK3}}
   async function coletaElite(ate) {
     const GB = window.GerotBase;
     if (!GB) throw new Error('GerotBase não carregou');
-    const recs = await GB.load({ fundir: true });
+    const recs = await GB.load({ fundir: true, contestado: true });
     let mes = linhas(recs);
     // mês FECHADO = o último com pelo menos 8 dos 11 indicadores (o combustível
     // do mês corrente chega antes do Ginfo, e sozinho não fecha o mês)
