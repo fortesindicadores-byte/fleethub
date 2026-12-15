@@ -42,6 +42,9 @@ VIGS.forEach(([y, m]) => NV3.forEach((nv, i) => Object.entries(CONTAS).forEach((
   FROTA.push([`Date(${y},${m},1)`, null, null, null, nv, c, null, null, +orc.toFixed(2), +rem.toFixed(2), +real.toFixed(2)]);
 })));
 FUT.forEach(([y, m]) => NV3.slice(0, 3).forEach(nv => FROTA.push([`Date(${y},${m},1)`, null, null, null, nv, 'Combustíveis Veiculos e Equipamentos', null, null, -50000, 0, 0])));
+// MÊS EM ABERTO (dez/26): o DRE já traz custo realizado (API da TI), sem remunerado, e o
+// único km do mês é o da Seara (ERP em D-1). Não pode virar vigência nem barra do gráfico.
+NV3.forEach(nv => FROTA.push([`Date(2026,11,1)`, null, null, null, nv, 'Combustíveis Veiculos e Equipamentos', null, null, -50000, 0, -160000]));
 const DISP = [];
 VIGS.forEach(([y, m]) => NV3.filter(n => !n.startsWith('DISTRIBUIÇÃO')).forEach((nv, i) => {
   const r = Array(33).fill(null);
@@ -57,6 +60,7 @@ for (let m = 0; m <= 8; m++) {
   SREM.push([`${String(m + 1).padStart(2, '0')}/2026`, Math.round(70000 + rnd() * 20000)]);
   for (let p = 0; p < 6; p++) { const r = Array(11).fill(null); r[4] = 'RUR' + p; r[5] = MES[m]; r[6] = 2026; r[10] = Math.round(11000 + rnd() * 5000); SCOMB.push(r); }
 }
+for (let p = 0; p < 6; p++) { const r = Array(11).fill(null); r[4] = 'RUR' + p; r[5] = 'dezembro'; r[6] = 2026; r[10] = 3300; SCOMB.push(r); }
 const pack = (cols, rows) => ({ status: 'ok', table: { cols: cols.map(c => ({ id: c, label: c })),
   rows: rows.map(r => ({ c: r.map(v => v == null ? null : { v }) })) } });
 const GVIZ = {
@@ -149,6 +153,7 @@ for (const [lado, html, shim] of lados) {
   const ref = await le(fr);
   ok(`${lado} · sem cache: abre no último mês com realizado (set/26)`, ref.sel.join() === '2026-09', ref.sel.join());
   ok(`${lado} · lista do mais recente para o mais antigo`, ref.lista[0] === '2026-09' && ref.lista.every((v, i, l) => !i || l[i - 1] > v), ref.lista.slice(0, 4).join(','));
+  ok(`${lado} · mês em aberto fora da lista (dez/26: custo do DRE, km só da Seara)`, !ref.lista.includes('2026-12'), ref.lista.slice(0, 3).join(','));
   ok(`${lado} · lista sem mês só orçado (out e nov/26)`, !ref.lista.includes('2026-10') && !ref.lista.includes('2026-11'), ref.lista.slice(0, 3).join(','));
   ok(`${lado} · zero erro de página`, !a.errs.length, a.errs.join(' | '));
   await a.ctx.close();

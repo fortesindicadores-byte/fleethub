@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612141030">
+<meta name="build" content="202612151400">
 <title>R$/KM — Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -638,6 +638,15 @@ function setMsOptions(id,items){
   if(wrap._sel&&wrap._sel.size){[...wrap._sel].forEach(v=>{if(!items.includes(v))wrap._sel.delete(v);});}
   if(wrap._render)wrap._render();
 }
+// Meses com km rodado na Dispersão de km (a Seara sozinha não conta: o km dela
+// chega do ERP em D-1, com o mês ainda aberto). null = km não carregado.
+let KM_OK=null;
+function calcMesesComKm(){
+  const s=new Set();
+  (allKmRows||[]).forEach(r=>{if(r.uni!==SEARA_UNI&&r.kmReal>0)s.add(r.vk);});
+  KM_OK=s.size?s:null;
+}
+function mesesComKm(){return KM_OK;}
 function buildVigMsFilter(vigList){
   const wrap=document.getElementById('ms-vig');if(!wrap)return;
   /* SÓ MÊS COM REALIZADO, DO MAIS RECENTE PARA O MAIS ANTIGO, e o filtro abre no
@@ -648,6 +657,11 @@ function buildVigMsFilter(vigList){
   const comReal=new Set();
   (allRows||[]).forEach(r=>{if(Math.abs(+(r[C.real]||0))>0){const d=parseVig(r[C.vig]);if(d)comReal.add(vigKey(d));}});
   if(comReal.size)vigList=vigList.filter(d=>comReal.has(vigKey(d)));
+  /* MÊS EM ABERTO FICA FORA: o DRE do mês corrente já traz custo realizado (API),
+     mas o km rodado da Dispersão ainda não existe. Custo ÷ km parcial dava R$/km
+     de 73 (15/12/2026). Só entra mês com km rodado na Dispersão. */
+  const kmOk=mesesComKm();
+  if(kmOk)vigList=vigList.filter(d=>kmOk.has(vigKey(d)));
   vigList=vigList.slice().sort((a,b)=>b-a);
   if(!(wrap._sel instanceof Set))wrap._sel=new Set();
   const sel=wrap._sel;
@@ -756,6 +770,7 @@ function populateFilters(rows){
   // só vigências COM custo — a Frota tem meses orçados futuros (rem/real=0) que não devem virar opção
   rows.forEach(r=>{if(Math.abs(+(r[C.rem]||0))===0&&Math.abs(+(r[C.real]||0))===0)return;const d=parseVig(r[C.vig]);if(d)vMap.set(vigKey(d),d);});
   vigs=[...vMap.values()].sort((a,b)=>a-b);
+  {const kmOk=mesesComKm();if(kmOk)vigs=vigs.filter(d=>kmOk.has(vigKey(d)));}
   const anos=[...new Set(vigs.map(d=>String(d.getFullYear())))].sort().reverse();
   buildMsFilter('ms-ano',anos);
   buildVigMsFilter(vigs);
@@ -783,6 +798,7 @@ function applyFilters(r,f){
 }
 function filterKmRows(kmRows,f,vigOverride){
   return kmRows.filter(r=>{
+    if(KM_OK&&!KM_OK.has(r.vk))return false;
     if(f.ano&&f.ano.length>0&&!f.ano.includes(r.yr))return false;
     if(vigOverride){if(r.vk!==vigOverride)return false;}
     else if(f.vig&&f.vig.length>0){if(!f.vig.includes(r.vk))return false;}
@@ -794,6 +810,7 @@ function filterKmRows(kmRows,f,vigOverride){
 function filterMes(rows,f,vigOverride){
   return rows.filter(r=>{
     const d=parseVig(r[C.vig]);if(!d)return false;
+    if(KM_OK&&!KM_OK.has(vigKey(d)))return false;
     if(f.ano&&f.ano.length>0&&!f.ano.includes(String(d.getFullYear())))return false;
     if(vigOverride){if(vigKey(d)!==vigOverride)return false;}
     else if(f.vig&&f.vig.length>0){if(!f.vig.includes(vigKey(d)))return false;}
@@ -951,10 +968,11 @@ function renderCharts(f){
   }
 
   const lbls=[],dRsReal=[],dRsRem=[],dImp=[];
+  const kmOkG=mesesComKm();
   for(let m=1;m<=12;m++){
     lbls.push(MESES[m-1]+'.');
-    if(m<=maxM){
-      const key=`${vy}-${String(m).padStart(2,'0')}`;
+    const key=`${vy}-${String(m).padStart(2,'0')}`;
+    if(m<=maxM&&(!kmOkG||kmOkG.has(key))){
       const rows=filterMes(allRows,f,key);
       const kmRows=filterKmRows(allKmRows,f,key);
       const km=sumKm(kmRows),custo=sumCusto(agg(rows,f.cta));
@@ -1199,6 +1217,7 @@ function useData(cost,km){
   allRows=cost;
   if(allRows[0]&&typeof allRows[0][C.orc]==='string')allRows.shift();
   allKmRows=km;
+  calcMesesComKm();
   populateFilters(allRows);
   atualizar();
 }
@@ -1312,6 +1331,6 @@ DeckCards.monta('vw-resumo',[
   {t:'Impacto', v:'h-imp', s:['YTD','h-ytd-imp'], dpre:'YTD', d:['h-ytd-v','h-ytd-p']},
   {kpi:'k-custo'}, {kpi:'k-km'}, {kpi:'k-mel'}, {kpi:'k-pio'}]);
 </script>
-<script src="../assets/build-check.js?v=202612141030"></script>
+<script src="../assets/build-check.js?v=202612151400"></script>
 </body>
 </html>
