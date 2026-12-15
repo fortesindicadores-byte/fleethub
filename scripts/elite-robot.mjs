@@ -617,7 +617,29 @@ async function fecharOverlay(page) {
 // A página pode ter mais de um par (ex.: Preventivas tem "Data de Execução" e
 // "Data de Vencimento"); escolhe os dois campos MAIS PRÓXIMOS do rótulo pedido.
 async function preencherDatas(page, rotulo, ini, fim) {
-  const alvo = await emFrames(page, async fr => {
+  // o relatório pode demorar a desenhar (sessão nova, Ginfo lento): procura os campos
+  // por até 90 s antes de desistir, em vez de olhar uma vez só
+  let alvo = null;
+  for (let t = 0; t < 18 && !alvo; t++) {
+    if (t) await page.waitForTimeout(5000);
+    alvo = await acharDatas(page, rotulo);
+  }
+  if (!alvo) { log(`campos de data de "${rotulo}" não encontrados`); return false; }
+  // fill() em vez de click+digitar: o datepicker abre um overlay do Angular
+  // (cdk-overlay-backdrop) que cobre a tela e intercepta o clique no 2º campo.
+  // fill() não depende de ponteiro, então passa por cima do problema.
+  for (const [el, valor] of [[alvo.ini, ini], [alvo.fim, fim]]) {
+    await el.fill(valor, { timeout: 10000 });
+    await el.press('Enter');
+    await page.waitForTimeout(1200);
+    await fecharOverlay(page);
+  }
+  await page.waitForTimeout(5000);
+  log(`datas "${rotulo}": ${ini} → ${fim}`);
+  return true;
+}
+async function acharDatas(page, rotulo) {
+  return emFrames(page, async fr => {
     const lbl = fr.getByText(rotulo, { exact: true }).filter({ visible: true }).first();
     if (!(await lbl.count())) return null;
     const cx = await lbl.boundingBox();
@@ -638,19 +660,6 @@ async function preencherDatas(page, rotulo, ini, fim) {
     const par = cands.slice(0, 2).sort((a, b) => a.x - b.x);   // esquerda = início
     return { fr, ini: par[0].el, fim: par[1].el };
   });
-  if (!alvo) { log(`campos de data de "${rotulo}" não encontrados`); return false; }
-  // fill() em vez de click+digitar: o datepicker abre um overlay do Angular
-  // (cdk-overlay-backdrop) que cobre a tela e intercepta o clique no 2º campo.
-  // fill() não depende de ponteiro, então passa por cima do problema.
-  for (const [el, valor] of [[alvo.ini, ini], [alvo.fim, fim]]) {
-    await el.fill(valor, { timeout: 10000 });
-    await el.press('Enter');
-    await page.waitForTimeout(1200);
-    await fecharOverlay(page);
-  }
-  await page.waitForTimeout(5000);
-  log(`datas "${rotulo}": ${ini} → ${fim}`);
-  return true;
 }
 
 // ── FILTRO 3: tiles de ano + meses no rodapé (Pneus) ─────────────────────────
