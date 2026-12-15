@@ -106,7 +106,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
 {
   const { ctx, pg, errs } = await abre();
   const e = await pg.evaluate(() => ({ itens: DECK.map(d => d.item), vig: VIG, cods: CODS.join(','), sub: document.getElementById('titSub').textContent }));
-  t(JSON.stringify(e.itens) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'gerot', 'plano', 'dto', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot · Plano de manutenção · DTO · Ações · encerramento', e.itens);
+  t(JSON.stringify(e.itens) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'gerot', 'plano', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot · Calendário de manutenção e DTO · Ações · encerramento', e.itens);
   t(e.vig === '2026-11-22', 'abre na semana do último dia com foto (22/11)', e.vig);
   t(e.cods === 'MCC T1,MCC T2', 'MCC = T1 + T2 (CGR fora)', e.cods);
   t(/S48 · 22\/11 a 28\/11/.test(e.sub), 'subtítulo com a semana', e.sub);
@@ -206,8 +206,8 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   for (const [q, nome] of [['td.sem[data-k="dp"][data-w="2026-11-22"]', 'clicar na semana'], ['td.n[data-k="dp"][data-w="2026-11-22"]', 'clicar no Real do acumulado']]) {
     await pg.evaluate(q => { const d = document.getElementById('prev').contentDocument; d.querySelector(q).click(); }, q);
     await pg.waitForTimeout(300);
-    const sw = await pg.evaluate(() => ({ t: document.getElementById('drT').textContent, lb: _drCh ? _drCh.data.labels : [] }));
-    t(/Disponibilidade · S\d+ · 22\/11 a 28\/11/.test(sw.t) && sw.lb.length >= 1 && sw.lb.every(l => /^S\d+$/.test(l)), nome + ' abre o detalhe da semana com o gráfico por semana', sw.t + ' ' + JSON.stringify(sw.lb));
+    const sw = await pg.evaluate(() => ({ t: document.getElementById('drT').textContent, kp: document.getElementById('drK').innerText.replace(/\s+/g, ' '), graf: !!document.querySelector('#drF canvas') }));
+    t(/Disponibilidade · S\d+ · 22\/11 a 28\/11/.test(sw.t) && /Real da semana/.test(sw.kp) && /Semana anterior · S47/.test(sw.kp) && /Acumulado de nov\/26/.test(sw.kp) && !sw.graf, nome + ' abre o detalhe da semana em cards (real, semana anterior, acumulado), sem gráfico', sw.t + ' ' + sw.kp);
     await pg.evaluate(() => fechaDr());
   }
   for (const k of ['cons', 'score', 'qg']) {
@@ -221,8 +221,10 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(/MCC T1/.test(dr.kp) && /MCC T2/.test(dr.kp), 'o detalhe abre por unidade (T1 e T2)', dr.kp);
   t(dr.linhas === 2, 'bottom do dia (as placas paradas das duas unidades)', dr.linhas);
   await pg.waitForTimeout(400);
-  const ex = await pg.evaluate(() => ({ q: document.getElementById('drQ').innerText, bt: document.getElementById('drAbB').textContent, btv: getComputedStyle(document.getElementById('drAbB')).display !== 'none', vis: [...document.querySelectorAll('#drB tbody tr')].filter(r => r.offsetHeight > 0 && !r.classList.contains('mais')).length, thc: getComputedStyle(document.querySelector('#drB th')).backgroundColor, gav: (document.getElementById('drGav') || {}).href || '', th: document.querySelector('#drB thead').textContent, re: (document.querySelector('#drB tbody td:nth-child(3)') || {}).textContent, ds: _drCh ? _drCh.data.datasets.map(d => d.label) : [], leg: document.getElementById('drLeg').innerText }));
-  t(/Resolvendo/.test(ex.q) && /sobe para/.test(ex.q) && /Score/.test(ex.q), 'quanto falta para a meta e quanto soma no Score', ex.q);
+  const ex = await pg.evaluate(() => ({ q: document.getElementById('drK').innerText.replace(/\s+/g, ' '), cols: getComputedStyle(document.getElementById('drK')).gridTemplateColumns.split(' ').length, ncard: document.getElementById('drK').children.length, graf: !!document.querySelector('#drF canvas'), rede: (document.getElementById('drRede') || {}).innerText || '', bt: document.getElementById('drAbB').textContent, btv: getComputedStyle(document.getElementById('drAbB')).display !== 'none', vis: [...document.querySelectorAll('#drB tbody tr')].filter(r => r.offsetHeight > 0 && !r.classList.contains('mais')).length, thc: getComputedStyle(document.querySelector('#drB th')).backgroundColor, gav: (document.getElementById('drGav') || {}).href || '', th: document.querySelector('#drB thead').textContent, re: (document.querySelector('#drB tbody td:nth-child(3)') || {}).textContent }));
+  t(/Real do dia/.test(ex.q) && /Meta/.test(ex.q) && /Semana · S48/.test(ex.q) && /Acumulado de nov\/26/.test(ex.q) && /Dias fora da meta/.test(ex.q) && !ex.graf, 'detalhe em cards no lugar do gráfico: real, meta, semana, acumulado do mês e dias fora da meta', ex.q);
+  t(/Para bater a meta/.test(ex.q) && /sobe para/.test(ex.q) && /Score/.test(ex.q), 'card Para bater a meta: quantos itens, o % novo e quanto soma no Score', ex.q);
+  t(ex.ncard >= 7 && ex.cols >= 4 && ex.cols <= 6, 'os cards dividem a largura em colunas iguais (até 6 por linha)', [ex.ncard, ex.cols]);
   t(ex.btv && /Verificar ações já abertas \(\d+\)/.test(ex.bt), 'botão "Verificar ações já abertas" no lugar da lista', ex.bt);
   t(ex.vis >= 1, 'a tabela das placas aparece com linhas', ex.vis);
   t(ex.thc === 'rgb(21, 24, 29)', 'tabela das placas no formato do Gerot (cabeçalho grafite)', ex.thc);
@@ -233,7 +235,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(await pg.evaluate(() => !document.getElementById('abF').classList.contains('on') && document.getElementById('drF').classList.contains('on')), 'Esc fecha só a caixa das ações abertas');
   t(/gestao-a-vista\/index\.html\?u=MCC%20T2&vw=disp/.test(ex.gav), 'link para a visão do indicador no Gestão à Vista', ex.gav);
   t(/Últimas 4 sem\./.test(ex.th) && /dias?/.test(ex.re), 'placa reincidente: dias no bottom nas últimas 4 semanas', [ex.th, ex.re]);
-  t(ex.ds.includes('Média das unidades') && ex.ds.includes('Melhor unidade') && /Média das unidades/.test(ex.leg), 'rede no gráfico: média e melhor unidade', ex.ds);
+  t(/Média da rede/.test(ex.rede) && /\d+%/.test(ex.rede) && /melhor unidade/.test(ex.rede), 'card da rede: média das unidades e a melhor unidade', ex.rede);
   await pg.evaluate(() => preenchePlacas());
   t(/ABC1D23/.test(await pg.inputValue('#drA')), 'preencher a ação com as placas do bottom');
   await pg.fill('#drA', '');
@@ -360,7 +362,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   await ctx.close();
 }
 
-console.log('3 · TOR e chamada, plano de manutenção, DTO, indicadores personalizados e valor à mão (15/12/2026)');
+console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores personalizados e valor à mão (15/12/2026)');
 {
   const { ctx, pg, errs } = await abre();
   const pronto = () => pg.waitForFunction(() => { const f = document.getElementById('prev'); return f && f.contentWindow && f.contentWindow.__deckPronto; }, null, { timeout: 20000 }).then(() => pg.waitForTimeout(350));
@@ -368,7 +370,7 @@ console.log('3 · TOR e chamada, plano de manutenção, DTO, indicadores persona
   const clicaNoSlide = (sel, n = 0) => pg.evaluate(([s, i]) => { const d = document.getElementById('prev').contentDocument, sl = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), e = sl.querySelectorAll(s)[i]; if (!e) return false; e.click(); return true; }, [sel, n]);
   // TOR
   const tor = await pg.evaluate(() => { const ss = DECK.filter(d => d.item === 'tor').map(d => { const x = document.createElement('div'); x.innerHTML = d.html; return x.textContent.replace(/\s+/g, ' '); }); return ss; });
-  t(tor.length === 2 && /TOR · Termos de Referência/.test(tor[0]) && /Objetivo/.test(tor[0]) && /Regras básicas/.test(tor[0]) && /Input/.test(tor[0]) && /Output/.test(tor[0]), 'TOR: slide com reunião, objetivo, dono, participantes, regras, input e output', tor[0] && tor[0].slice(0, 120));
+  t(tor.length === 2 && /TOR · Termos de Referência/.test(tor[0]) && /Objetivo/.test(tor[0]) && /Regras básicas/.test(tor[0]) && /Entradas \(input\)/.test(tor[0]) && /Saídas \(output\)/.test(tor[0]) && /60 minutos/.test(tor[0]) && !/\b11\s*KPIs/.test(tor[0]), 'TOR: slide com reunião, objetivo, dono, participantes, regras, entradas e saídas (60 minutos, sem numeração)', tor[0] && tor[0].slice(0, 120));
   t(/KPIs/.test(tor[0]) && /Disponibilidade/.test(tor[0]) && /Quebras Grandes/.test(tor[0]), 'TOR: os KPIs são os indicadores do Gerot');
   t(/Agenda e chamada/.test(tor[1]) && /Minuto de segurança/.test(tor[1]) && /Chamada dos participantes/.test(tor[1]) && /Plano de manutenção da semana/.test(tor[1]), 'Agenda e chamada: a agenda da reunião com quem conduz', tor[1] && tor[1].slice(0, 160));
   t(/Gestor de Frota · ERICK SILVA|Gestor de Frota/.test(tor[0]), 'TOR: o dono é o gestor de frota da unidade');
@@ -408,26 +410,43 @@ console.log('3 · TOR e chamada, plano de manutenção, DTO, indicadores persona
   await pg.evaluate(() => { const k = cfgInd().extras[0].k; abreMan(k, null, VIG); document.getElementById('mnV').value = '6,5'; salvaMan(); }); await pronto();
   const ex = await pg.evaluate(() => { const k = cfgInd().extras[0].k; return { sem: valSem(k, VIG), mes: valMes(k, mesDe(VIG)), fmt: fmtV(k, valSem(k, VIG)), cl: clDe(k, valSem(k, VIG)), cl9: clDe(k, 9) }; });
   t(ex.sem === 6.5 && ex.mes === 6.5 && ex.fmt === '6,5' && ex.cl === 'g' && ex.cl9 === 'r', 'indicador da unidade: valor da semana lançado à mão, menor é melhor (6,5 verde, 9 vermelho contra a meta 8)', ex);
-  // plano de manutenção
-  await pg.evaluate(() => { abrePm(''); document.getElementById('pmPl').value = 'mcc1a11'; document.getElementById('pmSv').value = 'Revisão de 60 mil km'; document.getElementById('pmDia').value = '2026-11-24'; document.getElementById('pmSt').value = 'Concluída'; return salvaPm(); }); await pronto();
+  // calendário de manutenção e DTO: clicar no dia abre a caixa do dia
+  await vaiItem(pg, 'plano'); await pg.waitForTimeout(250);
+  const cal0 = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); return { dias: s.querySelectorAll('.cal .cc[data-dia]').length, sem: [...s.querySelectorAll('.cal .sw b')].map(e => e.textContent), cab: [...s.querySelectorAll('.cal .h')].map(e => e.textContent).join(' '), p: s.querySelector('.cal .cc').dataset.dia }; });
+  t(cal0.dias === 35 && cal0.sem.join() === 'S48,S49,S50,S51,S52' && /Semana dom seg ter qua qui sex sáb/.test(cal0.cab) && cal0.p === '2026-11-22', 'calendário: cinco semanas a partir da semana da RPS, de domingo a sábado', cal0);
+  t(await clicaNoSlide('.cal .cc[data-dia="2026-11-24"]'), 'o dia é clicável');
+  const cx = await pg.evaluate(() => ({ on: document.getElementById('diF').classList.contains('on'), t: document.getElementById('diT').textContent, l: document.getElementById('diL').textContent }));
+  t(cx.on && /ter 24\/11\/2026/.test(cx.t) && /Nada marcado/.test(cx.l), 'clicar no dia abre a caixa do dia, com + Manutenção e + DTO', cx);
+  await pg.evaluate(() => { document.querySelector('#diF .bt.pri').click(); });
+  const pre = await pg.evaluate(() => ({ on: document.getElementById('pmF').classList.contains('on'), dia: document.getElementById('pmDia').value, fechou: !document.getElementById('diF').classList.contains('on') }));
+  t(pre.on && pre.dia === '2026-11-24' && pre.fechou, '+ Manutenção abre a caixa já com o dia clicado', pre);
+  await pg.evaluate(() => { document.getElementById('pmPl').value = 'mcc1a11'; document.getElementById('pmSv').value = 'Revisão de 60 mil km'; document.getElementById('pmSt').value = 'Concluída'; return salvaPm(); }); await pronto();
   await pg.evaluate(() => sugerePm()); await pronto();
   u = await ups(); const pl = u.filter(r => r.chave === 'plano|2026-11-22').pop();
-  t(pl && pl.dados.length === 2 && pl.dados[0].placa === 'MCC1A11' && pl.dados[0].tipo === 'Preventiva' && pl.dados[0].dia === '2026-11-24' && pl.dados[1].placa === 'ABC1D23' && pl.dados[1].tipo === 'Corretiva', 'plano de manutenção gravado (plano|2026-11-22): a linha digitada e a placa parada puxada do Gestão à Vista como corretiva', pl && pl.dados.map(r => [r.placa, r.tipo, r.status]));
-  const plTxt = await slideTxt(pg, 'plano');
-  t(/Plano de manutenção · S48/.test(plTxt) && /Planejadas\s*2/.test(plTxt) && /Preventivas\s*1/.test(plTxt) && /Corretivas\s*1/.test(plTxt) && /Concluídas\s*1\s*50%/.test(plTxt) && /ter 24\/11/.test(plTxt) && /MCC1A11/.test(plTxt), 'slide do plano: cards (planejadas, preventivas, corretivas, concluídas) e a tabela por dia', plTxt.slice(0, 260));
+  t(pl && pl.dados.length === 2 && pl.dados[0].placa === 'MCC1A11' && pl.dados[0].tipo === 'Preventiva' && pl.dados[0].dia === '2026-11-24' && pl.dados[1].placa === 'ABC1D23' && pl.dados[1].tipo === 'Corretiva' && pl.dados[1].dia === '', 'manutenção gravada na semana do dia (plano|2026-11-22); a placa parada puxada do Gestão à Vista entra como corretiva, sem dia', pl && pl.dados.map(r => [r.placa, r.tipo, r.dia, r.status]));
   await pg.evaluate(() => sugerePm()); await pg.waitForTimeout(200);
   t((await ups()).filter(r => r.chave === 'plano|2026-11-22').pop().dados.length === 2, 'puxar de novo não duplica a placa');
-  // DTO
-  await pg.evaluate(() => { abreDto(''); document.getElementById('dtTe').value = 'Checklist de saída'; document.getElementById('dtDa').value = '2026-11-26'; document.getElementById('dtHo').value = '14:00'; document.getElementById('dtSt').value = 'Realizada'; return salvaDto(); }); await pronto();
+  // DTO: o check do padrão do indicador ofensor, no dia clicado
+  await pg.evaluate(() => { abreDia('2026-11-26'); document.querySelector('#diF .cx-pe .bt:nth-child(2)').click(); });
+  const dpre = await pg.evaluate(() => ({ on: document.getElementById('dtF').classList.contains('on'), data: document.getElementById('dtDa').value, ops: [...document.getElementById('dtIn').options].map(o => o.text) }));
+  t(dpre.on && dpre.data === '2026-11-26' && dpre.ops.includes('Checklist') && dpre.ops.includes('Outro') && !dpre.ops.includes('Documentos vencidos'), '+ DTO abre com o dia e a lista dos indicadores do Gerot da unidade', dpre);
+  await pg.evaluate(() => { document.getElementById('dtIn').value = 'Checklist'; document.getElementById('dtTe').value = 'Checklist de saída no pátio'; document.getElementById('dtHo').value = '14:00'; document.getElementById('dtSt').value = 'Realizado'; return salvaDto(); }); await pronto();
   u = await ups(); const dto = u.filter(r => r.chave === 'dto').pop();
-  t(dto && dto.dados.length === 1 && dto.dados[0].tema === 'Checklist de saída' && dto.dados[0].data === '2026-11-26', 'DTO gravado no cronograma da unidade (chave dto)', dto && dto.dados);
-  const dtTxt = await slideTxt(pg, 'dto');
-  t(/Cronograma de DTO/.test(dtTxt) && /qui 26\/11\/2026/.test(dtTxt) && /14:00/.test(dtTxt) && /Checklist de saída/.test(dtTxt) && /Realizadas\s*1/.test(dtTxt), 'slide do DTO: cards e a tabela com data, horário e status', dtTxt.slice(0, 220));
+  t(dto && dto.dados.length === 1 && dto.dados[0].ind === 'Checklist' && dto.dados[0].tema === 'Checklist de saída no pátio' && dto.dados[0].data === '2026-11-26' && dto.dados[0].status === 'Realizado', 'DTO gravado na lista da unidade (chave dto), com o indicador ofensor', dto && dto.dados);
+  await vaiItem(pg, 'plano'); await pg.waitForTimeout(250);
+  const cal = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), c = q => (s.querySelector(`.cal .cc[data-dia="${q}"]`) || {}).textContent || ''; return { t24: c('2026-11-24'), t26: c('2026-11-26'), ok24: !!s.querySelector('.cal .cc[data-dia="2026-11-24"] .cal-e.ok'), lado: s.querySelector('.cal-l').innerText.replace(/\s+/g, ' '), tit: s.querySelector('h2,.tit,.cab').textContent }; });
+  t(/MCC1A11/.test(cal.t24) && /Revisão/.test(cal.t24) && cal.ok24 && /DTO/.test(cal.t26) && /Checklist/.test(cal.t26) && /14:00/.test(cal.t26), 'o calendário mostra a manutenção e o DTO no dia, resumidos (o concluído fica apagado)', [cal.t24, cal.t26]);
+  t(/Preventivas 1/.test(cal.lado) && /Corretivas 0/.test(cal.lado) && /DTO 1/.test(cal.lado) && /2 de 2/.test(cal.lado) && /feitos na S48/.test(cal.lado) && /Sem dia definido/i.test(cal.lado) && /ABC1D23/.test(cal.lado), 'ao lado: a legenda com as contagens, os feitos da semana e o que ainda está sem dia', cal.lado);
+  // encaixar a placa sem dia em outra semana: sai da semana antiga e entra na nova
+  await pg.evaluate(() => { const r = planoTodos().find(x => x.placa === 'ABC1D23'); abrePm(r.id); document.getElementById('pmDia').value = '2026-12-01'; return salvaPm(); }); await pronto();
+  u = await ups(); const a1 = u.filter(r => r.chave === 'plano|2026-11-22').pop(), a2 = u.filter(r => r.chave === 'plano|2026-11-29').pop();
+  t(a1 && a1.dados.length === 1 && a1.dados[0].placa === 'MCC1A11' && a2 && a2.dados.length === 1 && a2.dados[0].placa === 'ABC1D23' && a2.dados[0].dia === '2026-12-01', 'dar dia a uma manutenção leva a linha para a semana do dia (plano|2026-11-29)', [a1 && a1.dados.length, a2 && a2.dados]);
+  t(await clicaNoSlide('.cal .cc[data-dia="2026-12-01"] .cal-e[data-pm]') && await pg.evaluate(() => { const r = document.getElementById('pmF').classList.contains('on') && document.getElementById('pmPl').value === 'ABC1D23'; fechaPm(); return r; }), 'clicar no item do calendário abre o item');
   // os links de edição não saem no PDF nem na apresentação
   const fin = await pg.evaluate(() => { const h = docAtual(true); return { final: /<body[^>]*class="[^"]*final/.test(h), regra: /body\.final \.mais,body\.final \.so-ed\{display:none!important\}/.test(h), links: (h.match(/class="[^"]*so-ed/g) || []).length }; });
   t(fin.final && fin.regra && fin.links >= 4, 'PDF e apresentação: os links de edição (so-ed) ficam escondidos', fin);
   // cabem no slide
-  for (const it of ['tor', 'plano', 'dto', 'gerot']) { await vaiItem(pg, it); await pg.waitForTimeout(250);
+  for (const it of ['tor', 'plano', 'gerot']) { await vaiItem(pg, it); await pg.waitForTimeout(250);
     const m = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); const mi = s && s.querySelector('.miolo'); return mi ? { sh: mi.scrollHeight, ch: mi.clientHeight, sw: mi.scrollWidth, cw: mi.clientWidth } : null; });
     t(m && m.sh <= m.ch + 2 && m.sw <= m.cw + 2, `${it} cabe no slide`, m); }
   const av = await pg.evaluate(() => document.getElementById('avisos').textContent);
