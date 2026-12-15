@@ -827,8 +827,8 @@ window.GEM_CATALOGO = {
   },
   {
    "id": "rps",
-   "nome": "RPS de Frota",
-   "desc": "Reunião de Performance Semanal: os indicadores do Gestão à Vista dia a dia, o follow-up e as ações, em slides.",
+   "nome": "RPQ de Frota",
+   "desc": "Reunião de Performance Quinzenal: os indicadores do Gestão à Vista dia a dia, o follow-up e as ações, em slides.",
    "href": "rps/",
    "cluster": "Processos",
    "adm": false,
@@ -842,7 +842,7 @@ window.GEM_CATALOGO = {
   {
    "id": "reunioes-salvas",
    "nome": "Reuniões salvas",
-   "desc": "Os PDFs que a unidade salvou na RPM e na RPS, por título e período.",
+   "desc": "Os PDFs que a unidade salvou na RPM e na RPQ, por título e período.",
    "href": "reunioes/salvas/",
    "cluster": "Processos",
    "adm": false,
@@ -856,7 +856,7 @@ window.GEM_CATALOGO = {
   {
    "id": "plano-acao",
    "nome": "Plano de Ação",
-   "desc": "O plano da unidade num lugar só: as ações do FCA, da RPS e do dia a dia, com filtro de origem.",
+   "desc": "O plano da unidade num lugar só: as ações do FCA, da RPQ e do dia a dia, com filtro de origem.",
    "href": "plano-acao/",
    "cluster": "Processos",
    "adm": false,

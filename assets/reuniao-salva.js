@@ -70,6 +70,6 @@ window.ReuniaoSalva = (function () {
     }
     const m = p.match(/^(\d{4})-(\d{2})/); return m ? MES[+m[2] - 1] + '/' + m[1].slice(2) : p;
   }
-  const nomeArquivo = linha => `${linha.tipo}_${linha.sigla}_${linha.periodo}.pdf`;
+  const nomeArquivo = linha => `${linha.tipo === 'RPS' ? 'RPQ' : linha.tipo}_${linha.sigla}_${linha.periodo}.pdf`;   // o tipo gravado segue 'RPS'; a reunião chama-se RPQ
   return { BUCKET, caminhoDe, salvar, existente, listar, link, baixar, apagar, renomear, periodoTxt, nomeArquivo, dISO };
 })();

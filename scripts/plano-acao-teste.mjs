@@ -63,12 +63,12 @@ console.log('1 · MCC T2: FCA + RPS + dia a dia numa tabela');
   const cab = await pg.$$eval('table.pa-tab thead th', l => l.map(e => e.textContent.trim()));
   t(JSON.stringify(cab) === JSON.stringify(['Origem', 'Projeto', 'Vig.', 'Ação', 'Resp.', 'Prazo', 'Status']), 'tabela sem Fato e sem Causa', cab);
   const orgs = await pg.$$eval('table.pa-tab tbody td.pa-o', l => l.map(e => e.textContent.trim()).sort());
-  t(JSON.stringify(orgs) === JSON.stringify(['Dia a dia', 'FCA · Custos', 'RPS']), 'cada ação diz a origem', orgs);
+  t(JSON.stringify(orgs) === JSON.stringify(['Dia a dia', 'FCA · Custos', 'RPQ']), 'cada ação diz a origem', orgs);
   t(await pg.$eval('#ms-ind', e => e.closest('.hfilter').style.display === 'none') && await pg.$eval('#ms-conta', e => e.closest('.hfilter').style.display === 'none'), 'filtros Fato e Indicador/Conta fora');
   const orig = await pg.evaluate(() => { toggleMs('ms-org'); const v = [...document.querySelectorAll('#ms-org .ms-opt input[data-v]')].map(i => i.dataset.v); toggleMs('ms-org'); return v.sort(); });
-  t(JSON.stringify(orig) === JSON.stringify(['Dia a dia', 'FCA · Custos', 'FCA · RPM', 'RPS']), 'filtro de origem: FCA · Custos · FCA · RPM · RPS · Dia a dia', orig);
+  t(JSON.stringify(orig) === JSON.stringify(['Dia a dia', 'FCA · Custos', 'FCA · RPM', 'RPQ']), 'filtro de origem: FCA · Custos · FCA · RPM · RPS · Dia a dia', orig);
   // filtrar só RPS
-  await pg.evaluate(() => { const w = document.getElementById('ms-org'); w._sel = new Set(['RPS']); aplicar(); });
+  await pg.evaluate(() => { const w = document.getElementById('ms-org'); w._sel = new Set(['RPQ']); aplicar(); });
   const soRps = await pg.$$eval('table.pa-tab tbody td.pa-a', l => l.map(e => e.textContent.trim()));
   t(soRps.length === 1 && soRps[0] === 'Treinar a equipe', 'filtro RPS deixa só a ação da RPS', soRps);
   await pg.evaluate(() => { const w = document.getElementById('ms-org'); w._sel = new Set(); aplicar(); });

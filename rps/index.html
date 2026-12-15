@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612152230">
+<meta name="build" content="202612152330">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>RPS de Frota · Fleet Hub</title>
+<title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/gviz-cache.js?v=202612151500"></script>
@@ -13,7 +13,7 @@
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
 <script src="../assets/apres-slides.js?v=202612152230"></script>
-<script src="../assets/reuniao-salva.js?v=202612010200"></script>
+<script src="../assets/reuniao-salva.js?v=202612152330"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
 <script src="../assets/fca-tabela.js?v=202611252050"></script>
@@ -553,7 +553,7 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
   <aside class="side">
     <div class="s-top">
       <img class="fh-gira" src="../assets/img/fleethub/fleet-hub-simbolo.svg" alt="">
-      <b>RPS de Frota</b>
+      <b>RPQ de Frota</b>
       <button class="s-mini" id="btMini" onclick="trocaMini()" title="Recolher menu">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
       </button>
@@ -592,7 +592,7 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
   </aside>
 
   <main class="board">
-    <div class="top" hidden><h1 id="tit">RPS de Frota</h1><div class="tit-sub" id="titSub">Carregando…</div></div>
+    <div class="top" hidden><h1 id="tit">RPQ de Frota</h1><div class="tit-sub" id="titSub">Carregando…</div></div>
 
     <div class="cols" id="cols">
       <div id="gate"></div>
@@ -600,7 +600,7 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
         <div class="ap">
           <div class="card palco">
             <div class="palco-top">
-              <input id="inTit" type="hidden" value="RPS de Frota">
+              <input id="inTit" type="hidden" value="RPQ de Frota">
               <div class="filtros" id="filtros" style="display:none">
         <div class="ms-wrap" id="un-uni"><button class="ms-btn" onclick="abreUn2('un-uni')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
@@ -780,13 +780,13 @@ const CAT=[
   {id:'follow', t:'Follow-up S-1',     s:'Plano de Ação · ações da semana anterior'},
   {id:'gerot',  t:'Gerot',             s:'Indicadores dia a dia'},
   {id:'plano',  t:'Manutenção e DTO',  s:'Calendário · preventivas, corretivas e DTO'},
-  {id:'acoes',  t:'Ações da semana',   s:'Plano de Ação · RPS'},
+  {id:'acoes',  t:'Ações da semana',   s:'Plano de Ação · RPQ'},
 ];
 const baseId=inst=>String(inst).split('~')[0];
 const catDe=id=>CAT.find(c=>c.id===baseId(id));
-const modPadrao=()=>({titulo:'RPS de Frota',ordem:CAT.map(c=>c.id),off:[],textos:[],f:{},obs:{}});
+const modPadrao=()=>({titulo:'RPQ de Frota',ordem:CAT.map(c=>c.id),off:[],textos:[],f:{},obs:{}});
 function normMod(m){ const p=modPadrao(); m=m&&typeof m==='object'?m:{}; const ok=id=>typeof id==='string';
-  return {titulo:String(m.titulo||p.titulo).slice(0,40), ordem:Array.isArray(m.ordem)?m.ordem.filter(ok):p.ordem,
+  return {titulo:String(m.titulo||p.titulo).replace(/\bRPS\b/g,'RPQ').slice(0,40), ordem:Array.isArray(m.ordem)?m.ordem.filter(ok):p.ordem,
     off:Array.isArray(m.off)?m.off.filter(ok):[], f:m.f&&typeof m.f==='object'?m.f:{}, obs:m.obs&&typeof m.obs==='object'?m.obs:{},
     textos:Array.isArray(m.textos)?m.textos.filter(t=>t&&t.id).map(t=>({id:String(t.id),titulo:String(t.titulo||'').slice(0,70),texto:String(t.texto||'').slice(0,900)})):[]}; }
 /* a sequência da RPS fica neste navegador (a tabela apres_modelo é da RPM) */
@@ -1087,7 +1087,7 @@ function sFollow(inst){
   if(PA_ERR) return vazioSl('Follow-up S-1',inst,'Não deu para ler o Plano de Ação: '+PA_ERR);
   const w=somaD(VIG,-7), rs=acoesDaSem(w), fe=rs.filter(r=>/conclu/i.test(r.status||'')).length, venc=rs.filter(r=>r.prazo&&!/conclu|cancel/i.test(r.status||'')&&String(r.prazo).slice(0,10)<dISO(new Date())).length;
   const top=`<div class="rps-kp"><div><span>Ações da S-1</span><b>${rs.length}</b></div><div><span>Concluídas</span><b style="color:#00B300">${fe}</b></div><div><span>Em aberto</span><b>${rs.length-fe-rs.filter(r=>/cancel/i.test(r.status||'')).length}</b></div><div><span>Vencidas</span><b style="color:${venc?'#FF0000':'#00B300'}">${venc}</b></div></div>`;
-  return [sl({titulo:'Follow-up S-1 · '+semLb(w),corpo:`<div class="rps-col">${top}${tabAcoes(rs,'Nenhuma ação da RPS na semana anterior.')}</div>`},inst,'Follow-up S-1')];
+  return [sl({titulo:'Follow-up S-1 · '+semLb(w),corpo:`<div class="rps-col">${top}${tabAcoes(rs,'Nenhuma ação da RPQ na semana anterior.')}</div>`},inst,'Follow-up S-1')];
 }
 function sAcoes(inst){
   if(PA_ERR) return vazioSl('Ações da semana',inst,'Não deu para ler o Plano de Ação: '+PA_ERR);
@@ -1143,9 +1143,9 @@ function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).f
 /* ══════════════════ TOR · CHAMADA · PLANO DE MANUTENÇÃO · DTO (Renan, 15/12/2026) ══════════════════ */
 /* ── a TOR (Termos de Referência) da RPS: o padrão é a TOR da reunião semanal de frota adaptada à nossa RPS; a unidade edita ── */
 function torPadrao(){ const g=window.FcaAuto&&FcaAuto.gestorDe?FcaAuto.gestorDe(CODS[0]||COD):'';
-  return {reuniao:'RPS de Frota · Reunião de Performance Semanal',
+  return {reuniao:'RPQ de Frota · Reunião de Performance Quinzenal',
     objetivo:'Analisar os resultados da semana no Gerot, com foco nos indicadores abaixo da meta, e definir ações para os desvios, com dono e prazo, no Plano de Ação.\nAlinhar com o GOD e os gerentes o plano de manutenção da semana e o cronograma de DTO, validando datas, horários, escopo dos reparos e impacto na operação.',
-    dono:'Gestor de Frota'+(g?' · '+g:''), local:'Sala Logística', duracao:'60 minutos', frequencia:'Semanal',
+    dono:'Gestor de Frota'+(g?' · '+g:''), local:'Sala Logística', duracao:'60 minutos', frequencia:'Quinzenal',
     regras:['Respeite os outros: começar e terminar na hora, falar um de cada vez','Esteja onde estiver: ouvir uns aos outros','Desafie as ideias, não as pessoas','Faça o que você disse que faria','Sem hierarquia: todos são iguais','Venha preparado: 40% de preparação, 20% em reunião, 40% de acompanhamento','As ações são atualizadas durante a reunião, no Plano de Ação','Foco nas exceções: plano x real','Tenha um backup preparado para conduzir a reunião na ausência do dono'],
     input:['Ações da semana anterior (Follow-up S-1)','Gerot da semana (Gestão à Vista dia a dia)','Plano de manutenção da semana','Comunicados da área'],
     output:['Plano de Ação atualizado','Plano de manutenção da semana validado','Cronograma de DTO'],
@@ -1153,6 +1153,8 @@ function torPadrao(){ const g=window.FcaAuto&&FcaAuto.gestorDe?FcaAuto.gestorDe(
     part:[{n:g||'',p:'Gestor de Frota'},{n:'',p:'GOD'},{n:'',p:'Gerente da unidade'},{n:'',p:'Time de Frota'}]}; }
 function torDe(){ const p=torPadrao(), t=RD.tor&&typeof RD.tor==='object'?RD.tor:{}; const o={};
   ['reuniao','objetivo','dono','local','duracao','frequencia'].forEach(k=>{ o[k]=typeof t[k]==='string'?t[k]:p[k]; });
+  /* a reunião passou a se chamar RPQ, quinzenal (Renan, 15/12/2026): a TOR já gravada com o nome antigo aparece com o novo */
+  o.reuniao=o.reuniao.replace(/\bRPS\b/g,'RPQ').replace(/Performance Semanal/g,'Performance Quinzenal'); if(/^semanal$/i.test(o.frequencia.trim())) o.frequencia='Quinzenal';
   ['regras','input','output'].forEach(k=>{ o[k]=Array.isArray(t[k])?t[k].map(String).filter(Boolean):p[k]; });
   o.agenda=Array.isArray(t.agenda)?t.agenda.filter(a=>a&&a.t).map(a=>({t:String(a.t),q:String(a.q||'')})):p.agenda;
   o.part=Array.isArray(t.part)?t.part.filter(a=>a&&(a.n||a.p)).map(a=>({n:String(a.n||''),p:String(a.p||'')})):p.part;
@@ -1596,7 +1598,7 @@ function abertasDe(k,x,bot){
   const al=t=>_nrm(t).replace(/[^A-Z0-9]/g,'');
   const casa=r=>{ const tx=_nrm([r.fato,r.fato_desvio,r.causa,r.acao].join(' ')), ta=al(tx); const pl=pls.filter(p=>ta.includes(al(p))||ta.includes(_pk(p)));
     return {pl, ind:kw.some(w=>tx.includes(w))}; };
-  return [...ABERTAS_PA.map(r=>({r,o:r.origem==='RPS'?'RPS':r.origem||'Plano'})),...ABERTAS_FCA.map(r=>({r,o:'FCA · '+(r.origem||'')}))]
+  return [...ABERTAS_PA.map(r=>({r,o:r.origem==='RPS'?'RPQ':r.origem||'Plano'})),...ABERTAS_FCA.map(r=>({r,o:'FCA · '+(r.origem||'')}))]
     .map(z=>Object.assign(z,casa(z.r))).filter(z=>z.ind||z.pl.length).sort((a,b)=>b.pl.length-a.pl.length); }
 /* ações já abertas numa caixa própria, na tabela do Gerot (Renan, 29/11/2026: "Melhor seria ter um botão apenas 'verificar ações já abertas'") */
 function abreAbertas(){ if(!_dr) return; const its=_drAbs, cor=st=>ST_COR[st||'Não iniciada']||'#8E96A6', mu=CODS.length>1;
@@ -1618,7 +1620,7 @@ async function geraAcao(){
   if(!_dr) return; const acao=$('drA').value.trim(); if(!acao){ set('drM','Escreva a ação.'); $('drA').focus(); return; }
   const {k,dia,x}=_dr, v=valDia(k,dia);
   const nova={unidade:$('drU').value||CODS[0],vigencia:mesLb(dia.slice(0,7)),origem:'RPS',fato:x.t,projeto:null,
-    fato_desvio:_dr.w?`S${semN(_dr.w)} (${ddmm(_dr.w)} a ${ddmmaa(somaD(_dr.w,6))}) · ${fmtV(k,valSem(k,_dr.w))} (meta ${metaTxt(k,null,_dr.w)}) · RPS de ${ddmmaa(VIG)}`:`${ddmmaa(dia)} · ${fmtV(k,v)} (meta ${metaTxt(k,dia)}) · RPS de ${ddmmaa(VIG)}`,
+    fato_desvio:_dr.w?`S${semN(_dr.w)} (${ddmm(_dr.w)} a ${ddmmaa(somaD(_dr.w,6))}) · ${fmtV(k,valSem(k,_dr.w))} (meta ${metaTxt(k,null,_dr.w)}) · RPQ de ${ddmmaa(VIG)}`:`${ddmmaa(dia)} · ${fmtV(k,v)} (meta ${metaTxt(k,dia)}) · RPQ de ${ddmmaa(VIG)}`,
     acao,responsavel:$('drD').value||null,prazo:$('drP').value||null,status:'Não iniciada'};
   set('drM','Gravando…');
   const {data,error}=await sb.from('plano_acao').insert(nova).select('*').single();
@@ -1626,12 +1628,12 @@ async function geraAcao(){
   PA.push(data); ABERTAS_PA.push(data); fechaDr(); _foco='acoes'; monta();
 }
 /* semana da ação = a RPS em que ela nasceu (o "RPS de dd/mm/aaaa" do fato_desvio) */
-const semAcao=r=>{ const m=String(r.fato_desvio||'').match(/RPS de (\d{2})\/(\d{2})\/(\d{4})/); return m?`${m[3]}-${m[2]}-${m[1]}`:domDe(String(r.created_at||dISO(new Date())).slice(0,10)); };
+const semAcao=r=>{ const m=String(r.fato_desvio||'').match(/RP[SQ] de (\d{2})\/(\d{2})\/(\d{4})/); return m?`${m[3]}-${m[2]}-${m[1]}`:domDe(String(r.created_at||dISO(new Date())).slice(0,10)); };
 
 /* ── editar a ação no slide (Follow-up e Ações) ── */
 let _ac=null;
 function abreAc(id){ const r=PA.find(x=>String(x.id)===String(id)); if(!r) return; _ac=r;
-  set('acT',r.fato||'Ação'); set('acS',[r.unidade,String(r.fato_desvio||'').replace(/\s*·\s*RPS de .*$/,'')].filter(Boolean).join(' · '));
+  set('acT',r.fato||'Ação'); set('acS',[r.unidade,String(r.fato_desvio||'').replace(/\s*·\s*RP[SQ] de .*$/,'')].filter(Boolean).join(' · '));
   $('acA').value=r.acao||''; $('acP').value=r.prazo?String(r.prazo).slice(0,10):''; $('acSt').value=r.status||'Não iniciada';
   const ns=window.FcaCaixa&&FcaCaixa.nomesDe?FcaCaixa.nomesDe(r.unidade,PERFIS):[], l=ns.slice(); if(r.responsavel&&!l.includes(r.responsavel)) l.push(r.responsavel);
   $('acD').innerHTML=['<option value="">—</option>'].concat(l.map(n=>`<option${n===r.responsavel?' selected':''}>${esc(n)}</option>`)).join('');
@@ -1733,7 +1735,7 @@ $('seq').addEventListener('click',e=>{ const el=e.target.closest('.sq'); if(!el|
 function editaTitulo(el){ const b=el.querySelector('.sq-t b'); if(!b) return; el.removeAttribute('draggable');
   b.innerHTML=`<input class="sq-in" maxlength="40" value="${esc(MOD.titulo)}" autocomplete="off" data-lpignore="true" data-1p-ignore>`;
   const i=b.querySelector('input'); i.focus(); i.select(); let feito=false;
-  const fim=ok=>{ if(feito) return; feito=true; if(ok){ const v=i.value.trim().slice(0,40)||'RPS de Frota'; if(v!==MOD.titulo){ $('inTit').value=v; $('inTit').dispatchEvent(new Event('input')); } } desenhaSeq(); };
+  const fim=ok=>{ if(feito) return; feito=true; if(ok){ const v=i.value.trim().slice(0,40)||'RPQ de Frota'; if(v!==MOD.titulo){ $('inTit').value=v; $('inTit').dispatchEvent(new Event('input')); } } desenhaSeq(); };
   i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); fim(true); } if(e.key==='Escape'){ e.preventDefault(); fim(false); } });
   i.addEventListener('blur',()=>fim(true)); }
 let _arr=null;
@@ -1918,7 +1920,7 @@ async function gerar(fmt){
   if(!DECK.length) return; const ppt=fmt==='ppt', b=$(ppt?'btPpt':'btPdf'), b2=$(ppt?'btPpt2':'btPdf2'), rot=ppt?'Gerar PPT':'Gerar PDF'; if(document.body.dataset.gerando) return; document.body.dataset.gerando='1'; b2.disabled=true;
   const lab=b.querySelector('.lbp'), av=t=>{ lab.textContent=t.length>34?t.slice(0,32)+'…':t; b2.textContent=t.replace(/^Montando o \S+ · /,'').replace('…',''); };
   try{ try{ await Promise.all(['700 44px "Libre Baskerville"','300 14px Montserrat','800 20px Montserrat'].map(f=>document.fonts.load(f))); }catch(_){}      // o html2canvas desenha no canvas DESTA página: a fonte tem de estar carregada aqui
-    const nome=`RPS_${UNI().replace(/\s+/g,'_')}_${VIG||'sem-semana'}.${ppt?'pptx':'pdf'}`;
+    const nome=`RPQ_${UNI().replace(/\s+/g,'_')}_${VIG||'sem-semana'}.${ppt?'pptx':'pdf'}`;
     const n=ppt?await ApresBase.pptx(docAtual(true),nome,av,`${MOD.titulo} · ${UNI()}`):await ApresBase.pdf(docAtual(true),nome,av); av(`${ppt?'PPT':'PDF'} pronto · ${n} slides`); }
   catch(e){ console.error(e); alert('Não consegui gerar o '+(ppt?'PowerPoint':'PDF')+': '+((e&&e.message)||e)); }
   finally{ setTimeout(()=>{ lab.textContent=rot; b2.textContent=rot; b2.disabled=false; delete document.body.dataset.gerando; },2500); }
@@ -1930,7 +1932,7 @@ async function salvarReuniao(){
   if(!DECK.length||!sb||!VIG) return; const b=$('btSalvar'); if(document.body.dataset.gerando) return; document.body.dataset.gerando='1'; b.disabled=true;
   const lab=b.querySelector('.n'), rot='Salvar reunião', av=t=>{ lab.textContent=t.replace(/^Montando o \S+ · /,'').replace('…',''); };
   try{ try{ await Promise.all(['700 44px "Libre Baskerville"','300 14px Montserrat','800 20px Montserrat'].map(f=>document.fonts.load(f))); }catch(_){}
-    const r=await ReuniaoSalva.salvar({sb,tipo:'RPS',sigla:COD,unidade:CODS[0]||COD,periodo:VIG,titulo:MOD.titulo||'',doc:docAtual(true),aviso:av,nome:`RPS_${COD}_${VIG}.pdf`});
+    const r=await ReuniaoSalva.salvar({sb,tipo:'RPS',sigla:COD,unidade:CODS[0]||COD,periodo:VIG,titulo:MOD.titulo||'',doc:docAtual(true),aviso:av,nome:`RPQ_${COD}_${VIG}.pdf`});
     _salvaKey=''; av(`Salva · ${r.paginas} slides`); atualizaSalva(); }
   catch(e){ console.error(e); alert('Não consegui salvar a reunião: '+((e&&e.message)||e)); }
   finally{ setTimeout(()=>{ lab.textContent=rot; b.disabled=false; delete document.body.dataset.gerando; },3000); }
@@ -1954,7 +1956,7 @@ function salvaRecado(){ const titulo=$('cxT').value.trim(), texto=$('cxX').value
 function apagaRecado(){ if(!_rec) return; if(!confirm('Excluir este recado?')) return; MOD.textos=MOD.textos.filter(t=>t.id!==_rec.id); MOD.ordem=MOD.ordem.filter(x=>x!==_rec.id); MOD.off=MOD.off.filter(x=>x!==_rec.id); fechaCx(); salva(); monta(); }
 $('cxF').addEventListener('mousedown',e=>{ if(e.target===$('cxF')) fechaCx(); });
 function restaurar(){ if(!confirm('Voltar à sequência padrão? Os recados e as observações continuam.')) return; const p=modPadrao(); MOD.ordem=p.ordem.concat(MOD.textos.map(t=>t.id)); MOD.off=[]; MOD.f={}; salva(); monta(); }
-$('inTit').addEventListener('input',()=>{ MOD.titulo=$('inTit').value.slice(0,40)||'RPS de Frota'; clearTimeout(window._tT); window._tT=setTimeout(()=>{ salva(); if(DECK[POS]&&DECK[POS].item!=='capa') _foco=DECK[POS].item; monta(); },350); });
+$('inTit').addEventListener('input',()=>{ MOD.titulo=$('inTit').value.slice(0,40)||'RPQ de Frota'; clearTimeout(window._tT); window._tT=setTimeout(()=>{ salva(); if(DECK[POS]&&DECK[POS].item!=='capa') _foco=DECK[POS].item; monta(); },350); });
 
 /* ── filtros de escolha única (Unidade e Mês), com as classes do padrão ── */
 function fechaUn(){ document.querySelectorAll('.ms-panel.open').forEach(p=>p.classList.remove('open')); document.querySelectorAll('.ms-wrap.ativo').forEach(p=>p.classList.remove('ativo')); }

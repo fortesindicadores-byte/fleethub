@@ -135,8 +135,8 @@ for (const c of CLUSTERS) {
     }
     if (k.h === 'reunioes/') {
       add(cl, 'RPM', 'Reunião de Performance Mensal da unidade: resultado, porquês, indicadores e reconhecimento, em slides.', 'apresentacoes/', icoSub('reunioes/index.html', '../apresentacoes/'), flags);
-      add(cl, 'RPS de Frota', 'Reunião de Performance Semanal: os indicadores do Gestão à Vista dia a dia, o follow-up e as ações, em slides.', 'rps/', icoSub('reunioes/index.html', '../rps/'), flags);
-      add(cl, 'Reuniões salvas', 'Os PDFs que a unidade salvou na RPM e na RPS, por título e período.', 'reunioes/salvas/', icoSub('reunioes/index.html', 'salvas/'), flags);
+      add(cl, 'RPQ de Frota', 'Reunião de Performance Quinzenal: os indicadores do Gestão à Vista dia a dia, o follow-up e as ações, em slides.', 'rps/', icoSub('reunioes/index.html', '../rps/'), flags);
+      add(cl, 'Reuniões salvas', 'Os PDFs que a unidade salvou na RPM e na RPQ, por título e período.', 'reunioes/salvas/', icoSub('reunioes/index.html', 'salvas/'), flags);
       continue;
     }
     if (k.h === 'pneus/') {

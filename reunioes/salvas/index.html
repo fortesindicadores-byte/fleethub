@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612141030">
+<meta name="build" content="202612152330">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Reuniões salvas · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -456,7 +456,7 @@ td.tit i{font-style:normal;color:var(--txt4);}
 
     <div class="s-sec">Atalhos</div>
     <a class="s-item" href="../../apresentacoes/" style="text-decoration:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> RPM</a>
-    <a class="s-item" href="../../rps/" style="text-decoration:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></svg> RPS de Frota</a>
+    <a class="s-item" href="../../rps/" style="text-decoration:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></svg> RPQ de Frota</a>
     <button class="s-item" onclick="recarregar()">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
       Atualizar dados
@@ -502,7 +502,7 @@ td.tit i{font-style:normal;color:var(--txt4);}
         <section class="vw on" id="vw-lista">
           <div class="card tsec cheia">
             <div class="twrap" id="tab"><div class="vazio-l">Lendo…</div></div>
-            <div class="tsub tpe">Cada linha é o PDF que a unidade salvou pelo botão Salvar da RPM (por mês) ou da RPS (por semana). Clique na linha para abrir; salvar de novo na reunião substitui o arquivo e a data. O lápis muda o título; a lixeira apaga o arquivo do portal.</div>
+            <div class="tsub tpe">Cada linha é o PDF que a unidade salvou pelo botão Salvar da RPM (por mês) ou da RPQ (por semana). Clique na linha para abrir; salvar de novo na reunião substitui o arquivo e a data. O lápis muda o título; a lixeira apaga o arquivo do portal.</div>
           </div>
         </section>
       </div>
@@ -531,15 +531,17 @@ const ICO_BAIXA=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 const ICO_LAPIS=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
 const ICO_DEL=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>`;
 
+/* no banco o tipo continua 'RPS'; a reunião chama-se RPQ, quinzenal (Renan, 15/12/2026) */
+const tipoRot=t=>t==='RPS'?'RPQ':(t||'');
 function vis(){ return ROWS.filter(r=>(!F.tipo||r.tipo===F.tipo)&&(!F.uni||r.sigla===F.uni)&&(!F.ano||anoDe(r)===F.ano)); }
 function render(){
   const rs=vis();
   set('titSub',ROWS.length?`${rs.length} de ${ROWS.length} reuni${ROWS.length===1?'ão':'ões'} salva${ROWS.length===1?'':'s'}`:'Nenhuma reunião salva ainda');
-  if(!ROWS.length){ $('tab').innerHTML='<div class="vazio-l">Nenhuma reunião salva ainda. Na <a href="../../apresentacoes/">RPM</a> ou na <a href="../../rps/">RPS de Frota</a>, o botão <b>Salvar</b> guarda o PDF aqui.</div>'; return; }
+  if(!ROWS.length){ $('tab').innerHTML='<div class="vazio-l">Nenhuma reunião salva ainda. Na <a href="../../apresentacoes/">RPM</a> ou na <a href="../../rps/">RPQ de Frota</a>, o botão <b>Salvar</b> guarda o PDF aqui.</div>'; return; }
   if(!rs.length){ $('tab').innerHTML='<div class="vazio-l">Nada com esses filtros.</div>'; return; }
   const multi=new Set(ROWS.map(r=>r.sigla)).size>1||ADMIN;
   $('tab').innerHTML='<table class="dre" data-no-sort><thead><tr><th>Reunião</th>'+(multi?'<th>Unidade</th>':'')+'<th>Período</th><th>Título</th><th>Salva em</th><th>Por</th><th class="num">Slides</th><th class="num">Tamanho</th><th></th></tr></thead><tbody>'
-    + rs.map((r,i)=>`<tr class="rs" data-i="${i}"><td><span class="tp ${r.tipo.toLowerCase()}">${esc(r.tipo)}</span></td>${multi?`<td class="uni" title="${esc(NOMEB[r.sigla]||'')}">${esc(r.sigla)}</td>`:''}<td>${esc(ReuniaoSalva.periodoTxt(r))}</td><td class="tit" title="${esc(r.titulo||'')}">${r.titulo?esc(r.titulo):'<i>sem título</i>'}</td><td>${esc(dtHora(r.updated_at))}</td><td>${esc(r.updated_nome||'—')}</td><td class="num">${r.paginas==null?'—':r.paginas}</td><td class="num">${kb(r.tamanho)}</td>`
+    + rs.map((r,i)=>`<tr class="rs" data-i="${i}"><td><span class="tp ${r.tipo.toLowerCase()}">${esc(tipoRot(r.tipo))}</span></td>${multi?`<td class="uni" title="${esc(NOMEB[r.sigla]||'')}">${esc(r.sigla)}</td>`:''}<td>${esc(ReuniaoSalva.periodoTxt(r))}</td><td class="tit" title="${esc(r.titulo||'')}">${r.titulo?esc(r.titulo):'<i>sem título</i>'}</td><td>${esc(dtHora(r.updated_at))}</td><td>${esc(r.updated_nome||'—')}</td><td class="num">${r.paginas==null?'—':r.paginas}</td><td class="num">${kb(r.tamanho)}</td>`
       + `<td><div class="acs"><button class="ib ok" title="Abrir o PDF" data-ac="abre">${ICO_ABRE}</button><button class="ib" title="Baixar" data-ac="baixa">${ICO_BAIXA}</button><button class="ib" title="Mudar o título" data-ac="tit">${ICO_LAPIS}</button><button class="ib del" title="Apagar do portal" data-ac="del">${ICO_DEL}</button></div></td></tr>`).join('')
     + '</tbody></table>';
 }
@@ -548,7 +550,7 @@ async function acao(ac,r){
     if(ac==='abre'){ const u=await ReuniaoSalva.link(sb,r.caminho,600); window.open(u,'_blank'); }
     else if(ac==='baixa'){ await ReuniaoSalva.baixar(sb,r); }
     else if(ac==='tit'){ const t=prompt('Título da reunião:',r.titulo||''); if(t==null) return; await ReuniaoSalva.renomear(sb,r,t.trim()); r.titulo=t.trim(); render(); }
-    else if(ac==='del'){ if(!confirm(`Apagar a ${r.tipo} de ${r.sigla} · ${ReuniaoSalva.periodoTxt(r)} do portal? O PDF some para todo mundo.`)) return; await ReuniaoSalva.apagar(sb,r); ROWS=ROWS.filter(x=>x.id!==r.id); filtros(); render(); }
+    else if(ac==='del'){ if(!confirm(`Apagar a ${tipoRot(r.tipo)} de ${r.sigla} · ${ReuniaoSalva.periodoTxt(r)} do portal? O PDF some para todo mundo.`)) return; await ReuniaoSalva.apagar(sb,r); ROWS=ROWS.filter(x=>x.id!==r.id); filtros(); render(); }
   }catch(e){ alert('Não deu: '+((e&&e.message)||e)); }
 }
 $('tab').addEventListener('click',e=>{ const tr=e.target.closest('tr.rs'); if(!tr) return; const r=vis()[+tr.dataset.i]; if(!r) return; const b=e.target.closest('button[data-ac]'); acao(b?b.dataset.ac:'abre',r); });
@@ -567,7 +569,7 @@ function montaUn(id,ops,val,rot,fn){ const w=$(id); w.querySelector('.un-r').tex
   w.querySelector('.ms-list').onchange=e=>{ const el=e.target.closest('input[data-v]'); if(!el) return; fechaUn(); fn(el.dataset.v); }; }
 function filtros(){
   const tipos=[...new Set(ROWS.map(r=>r.tipo))].sort(), unis=[...new Set(ROWS.map(r=>r.sigla))].sort(), anos=[...new Set(ROWS.map(anoDe))].sort().reverse();
-  montaUn('un-tipo',[{v:'',t:'Todas'}].concat(tipos.map(t=>({v:t,t}))),F.tipo,F.tipo||'Reunião',v=>{ F.tipo=v; filtros(); render(); });
+  montaUn('un-tipo',[{v:'',t:'Todas'}].concat(tipos.map(t=>({v:t,t:tipoRot(t)}))),F.tipo,tipoRot(F.tipo)||'Reunião',v=>{ F.tipo=v; filtros(); render(); });
   montaUn('un-uni',[{v:'',t:'Todas'}].concat(unis.map(u=>({v:u,t:u+(NOMEB[u]?' · '+NOMEB[u]:'')}))),F.uni,F.uni||'Unidade',v=>{ F.uni=v; filtros(); render(); });
   montaUn('un-ano',[{v:'',t:'Todos'}].concat(anos.map(a=>({v:a,t:a}))),F.ano,F.ano||'Ano',v=>{ F.ano=v; filtros(); render(); });
   $('un-uni').style.display=unis.length>1?'':'none';
@@ -617,7 +619,7 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 
 initApp();
 </script>
-<script src="../../assets/reuniao-salva.js?v=202612010200"></script>
+<script src="../../assets/reuniao-salva.js?v=202612152330"></script>
 <script src="../../assets/mobile.js?v=202612050400"></script>
 <script src="../../assets/modo-tv.js?v=202611261200"></script>
 <script src="../../assets/ctrlk.js"></script>

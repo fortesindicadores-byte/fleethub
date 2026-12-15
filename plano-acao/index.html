@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612151500">
+<meta name="build" content="202612152330">
 <title>Plano de Ação · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -844,7 +844,7 @@ table.pa-tab td.pa-a{width:52%;white-space:normal;line-height:1.4;}
     </button>
 
     <div class="s-sec" id="secAtalhos"><b>Atalhos</b></div>
-    <button class="s-item" id="btNova" title="Nova ação da RPS ou do dia a dia" onclick="abreNova()">
+    <button class="s-item" id="btNova" title="Nova ação da RPQ ou do dia a dia" onclick="abreNova()">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       Nova ação
     </button>
@@ -894,7 +894,7 @@ table.pa-tab td.pa-a{width:52%;white-space:normal;line-height:1.4;}
   <div class="na" role="dialog" aria-label="Nova ação">
     <div class="na-hd"><b>Nova ação</b><button class="na-x" onclick="fechaNova()" title="Fechar">✕</button></div>
     <label>Origem</label>
-    <div class="na-seg" id="naOrig"><button type="button" data-v="Dia a dia" class="on">Dia a dia</button><button type="button" data-v="RPS">RPS</button></div>
+    <div class="na-seg" id="naOrig"><button type="button" data-v="Dia a dia" class="on">Dia a dia</button><button type="button" data-v="RPQ">RPQ</button></div>
     <label for="naProj">Projeto</label>
     <select id="naProj"></select>
     <label for="naFato">Ação</label>
@@ -1258,10 +1258,13 @@ async function fcaTudo(cli,sel,ajuste,tab){const out=[];for(let off=0;off<200000
    e do dia a dia (tabela plano_acao, os mesmos campos do FCA). A origem do FCA aparece "FCA · Custos" / "FCA · RPM";
    na gravação volta a ser "Custos" / "RPM". ── */
 let PLANO_ERR='';
-const ORIG_PLANO=['RPS','Dia a dia'];
-function deBanco(tab,r){ return Object.assign({},r,{_tab:tab,origem:tab==='fca'?'FCA · '+(r.origem||'Custos'):r.origem}); }
+const ORIG_PLANO=['RPQ','Dia a dia'];
+/* a reunião quinzenal chama-se RPQ (Renan, 15/12/2026). No banco a origem continua 'RPS' (o Gerot e as ações antigas
+   dependem dela): a troca é só na tela, na ida e na volta. */
+const rpq=v=>typeof v==='string'?v.replace(/\bRPS\b/g,'RPQ'):v, rps=v=>typeof v==='string'?v.replace(/\bRPQ\b/g,'RPS'):v;
+function deBanco(tab,r){ return Object.assign({},r,{_tab:tab,origem:tab==='fca'?'FCA · '+(r.origem||'Custos'):rpq(r.origem)},tab==='fca'?{}:{fato:rpq(r.fato),fato_desvio:rpq(r.fato_desvio)}); }
 function tabDe(r){ return (r&&r._tab)||'fca'; }
-function paraBanco(tab,o){ const x=Object.assign({},o); delete x._tab; if(tab==='fca') x.origem=String(x.origem||'Custos').replace(/^FCA · /,''); else delete x.legado; return x; }
+function paraBanco(tab,o){ const x=Object.assign({},o); delete x._tab; if(tab==='fca') x.origem=String(x.origem||'Custos').replace(/^FCA · /,''); else{ delete x.legado; x.origem=rps(x.origem); x.fato=rps(x.fato); x.fato_desvio=rps(x.fato_desvio); } return x; }
 function naoUsar(){ throw new Error('função do FCA fora do Plano de Ação'); }
 async function fetchDB(){
   if(!sb||PREVIEW){_DBROWS={};return [];}
@@ -1700,7 +1703,7 @@ function aplicar(){
   if(mn){ mn.classList.toggle('rola', VIEW==='flat'||VIEW==='gantt');
            mn.classList.toggle('kan', VIEW==='kanban'); }
   setTimeout(function(){alinhaCabecalhos();focaQuadro();},0);
-  if(!_FATOS.length){list.innerHTML='<div class="empty">Nenhuma ação no plano desta unidade. Use <b>+ Nova ação</b> na lateral para lançar uma da RPS ou do dia a dia.</div>';return;}
+  if(!_FATOS.length){list.innerHTML='<div class="empty">Nenhuma ação no plano desta unidade. Use <b>+ Nova ação</b> na lateral para lançar uma da RPQ ou do dia a dia.</div>';return;}
   const fv=getMsValues('ms-vig'), fo=getMsValues('ms-org'), fp=getMsValues('ms-proj'), fi=getMsValues('ms-ind'), fct=getMsValues('ms-conta'), fs=getMsValues('ms-st'), fpz=getMsValues('ms-prazo'), fr=respFiltro();
   const acMatch=(r,f)=>(!fs.length||fs.includes(r.status||DEFAULT_STATUS))&&(!fpz.length||fpz.includes(prazoState(r)))&&respOk(r.resp,fr)&&buscaAc(r,f);
   const vis=_FATOS.filter(f=>vigOk(f.vig,fv)&&(!fo.length||fo.includes(f.origem))&&(!fp.length||fp.includes(projLabel(f.proj)))&&(!fi.length||fi.includes(f.fato))&&(!fct.length||contasDeF(f).some(c=>fct.includes(c)))
@@ -2250,7 +2253,7 @@ document.getElementById('naOrig').addEventListener('click',e=>{ const b=e.target
 function projsDaUnidade(){ const s=new Set(); for(const k in _DBROWS)(_DBROWS[k]||[]).forEach(r=>{ if(r.projeto) s.add(r.projeto); }); return [...s].sort((a,b)=>projLabel(a).localeCompare(projLabel(b))); }
 function abreNova(){
   if(!UNIDADE_COD) return;
-  if(PLANO_ERR){ alert('As ações da RPS e do dia a dia ainda não podem ser lançadas: falta rodar o SQL do Plano de Ação no banco ('+PLANO_ERR+').'); return; }
+  if(PLANO_ERR){ alert('As ações da RPQ e do dia a dia ainda não podem ser lançadas: falta rodar o SQL do Plano de Ação no banco ('+PLANO_ERR+').'); return; }
   const ps=projsDaUnidade(), vistos=new Set();
   document.getElementById('naProj').innerHTML='<option value="">Geral (sem projeto)</option>'+ps.filter(p=>{const l=projLabel(p); if(vistos.has(l)) return false; vistos.add(l); return true;}).map(p=>`<option value="${esc(p)}">${esc(projLabel(p))}</option>`).join('');
   document.getElementById('naFato').value=''; document.getElementById('naMsg').textContent=''; document.getElementById('naOk').disabled=false;
@@ -2264,7 +2267,7 @@ async function criaNova(){
   if(!fato){ msg.textContent='Escreva a ação.'; document.getElementById('naFato').focus(); return; }
   if(PREVIEW||!sb){ msg.textContent='Sem conexão com o banco.'; return; }
   const nu=(window.FcaTabela&&FcaTabela.numeracao)?FcaTabela.numeracao([],'','causa'):{causa:'1. ',acao:'1.1. '};
-  const nova={unidade:UNIDADE_COD,vigencia:vigLbl(new Date()),origem:NA_ORIG,fato:NA_ORIG,projeto:document.getElementById('naProj').value||null,
+  const nova={unidade:UNIDADE_COD,vigencia:vigLbl(new Date()),origem:rps(NA_ORIG),fato:rps(NA_ORIG),projeto:document.getElementById('naProj').value||null,
     fato_desvio:null,causa:null,acao:fato,responsavel:(window.FcaAuto&&FcaAuto.gestorDe(UNIDADE_COD))||null,prazo:null,status:DEFAULT_STATUS,acompanhamento:null};
   const bt=document.getElementById('naOk'); bt.disabled=true;
   const {data,error}=await sb.from('plano_acao').insert(nova).select('*').single();
@@ -2277,7 +2280,7 @@ async function criaNova(){
   const ta=document.getElementById('km-acao'); if(ta){ ta.focus(); const n=ta.value.length; try{ta.setSelectionRange(n,n);}catch(e){} }
 }
 function avisoPlano(){ const a=document.getElementById('planoAviso'); if(!a) return;
-  a.textContent=PLANO_ERR?'As ações da RPS e do dia a dia ainda não aparecem: falta rodar o SQL do Plano de Ação no banco. As do FCA aparecem normalmente.':'';
+  a.textContent=PLANO_ERR?'As ações da RPQ e do dia a dia ainda não aparecem: falta rodar o SQL do Plano de Ação no banco. As do FCA aparecem normalmente.':'';
   a.style.display=PLANO_ERR?'':'none'; }
 
 async function initApp(){

@@ -51,7 +51,7 @@ for (const [w, tema] of [[1366, 'dark'], [1920, 'light']]) {
   await pg.waitForFunction(() => document.querySelectorAll('#tab tr.rs').length > 0, null, { timeout: 15000 }).catch(() => {});
   const li = await pg.evaluate(() => [...document.querySelectorAll('#tab tr.rs')].map(tr => [...tr.cells].slice(0, 6).map(c => c.textContent.trim())));
   if (w === 1366) console.log(JSON.stringify(li));
-  af('admin vê as 3 reuniões, a mais recente primeiro', li.length === 3 && li[0][0] === 'RPS' && li[0][1] === 'CGR', li);
+  af('admin vê as 3 reuniões, a mais recente primeiro', li.length === 3 && li[0][0] === 'RPQ' && li[0][1] === 'CGR', li);
   af('período da RPS = semana; da RPM = mês', li[0][2] === 'S48 · 22/11 a 28/11/2026' && li[1][2] === 'out/26', [li[0][2], li[1][2]]);
   af('sem título aparece "sem título"', li[2][3] === 'sem título', li[2][3]);
   af('cabeçalho com Unidade para o admin', await pg.evaluate(() => [...document.querySelectorAll('#tab th')].map(t => t.textContent)).then(h => h[1] === 'Unidade'));
@@ -98,7 +98,7 @@ for (const [w, tema] of [[1366, 'dark'], [1920, 'light']]) {
   af('existente acha a semana salva e não inventa a que não há', r.ex === 'a1' && r.nao === null, [r.ex, r.nao]);
   af('rótulos do período', r.p1 === 'S2 · 04/01 a 10/01/2026' && r.p2 === 'dez/26', [r.p1, r.p2]);
   const [dl] = await Promise.all([pg.waitForEvent('download', { timeout: 5000 }).catch(() => null), pg.evaluate(() => ReuniaoSalva.baixar(sb, { tipo: 'RPS', sigla: 'CGR', periodo: '2026-11-22', caminho: 'RPS/CGR/2026-11-22.pdf' }))]);
-  af('baixar entrega RPS_CGR_2026-11-22.pdf', !!dl && dl.suggestedFilename() === 'RPS_CGR_2026-11-22.pdf', dl && dl.suggestedFilename());
+  af('baixar entrega RPQ_CGR_2026-11-22.pdf', !!dl && dl.suggestedFilename() === 'RPQ_CGR_2026-11-22.pdf', dl && dl.suggestedFilename());
   await ctx.close(); }
 // 4 · as duas reuniões têm o botão e o motor
 { const rps = fs.readFileSync(path.join(RAIZ, 'rps/index.html'), 'utf8'), rpm = fs.readFileSync(path.join(RAIZ, 'apresentacoes/index.html'), 'utf8');

@@ -252,7 +252,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   await pg.fill('#drP', '2026-12-01');
   await pg.evaluate(() => geraAcao()); await pg.waitForTimeout(500);
   const ins = await pg.evaluate(() => window.__ins.slice(-1)[0]);
-  t(ins && ins.tab === 'plano_acao' && ins.r.origem === 'RPS' && ins.r.unidade === 'MCC T2' && ins.r.fato === 'Disponibilidade' && /^24\/11\/2026 · 91% \(meta 95%\) · RPS de 22\/11\/2026$/.test(ins.r.fato_desvio) && ins.r.prazo === '2026-12-01' && ins.r.vigencia === 'nov/26', 'Gerar ação grava no Plano de Ação (origem RPS)', ins);
+  t(ins && ins.tab === 'plano_acao' && ins.r.origem === 'RPS' && ins.r.unidade === 'MCC T2' && ins.r.fato === 'Disponibilidade' && /^24\/11\/2026 · 91% \(meta 95%\) · RPQ de 22\/11\/2026$/.test(ins.r.fato_desvio) && ins.r.prazo === '2026-12-01' && ins.r.vigencia === 'nov/26', 'Gerar ação grava no Plano de Ação (origem RPS)', ins);
   const ac = await slideTxt(pg, 'acoes');
   t(/Cobrar a oficina/.test(ac) && /24\/11/.test(ac) && /Disponibilidade/.test(ac), 'a ação entra no slide de Ações da semana', ac.slice(0, 300));
   t(await pg.evaluate(() => DECK[POS].item) === 'acoes', 'depois de gerar, a prévia vai para o slide de Ações');
@@ -357,7 +357,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   // trocar de semana
   await pg.evaluate(() => { VIG = '2026-11-15'; ABERTAS = new Set(); filtros(); monta(); }); await pg.waitForTimeout(300);
   const fw2 = await slideTxt(pg, 'follow');
-  t(/Nenhuma ação da RPS na semana anterior/.test(fw2), 'semana 15/11: o follow-up olha a semana de 08/11 (vazia)');
+  t(/Nenhuma ação da RPQ na semana anterior/.test(fw2), 'semana 15/11: o follow-up olha a semana de 08/11 (vazia)');
   t(!errs.length, 'sem erro de JavaScript', errs);
   await ctx.close();
 }
