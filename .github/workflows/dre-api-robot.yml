@@ -43,6 +43,17 @@ jobs:
         run: |
           echo "modo=$MODO meses=${MESES:-padrão}"
           node scripts/dre-api-robot.mjs
+      # Manutenção pela API (razão das contas de manutenção → ca_manutencao): mesmo relógio do DRE
+      - name: SheetJS
+        if: always()
+        run: npm i --no-audit --no-fund --no-save xlsx@0.18.5
+      - name: Manutenção pela API
+        if: always()
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          MODO: ${{ github.event_name == 'schedule' && 'gravar' || github.event.inputs.modo }}
+          MESES: ${{ github.event.inputs.meses }}
+        run: node scripts/manut-api-robot.mjs
       - name: Avisar por e-mail se falhar
         if: failure() && github.event_name == 'schedule'
         env:

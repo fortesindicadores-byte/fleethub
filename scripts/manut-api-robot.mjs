@@ -1,0 +1,215 @@
+// Robô da Manutenção pela API da TI (Renan, 15/12/2026).
+// A planilha de Manutenção (sh_manutencao) é o razão das contas de manutenção da frota e
+// parou em set/26. Este robô lê o mesmo razão pela API (download-razao-dre), de TODA filial
+// que tem lançamento no mês (os pares filial × conta saem do balancete, lancamentos-dre),
+// e grava public.manut_api_linha no formato da planilha; public.manut_api_monta() monta
+// ca_manutencao (API nos meses carregados, planilha nos outros), que o painel passa a ler
+// (scripts/manut-api.sql). A API só responde para dentro do Brasil: o balancete sai pelo
+// pg_net do banco e o Excel do razão pela Edge Function (smart-function), como na sonda.
+// O log leva só contagens, nunca valores (o log do Actions é público).
+//   MODO=ensaio (padrão) só lê e compara · MODO=gravar grava e monta
+//   MESES=2026-11,2026-12 (padrão: mês anterior e corrente em Brasília) · DESDE=2026-10
+import { FROTA, NOME, up, vigDe } from './dre-api-mapa.mjs';
+
+const SB = 'https://lozwipoeacpvplgkrxkq.supabase.co';
+const KEY = process.env.GEM_SUPABASE_SERVICE_KEY || '';
+const MODO = (process.env.MODO || 'ensaio').toLowerCase();
+const DESDE = process.env.DESDE || '2026-10';
+const FN = process.env.RAZAO_FN || 'smart-function';
+const log = (...a) => console.log(...a);
+if (!KEY) { log('sem GEM_SUPABASE_SERVICE_KEY'); process.exit(1); }
+const H = { apikey: KEY, authorization: 'Bearer ' + KEY, 'content-type': 'application/json' };
+
+// contas gerenciais do painel Manutenção (as mesmas da planilha)
+const GER = new Set(['176', '177', '178', '180', '181', '183']);
+const CONTA_GER = {};   // estrutura contábil → nome da conta gerencial
+for (const [e, cod] of Object.entries(FROTA)) if (GER.has(cod)) CONTA_GER[e] = NOME[cod];
+
+function mesesPadrao() {
+  const br = new Date(Date.now() - 3 * 3600e3);
+  const a = br.getUTCFullYear(), m = br.getUTCMonth() + 1;
+  const ant = m === 1 ? [a - 1, 12] : [a, m - 1];
+  return [ant, [a, m]].map(([y, mm]) => y + '-' + String(mm).padStart(2, '0'));
+}
+const MESES = (process.env.MESES || '').split(',').map(s => s.trim()).filter(Boolean);
+const lista = (MESES.length ? MESES : mesesPadrao()).filter(m => m >= DESDE).sort();
+
+async function rpc(fn, args, ms = 120000) {
+  const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(args), signal: AbortSignal.timeout(ms) });
+  const t = await r.text();
+  if (!r.ok) throw new Error(`${fn} HTTP ${r.status}: ${t.slice(0, 200)}`);
+  return t ? JSON.parse(t) : null;
+}
+async function tudo(tabela, select, filtro = '', ordem = 'linha') {
+  const out = [];
+  for (let de = 0; ; de += 1000) {
+    const r = await fetch(`${SB}/rest/v1/${tabela}?select=${select}${filtro}&order=${ordem}`, { headers: { ...H, range: `${de}-${de + 999}` } });
+    if (!r.ok) throw new Error(`${tabela} HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    const j = await r.json();
+    out.push(...j);
+    if (j.length < 1000) return out;
+  }
+}
+async function grava(tabela, linhas, conflito = '') {
+  for (let i = 0; i < linhas.length; i += 1000) {
+    const r = await fetch(`${SB}/rest/v1/${tabela}${conflito ? '?on_conflict=' + conflito : ''}`, {
+      method: 'POST', headers: { ...H, prefer: conflito ? 'resolution=merge-duplicates,return=minimal' : 'return=minimal' },
+      body: JSON.stringify(linhas.slice(i, i + 1000)),
+    });
+    if (!r.ok) throw new Error(`${tabela} HTTP ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  }
+}
+async function apaga(tabela, filtro) {
+  const r = await fetch(`${SB}/rest/v1/${tabela}?${filtro}`, { method: 'DELETE', headers: { ...H, prefer: 'return=minimal' } });
+  if (!r.ok) throw new Error(`${tabela} DELETE HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
+}
+
+// as tabelas existem? (antes do SQL rodar, o robô só avisa: não derruba a rodada do DRE)
+if (MODO === 'gravar') {
+  const t = await fetch(`${SB}/rest/v1/manut_api_carga?select=vigencia&limit=1`, { headers: H });
+  if (!t.ok) { log(`::warning::manut_api_carga não existe no banco (HTTP ${t.status}): rodar scripts/manut-api.sql. Nada gravado.`); process.exit(0); }
+}
+if (!lista.length) { log('nenhum mês a carregar (antes de ' + DESDE + ')'); process.exit(0); }
+
+// ── API ───────────────────────────────────────────────────────────────────────
+const lg = await rpc('dre_api', { p_metodo: 'POST', p_caminho: '/api/v1/auth/login', p_cabecalhos: {},
+  p_corpo: '{"username":"{{USER}}","password":"{{PASS}}"}', p_tipo: 'application/json' }, 300000);
+if (!lg || lg.status !== 200) { log(`login: HTTP ${lg && lg.status}`); process.exit(1); }
+const TOKEN = JSON.parse(lg.corpo).access_token;
+if (!TOKEN) { log('login sem access_token'); process.exit(1); }
+log('login ok');
+
+async function pede(caminho, nome) {
+  const t0 = Date.now();
+  const id = await rpc('dre_api_pede', { p_caminho: caminho, p_token: TOKEN, p_timeout_ms: 600000 });
+  while (Date.now() - t0 < 660000) {
+    await new Promise(ok => setTimeout(ok, 4000));
+    const r = await rpc('dre_api_resposta', { p_id: id });
+    if (!r) continue;
+    const seg = Math.round((Date.now() - t0) / 1000);
+    if (r.status !== 200) throw new Error(`${nome}: HTTP ${r.status}${r.timed_out ? ' (tempo esgotado)' : ''}${r.erro ? ' · ' + r.erro : ''} em ${seg}s`);
+    const j = JSON.parse(r.corpo);
+    const arr = Array.isArray(j) ? j : (j.items || j.data || []);
+    log(`${nome}: ${arr.length} itens em ${seg}s`);
+    return arr;
+  }
+  throw new Error(`${nome}: sem resposta em 11 min`);
+}
+
+const sr = await fetch(`${SB}/rest/v1/portal_segredo?select=valor&chave=eq.dre_ponte_token`, { headers: H });
+const PONTE = ((await sr.json())[0] || {}).valor;
+if (!PONTE) { log('sem dre_ponte_token'); process.exit(1); }
+const XLSX = (await import('xlsx')).default;
+
+async function razao(ano, mes, fil, hConta) {
+  let ult = '';
+  for (let t = 1; t <= 3; t++) {
+    try {
+      const r = await fetch(`${SB}/functions/v1/${FN}`, {
+        method: 'POST', headers: { ...H, 'x-region': 'sa-east-1', 'x-ponte': PONTE },
+        body: JSON.stringify({ caminho: `/api/v1/benner/download-razao-dre?ano=${ano}&mes=${mes}&handle_filial=${fil}&handle_conta=${hConta}` }),
+        signal: AbortSignal.timeout(180000),
+      });
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (!r.ok) { ult = 'HTTP ' + r.status; continue; }
+      const wb = XLSX.read(buf, { cellDates: true });
+      return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: null });
+    } catch (e) { ult = String(e.message || e).slice(0, 80); }
+    await new Promise(ok => setTimeout(ok, 3000 * t));
+  }
+  throw new Error(`razão filial ${fil} conta ${hConta}: ${ult}`);
+}
+
+// ── o que vem do banco: contas, projetos do portal, a planilha (para conferir) ───
+const pc = await pede('/api/v1/benner/plano-contas', 'plano de contas');
+const CONTAS = new Map();   // handle → {e, n}
+for (const c of pc) if (CONTA_GER[String(c.estrutura || '')]) CONTAS.set(String(c.handle), { e: c.estrutura, n: c.nome });
+log(`contas de manutenção no plano: ${CONTAS.size} de ${Object.keys(CONTA_GER).length}`);
+
+const sh = await tudo('sh_manutencao', 'vigencia,nivel_3,conta_gerencial,realizado');
+const PROJ = new Set(sh.map(r => up(r.nivel_3)).filter(Boolean));
+for (const r of await tudo('sh_dre_frota', 'nivel_3', '&vigencia=like.*2026')) if (r.nivel_3) PROJ.add(up(r.nivel_3));
+log(`projetos do portal: ${PROJ.size} · planilha: ${sh.length} linhas`);
+
+const dia = v => { if (!v) return null; const d = v instanceof Date ? v : new Date(v); return isNaN(d) ? null : d.toISOString().slice(0, 10); };
+const num = v => typeof v === 'number' ? v : (Number(String(v ?? '').replace(',', '.')) || 0);
+const r2 = v => Math.round(v * 100) / 100;
+let falhas = 0;
+
+for (const ym of lista) {
+  const [ano, mes] = ym.split('-').map(Number);
+  const vig = vigDe(ano, mes);
+  const ini = `${ym}-01`, fim = `${ym}-${String(new Date(ano, mes, 0).getDate()).padStart(2, '0')}`;
+  try {
+    const bal = await pede(`/api/v1/benner/lancamentos-dre?ano=${ano}&mes=${mes}`, `balancete ${vig}`);
+    const real = bal.filter(x => (!x.cenario || /realizado/i.test(x.cenario)) && CONTAS.has(String(x.handle_conta)) && x.handle_filial != null);
+    const pares = new Map();   // filial|conta → soma do balancete
+    for (const x of real) { const k = x.handle_filial + '|' + x.handle_conta; pares.set(k, (pares.get(k) || 0) + num(x.valor)); }
+    if (!pares.size) throw new Error('balancete sem lançamento nas contas de manutenção: nada gravado');
+    const fila = [...pares.keys()]; const todas = []; const somaPar = new Map();
+    let i = 0, erro = null;
+    const trab = async () => { while (i < fila.length && !erro) { const k = fila[i++]; const [fil, h] = k.split('|');
+      try { const rows = await razao(ano, mes, fil, h); let s = 0;
+        for (const o of rows) { s += num(o['Valor']); todas.push({ ...o, _fil: +fil, _e: CONTAS.get(h).e, _n: CONTAS.get(h).n }); }
+        somaPar.set(k, s);
+      } catch (e) { erro = e; } } };
+    await Promise.all(Array.from({ length: 6 }, trab));
+    if (erro) throw erro;
+
+    // conferência 1: razão × balancete, par a par
+    let iguais = 0; for (const [k, v] of pares) if (Math.abs(v - (somaPar.get(k) || 0)) < 0.02) iguais++;
+
+    const linhas = [];
+    for (const o of todas) {
+      const n3 = up(o['Projeto']); if (!PROJ.has(n3)) continue;
+      const em = dia(o['Data de Emissão']), inc = dia(o['Data de Inclusão']);
+      const base = em || inc || ini;
+      const nat = /^c/i.test(String(o['Natureza'] || '')) ? 'C' : 'D';
+      linhas.push({
+        vigencia: vig, ano, mes, handle_filial: o._fil, nivel_3: n3, estrutura: o._e,
+        conta_contabil: o['Conta'] || o._n, conta_gerencial: CONTA_GER[o._e],
+        fornecedor: o['Fornecedor'] ? String(o['Fornecedor']).trim() : null,
+        historico: 'Valor Ref. - ' + String(o['Complemento'] || '').trim(),
+        data: base < ini ? ini : base > fim ? fim : base, natureza: nat,
+        documento: o['Documento Contábil'] != null ? String(o['Documento Contábil']).trim() : null,
+        desc_cc: o['Centro de Custo'] != null ? String(o['Centro de Custo']).trim() : null,
+        realizado: r2(num(o['Valor'])), data_emissao: em, data_inclusao: inc,
+      });
+    }
+    const porConta = {}; for (const l of linhas) porConta[l.conta_gerencial] = (porConta[l.conta_gerencial] || 0) + 1;
+    const filiais = new Set(fila.map(k => k.split('|')[0])).size;
+    log(`${vig}: ${fila.length} pares filial × conta em ${filiais} filiais · ${todas.length} lançamentos · razão × balancete ${iguais} de ${pares.size} pares iguais · ${linhas.length} linhas nos projetos do portal · com placa/CC ${linhas.filter(l => l.desc_cc).length} · com fornecedor ${linhas.filter(l => l.fornecedor).length}`);
+    log('   por conta: ' + Object.entries(porConta).map(([k, v]) => `${k} ${v}`).join(' · '));
+    if (iguais < pares.size * 0.9) throw new Error(`razão diferente do balancete em ${pares.size - iguais} de ${pares.size} pares: nada gravado`);
+    if (!linhas.length) throw new Error('nenhum lançamento nos projetos do portal: nada gravado');
+
+    // conferência 2: com a planilha, quando ela tem o mês (conta gerencial × projeto)
+    const pm = sh.filter(r => r.vigencia === vig);
+    if (pm.length) {
+      const a = new Map(), b = new Map();
+      for (const l of linhas) { const k = l.conta_gerencial + '|' + l.nivel_3; a.set(k, (a.get(k) || 0) + l.realizado); }
+      for (const r of pm) { const k = r.conta_gerencial + '|' + up(r.nivel_3); b.set(k, (b.get(k) || 0) + num(r.realizado)); }
+      let ig = 0, tot = 0; for (const k of new Set([...a.keys(), ...b.keys()])) { if (Math.abs((a.get(k) || 0)) < 0.005 && Math.abs((b.get(k) || 0)) < 0.005) continue; tot++; if (Math.abs((a.get(k) || 0) - (b.get(k) || 0)) < 0.02) ig++; }
+      log(`   × planilha: ${ig} de ${tot} casas conta × projeto iguais ao centavo`);
+    } else log('   (a planilha não tem este mês)');
+
+    if (MODO !== 'gravar') continue;
+    const agora = new Date().toISOString();
+    await apaga('manut_api_linha', `vigencia=eq.${encodeURIComponent(vig)}`);
+    await grava('manut_api_linha', linhas.map(l => ({ ...l, carregado_em: agora })));
+    await grava('manut_api_carga', [{ vigencia: vig, ano, mes, lancamentos: todas.length, linhas: linhas.length, carregado_em: agora, tentado_em: agora, erro: null,
+      resumo: { pares: pares.size, filiais, pares_iguais: iguais, por_conta: porConta } }], 'vigencia');
+    log('   gravado');
+  } catch (e) {
+    falhas++;
+    log(`::error::${vig}: ${e.message}`);
+    // a carga anterior do mês continua valendo: só registra a tentativa
+    if (MODO === 'gravar') { try { await fetch(`${SB}/rest/v1/manut_api_carga?vigencia=eq.${encodeURIComponent(vig)}`, { method: 'PATCH', headers: { ...H, prefer: 'return=minimal' }, body: JSON.stringify({ tentado_em: new Date().toISOString() }) }); } catch {} }
+  }
+}
+
+if (MODO === 'gravar') {
+  const r = await rpc('manut_api_monta', {}, 300000);
+  log('base montada: ' + JSON.stringify(r));
+}
+if (falhas) process.exit(1);

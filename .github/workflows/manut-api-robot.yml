@@ -1,0 +1,49 @@
+name: Manut API Robot
+
+# Manutenção pela API da TI: razão das contas de manutenção (todas as filiais com lançamento)
+# → manut_api_linha → ca_manutencao (manut_api_monta), que o painel Manutenção lê.
+# A carga diária roda como passo do DRE API Robot (mesmo relógio); este workflow é o disparo
+# manual (ensaio, mês específico, histórico). O log leva só contagens.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'ensaio (só lê e compara) ou gravar'
+        required: false
+        default: 'ensaio'
+      meses:
+        description: 'AAAA-MM separados por vírgula (vazio = mês anterior e corrente)'
+        required: false
+        default: ''
+      desde:
+        description: 'primeiro mês aceito (AAAA-MM)'
+        required: false
+        default: '2026-10'
+
+concurrency:
+  group: manut-api-robot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  carga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: SheetJS
+        run: npm i --no-audit --no-fund --no-save xlsx@0.18.5
+      - name: Manutenção pela API
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          MODO: ${{ github.event.inputs.modo }}
+          MESES: ${{ github.event.inputs.meses }}
+          DESDE: ${{ github.event.inputs.desde }}
+        run: |
+          echo "modo=$MODO meses=${MESES:-padrão} desde=$DESDE"
+          node scripts/manut-api-robot.mjs
