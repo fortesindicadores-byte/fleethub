@@ -2,6 +2,15 @@ name: Elite Vigencias Inspect
 
 on:
   workflow_dispatch:
+    inputs:
+      ind:
+        description: "(opcional) indicador para detalhar, ex.: preventivas"
+        required: false
+        type: string
+      filial:
+        description: "(opcional) trecho do nome da filial, ex.: PELOTAS"
+        required: false
+        type: string
 
 jobs:
   inspect:
@@ -15,4 +24,6 @@ jobs:
       - name: Até onde vai a base que alimenta Scorecard/Gerot/Elite/Metas
         env:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          IND: ${{ inputs.ind }}
+          FILIAL: ${{ inputs.filial }}
         run: node scripts/elite-vigencias-inspect.mjs

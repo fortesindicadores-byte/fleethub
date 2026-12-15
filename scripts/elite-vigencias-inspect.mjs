@@ -49,3 +49,18 @@ for (const [tab, sel] of [['ginfo_snapshot','select=chave,updated_at'],
     rs.forEach(r => console.log('  ', (r.chave||r.vigencia||'').padEnd(26), String(r.updated_at||'').slice(0,16)));
   } catch (e) { console.log(`\n── ${tab}: ${e.message}`); }
 }
+
+// ── detalhe de um indicador numa filial (IND + FILIAL): o valor gravado mês a mês e
+//    quando foi coletado. Serve para ver se um ajuste feito no Ginfo já chegou aqui.
+const IND = (process.env.IND || '').trim(), FIL = (process.env.FILIAL || '').trim().toUpperCase();
+if (IND && FIL) {
+  const semAc = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const rs = await req('elite_snapshot', `indicador=eq.${encodeURIComponent(IND)}&select=vigencia,escopo,updated_at,data`);
+  console.log(`\n── ${IND} · filial contendo "${FIL}" ──`);
+  rs.sort((a, b) => ordVig(a.vigencia) - ordVig(b.vigencia) || a.escopo.localeCompare(b.escopo)).forEach(r => {
+    const ls = (Array.isArray(r.data) ? r.data : []).filter(l => Object.entries(l).some(([k, v]) => /filial|unidade/i.test(k) && semAc(v).includes(semAc(FIL))));
+    const txt = ls.map(l => Object.entries(l).filter(([k, v]) => typeof v === 'number' || /ader|realiz|venc|prazo|total|previst|filial/i.test(k))
+      .map(([k, v]) => `${k.trim()}=${typeof v === 'number' ? Math.round(v * 10000) / 10000 : v}`).join(' · ')).join(' || ');
+    console.log(' ', r.vigencia, r.escopo.padEnd(3), '· coletado', String(r.updated_at || '').slice(0, 16), '·', ls.length ? txt : '(sem linha da filial)');
+  });
+}
