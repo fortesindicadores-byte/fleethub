@@ -505,6 +505,55 @@
     });
   }
 
+  // ── SEARA · KM REMUNERADO IMPORTADO (Renan, 15/12/2026: "Quero importar, mais fácil") ──
+  // A aba `Remunerado` da planilha da Seara (vigência · placa · CT-e · km) é lida pelos
+  // painéis em três consultas do gviz. As planilhas VariavelDeFrete_PorPlaca sobem por
+  // /combustivel/seara/remunerado/ para a tabela `seara_remunerado`; o mês que está lá
+  // SUBSTITUI o mês da aba inteiro, e o mês que só a aba tem continua valendo. Tabela
+  // ausente, vazia ou sem login = a aba como está. window.__searaRemBanco = false desliga.
+  var SEARA_WB = '1Rlwc0MZiupQI38gSN8VyBq_zMADgX9R_ZbfygNP-OXE';
+  var SEARA_REM = {};
+  SEARA_REM[SEARA_WB + '|s=Remunerado|g=|q=select A, B, D|h=1'] = 'placa';
+  SEARA_REM[SEARA_WB + '|s=Remunerado|g=|q=select A, sum(D) group by A|h='] = 'km';
+  SEARA_REM[SEARA_WB + '|s=Remunerado|g=|q=select A, sum(C) group by A|h='] = 'cte';
+  function searaTipo(key) { return window.__searaRemBanco === false ? null : (SEARA_REM[APELIDOS[key] || key] || null); }
+  var searaP = null;
+  function searaImport() {
+    if (!searaP) searaP = todas('seara_remunerado?select=vigencia,placa,placa_origem,cte,km&unidade=eq.ANG&order=vigencia,placa')
+      .catch(function () { return []; });
+    return searaP;
+  }
+  function vigDaCel(c) {
+    var v = c && c.v, m;
+    if (v == null) return '';
+    m = String(v).match(/Date\((\d{4}),\s*(\d{1,2})/); if (m) return m[1] + '-' + ('0' + (+m[2] + 1)).slice(-2);
+    m = String(v).match(/^(\d{1,2})\/(\d{4})$/); if (m) return m[2] + '-' + ('0' + m[1]).slice(-2);
+    m = String(v).match(/^(\d{4})-(\d{2})/); if (m) return m[1] + '-' + m[2];
+    m = String(v).match(/^\d{1,2}\/(\d{1,2})\/(\d{4})/); if (m) return m[2] + '-' + ('0' + m[1]).slice(-2);
+    return '';
+  }
+  function complementaSeara(tipo, b, obj) {
+    return searaImport().then(function (imp) {
+      imp = (imp || []).filter(function (l) { return /^\d{4}-\d{2}$/.test(String(l.vigencia || '')); });
+      if (!imp.length) return obj;
+      var cols = b.colunas.slice().sort(function (x, y) { return x.i - y.i; });
+      var meses = {}; imp.forEach(function (l) { meses[l.vigencia] = 1; });
+      obj.table.rows = obj.table.rows.filter(function (row) { return !meses[vigDaCel(row && row.c && row.c[0])]; });
+      function celVig(vig) { var t = cols[0].tipo; return t === 'date' || t === 'datetime' ? cel(vig + '-01', 'date') : cel(vig.slice(5) + '/' + vig.slice(0, 4), 'string'); }
+      if (tipo === 'placa') {
+        imp.forEach(function (l) {
+          obj.table.rows.push({ c: [celVig(l.vigencia), cel(l.placa_origem || l.placa, (cols[1] && cols[1].tipo) || 'string'), cel(+l.km || 0, 'number')] });
+        });
+      } else {
+        var soma = {};
+        imp.forEach(function (l) { soma[l.vigencia] = (soma[l.vigencia] || 0) + (+l[tipo] || 0); });
+        Object.keys(soma).sort().forEach(function (vig) { obj.table.rows.push({ c: [celVig(vig), cel(soma[vig], 'number')] }); });
+      }
+      window.GvizCache.searaRem = Object.keys(meses).sort();
+      return obj;
+    }).catch(function () { return obj; });
+  }
+
   // devolve {obj, corpo} ou null; anota a fonte. csv=true responde texto CSV.
   // Na memória da mãe fica só o CORPO (texto): o obj é reconstruído a cada
   // hit, porque o painel recebe o objeto por referência (JSONP) e pode mexer nele.
@@ -530,9 +579,10 @@
         if (!linhas) return null;
         if (csv) return { corpo: csvDe(b.colunas, linhas) };
         var obj = payload(b.colunas, linhas);
-        var p = dispLigado(key) ? complementaDisp(b, linhas, obj) : Promise.resolve(obj);
+        var st = searaTipo(key);
+        var p = dispLigado(key) ? complementaDisp(b, linhas, obj) : (st ? complementaSeara(st, b, obj) : Promise.resolve(obj));
         return p.then(function (o) { var falhou = !!o.__dispFalhou; delete o.__dispFalhou;
-          return { obj: o, corpo: corpo(o), disp: dispLigado(key), parcial: falhou, auto: !!b.auto }; });
+          return { obj: o, corpo: corpo(o), disp: dispLigado(key), parcial: falhou, auto: !!b.auto, seara: !!st }; });
       });
     }).catch(function (e) {
       try { console.warn('gviz-cache: banco falhou p/', key, e && e.message); } catch (_) {}
@@ -541,7 +591,9 @@
       if (r) {
         window.GvizCache.hits++; window.GvizCache.banco++;
         var d = r.disp && window.GvizCache.dispBanco;
-        window.GvizCache.fontes[key] = d && d.vigs.length ? 'banco + dispersao_km (' + d.vigs.join(', ') + ')' : (r.auto ? 'banco (consumo automático)' : 'banco');
+        var sr = r.seara && window.GvizCache.searaRem;
+        window.GvizCache.fontes[key] = d && d.vigs.length ? 'banco + dispersao_km (' + d.vigs.join(', ') + ')'
+          : (sr && sr.length ? 'banco + importação (' + sr.join(', ') + ')' : (r.auto ? 'banco (consumo automático)' : 'banco'));
         return r;
       }
       return buscaSnapshot(key).then(function (body) {

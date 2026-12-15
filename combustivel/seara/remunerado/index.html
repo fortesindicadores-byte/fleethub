@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612050400">
+<meta name="build" content="202612151500">
 <title>Remuneração · Seara · BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -233,6 +233,16 @@ async function grava(linhas){
       .select('placa');
     if(error) throw new Error(error.message);
     n += (data||[]).length;
+  }
+  /* O MÊS DO ARQUIVO SUBSTITUI O MÊS INTEIRO: placa que estava no banco e saiu
+     do arquivo é apagada, senão ela continuaria somando km no mês. Só roda
+     depois de o banco confirmar a gravação das placas do arquivo. */
+  const chaves=new Map();
+  linhas.forEach(l=>{ const k=l.unidade+'|'+l.vigencia; if(!chaves.has(k)) chaves.set(k,{u:l.unidade,v:l.vigencia,pl:[]}); chaves.get(k).pl.push(l.placa); });
+  for(const c of chaves.values()){
+    const { error } = await sb.from('seara_remunerado').delete()
+      .eq('unidade',c.u).eq('vigencia',c.v).not('placa','in','('+c.pl.join(',')+')');
+    if(error) throw new Error('gravou as placas do arquivo, mas não consegui tirar as que saíram: '+error.message);
   }
   return n;
 }
