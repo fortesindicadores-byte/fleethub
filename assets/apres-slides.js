@@ -332,7 +332,7 @@
     var ft = Math.min(45, Math.floor(420 / (maior * .66)));
     var p = o.vig ? MES[+o.vig.slice(5, 7) - 1] + ' · ' + o.vig.slice(0, 4) : '', fp = Math.min(34, Math.floor(420 / (Math.max(p.length, 1) * .56)));
     return '<section class="slide arte capaB" data-sec="capa"><div class="ft"></div><img class="lc" src="img/logo-conlog-branco.png" alt="CONLOG"><div class="cb">' +
-      '<div class="t" style="font-size:' + ft + 'px">' + esc(t) + '</div><div class="f">Frota</div>' + (p ? '<div class="p" style="font-size:' + fp + 'px">' + p + '</div>' : '') +
+      '<div class="t" style="font-size:' + ft + 'px">' + esc(t) + '</div>' + (/\bfrota\b/i.test(t) ? '' : '<div class="f">Frota</div>') + (p ? '<div class="p" style="font-size:' + fp + 'px">' + p + '</div>' : '') +
       (o.uni ? '<div class="s">' + esc(o.uni) + '</div>' : '') + '<div class="b"></div><div class="g">Gerado em ' + new Date().toLocaleDateString('pt-BR') + '</div></div>' +
       '<img class="fh" src="img/fleethub/fleet-hub-branco.svg" alt="Fleet Hub"></section>';
   }
