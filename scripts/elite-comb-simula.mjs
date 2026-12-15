@@ -72,6 +72,41 @@ if (!GerotBase) { console.log('GerotBase não carregou'); process.exit(1); }
 const recs = await GerotBase.load({ fundir: true });
 console.log('records do GerotBase (fundir:true):', recs.length);
 
+// REGRA DO REMUNERADO EM CONTESTAÇÃO (Renan, 15/12/2026): o gerot-base com load({contestado:true}) contra o
+// de sempre, mês a mês e no acumulado jan → CGR_ATE: o combustível do Rio (remunerado, real, atingimento),
+// a pontuação e a colocação de todas as unidades. NADA é gravado.
+if (process.env.CONTEST) {
+  const NOMES2 = ['MACACU','CDD PELOTAS','CDD RONDONOPOLIS','CDD NOVA FRIBURGO','CDD RIO DE JANEIRO','CDD FLORIANOPOLIS','CDD CUIABA','CDD GUARULHOS','CDD CAMBORIU','PIRAI EMPURRADA','CUIABA EMPURRADA','CUIABA'];
+  const W2 = { disp:20, prev:15, comb:10, pneus:10, checkT:10, checkWH:10, conf:5, stVeic:5, stEmp:5, sla:5, civf:5 };
+  const sc = f => { let n = 0, d = 0; for (const k in W2) { const v = f[k]; if (v == null) continue; const w = W2[k] / 100; d += w; n += w * Math.min(1, v / 100); } return d > 0 ? n / d * 100 : null; };
+  const ATE = process.env.CGR_ATE || '2026-11', RIO = 'CDD RIO DE JANEIRO';
+  const foto = async opt => {
+    const rs = await GerotBase.load(opt);
+    const vg = [...new Set(rs.map(r => r.vig))].filter(v => v >= '2026-01' && v <= ATE).sort();
+    const mes = {}; rs.forEach(r => { if (!NOMES2.includes(r.unit) || !vg.includes(r.vig)) return; ((mes[r.vig] = mes[r.vig] || {})[r.unit] = mes[r.vig][r.unit] || {})[r.field] = r.atg; });
+    const comb = {}; rs.forEach(r => { if (r.field === 'comb' && vg.includes(r.vig)) (comb[r.vig] = comb[r.vig] || {})[r.unit] = r; });
+    const ac = {}, acComb = {}; GerotBase.acumFor(vg).forEach(r => { if (!NOMES2.includes(r.unit)) return; (ac[r.unit] = ac[r.unit] || {})[r.field] = r.atg; if (r.field === 'comb') acComb[r.unit] = r; });
+    return { vg, mes, comb, ac, acComb };
+  };
+  const pos = campos => { const o = Object.entries(campos).map(([u, f]) => [u, sc(f)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]); const p = {}; o.forEach(([u, s], i) => p[u] = { i: i + 1, s }); return p; };
+  const A = await foto({ fundir: true }), B = await foto({ fundir: true, contestado: true });
+  const n2 = v => v == null ? '  —  ' : (+v).toFixed(2), n1 = v => v == null ? '  —  ' : (+v).toFixed(1);
+  console.log('\n== Combustível do Rio, mês a mês (rem · real · atingimento)   antes → com a regra');
+  A.vg.forEach(v => { const a = (A.comb[v] || {})[RIO], b = (B.comb[v] || {})[RIO]; if (!a && !b) return;
+    console.log(`${v}  rem ${n2(a && a.meta)} → ${n2(b && b.meta)} · real ${n2(a && a.real)} · atg ${n1(a && a.atg)} → ${n1(b && b.atg)}`); });
+  const outras = A.vg.flatMap(v => Object.keys(A.comb[v] || {}).filter(u => u !== RIO && Math.abs(A.comb[v][u].atg - ((B.comb[v] || {})[u] || {}).atg) > 0.005).map(u => v + ' ' + u));
+  console.log('outras unidades com combustível diferente:', outras.length ? outras.join(' | ') : 'nenhuma');
+  console.log('\n== Colocação por mês   antes → com a regra (só quem muda)');
+  A.vg.forEach(v => { const pa = pos(A.mes[v] || {}), pb = pos(B.mes[v] || {}); const m = Object.keys(pb).filter(u => pa[u] && (pa[u].i !== pb[u].i || Math.abs(pa[u].s - pb[u].s) > 0.005));
+    console.log(v + '  ' + (m.length ? m.sort((x, y) => pb[x].i - pb[y].i).map(u => `${u} ${pa[u].i}º ${pa[u].s.toFixed(2)} → ${pb[u].i}º ${pb[u].s.toFixed(2)}`).join(' | ') : 'ninguém muda')); });
+  console.log(`\n== Acumulado jan → ${ATE}   antes → com a regra`);
+  const a = (A.acComb[RIO] || {}), b = (B.acComb[RIO] || {});
+  console.log(`Rio · combustível acumulado: rem ${n2(a.meta)} → ${n2(b.meta)} · real ${n2(a.real)} · atg ${n1(a.atg)} → ${n1(b.atg)}`);
+  const pa = pos(A.ac), pb = pos(B.ac);
+  Object.keys(pb).sort((x, y) => pb[x].i - pb[y].i).forEach(u => console.log(`${String(pb[u].i).padStart(2)}º ${u.padEnd(20)} ${pb[u].s.toFixed(2)}   (antes ${pa[u] ? pa[u].i + 'º ' + pa[u].s.toFixed(2) : '—'})`));
+  process.exit(0);
+}
+
 // CENÁRIO DO RIO (Renan, 02/12/2026): o atingimento de combustível do CDD Rio de Janeiro multiplicado por
 // CGR_F (o Km/L remunerado do 1º tri mantido nos outros trimestres), acumulado jan → CGR_ATE, e a colocação
 if (process.env.CGR_F) {

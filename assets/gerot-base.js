@@ -561,6 +561,18 @@
     });
   }
 
+  // CONSUMO REMUNERADO EM CONTESTAÇÃO (Renan, 15/12/2026, regra do Frota de Elite comunicada às
+  // unidades): quando o consumo remunerado de uma unidade está em contestação formal com a Ambev,
+  // com base de dados comprovada, o Combustível dela é medido contra o ÚLTIMO REMUNERADO VALIDADO,
+  // até a contestação ser resolvida. Hoje só o CDD Rio de Janeiro: a revisão do 2º trimestre de
+  // 2026 não leu o tanque interno (SUMA) e o remunerado subiu acima do real. De abr/26 em diante
+  // cada projeto da unidade usa o Km/L remunerado médio dele no 1º trimestre (média dos meses
+  // de `base`). Projeto que não existia na base segue com o remunerado do mês. Quando a Ambev
+  // revisar, pôr `ate` (último mês em que a regra vale) e o indicador volta ao valor oficial.
+  // Só vale com load({contestado:true}): Frota de Elite, a apresentação dele e o ranking do
+  // Painel de Metas. Gerot, Scorecard e os painéis de Km/L seguem com o remunerado oficial.
+  const COMB_CONTESTADO = { 'CDD RIO DE JANEIRO': { de:'2026-04', ate:null, base:['2026-01','2026-02','2026-03'] } };
+  let CONTESTADO = false;
   let COMB=null;   // {filial:{vig:{km,lit,rems[]}}} — SEM fusão; cache p/ o acumulado
   async function loadComb(){
     let rows; try{ rows=await fetchTabFrom(KML_ID,KML_TAB); }catch(e){ console.error('Gerot base — falha Km/L (comb)', e); return []; }
@@ -573,13 +585,22 @@
     // COMB é sempre por FILIAL de origem — a fusão acontece depois, em combFunde.
     for(const uni of UNI_LIST_COMB){
       if(UNI_SEM_KM.has(uni)) continue;
+      // remunerado validado por projeto (só na unidade em contestação e com a regra ligada)
+      const ct = CONTESTADO ? COMB_CONTESTADO[uni] : null; let remVal=null;
+      if(ct){
+        const pm={};                              // projeto → mês → {s,n}
+        parsed.forEach(p=>{ if(!ct.base.includes(p.vig)||!(p.rem>0)||!projMatchUni(uni,p.proj))return;
+          const o=((pm[p.pre]=pm[p.pre]||{})[p.vig]=pm[p.pre][p.vig]||{s:0,n:0}); o.s+=p.rem; o.n++; });
+        remVal={}; Object.keys(pm).forEach(pre=>{ const ms=Object.values(pm[pre]).map(o=>o.s/o.n); remVal[pre]=ms.reduce((a,b)=>a+b,0)/ms.length; });
+      }
       for(const vig of vigsK){
+        const usaVal = remVal && vig>=ct.de && (!ct.ate||vig<=ct.ate);
         let km=0,lit=0,rems=[]; const pj={};
         parsed.forEach(p=>{ if(p.vig!==vig||!projMatchUni(uni,p.proj))return; km+=p.km; lit+=p.lit; if(p.rem>0)rems.push(p.rem);
           const o=pj[p.pre]||(pj[p.pre]={s:0,n:0,km:0}); if(p.rem>0){o.s+=p.rem;o.n++;} o.km+=p.km; });
         if(!lit||!rems.length) continue;
         // litros que o remunerado previa: km ÷ rem médio de cada PROJETO no mês
-        let esp=0; Object.values(pj).forEach(o=>{ if(o.n&&o.km>0) esp+=o.km/(o.s/o.n); });
+        let esp=0; Object.keys(pj).forEach(pre=>{ const o=pj[pre]; if(o.n&&o.km>0) esp+=o.km/((usaVal&&remVal[pre])||(o.s/o.n)); });
         (COMB[uni]=COMB[uni]||{})[vig]={km,lit,rems,esp};
       }
     }
@@ -807,6 +828,7 @@
   // inteiro dos pneus do Prolog —, que eram a parte mais pesada da carga e não entram na conta.
   async function load(opts){
     FUNDIR = !!(opts&&opts.fundir);
+    CONTESTADO = !!(opts&&opts.contestado);
     const soChave = !!(opts&&opts.soChave);
     const combP=loadComb();
     const pneusP=loadPneusSheet();

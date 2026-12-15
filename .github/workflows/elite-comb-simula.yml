@@ -7,6 +7,10 @@ on:
         description: 'Fator no atingimento de combustível do CDD Rio de Janeiro (cenário); vazio = simulação das réguas'
         required: false
         default: ''
+      contest:
+        description: '1 = regra do remunerado em contestação (gerot-base contestado:true) contra o de sempre'
+        required: false
+        default: ''
       ate:
         description: 'Último mês do acumulado (AAAA-MM) no cenário do Rio'
         required: false
@@ -26,4 +30,5 @@ jobs:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
           CGR_F: ${{ inputs.cgr_f }}
           CGR_ATE: ${{ inputs.ate }}
+          CONTEST: ${{ inputs.contest }}
         run: node scripts/elite-comb-simula.mjs
