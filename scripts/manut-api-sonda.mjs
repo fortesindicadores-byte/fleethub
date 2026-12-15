@@ -11,6 +11,8 @@ const OUT = process.env.OUT || '/tmp/manut-api';
 const ANO = process.env.ANO || '2026';
 const MESES = String(process.env.MESES || '10,11').split(',').map(s => +s.trim()).filter(Boolean);
 const FN = process.env.RAZAO_FN || 'smart-function';
+const TODAS = /^todas$/i.test(process.env.FILIAIS || '');
+const SEM_REQ = process.env.SEM_REQ === '1';
 const log = (...a) => console.log(...a);
 fs.mkdirSync(OUT + '/razao', { recursive: true });
 if (!KEY) { log('sem GEM_SUPABASE_SERVICE_KEY'); process.exit(1); }
@@ -73,12 +75,25 @@ async function razao(mes, fil, c) {
 
 const resumo = [];
 for (const mes of MESES) {
-  const todas = []; const fila = [];
+  const todas = []; let fila = [];
   for (const fil of Object.keys(FIL)) for (const c of CONTAS) fila.push({ fil: +fil, c });
+  // FILIAIS=todas: os pares filial × conta saem do balancete do mês (lancamentos-dre), que traz
+  // TODA filial com lançamento nas contas 4.1.02.02, não só as 13 operacionais
+  if (TODAS) {
+    const bal = await longo(`/api/v1/benner/lancamentos-dre?ano=${ANO}&mes=${mes}`, `balancete-${String(mes).padStart(2, '0')}`);
+    const real = (bal || []).filter(x => (!x.cenario || /realizado/i.test(x.cenario)) && String(x.estrutura_balancete_conta || '').startsWith('4.1.02.02'));
+    const pares = new Map();
+    for (const x of real) { if (x.handle_filial == null || x.handle_conta == null) continue; pares.set(x.handle_filial + '|' + x.handle_conta, 1); }
+    const porH = new Map(CONTAS.map(c => [c.h, c]));
+    const f2 = [...pares.keys()].map(k => { const [fil, h] = k.split('|'); return { fil: +fil, c: porH.get(h) }; }).filter(x => x.c);
+    const fils = new Set(f2.map(x => x.fil));
+    log(`balancete ${mes}/${ANO}: ${real.length} linhas 4.1.02.02 · ${f2.length} pares filial × conta · ${fils.size} filiais (${[...fils].filter(f => !FIL[f]).length} fora das 13 operacionais)`);
+    if (f2.length) fila = f2;
+  }
   let i = 0, erros = 0;
   const trab = async () => { while (i < fila.length) { const x = fila[i++]; const r = await razao(mes, x.fil, x.c);
     if (r.erro) { erros++; log(`  erro ${FIL[x.fil]} ${x.c.e}: ${r.erro}`); continue; }
-    (r.rows || []).forEach(o => todas.push({ ...o, _fil: x.fil, _uni: FIL[x.fil], _conta: x.c.e, _nome: x.c.n })); } };
+    (r.rows || []).forEach(o => todas.push({ ...o, _fil: x.fil, _uni: FIL[x.fil] || ('F' + x.fil), _conta: x.c.e, _nome: x.c.n })); } };
   await Promise.all(Array.from({ length: 6 }, trab));
   fs.writeFileSync(`${OUT}/razao/razao-${ANO}-${String(mes).padStart(2, '0')}.json`, JSON.stringify(todas));
   const porConta = {}; todas.forEach(o => { porConta[o._conta] = (porConta[o._conta] || 0) + 1; });
@@ -87,6 +102,7 @@ for (const mes of MESES) {
   const porUni = {}; todas.forEach(o => { porUni[o._uni] = (porUni[o._uni] || 0) + 1; });
   log('  por filial: ' + Object.entries(porUni).map(([k, v]) => k + ' ' + v).join(' · '));
 
+  if (SEM_REQ) { resumo.push({ mes, razao: todas.length }); continue; }
   // requisições de frota do mês, filial a filial
   const ult = new Date(+ANO, mes, 0).getDate(), mm = String(mes).padStart(2, '0');
   let req = [];
