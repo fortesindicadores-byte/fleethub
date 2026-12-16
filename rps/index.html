@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612160210">
+<meta name="build" content="202612160300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -441,17 +441,16 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dr-top{display:flex;align-items:flex-start;gap:12px;}.dr-top>div{flex:1;min-width:0}.dr-top h4{margin:0 0 3px;}
 .dr-sub{font-size:11px;color:var(--txt3);}
 .dr-x{background:none;border:0;color:var(--txt2);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;}
-.dr-kp{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 10px;}
-.dr-kp div{background:var(--app);border:1px solid var(--card-brd);border-radius:8px;padding:8px 14px;min-width:96px;}
-.dr-kp span{display:block;font-size:9.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.6px;}
-.dr-kp b{font-size:20px;font-weight:800;}
-.dr-kp b.cg,.dr-t td.cg{color:var(--verde)}.dr-kp b.cy,.dr-t td.cy{color:var(--ambar)}.dr-kp b.cr,.dr-t td.cr{color:var(--vermelho)}
+.dr-t td.cg{color:var(--verde)}.dr-t td.cy{color:var(--ambar)}.dr-t td.cr{color:var(--vermelho)}
 .dr-g{height:190px;margin:4px 0 12px;position:relative;}
 .cx h5{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--txt2);margin:10px 0 6px;}
 .dr-tw{overflow:hidden;min-height:118px;margin-bottom:6px;}
 .dr-t{width:100%;border-collapse:collapse;font-size:11.5px;}
-.dr-t th{position:sticky;top:0;background:#15181D;color:#fff;text-align:center;font-size:10.5px;font-weight:800;padding:7px 10px;white-space:nowrap;}.dr-t th:first-child,.dr-t td:first-child{text-align:left;}
-.dr-t td{padding:6px 10px;border-bottom:1px solid rgba(15,23,42,.16);white-space:nowrap;text-align:center;}body:not(.claro) .dr-t td{border-bottom-color:rgba(255,255,255,.14);}.dr-t td:first-child{font-weight:700;}
+/* tabela no padrão do portal (Renan, 16/12/2026): cabeçalho no tom dos cabeçalhos do layout novo, texto à esquerda e número à direita
+   (o cabeçalho alinhado com o conteúdo), filete fino entre as linhas e o mesmo vão entre as colunas (vaoDr) */
+.dr-t th{position:sticky;top:0;background:#2A2A2A;color:var(--txt2);text-align:left;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:8px 12px;white-space:nowrap;border-bottom:1px solid var(--card-brd);}
+body.claro .dr-t th{background:#E1DFD9;}.dr-t th.n,.dr-t td.n{text-align:right;}
+.dr-t td{padding:6px 12px;border-bottom:1px solid var(--linha);white-space:nowrap;text-align:left;color:var(--txt);}.dr-t td:first-child{font-weight:600;}
 /* status do bottom: texto preto e só o farol redondo colorido (Renan, 28/11/2026) */
 .dr-t td.st{color:var(--txt);}.dr-t td.st i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0;}
 .dr-t td.st i.cr{background:var(--vermelho);}.dr-t td.st i.cy{background:var(--ambar);}.dr-t td.st i.cg{background:var(--verde);}
@@ -514,18 +513,17 @@ body.claro .side{--hover:rgba(15,23,42,.07);}
 .cx,.cx input,.cx textarea,.cx select,.cx .bt,.dr-kp div,.dr-q,.dr-jx,.dr-modo{border-radius:0!important;}
 .cx{box-shadow:0 18px 48px rgba(0,0,0,.38);}
 .cx :is(input,select,textarea):focus{outline:none;border-color:var(--laranja);}
-.dr-kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;}
-.dr-kp div{background:rgba(255,255,255,.045);border:1px solid var(--card-brd);padding:11px 14px 12px;min-width:0;}
-body.claro .dr-kp div{background:rgba(28,27,25,.05);}
-.dr-kp span{font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.dr-kp{margin:12px 0 12px;}.dr-kp div{display:flex;flex-direction:column;min-height:84px;}
-.dr-kp b{display:inline-flex;align-items:baseline;gap:7px;margin-top:5px;font-size:24px;line-height:1.1;color:var(--txt)!important;white-space:nowrap;}
-.dr-kp b u{text-decoration:none;font-size:11.5px;font-weight:600;color:var(--txt3);}
-.dr-kp b.cg::after,.dr-kp b.cy::after,.dr-kp b.cr::after{align-self:center;}
-.dr-kp small{display:block;font-size:10.5px;color:var(--txt3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.dr-kp em{display:block;margin-top:auto;padding-top:8px;font-style:normal;font-size:11px;font-weight:600;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.dr-kp em.e2{margin-top:2px;padding-top:0;}.dr-kp em i{font-style:normal;margin-right:4px;font-size:10px;}.dr-kp em i.cg{color:var(--verde);}.dr-kp em i.cr{color:var(--vermelho);}
-.dr-kp b.cg::after,.dr-kp b.cy::after,.dr-kp b.cr::after{content:'';width:9px;height:9px;border-radius:50%;flex:none;}
+/* SEM CARDS: UMA LINHA DE RESUMO E A ALTURA PARA A TABELA (Renan, 16/12/2026: "Ainda acho desnecessários os cards… Preferia
+   conseguir ver mais na tabela… o card e a tabela estão fora do nosso padrão"). Os mesmos números, em texto, separados por filete. */
+.dr-kp{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 0;margin:10px 0 10px -15px;font-size:11.5px;clip-path:inset(0 0 0 15px);}
+.dr-kp div{display:flex;align-items:baseline;gap:6px;padding:0 14px;border-left:1px solid var(--card-brd);white-space:nowrap;}
+.dr-kp span{color:var(--txt3);font-weight:600;}
+.dr-kp b{display:inline-flex;align-items:baseline;gap:5px;font-size:14px;font-weight:800;color:var(--txt)!important;}
+.dr-kp b u{text-decoration:none;font-size:11.5px;font-weight:600;color:var(--txt2);}
+.dr-kp small{color:var(--txt3);}
+.dr-kp em{font-style:normal;font-weight:600;color:var(--txt2);}
+.dr-kp em i{font-style:normal;margin-right:3px;font-size:9.5px;}.dr-kp em i.cg{color:var(--verde);}.dr-kp em i.cr{color:var(--vermelho);}
+.dr-kp b.cg::after,.dr-kp b.cy::after,.dr-kp b.cr::after{content:'';width:8px;height:8px;border-radius:50%;flex:none;align-self:center;}
 .dr-kp b.cg::after{background:var(--verde);}.dr-kp b.cy::after{background:var(--ambar);}.dr-kp b.cr::after{background:var(--vermelho);}
 .dr-modo{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border:0;overflow:visible;}
 .dr-modo button{border:1px solid var(--card-brd);background:rgba(255,255,255,.045);color:var(--txt2);}
@@ -1504,11 +1502,11 @@ function abreDrill(k,dia,w){
     if(SEM) cards.push(kp('Semana anterior · S'+semN(wAnt),fmtV(k,vWa),{cl:clDe(k,vWa,metaDe(k,null,wAnt)),del:dl(v,vWa,'na S'+semN(w))}));
     else cards.push(kp('Semana · S'+semN(W),fmtV(k,vW),{cl:clDe(k,vW,metaDe(k,null,W)),del:dl(vW,vWa,'vs S'+semN(wAnt))}));
     const vM=valPer(k,dsM), aM=k==='cons'?consAgg(dsM):null, mM=k==='cons'?(aM?aM.m:null):mNum(dia), dP=dDe(mes+'-01'); dP.setMonth(dP.getMonth()-1); const pM=dISO(dP).slice(0,7), dsP=[]; for(let d=pM+'-01';d.slice(0,7)===pM;d=somaD(d,1)) dsP.push(d); const vP=valPer(k,dsP);
-    cards.push(kp('Acumulado de '+mesLb(mes),fmtV(k,vM),{cl:clDe(k,vM,mM),sub:'até '+ddmm(dia),del:vP!=null?dl(vM,vP,'vs '+mesLb(pM)):dl(vM,mM,'vs meta')})); }
-  { const f=faltaDe(k,x,dia,us); if(f) cards.push(kp('Para bater a meta',`${f.q}<u>${esc(f.q===1?f.um:f.vr)}</u>`,{sub:(f.todos?'resolvendo todas, sobe para ':'de '+f.F+' · sobe para ')+nf(f.v,0)+'%',del:f.sc?`<em>${esc(f.sc)}</em>`:''})); }
+    cards.push(kp('Acumulado de '+mesLb(mes),fmtV(k,vM),{cl:clDe(k,vM,mM),dica:'do dia 1 até '+ddmm(dia),del:vP!=null?dl(vM,vP,'vs '+mesLb(pM)):dl(vM,mM,'vs meta')})); }
+  { const f=faltaDe(k,x,dia,us); if(f) cards.push(kp('Para bater a meta',`${f.q}<u>${esc(f.q===1?f.um:f.vr)}</u>`,{sub:(f.todos?'resolvendo todas, sobe para ':'de '+f.F+' · sobe para ')+nf(f.v,0)+'%',dica:f.sc||''})); }
   if(k!=='cons') cards.push(kp('Média da rede','—',{id:'drRede'}));
-  if((usAll||us).length>1) (usAll||us).forEach(c=>{ const a=vu(c), ag=k==='cons'?consAgg(SEM?semDias(w):[dia],[c]):null; cards.push(kp(c,fmtV(k,a),{cl:clDe(k,a,ag?ag.m:null),del:dl(a,v,'vs '+SEL)})); });
-  $('drK').innerHTML=cards.join(''); kpCols(); _dr.v=v; _dr.dl=dl; _dr.men=men;
+  if((usAll||us).length>1) (usAll||us).forEach(c=>{ const a=vu(c), ag=k==='cons'?consAgg(SEM?semDias(w):[dia],[c]):null; cards.push(kp(c,fmtV(k,a),{cl:clDe(k,a,ag?ag.m:null)})); });
+  $('drK').innerHTML=cards.join(''); _dr.v=v; _dr.dl=dl; _dr.men=men;
   const uAc=us.length?us.slice().sort((a,b)=>{ const va=vu(a), vb=vu(b); return x.qtd?(vb||0)-(va||0):(va??1e9)-(vb??1e9); })[0]:CODS[0];
   /* bottom: a lista do próprio Gestão à Vista naquele dia (quebras: as do dia do lançamento) */
   let bot=[], tit='';
@@ -1528,11 +1526,13 @@ function abreDrill(k,dia,w){
   else { tit=SEM?'Bottom do último dia · '+DIAS_SEM[dDe(dia).getDay()]+' '+ddmm(dia):'Bottom do dia'; us.forEach(c=>{ const i=fotoDe(c,dia).dados.ind[k]; (i&&i.b||[]).forEach(b=>{ const o=Object.assign({},b); if(us.length>1) o.Unidade=c; bot.push(o); }); });
     const n=us.reduce((s,c)=>{ const i=fotoDe(c,dia).dados.ind[k]; return s+(i?i.n||0:0); },0); if(n>bot.length) tit+=` · ${bot.length} de ${n}`;
     bot=bot.map(o=>reincide(o,k,dia,us)); }
+  if(k!=='cons'&&k!=='score') bot=ordBot(k,bot);
   _drBot=bot;
   const cols=bot.length?Object.keys(bot[0]).filter(c=>c[0]!=='_'&&bot.some(r=>r[c]!=null&&r[c]!=='')):[];
   const num=v=>typeof v==='number'?(Math.abs(v)>=1000?FS.brl(v):nf(v,Number.isInteger(v)?0:1)):esc(v==null?'':v);
+  const nCol={}; cols.forEach(c=>{ const vs=bot.map(r=>r[c]).filter(v=>v!=null&&v!==''&&v!=='—'); nCol[c]=vs.length>0&&vs.every(ehNum); });
   const gv=GAV_VW[k], lk=gv?`<a class="dr-lk" target="_blank" rel="noopener" id="drGav" href="../gestao-a-vista/index.html?u=${encodeURIComponent(uAc)}&vw=${gv}">Ver todas no Gestão à Vista ↗</a>`:'';
-  $('drB').innerHTML=(tit||lk?`<div class="dr-h5"><h5>${esc(tit)}</h5>${lk}</div>`:'')+(bot.length?`<div class="dr-tw"><table class="dr-t"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${bot.map(r=>`<tr>${cols.map(c=>c==='Status'&&r._s?`<td class="st"><i class="${r._s}"></i>${esc(r[c])}</td>`:`<td${r._cc&&r._cc[c]?` class="c${r._cc[c]}"`:''}>${num(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="dr-vz">${k==='fca'?'A aderência ao FCA não tem lista por placa.':k==='ch'?'O checklist do Ginfo não tem lista por placa: a aderência vem por filial.':'Nada pendente neste dia.'}</div>`);
+  $('drB').innerHTML=(tit||lk?`<div class="dr-h5"><h5>${esc(tit)}</h5>${lk}</div>`:'')+(bot.length?`<div class="dr-tw"><table class="dr-t" id="drTb"><thead><tr>${cols.map(c=>`<th${nCol[c]?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${bot.map(r=>`<tr>${cols.map(c=>c==='Status'&&r._s?`<td class="st"><i class="${r._s}"></i>${esc(r[c])}</td>`:`<td class="${nCol[c]?'n':''}${r._cc&&r._cc[c]?' c'+r._cc[c]:''}">${num(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="dr-vz">${k==='fca'?'A aderência ao FCA não tem lista por placa.':k==='ch'?'O checklist do Ginfo não tem lista por placa: a aderência vem por filial.':'Nada pendente neste dia.'}</div>`);
   poeRede(k,dia,SEM?w:null);
   _drAbs=abertasDe(k,x,bot); $('drAbB').style.display=_drAbs.length?'':'none'; $('drAbB').textContent=`Verificar ações já abertas (${_drAbs.length})`;
   $('drPl').style.display=bot.some(r=>r.Placa&&r.Placa!=='—')?'':'none';
@@ -1540,8 +1540,26 @@ function abreDrill(k,dia,w){
   $('drU').innerHTML=CODS.map(c=>`<option value="${esc(c)}"${c===uAc?' selected':''}>${esc(c)}</option>`).join(''); $('drUw').style.display=CODS.length>1?'':'none';
   donos(uAc,''); $('drA').value=''; $('drP').value=''; set('drM','');
   pintaJus(); drModo('acao');
-  $('drF').classList.add('on'); ajustaDr(); setTimeout(()=>$('drA').focus(),40);
+  $('drF').classList.add('on'); vaoDr(); ajustaDr(); setTimeout(()=>$('drA').focus(),40);
 }
+/* SEMPRE DO PIOR PARA O MELHOR (Renan, 16/12/2026: "obviamente, sempre ranqueado pelo pior"): primeiro pelo status (vencida, atenção,
+   no prazo) e, dentro dele, pela medida do próprio indicador (menor sulco, maior desvio de pressão, mais dias vencido…).
+   Vale também quando a reunião junta duas unidades (MCC T1 e T2), que antes vinham uma depois da outra. */
+const PIOR={mm:['Sulco (mm)',1],ca:['Desvio da pressão (%)',-1,1],pv:['Dias p/ próxima',1],al:['Dias',1],os:['Dias da última',-1],dp:['Dias da última',-1],af:['Dias da última',-1],
+  sv:['Desconto',-1],se:['Desconto',-1],blz:['Dias p/ limite',1],docs:['Dias p/ vencer',1],conf:['Vencimento',1],qg:['Valor',-1,1]};
+function numOrd(v){ if(typeof v==='number') return isFinite(v)?v:null; const t=String(v==null?'':v).replace(/−/g,'-'), d=t.match(/(\d{2})\/(\d{2})\/(\d{4})/); if(d) return +(d[3]+d[2]+d[1]);
+  const m=t.replace(/\.(?=\d{3}\b)/g,'').replace(',','.').match(/-?\d+(\.\d+)?/); return m?+m[0]:null; }
+function ordBot(k,bot){ const p=PIOR[k], O={cr:0,cy:1,cg:2};
+  return bot.map((r,i)=>({r,i})).sort((a,b)=>{ const s=(O[a.r._s]??(a.r._s?3:0))-(O[b.r._s]??(b.r._s?3:0)); if(s) return s;
+    if(p){ let x=numOrd(a.r[p[0]]), y=numOrd(b.r[p[0]]); if(p[2]){ x=x==null?null:Math.abs(x); y=y==null?null:Math.abs(y); } if(x!=null&&y!=null&&x!==y) return (x-y)*p[1]; if(x==null&&y!=null) return 1; if(y==null&&x!=null) return -1; }
+    return a.i-b.i; }).map(o=>o.r); }
+/* número fica à direita, texto à esquerda (o padrão de tabela do portal) */
+function ehNum(v){ return typeof v==='number'||/^[+−-]?(R\$\s*)?\d[\d.]*(,\d+)?\s*(%|dias?|d|km|L|mm|h|pts|pp|mil|mi)?$/.test(String(v).trim()); }
+/* o mesmo vão entre as colunas: cada coluna com a largura do seu maior dado + a sobra repartida igual (a régua do tabela-vao.js) */
+function vaoDr(){ const t=$('drTb'); if(!t||!t.tHead) return; const cg=t.querySelector('colgroup'); if(cg) cg.remove(); t.style.tableLayout='auto'; t.style.width='max-content';
+  const w=[...t.tHead.rows[0].cells].map(h=>Math.ceil(h.getBoundingClientRect().width)+1), W=t.parentElement.clientWidth, s=w.reduce((a,b)=>a+b,0);
+  t.style.width='100%'; if(!W||s>=W) return; const ex=(W-s)/w.length;
+  t.insertAdjacentHTML('afterbegin','<colgroup>'+w.map(x=>`<col style="width:${(x+ex).toFixed(1)}px">`).join('')+'</colgroup>'); t.style.tableLayout='fixed'; }
 /* sem barra de rolagem no detalhe (Renan, 28/11/2026): a lista mostra as linhas que cabem e diz quantas ficaram de fora */
 function ajustaDr(){
   const cx=document.querySelector('#drF .cx.dr'), tw=document.querySelector('#drB .dr-tw'); if(!cx||!tw) return;
@@ -1553,7 +1571,7 @@ function ajustaDr(){
   let vis=rs.length; const pinta=()=>{ mais.firstChild.textContent=`+ ${rs.length-vis} ${rs.length-vis===1?'linha':'linhas'}`+($('drGav')?' · ver todas no Gestão à Vista':''); };
   while(vis>1){ vis--; rs[vis].style.display='none'; pinta(); if(cabe()) break; }
 }
-window.addEventListener('resize',()=>{ if($('drF')&&$('drF').classList.contains('on')) ajustaDr(); });
+window.addEventListener('resize',()=>{ if($('drF')&&$('drF').classList.contains('on')){ vaoDr(); ajustaDr(); } });
 /* JUSTIFICAR SEM AÇÃO (Renan, 28/11/2026: "nem sempre será gerada ação… isentar aquele indicador com uma observação").
    Grava em rps_justifica (unidade × indicador × dia); a célula fica cinza com a observação na dica
    e a justificativa aparece no slide Ações da semana. */
@@ -1586,13 +1604,13 @@ async function redeDe(k,mes){ const ck=k+'|'+mes; if(REDE[ck]) return REDE[ck];
   const por={}; (data||[]).forEach(r=>{ const v=r.v==null?null:+r.v; if(v==null||!isFinite(v)) return; (por[String(r.dia).slice(0,10)]=por[String(r.dia).slice(0,10)]||[]).push(v); });
   const qtd=(indDe(k)||{}).qtd, out={}; Object.entries(por).forEach(([d,vs])=>{ if(vs.length<2) return; out[d]={med:vs.reduce((s,x)=>s+x,0)/vs.length,mel:qtd?Math.min(...vs):Math.max(...vs),n:vs.length}; });
   return REDE[ck]=out; }
-function kpCols(){ const el=$('drK'), n=el.children.length; el.style.gridTemplateColumns='repeat('+Math.max(n,4)+',minmax(0,1fr))'; }
+function kpCols(){}
 function poeRede(k,dia,w){ const el=$('drRede'); if(!el) return; const ds=w?semDias(w):[dia], fora=()=>{ const e=$('drRede'); if(e){ e.remove(); kpCols(); ajustaDr(); } };
   Promise.all([...new Set(ds.map(d=>d.slice(0,7)))].map(m=>redeDe(k,m))).then(rs=>{ if(!_dr||_dr.k!==k||_dr.dia!==dia) return; const r=Object.assign({},...rs), ok=ds.filter(d=>r[d]);
     if(!ok.length) return fora();
     const med=ok.reduce((s,d)=>s+r[d].med,0)/ok.length, ms=ok.map(d=>r[d].mel), mel=_dr.men?Math.min(...ms):Math.max(...ms);
-    el.querySelector('b').textContent=fmtV(k,med); el.insertAdjacentHTML('beforeend',`<small>melhor unidade: ${fmtV(k,mel)}</small>`+_dr.dl(_dr.v,med,'vs rede'));
-    el.title='Média de '+Math.max(...ok.map(d=>r[d].n))+' unidades com foto'+(w?' nos dias da semana':' no dia'); ajustaDr();
+    el.querySelector('b').textContent=fmtV(k,med); el.insertAdjacentHTML('beforeend',_dr.dl(_dr.v,med,'vs rede'));
+    el.title='Média de '+Math.max(...ok.map(d=>r[d].n))+' unidades com foto'+(w?' nos dias da semana':' no dia')+' · melhor unidade: '+fmtV(k,mel); ajustaDr();
   }).catch(e=>{ console.warn('rede no card',e); fora(); }); }
 /* PLACA REINCIDENTE: em quantos dias das últimas 4 semanas a placa apareceu no bottom deste indicador */
 function reincide(o,k,dia,us){ if(!o.Placa||o.Placa==='—') return o; const u=o.Unidade||us[0], ini=somaD(dia,-27), p=_pk(o.Placa);
@@ -2076,6 +2094,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612160210"></script>
+<script src="../assets/build-check.js?v=202612160300"></script>
 </body>
 </html>

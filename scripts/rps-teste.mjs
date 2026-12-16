@@ -206,7 +206,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   const dct = await pg.evaluate(() => { const tb = document.querySelector('#drB table'); if (!tb) return null; const tr = tb.querySelector('tbody tr'); return { cab: [...tb.querySelectorAll('th')].map(x => x.textContent), cel: [...tr.querySelectorAll('td')].map(x => [x.textContent, x.className]), trc: tr.className, n: tb.querySelectorAll('tbody tr:not(.mais)').length, tit: !!document.querySelector('#drB h5') }; });
   t(dct && dct.cab.join('|') === 'Placa|Unidade|Rem|Real|Δ|Δ %|Impacto' && !dct.tit, 'tabela do consumo só com Placa, (Unidade), Rem, Real, Δ, Δ% e Impacto, sem título em cima', dct && dct.cab);
   t(dct && dct.cel.map(c => c[0]).join('|') === 'MCC1A11|MCC T1|2,00|1,78|−0,22|−11,1%|+300' && dct.n === 2, 'acumulado de 01 a 23/11: MCC1A11 800 km ÷ 450 L = 1,78 contra 2,00, impacto +300 (50 L × R$ 6/L), e a placa de 21–22/11 entra', dct && dct.cel);
-  t(dct && !dct.trc && !dct.cel[0][1] && !dct.cel[1][1] && !dct.cel[2][1] && !dct.cel[3][1] && dct.cel[4][1] === 'cr' && dct.cel[5][1] === 'cr' && dct.cel[6][1] === 'cr', 'só ▲, ▲% e Impacto têm cor; a linha não pinta', dct);
+  t(dct && !dct.trc && !dct.cel[0][1] && !dct.cel[1][1] && dct.cel[2][1] === 'n' && dct.cel[3][1] === 'n' && dct.cel[4][1] === 'n cr' && dct.cel[5][1] === 'n cr' && dct.cel[6][1] === 'n cr', 'só ▲, ▲% e Impacto têm cor; a linha não pinta; número à direita e texto à esquerda', dct);
   await pg.evaluate(() => fechaDr());
 
   // detalhe + gerar ação
@@ -216,7 +216,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
     await pg.evaluate(q => { const d = document.getElementById('prev').contentDocument; d.querySelector(q).click(); }, q);
     await pg.waitForTimeout(300);
     const sw = await pg.evaluate(() => ({ t: document.getElementById('drT').textContent, kp: document.getElementById('drK').innerText.replace(/\s+/g, ' '), graf: !!document.querySelector('#drF canvas') }));
-    t(/Disponibilidade · S\d+ · 22\/11 a 28\/11/.test(sw.t) && /Real da semana/.test(sw.kp) && /Semana anterior · S47/.test(sw.kp) && /Acumulado de nov\/26/.test(sw.kp) && !sw.graf, nome + ' abre o detalhe da semana em cards (real, semana anterior, acumulado), sem gráfico', sw.t + ' ' + sw.kp);
+    t(/Disponibilidade · S\d+ · 22\/11 a 28\/11/.test(sw.t) && /Real da semana/.test(sw.kp) && /Semana anterior · S47/.test(sw.kp) && /Acumulado de nov\/26/.test(sw.kp) && !sw.graf, nome + ' abre o detalhe da semana com o resumo (real, semana anterior, acumulado), sem gráfico', sw.t + ' ' + sw.kp);
     await pg.evaluate(() => fechaDr());
   }
   for (const k of ['cons', 'score', 'qg']) {
@@ -230,13 +230,18 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(/MCC T1/.test(dr.kp) && /MCC T2/.test(dr.kp), 'o detalhe abre por unidade (T1 e T2)', dr.kp);
   t(dr.linhas === 2, 'bottom do dia (as placas paradas das duas unidades)', dr.linhas);
   await pg.waitForTimeout(400);
-  const ex = await pg.evaluate(() => ({ q: document.getElementById('drK').innerText.replace(/\s+/g, ' '), cols: getComputedStyle(document.getElementById('drK')).gridTemplateColumns.split(' ').length, ncard: document.getElementById('drK').children.length, graf: !!document.querySelector('#drF canvas'), rede: (document.getElementById('drRede') || {}).innerText || '', bt: document.getElementById('drAbB').textContent, btv: getComputedStyle(document.getElementById('drAbB')).display !== 'none', vis: [...document.querySelectorAll('#drB tbody tr')].filter(r => r.offsetHeight > 0 && !r.classList.contains('mais')).length, thc: getComputedStyle(document.querySelector('#drB th')).backgroundColor, gav: (document.getElementById('drGav') || {}).href || '', th: document.querySelector('#drB thead').textContent, re: (document.querySelector('#drB tbody td:nth-child(3)') || {}).textContent }));
-  t(/Real do dia/.test(ex.q) && /Meta \d/.test(ex.q) && /Semana · S48/.test(ex.q) && /Acumulado de nov\/26/.test(ex.q) && !/Dias fora da meta/.test(ex.q) && !ex.graf, 'detalhe em cards no lugar do gráfico: real com a meta dentro, semana e acumulado do mês (sem card só da meta)', ex.q);
-  t(/Para bater a meta/.test(ex.q) && /sobe para/.test(ex.q) && /Score/.test(ex.q), 'card Para bater a meta: quantos itens, o % novo e quanto soma no Score', ex.q);
-  t(ex.ncard >= 5 && ex.cols === Math.max(ex.ncard, 4), 'os cards ficam um do lado do outro, numa linha só', [ex.ncard, ex.cols]);
+  const ex = await pg.evaluate(() => ({ q: document.getElementById('drK').innerText.replace(/\s+/g, ' '), tops: [...new Set([...document.getElementById('drK').children].map(e => Math.round(e.getBoundingClientRect().top / 4)))].length, kh: document.getElementById('drK').offsetHeight, kbg: [...document.getElementById('drK').children].map(e => getComputedStyle(e).backgroundColor).filter(c => !/rgba\(0, 0, 0, 0\)|transparent/.test(c)).length, dica: [...document.getElementById('drK').children].map(e => e.title).join(' '), ali: (() => { const tb = document.querySelector('#drB table'), hs = [...tb.tHead.rows[0].cells], cs = [...tb.tBodies[0].rows[0].cells]; return hs.every((h, i) => getComputedStyle(h).textAlign === getComputedStyle(cs[i]).textAlign); })(), ncard: document.getElementById('drK').children.length, graf: !!document.querySelector('#drF canvas'), rede: ((document.getElementById('drRede') || {}).innerText || '') + ' ' + ((document.getElementById('drRede') || {}).title || ''), bt: document.getElementById('drAbB').textContent, btv: getComputedStyle(document.getElementById('drAbB')).display !== 'none', vis: [...document.querySelectorAll('#drB tbody tr')].filter(r => r.offsetHeight > 0 && !r.classList.contains('mais')).length, thc: getComputedStyle(document.querySelector('#drB th')).backgroundColor, gav: (document.getElementById('drGav') || {}).href || '', th: document.querySelector('#drB thead').textContent, re: (document.querySelector('#drB tbody td:nth-child(3)') || {}).textContent }));
+  t(/Real do dia/.test(ex.q) && /Meta \d/.test(ex.q) && /Semana · S48/.test(ex.q) && /Acumulado de nov\/26/.test(ex.q) && !/Dias fora da meta/.test(ex.q) && !ex.graf, 'resumo no lugar do gráfico: real com a meta dentro, semana e acumulado do mês', ex.q);
+  t(/Para bater a meta/.test(ex.q) && /sobe para/.test(ex.q) && /Score/.test(ex.dica), 'Para bater a meta: quantos itens e o % novo (quanto soma no Score na dica)', ex.q + ' | ' + ex.dica);
+  t(ex.ncard >= 5 && ex.kbg === 0 && ex.kh <= 48, 'sem cards: o resumo é uma linha de texto (até duas), sem caixa, e a altura fica para a tabela', [ex.ncard, ex.kbg, ex.kh, ex.tops]);
   t(ex.btv && /Verificar ações já abertas \(\d+\)/.test(ex.bt), 'botão "Verificar ações já abertas" no lugar da lista', ex.bt);
   t(ex.vis >= 1, 'a tabela das placas aparece com linhas', ex.vis);
-  t(ex.thc === 'rgb(21, 24, 29)', 'tabela das placas no formato do Gerot (cabeçalho grafite)', ex.thc);
+  t((ex.thc === 'rgb(225, 223, 217)' || ex.thc === 'rgb(42, 42, 42)') && ex.ali, 'tabela das placas no padrão: cabeçalho no tom dos cabeçalhos do portal e alinhado com o conteúdo', [ex.thc, ex.ali]);
+  const ob = await pg.evaluate(() => ({ mm: ordBot('mm', [{ Placa: 'A', 'Sulco (mm)': 1.8, _s: 'cr' }, { Placa: 'B', 'Sulco (mm)': 2.5, _s: 'cy' }, { Placa: 'C', 'Sulco (mm)': 0, _s: 'cr' }, { Placa: 'D', 'Sulco (mm)': 1.2, _s: 'cr' }, { Placa: 'E', 'Sulco (mm)': 2.1, _s: 'cy' }]).map(r => r.Placa).join(''),
+    ca: ordBot('ca', [{ Placa: 'A', 'Desvio da pressão (%)': -12, _s: 'cy' }, { Placa: 'B', 'Desvio da pressão (%)': -35, _s: 'cr' }, { Placa: 'C', 'Desvio da pressão (%)': 28, _s: 'cr' }]).map(r => r.Placa).join(''),
+    pv: ordBot('pv', [{ Placa: 'A', 'Dias p/ próxima': 3, _s: 'cy' }, { Placa: 'B', 'Dias p/ próxima': -20, _s: 'cr' }, { Placa: 'C', 'Dias p/ próxima': -45, _s: 'cr' }]).map(r => r.Placa).join(''),
+    conf: ordBot('conf', [{ Placa: 'A', Vencimento: '10/11/2026', _s: 'cr' }, { Placa: 'B', Vencimento: '02/10/2026', _s: 'cr' }]).map(r => r.Placa).join('') }));
+  t(ob.mm === 'CDAEB' && ob.ca === 'BCA' && ob.pv === 'CBA' && ob.conf === 'BA', 'bottom sempre do pior para o melhor: status e, dentro dele, a medida do indicador (menor sulco, maior desvio, mais vencido)', ob);
   if (SHOT) { await pg.screenshot({ path: path.join(SHOT, 'rps-drill-dia.png') });
     await pg.evaluate(() => { fechaDr(); const d = document.getElementById('prev').contentDocument; d.querySelector('td[data-k="ca"][data-d="2026-11-24"]').click(); }); await pg.waitForTimeout(700);
     await pg.screenshot({ path: path.join(SHOT, 'rps-drill-posicao.png') });
@@ -248,7 +253,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(await pg.evaluate(() => !document.getElementById('abF').classList.contains('on') && document.getElementById('drF').classList.contains('on')), 'Esc fecha só a caixa das ações abertas');
   t(/gestao-a-vista\/index\.html\?u=MCC%20T2&vw=disp/.test(ex.gav), 'link para a visão do indicador no Gestão à Vista', ex.gav);
   t(/Últimas 4 sem\./.test(ex.th) && /dias?/.test(ex.re), 'placa reincidente: dias no bottom nas últimas 4 semanas', [ex.th, ex.re]);
-  t(/Média da rede/.test(ex.rede) && /\d+%/.test(ex.rede) && /melhor unidade/.test(ex.rede), 'card da rede: média das unidades e a melhor unidade', ex.rede);
+  t(/Média da rede/.test(ex.rede) && /\d+%/.test(ex.rede) && /melhor unidade/.test(ex.rede), 'rede no resumo: média das unidades (a melhor unidade na dica)', ex.rede);
   await pg.evaluate(() => preenchePlacas());
   t(/ABC1D23/.test(await pg.inputValue('#drA')), 'preencher a ação com as placas do bottom');
   await pg.fill('#drA', '');
