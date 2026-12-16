@@ -64,6 +64,11 @@ const FCA = [
   { id: 'f6', unidade: 'MCC T2', vigencia: 'nov/26', origem: 'Custos', projeto: 'ROTA - MCC', fato: 'Pneus', acao: '1.1. Do mês da própria semana', responsavel: null, prazo: null, status: 'Não iniciada' },
 ];
 
+const BOOKT = [
+  { versao: 'DPO', cod: '1.4.1', item: '1.4', nivel: 1, requisito: 'Requisito de checklist do DPO (dublê)', guia: null },
+  { versao: 'DPO', cod: '1.4.2', item: '1.4', nivel: 2, requisito: 'Segundo requisito de checklist do DPO (dublê)', guia: null },
+  { versao: 'VPO', cod: '1.4.1', item: '1.4', nivel: 1, requisito: 'Requisito de checklist do VPO (dublê)', guia: 'Tela de aderência do Ginfo (dublê)' },
+  { versao: 'DPO', cod: '2.1.1', item: '2.1', nivel: 1, requisito: 'Requisito de disponibilidade (dublê)', guia: null }];
 const SHIM = `(${function (T0) {
   if (window.top !== window) return;
   sessionStorage.setItem('gem_hub', '1'); window.__T = T0; window.__ins = []; window.__upd = []; window.__del = [];
@@ -72,7 +77,7 @@ const SHIM = `(${function (T0) {
     auth: { getSession: async () => ({ data: { session: { user: { id: 'u1', email: 'admin@conlogsa.com.br', user_metadata: { name: 'Renan' } } } } }) },
     rpc: async () => ({ data: [{ nome: 'ERICK SILVA', unidade: 'MCC T1,MCC T2', is_admin: false }, { nome: 'Renan Fortes', unidade: '', is_admin: true }], error: null }),
     from: (tab) => { const T = window.__T; let rows = (T[tab] || []).slice(), sel = '';
-      const q = { select(s) { sel = s || ''; return q; }, order() { return q; }, or() { return q; }, lt(c, v) { rows = rows.filter(r => String(r[c]) < v); return q; },
+      const q = { then(ok) { ok({ data: rows, error: null }); }, select(s) { sel = s || ''; return q; }, order() { return q; }, or() { return q; }, lt(c, v) { rows = rows.filter(r => String(r[c]) < v); return q; },
         eq(c, v) { if (tab === 'fca_profiles') rows = [{ nome: 'Renan', unidade: '', is_admin: true }]; else rows = rows.filter(r => r[c] === v); return q; },
         in(c, vs) { rows = rows.filter(r => vs.includes(r[c])); return q; }, gte(c, v) { rows = rows.filter(r => String(r[c]) >= v); return q; },
         maybeSingle: async () => ({ data: rows[0] || null, error: null }),
@@ -84,7 +89,7 @@ const SHIM = `(${function (T0) {
         update: (p) => ({ eq: async (c, v) => { window.__upd.push({ tab, p, id: v }); (T[tab] || []).filter(r => r[c] === v).forEach(r => Object.assign(r, p)); return { error: null }; } }),
         delete: () => ({ eq: async (c, v) => { window.__del.push({ tab, id: v }); T[tab] = (T[tab] || []).filter(r => r[c] !== v); return { error: null }; } }) };
       return q; } }) };
-}})(${JSON.stringify({ gav_diario: GD, plano_acao: PA, fca: FCA, erp_abastecimentos: ERP, ca_consumo_km_litro: KML, consumo_auto_base: CAB })});`;
+}})(${JSON.stringify({ gav_diario: GD, plano_acao: PA, fca: FCA, erp_abastecimentos: ERP, ca_consumo_km_litro: KML, consumo_auto_base: CAB, dpo_book: BOOKT })});`;
 
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const srv = http.createServer((req, res) => { const u = decodeURIComponent(req.url.split('?')[0]); let f = path.join(RAIZ, u); if (u.endsWith('/')) f = path.join(f, 'index.html');
@@ -115,7 +120,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
 {
   const { ctx, pg, errs } = await abre();
   const e = await pg.evaluate(() => ({ itens: DECK.map(d => d.item), vig: VIG, cods: CODS.join(','), sub: document.getElementById('titSub').textContent }));
-  t(JSON.stringify(e.itens) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'follow', 'gerot', 'plano', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot · Calendário de manutenção e DTO · Ações · encerramento', e.itens);
+  t(JSON.stringify(e.itens) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'follow', 'gerot', 'gerot', 'gerot', 'plano', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot (3 slides, um por bloco do book) · Calendário de manutenção e DTO · Ações · encerramento', e.itens);
   t(e.vig === '2026-11-22', 'abre na semana do último dia com foto (22/11)', e.vig);
   t(e.cods === 'MCC T1,MCC T2', 'MCC = T1 + T2 (CGR fora)', e.cods);
   t(/S48 · 22\/11 a 28\/11/.test(e.sub), 'subtítulo com a semana', e.sub);
@@ -131,8 +136,8 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   // Gerot
   const mx = await pg.evaluate((HOJE) => { const d = document.getElementById('prev').contentDocument; const tb = d.querySelector('table.rps-mx'); if (!tb) return null;
     const dias = [...tb.querySelectorAll('tr.h2 th.dia:not(.sem)')].map(th => th.textContent.trim());
-    const linha = n => [...tb.querySelectorAll('tbody tr')].find(tr => (tr.querySelector('td.ind .nome') || tr.querySelector('td.ind') || {}).textContent === n);
-    const dp = linha('Disponibilidade'), qg = linha('Quebras Grandes'), scr = tb.querySelector('tr.score');
+    const linha = n => [...tb.ownerDocument.querySelectorAll('table.rps-mx tbody tr')].find(tr => (tr.querySelector('td.ind .nome') || tr.querySelector('td.ind') || {}).textContent === n);
+    const dp = linha('Disponibilidade'), qg = linha('Quebras Grandes'), scr = tb.ownerDocument.querySelector('table.rps-mx tr.score');
     const cel = (tr, dd) => { const c = tr && tr.querySelector(`td[data-d="${dd}"]`); return c ? { t: c.textContent, c: c.className } : null; };
     return { dias, sem: [...tb.querySelectorAll('th.sw')].map(x => x.textContent.trim()), dp24: cel(dp, '2026-11-24'), dp23: cel(dp, '2026-11-23'), qg18: (qg && qg.querySelector('td[data-w="2026-11-15"]') || {}).textContent, qg24: cel(qg, '2026-11-24'),
       sc24: cel(scr, '2026-11-24'), real: dp && dp.querySelectorAll('td')[2].textContent, temSep: !!tb.querySelector('tr.sep'),
@@ -312,16 +317,16 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
 
   // abrir a semana fechada
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('th.sw[data-sem="2026-11-15"]').click(); });
-  await pg.waitForFunction(() => { const f = document.getElementById('prev'); const d = f.contentDocument; return d && d.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length === 14; }, null, { timeout: 8000 }).catch(() => {});
-  const n14 = await pg.evaluate(() => document.getElementById('prev').contentDocument.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length);
+  await pg.waitForFunction(() => { const f = document.getElementById('prev'); const d = f.contentDocument; return d && d.querySelector('table.rps-mx').querySelectorAll('tr.h2 th.dia:not(.sem)').length === 14; }, null, { timeout: 8000 }).catch(() => {});
+  const n14 = await pg.evaluate(() => document.getElementById('prev').contentDocument.querySelector('table.rps-mx').querySelectorAll('tr.h2 th.dia:not(.sem)').length);
   t(n14 === 14, 'clicar na semana fechada abre os 7 dias dela', n14);
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('th.sw[data-sem="2026-11-22"]').click(); });
-  await pg.waitForFunction(() => { const d = document.getElementById('prev').contentDocument; return d && d.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length === 7; }, null, { timeout: 8000 }).catch(() => {});
-  const n7 = await pg.evaluate(() => document.getElementById('prev').contentDocument.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length);
+  await pg.waitForFunction(() => { const d = document.getElementById('prev').contentDocument; return d && d.querySelector('table.rps-mx').querySelectorAll('tr.h2 th.dia:not(.sem)').length === 7; }, null, { timeout: 8000 }).catch(() => {});
+  const n7 = await pg.evaluate(() => document.getElementById('prev').contentDocument.querySelector('table.rps-mx').querySelectorAll('tr.h2 th.dia:not(.sem)').length);
   t(n7 === 7, 'a semana vigente também fecha', n7);
   // todas as semanas fechadas: Indicadores ~22%, as 5 colunas de número iguais entre si e as colunas de dados (semanas) iguais entre si (Renan, 30/11/2026: "não parece distribuído igual os espaços das colunas com dados")
   const clk = w => pg.evaluate(w => { document.getElementById('prev').contentDocument.querySelector(`th.sw[data-sem="${w}"]`).click(); }, w);
-  const ndia = n => pg.waitForFunction(n => { const d = document.getElementById('prev').contentDocument; return d && d.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length === n; }, n, { timeout: 8000 }).catch(() => {});
+  const ndia = n => pg.waitForFunction(n => { const d = document.getElementById('prev').contentDocument; return d && d.querySelector('table.rps-mx').querySelectorAll('tr.h2 th.dia:not(.sem)').length === n; }, n, { timeout: 8000 }).catch(() => {});
   await clk('2026-11-15'); await ndia(0); await pg.waitForTimeout(200);
   const dist = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, tb = d.querySelector('table.rps-mx'), ws = [...tb.querySelectorAll('tr.h2 th')].map(x => x.getBoundingClientRect().width); return { ind: ws[0] / tb.getBoundingClientRect().width, out: ws.slice(1) }; });
   const dNum = dist.out.slice(0, 4), dDad = dist.out.slice(4);
@@ -343,15 +348,15 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(!cab1.h1 && cab1.sem.length === 4 && /^S45\s*\+$/.test(cab1.sem[0]) && cab1.alt > cab1.card * 0.8, 'semanas fechadas: a semana com o + no cabeçalho (sem a data) e a tabela ocupando o card', cab1);
   await clk('2026-11-15'); await ndia(7);
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('th.sw[data-sem="2026-11-22"]').click(); });
-  await pg.waitForFunction(() => { const d = document.getElementById('prev').contentDocument; return d && d.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length === 14; }, null, { timeout: 8000 }).catch(() => {});
-  t(await pg.evaluate(() => document.getElementById('prev').contentDocument.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)').length) === 14, 'e abre de novo');
+  await pg.waitForFunction(() => { const d = document.getElementById('prev').contentDocument; return d && d.querySelector('table.rps-mx').querySelectorAll('tr.h2 th.dia:not(.sem)').length === 14; }, null, { timeout: 8000 }).catch(() => {});
+  t(await pg.evaluate(() => document.getElementById('prev').contentDocument.querySelector('table.rps-mx').querySelectorAll('tr.h2 th.dia:not(.sem)').length) === 14, 'e abre de novo');
   const fx = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const fio = parseFloat(d.documentElement.style.getPropertyValue('--fio')) || 0;
     const l = [...d.querySelectorAll('table.rps-mx tbody tr')].find(tr => (tr.querySelector('td.ind .nome') || tr.querySelector('td.ind') || {}).textContent === 'Calibragem'); const real = l && l.querySelectorAll('td')[2];
     return { fio, realCor: real ? /\bc[gyr]\b/.test(real.className) : null }; });
   t(fx.fio > 1, 'o filete compensa a escala da prévia', fx);
   t(fx.realCor === false, 'Real sem a fonte pintada', fx);
   const lw = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument;
-    const ws = [...d.querySelectorAll('table.rps-mx tr.h2 th.dia:not(.sem)')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
+    const ws = [...d.querySelector('table.rps-mx').querySelectorAll('tr.h2 th.dia:not(.sem)')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
     const sc = [...d.querySelectorAll('table.rps-mx tr.score td.v')].filter(td => td.textContent.trim()), cs = d.defaultView.getComputedStyle.bind(d.defaultView);
     return { ws, min: Math.min(...ws), max: Math.max(...ws), scCor: sc.length && sc.every(td => /\bc[gyr]\b/.test(td.className) && cs(td).color !== 'rgb(255, 255, 255)'), thSh: cs(d.querySelector('table.rps-mx tr.h2 th')).boxShadow }; });
   t(lw.max - lw.min < 1, 'dias com a mesma largura', lw.ws);
@@ -362,7 +367,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   await pg.evaluate(() => { ABERTAS = new Set(['2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22', '2026-11-29']); VIG_FECHADA = false; monta(); }); await pg.waitForTimeout(400);
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
   const abt = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const tb = d.querySelector('table.rps-mx'); if (!tb) return null;
-    const tw = tb.getBoundingClientRect().width, ind = tb.querySelector('tbody td.ind').getBoundingClientRect().width;
+    const tw = tb.getBoundingClientRect().width, ind = tb.querySelector('tbody tr.iv td.ind').getBoundingClientRect().width;
     const vaza = [...tb.querySelectorAll('td,th')].filter(c => c.scrollWidth > c.clientWidth + 1).length, dias = tb.querySelectorAll('tr.h2 th.dia').length;
     const mi = tb.closest('.miolo'); return { abr: tb.classList.contains('abr'), dias, indPct: Math.round(ind / tw * 100), vaza, sw: mi.scrollWidth, cw: mi.clientWidth }; });
   t(abt && abt.abr && abt.dias >= 30, 'semanas abertas: grade em px', abt);
@@ -371,8 +376,8 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   // células reconstruídas (gav-retro): pontilhado discreto + dica; a foto de verdade fica sem marca (Renan, 30/11/2026: preenchimento retroativo)
   const rt = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const tb = d.querySelector('table.rps-mx');
     const ths = [...tb.querySelectorAll('tr.h2 th')], dn = th => th.classList.contains('dia') && !th.classList.contains('sem') ? +th.textContent.replace(/\D/g, '') : 0, c03 = ths.findIndex(th => dn(th) === 3), c20 = ths.findIndex(th => dn(th) === 20);
-    const row = n => [...tb.querySelectorAll('tbody tr')].find(tr => (tr.querySelector('td.ind .nome') || tr.querySelector('td.ind') || {}).textContent === n);
-    const dp03 = row('Disponibilidade').children[c03], pv03 = row('Preventivas').children[c03], dp20 = row('Disponibilidade').children[c20], sc03 = tb.querySelector('tr.score').children[c03];
+    const row = n => [...tb.ownerDocument.querySelectorAll('table.rps-mx tbody tr')].find(tr => (tr.querySelector('td.ind .nome') || tr.querySelector('td.ind') || {}).textContent === n);
+    const dp03 = row('Disponibilidade').children[c03], pv03 = row('Preventivas').children[c03], dp20 = row('Disponibilidade').children[c20], sc03 = tb.ownerDocument.querySelector('table.rps-mx tr.score').children[c03];
     const cs = d.defaultView.getComputedStyle(dp03);
     return { c03, c20, dpRt: dp03.classList.contains('rt'), dpTit: dp03.title, pvTit: pv03.title, dp20Rt: dp20.classList.contains('rt'), scRt: sc03.classList.contains('rt'), deco: cs.textDecorationLine + ' ' + cs.textDecorationStyle, leg: d.querySelector('.rps-leg span.li').textContent }; });
   t(rt && rt.c03 > 4 && rt.dpRt && /reconstru/.test(rt.dpTit) && /dotted/.test(rt.deco), 'dia reconstruído: pontilhado e dica', rt);
@@ -416,26 +421,45 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   const chTxt = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.filter(d => d.item === 'tor')[1].html; return x.textContent.replace(/\s+/g, ' '); });
   t(/Presentes\s*1/.test(chTxt) && /Ausentes\s*1/.test(chTxt) && /Presença\s*50%/.test(chTxt), 'cards da chamada: presentes, ausentes e % de presença', chTxt.slice(-260));
   // indicadores personalizados
-  await pg.evaluate(() => { abrePers(); document.querySelector('#piL input[value="docs"]').checked = false; maisPiX(); const x = document.querySelector('#piX .pi-x'); x.querySelector('.pi-n').value = 'MTTR (horas)'; x.querySelector('.pi-m').value = '8'; x.querySelector('.pi-u').value = 'num'; x.querySelector('.pi-s').value = '1'; return salvaPers(); }); await pronto();
+  await pg.evaluate(() => { abrePers(); document.querySelector('#piL input.pi-on[value="docs"]').checked = false; maisPiX(); const x = document.querySelector('#piX .pi-x'); x.querySelector('.pi-n').value = 'Tempo de box (horas)'; x.querySelector('.pi-m').value = '8'; x.querySelector('.pi-u').value = 'num'; x.querySelector('.pi-s').value = '1'; return salvaPers(); }); await pronto();
   u = await ups(); const cfg = u.filter(r => r.chave === 'ind').pop();
-  t(cfg && cfg.dados.off.join() === 'docs' && cfg.dados.extras.length === 1 && cfg.dados.extras[0].t === 'MTTR (horas)' && cfg.dados.extras[0].menor === true && cfg.dados.extras[0].un === 'num', 'personalizar: esconde Documentos vencidos e cria o indicador da unidade (rps_dado, chave ind)', cfg && cfg.dados);
-  const linhas = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.find(d => d.item === 'gerot').html; return [...x.querySelectorAll('table.rps-mx tbody td.ind')].map(e => (e.querySelector('.nome') || e).textContent); });
-  t(!linhas.includes('Documentos vencidos') && linhas.includes('MTTR (horas)') && linhas[linhas.length - 1] === 'Score', 'Gerot sem a linha escondida e com o indicador da unidade', linhas);
-  // ordem e numeração do menu do Ginfo; IV embaixo do indicador, recolhido, abrindo no +
-  const ord = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.find(d => d.item === 'gerot').html; return [...x.querySelectorAll('table.rps-mx tbody tr:not(.score) td.ind')].map(e => ((e.querySelector('.nm') || {}).textContent || '') + '|' + e.querySelector('.nome').textContent); });
-  t(ord.slice(0, 10).join(' ; ') === '1.2|Conformidade ; 1.3|Checklist Frota 031120 ; 1.3|Checklist Armazém ; 1.3|Checklist Empurrada ; 1.3|Saída com OS crítica ; 2.1|Disponibilidade ; 2.2|Preventivas ; 2.4|OS no prazo ; 3.4|Aferições ; 3.4|Milimetragem' && ord.indexOf('3.4|Alinhamento') === 11 && ord.indexOf('|Stress Test Veículos') === 12 && ord.indexOf('|CIVF') === 14 && ord.indexOf('|Blitz de Segurança') === 15, 'Gerot na ordem do menu do Ginfo, com a numeração dele (1.2, 1.3, 2.1, 2.2, 2.4, 3.4, Stress Test, CIVF, Segurança)', ord);
-  await pg.evaluate(() => { abrePers(); maisPiX(); const xs = document.querySelectorAll('#piX .pi-x'), x = xs[xs.length - 1]; x.querySelector('.pi-n').value = 'Checklist < 2min'; x.querySelector('.pi-p').value = 'chf'; x.querySelector('.pi-m').value = '5'; x.querySelector('.pi-s').value = '1'; return salvaPers(); }); await pronto();
-  await vaiItem(pg, 'gerot');
-  const iv0 = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, ls = [...d.querySelectorAll('table.rps-mx tbody td.ind')].map(e => (e.querySelector('.nome') || e).textContent), ch = [...d.querySelectorAll('table.rps-mx tbody td.ind')].find(e => (e.querySelector('.nome') || {}).textContent === 'Checklist Frota 031120'); return { tem: ls.includes('Checklist < 2min'), pm: ch && (ch.querySelector('.pm') || {}).textContent, pai: ch && ch.dataset.iv }; });
-  t(!iv0.tem && iv0.pm === '+' && iv0.pai === 'chf', 'IV da unidade fica recolhido: o Checklist ganha o + e a linha do IV não aparece', iv0);
-  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx td[data-iv="chf"]').click(); }); await pronto(); await vaiItem(pg, 'gerot');
-  const iv1 = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, tds = [...d.querySelectorAll('table.rps-mx tbody td.ind')], ls = tds.map(e => (e.querySelector('.nome') || e).textContent), i = ls.indexOf('Checklist Frota 031120'); return { depois: ls[i + 1], iv: tds[i + 1] && tds[i + 1].parentElement.className, pm: (tds[i].querySelector('.pm') || {}).textContent, mar: (() => { const m = d.querySelector('.cont .miolo:has(.rps-mxw)'), r = m.getBoundingClientRect(), c = m.closest('.slide,.cont').getBoundingClientRect(), k = c.width / 1280; return [Math.round((r.left - c.left) / k), Math.round((r.top - c.top) / k)]; })() }; });
-  t(iv1.depois === 'Checklist < 2min' && iv1.iv === 'iv' && iv1.pm === '−', 'clicar no + abre o IV logo abaixo do indicador (e o + vira −)', iv1);
-  t(iv1.mar[0] <= 26 && iv1.mar[1] <= 82, 'margens menores no Gerot: a tabela começa perto das bordas e do cabeçalho', iv1.mar);
+  t(cfg && cfg.dados.off.join() === 'docs' && cfg.dados.extras.length === 1 && cfg.dados.extras[0].t === 'Tempo de box (horas)' && cfg.dados.extras[0].menor === true && cfg.dados.extras[0].un === 'num', 'personalizar: esconde Documentos vencidos e cria o indicador da unidade (rps_dado, chave ind)', cfg && cfg.dados);
+  const linhas = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.filter(d => d.item === 'gerot').map(d => d.html).join(''); return [...x.querySelectorAll('table.rps-mx tbody td.ind')].map(e => (e.querySelector('.nome') || e).textContent); });
+  t(!linhas.includes('Documentos vencidos') && linhas.includes('Tempo de box (horas)') && linhas[linhas.length - 1] === 'Score', 'Gerot sem a linha escondida e com o indicador da unidade', linhas);
+  // Gerot em 3 slides, um por bloco do book (DPO/VPO): IC = item do book, IVs embaixo (Renan, 16/12/2026)
+  const ord = await pg.evaluate(() => DECK.filter(d => d.item === 'gerot').map(g => { const x = document.createElement('div'); x.innerHTML = g.html; return { tit: (x.querySelector('.cab h2,.cab .tit,h2') || {}).textContent || '', ics: [...x.querySelectorAll('table.rps-mx tbody tr.ic')].map(tr => (tr.querySelector('.nm').textContent || '') + '|' + tr.querySelector('.nome').textContent), ivs: [...x.querySelectorAll('table.rps-mx tbody tr')].map(tr => (tr.classList.contains('ic') ? '#' + tr.querySelector('.nm').textContent : tr.classList.contains('score') ? 'Score' : (tr.querySelector('.nome') || tr.querySelector('td') || tr).textContent)), score: !!x.querySelector('tr.score'), book: [...x.querySelectorAll('[data-book]')].map(e => e.textContent.trim())[0] }; }));
+  t(ord.length === 3 && ord[0].ics.join(' ; ') === '1.1|Política de Controle de Ativos ; 1.2|Documentos / Autorizações ; 1.3|Padrões de Frota ; 1.4|Checklist de Frota ; 1.5|Descarte de Resíduos de Manutenção' && ord[1].ics.map(x => x.split('|')[0]).join() === '2.1,2.2,2.3,2.4' && ord[2].ics.map(x => x.split('|')[0]).slice(0, 5).join() === '3.1,3.2,3.3,3.4,4.2', 'Gerot em 3 slides pelos blocos do book, cada IC com a numeração do book (1.1 a 1.5 · 2.1 a 2.4 · 3.1 a 3.4 e 4.2)', ord.map(o => o.ics));
+  const i14 = ord[0].ivs.indexOf('#1.4'), i15 = ord[0].ivs.indexOf('#1.5');
+  t(ord[0].ivs.slice(i14 + 1, i15).join(' ; ') === 'Checklist Frota 031120 ; Checklist Armazém ; Checklist Empurrada ; Saída com OS crítica', 'os IVs ficam embaixo do IC: 1.4 Checklist com as três telas e a saída com OS crítica', ord[0].ivs);
+  t(!ord[0].score && !ord[1].score && ord[2].score && ord[2].ivs[ord[2].ivs.length - 1] === 'Score', 'a linha Score fecha o 3º slide (só ele)', ord.map(o => o.score));
+  t(ord[0].book === 'book DPO', 'MCC com T2 na reunião: o link do IC abre o book do DPO', ord[0].book);
+  t(ord[2].ivs.includes('Tempo de box (horas)') && ord[2].ivs.indexOf('Tempo de box (horas)') > ord[2].ivs.indexOf('#4.2'), 'indicador da unidade sem item do book vai no fim do 3º slide', ord[2].ivs);
+  // IV da unidade num IC, marcado como crítico; clicar no IC recolhe os IVs e deixa só o crítico
+  await pg.evaluate(() => { abrePers(); maisPiX(); const xs = document.querySelectorAll('#piX .pi-x'), x = xs[xs.length - 1]; x.querySelector('.pi-n').value = 'Checklist < 2min'; x.querySelector('.pi-p').value = '1.4'; x.querySelector('.pi-m').value = '5'; x.querySelector('.pi-s').value = '1'; x.querySelector('.pi-xc').checked = true; return salvaPers(); }); await pronto();
+  u = await ups(); const cfg2 = u.filter(r => r.chave === 'ind').pop();
+  t(cfg2 && cfg2.dados.crit.length === 1 && cfg2.dados.extras.some(e => e.t === 'Checklist < 2min' && e.pai === '1.4'), 'personalizar grava o IC do indicador da unidade e o IV crítico', cfg2 && cfg2.dados);
+  await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
+  const lsIc = () => pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, tb = d.querySelector('table.rps-mx'), trs = [...tb.querySelectorAll('tbody tr')], i = trs.findIndex(tr => tr.classList.contains('ic') && tr.querySelector('.nm').textContent === '1.4'); const out = []; for (let j = i + 1; j < trs.length && !trs[j].classList.contains('ic'); j++) out.push({ n: trs[j].querySelector('.nome').textContent, c: trs[j].className, crit: !!trs[j].querySelector('.ivc') }); return { ivs: out, pm: trs[i].querySelector('.pm').textContent, vis: getComputedStyle(d.querySelector('.slide:not([style*="display: none"]) table.rps-mx') || tb).display }; });
+  const iv0 = await lsIc();
+  t(iv0.ivs.length === 5 && iv0.ivs[4].n === 'Checklist < 2min' && /\bcrit\b/.test(iv0.ivs[4].c) && iv0.ivs[4].crit && iv0.pm === '−', 'o IV da unidade entra embaixo do IC 1.4, marcado como crítico', iv0);
+  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx [data-ic="1.4"]').click(); }); await pronto(); await pg.waitForTimeout(250);
+  const iv1 = await lsIc();
+  const onde = await pg.evaluate(() => ({ item: DECK[POS].item, n: DECK.slice(0, POS).filter(d => d.item === 'gerot').length }));
+  t(iv1.ivs.length === 1 && iv1.ivs[0].n === 'Checklist < 2min' && iv1.pm === '+', 'clicar no IC recolhe os IVs dele: só o IV crítico fica à vista (e o − vira +)', iv1);
+  t(onde.item === 'gerot' && onde.n === 0, 'depois do clique a prévia continua no mesmo slide do Gerot', onde);
+  const mar = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, m = [...d.querySelectorAll('.cont .miolo:has(.rps-mxw)')].find(x => x.getBoundingClientRect().width > 0), r = m.getBoundingClientRect(), c = m.closest('.slide,.cont').getBoundingClientRect(), k = c.width / 1280; return [Math.round((r.left - c.left) / k), Math.round((r.top - c.top) / k)]; });
+  t(mar[0] <= 26 && mar[1] <= 82, 'margens menores no Gerot: a tabela começa perto das bordas e do cabeçalho', mar);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-iv.png') });
-  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx td[data-iv="chf"]').click(); }); await pronto();
+  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx [data-ic="1.4"]').click(); }); await pronto(); await pg.waitForTimeout(200);
+  t((await lsIc()).ivs.length === 5, 'clicar de novo mostra todos os IVs');
+  // o link "book" do IC abre os requisitos do processo (DPO no T2, VPO no T1), com o guia do VPO como "como evidenciar"
+  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx [data-book="1.4"]').click(); }); await pg.waitForTimeout(400);
+  const bk = await pg.evaluate(() => ({ on: document.getElementById('abF').classList.contains('on'), t: document.getElementById('abT').textContent, s: document.getElementById('abS').textContent, b: document.getElementById('abB').textContent, n: document.querySelectorAll('#abB table tbody tr').length }));
+  t(bk.on && /1\.4 · Checklist de Frota/.test(bk.t) && /DPO/.test(bk.s) && bk.n === 2 && /Requisito de checklist do DPO/.test(bk.b) && /Tela de aderência do Ginfo/.test(bk.b) && /IVs deste IC/.test(bk.b), 'o book do IC abre na caixa: requisitos do DPO, nível e como evidenciar', bk);
+  if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-book.png') });
+  await pg.evaluate(() => { document.getElementById('abF').classList.remove('on'); });
   const kpis = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.find(d => d.item === 'tor').html; return x.textContent; });
-  t(/MTTR \(horas\)/.test(kpis) && !/Documentos vencidos/.test(kpis), 'os KPIs da TOR acompanham os indicadores personalizados');
+  t(/Tempo de box \(horas\)/.test(kpis) && !/Documentos vencidos/.test(kpis), 'os KPIs da TOR acompanham os indicadores personalizados');
   // valor à mão: célula sem leitura (Stress Test Empilhadeiras não tem leitura na fixture)
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
   const vz = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const c = d.querySelector('table.rps-mx td[data-mk="se"][data-d="2026-11-23"]'); if (!c) return null; c.click(); return { cls: c.className, aberto: document.getElementById('mnF').classList.contains('on'), tit: document.getElementById('mnT').textContent }; });
@@ -443,7 +467,7 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   await pg.evaluate(() => { document.getElementById('mnV').value = '97,5'; document.getElementById('mnO').value = 'tela do Ginfo'; salvaMan(); }); await pronto();
   u = await ups(); const mn = u.filter(r => r.chave === 'manual|2026-11').pop();
   t(mn && mn.dados.se['2026-11-23'].v === 97.5 && mn.dados.se['2026-11-23'].obs === 'tela do Ginfo' && mn.dados.se['2026-11-23'].por === 'Renan', 'valor à mão gravado (manual|2026-11) com a origem e quem lançou', mn && mn.dados);
-  const cm = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.find(d => d.item === 'gerot').html; const c = x.querySelector('td[data-mk="se"][data-d="2026-11-23"]'), lido = x.querySelector('td[data-k="dp"][data-d="2026-11-23"]'), w = [...x.querySelectorAll('td.sem.atual')].map(e => e.textContent); return { txt: c && c.textContent, tit: c && c.getAttribute('title'), lido: lido && lido.textContent, sem: w, vdia: valDia('se', '2026-11-23'), vl: valDiaL('se', '2026-11-23'), dpL: valDiaL('dp', '2026-11-23') === valDia('dp', '2026-11-23') }; });
+  const cm = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.filter(d => d.item === 'gerot').map(d => d.html).join(''); const c = x.querySelector('td[data-mk="se"][data-d="2026-11-23"]'), lido = x.querySelector('td[data-k="dp"][data-d="2026-11-23"]'), w = [...x.querySelectorAll('td.sem.atual')].map(e => e.textContent); return { txt: c && c.textContent, tit: c && c.getAttribute('title'), lido: lido && lido.textContent, sem: w, vdia: valDia('se', '2026-11-23'), vl: valDiaL('se', '2026-11-23'), dpL: valDiaL('dp', '2026-11-23') === valDia('dp', '2026-11-23') }; });
   t(cm.txt === '98%*' && /Lançado à mão por Renan: tela do Ginfo/.test(cm.tit) && cm.vdia === 97.5 && cm.vl == null, 'a célula mostra o valor com * e a dica diz quem lançou e de onde veio', cm);
   t(cm.lido && !/\*/.test(cm.lido) && cm.dpL, 'célula lida continua abrindo o detalhe, sem *; o valor à mão não passa por cima da leitura', cm.lido);
   // indicador da unidade: valor da semana
@@ -513,6 +537,14 @@ for (const [w, h, tema] of [[1366, 768, 'dark'], [1920, 1080, 'light']]) {
       return mi ? { sh: mi.scrollHeight, ch: mi.clientHeight, sw: mi.scrollWidth, cw: mi.clientWidth } : null; });
     t(m && m.sh <= m.ch + 2 && m.sw <= m.cw + 2, `${w}×${h} ${tema}: ${it} cabe no slide`, m);
     if (SHOT) await pg.screenshot({ path: path.join(SHOT, `rps-${it}-${w}-${tema}.png`) });
+  }
+  // os outros dois slides do Gerot (blocos 2 e 3/4 do book) também cabem
+  for (const n of [1, 2]) {
+    await pg.evaluate(n => { POS = DECK.findIndex(d => d.item === 'gerot') + n; mostra(); }, n); await pg.waitForTimeout(250);
+    const m = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); const mi = s && s.querySelector('.miolo'); const tb = s && s.querySelector('table.rps-mx');
+      return mi ? { item: DECK[POS].item, sh: mi.scrollHeight, ch: mi.clientHeight, sw: mi.scrollWidth, cw: mi.clientWidth, vaza: tb ? [...tb.querySelectorAll('td,th')].filter(c => c.scrollWidth > c.clientWidth + 1).length : -1 } : null; });
+    t(m && m.item === 'gerot' && m.sh <= m.ch + 2 && m.sw <= m.cw + 2 && m.vaza === 0, `${w}×${h} ${tema}: Gerot ${n + 1} cabe no slide`, m);
+    if (SHOT) await pg.screenshot({ path: path.join(SHOT, `rps-gerot${n + 1}-${w}-${tema}.png`) });
   }
   const pag = await pg.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth }));
   t(pag.sh <= pag.ih + 1 && pag.sw <= pag.iw + 1, `${w}×${h}: a página não rola`, pag);

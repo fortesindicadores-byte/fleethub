@@ -190,6 +190,13 @@ try {
   if (hs.length) { const val = chkPorUnidade(Object.fromEntries(hs.map(h => [h.chave.replace(/-dia$/, ''), h.data])));
     Object.entries(val).forEach(([c, o]) => { if (foto[c]) chkPoe(foto[c].ind, o); }); console.log(`checklist do dia: ${Object.keys(val).length} unidade(s)`); }
 } catch (e) { console.log('checklist do dia: não lido', e.message); }
+// INDICADORES NOVOS DO GINFO (Renan, 16/12/2026): Resíduos, Indisp. Ginfo, telemetria, MTTR, MTBF e SLA de atendimento
+try {
+  const { leExtras, montaExtras } = await import('./gav-ginfo-extra.mjs');
+  const ex = montaExtras(await leExtras({ SB, KEY, vig: dia.slice(5, 7) + '/' + dia.slice(0, 4) }), 25);
+  let q = 0; Object.entries(ex).forEach(([c, ind]) => { if (!foto[c]) foto[c] = { score: null, ind: {} }; Object.assign(foto[c].ind, ind); q += Object.keys(ind).length; });
+  console.log(`indicadores novos do Ginfo: ${q} em ${Object.keys(ex).length} unidade(s)`);
+} catch (e) { console.log('indicadores novos do Ginfo: não lidos', e.message); }
 const linhas = Object.entries(foto).map(([unidade, dados]) => ({ dia, unidade, dados, updated_at: new Date().toISOString() }));
 for (const l of linhas) {
   const i = l.dados.ind, cont = Object.keys(i).map(k => `${k} ${i[k].v == null ? '—' : i[k].v}${i[k].n ? '(' + i[k].n + ')' : ''}`).join(' · ');
