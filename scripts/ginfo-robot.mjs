@@ -68,6 +68,12 @@ const ABAS = [
   { chave: 'documentos', reportId: '99029b42-f690-451b-95b1-9fad2c9b670d',
     menu: ['FROTA', '1.1 - DOCUMENTOS'], mapear: true, opcional: true,
     sondaDrill: ['VENCIDOS', 'VENCENDO 30 DIAS', 'DOC. PENDENTE', 'CONFORMES'] },
+  // TELAS QUE O ROBÔ AINDA NÃO BUSCAVA (Renan, 16/12/2026: "O que a sonda ainda não busca, faça entrar e buscar.
+  // É a mesma lógica de todos outros indicadores"): 1.4 Resíduos, 2.1 Indisp. Manut. Veículos e 2.4 MTBF e MTTR.
+  // `mapear` = em reconhecimento pelo modo `tabelas` (fora do run diário até a tabela certa ser escolhida).
+  { chave: 'residuos', menu: ['FROTA', '1.4 - RESÍDUOS'], mapear: true, opcional: true },
+  { chave: 'indisp-manut', menu: ['FROTA', '2.1 - INDISP. MANUT. VEÍCULOS'], mapear: true, opcional: true },
+  { chave: 'mtbf-mttr', menu: ['FROTA', '2.4 - MTBF E MTTR'], mapear: true, opcional: true },
   // STRESS TEST FROTA → tabela detalhada por placa (a de mais colunas da página).
   // Regra de período: até o dia 10, Mês = mês anterior e Quinzena = Segunda.
   // (Do dia 11 em diante: regra a confirmar com o Renan — por ora fica o padrão da página.)
