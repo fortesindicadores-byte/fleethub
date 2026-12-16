@@ -109,3 +109,21 @@ linhas.filter(l => l.vig === ult).sort((a, b) => (b.pont ?? -1) - (a.pont ?? -1)
               '· stVeic', l.f.stVeic == null ? '—' : l.f.stVeic.toFixed(1) + '%',
               faltam.length ? '· sem: ' + faltam.join(',') : '');
 });
+
+// ── uma unidade mês a mês (input `uni`): pneus e a fonte de cada mês ──
+const UNI_F = (process.env.UNI || '').trim().toUpperCase();
+if (UNI_F) {
+  console.log(`\n── ${UNI_F} · pneus mês a mês (Frota de Elite) ──`);
+  linhas.filter(l => l.unidade.includes(UNI_F)).sort((a, b) => a.vig.localeCompare(b.vig)).forEach(l =>
+    console.log(' ', l.vig, l.unidade.padEnd(20), '· pneus', l.f.pneus == null ? '—' : l.f.pneus.toFixed(1) + '%',
+                '· pont', l.pont == null ? '—' : l.pont.toFixed(1)));
+  // o que o robô do Elite gravou do Prolog (contagens), por mês
+  const r = await fetch(`${SB_URL}/rest/v1/elite_snapshot?select=vigencia,escopo,data,updated_at&indicador=eq.pneus&escopo=eq.mes`,
+    { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+  const rows = r.ok ? await r.json() : [];
+  console.log(`\n── elite_snapshot · pneus (Prolog) · linhas de ${UNI_F} ──`);
+  rows.sort((a, b) => String(a.vigencia).localeCompare(String(b.vigencia))).forEach(x => {
+    const ls = (Array.isArray(x.data) ? x.data : []).filter(o => JSON.stringify(Object.values(o)).toUpperCase().includes(UNI_F));
+    ls.forEach(o => console.log(' ', x.vigencia, 'colunas:', Object.keys(o).join(' | '), '· aferidos', o['Aferidos em 30 dias'], '· frota', o['Frota'], '· gravado', String(x.updated_at).slice(0, 16)));
+  });
+}

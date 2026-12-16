@@ -2,6 +2,11 @@ name: Scorecard ICs Check
 
 on:
   workflow_dispatch:
+    inputs:
+      uni:
+        description: 'Unidade (texto contido no nome) para ver mês a mês'
+        required: false
+        default: ''
 
 jobs:
   check:
@@ -15,4 +20,5 @@ jobs:
       - name: Os ICs saem do elite_snapshot? (Scorecard · Diagnóstico · Resumo Executivo)
         env:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          UNI: ${{ inputs.uni }}
         run: node scripts/scorecard-ics-check.mjs
