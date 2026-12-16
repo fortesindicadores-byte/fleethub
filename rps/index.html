@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612161545">
+<meta name="build" content="202612161547">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -867,14 +867,14 @@ const IND=[
   {k:'mtbf',ic:'2.4',tp:'IV',pai:'sla',t:'MTBF (horas)',             num:1, mq:1, mtd:1, cl:()=>'', dica:'MTBF e MTTR do Ginfo, no mês: tempo médio entre falhas, em horas. Meta: melhor que o 3º quartil das unidades'},
   /* quebra grande é manutenção corretiva: IV do 2.4 (Renan, 16/12/2026: "Quebras grandes deve ser IV de alguma coisa, talvez
      disponibilidade ou algum bloco de corretiva") */
+  /* a Aderência ao FCA fica no 3.1 Reuniões Semanais (Renan, 16/12/2026: "FCA mantenha ali. Reuniões semanais") */
+  {k:'fca', ic:'3.1',tp:'IC',t:'Aderência ao FCA',         meta:85,  cl:pm(85,70)},
   {k:'qg',  ic:'2.4',tp:'IV',pai:'sla',t:'Quebras Grandes',          meta:0,   qtd:1, cl:v=>v>0?'r':'g', custo:1, dica:'Lançamentos da Carta de Custos acima de 10% do remunerado da conta no mês'},
   {k:'cons',ic:'3.3',tp:'IC',t:'Consumo Km/L',             cons:1, custo:1, cl:()=>'', dica:'Km/L dos abastecimentos de diesel do ERP (km pelo hodômetro entre um abastecimento e o anterior da placa) contra o Km/L remunerado do projeto no mês'},
   {k:'af',  ic:'3.4',tp:'IC',t:'Aferições',                meta:95,  cl:pm(95,85)},
   {k:'mm',  ic:'3.4',tp:'IV',pai:'af',t:'Milimetragem',             meta:90,  cl:pm(90,75)},
   {k:'ca',  ic:'3.4',tp:'IV',pai:'af',t:'Calibragem',               meta:90,  cl:pm(90,75)},
   {k:'al',  ic:'3.4',tp:'IV',pai:'af',t:'Alinhamento',              meta:80,  cl:v=>v>=80?'g':'r'},
-  /* a Aderência ao FCA é do corporativo: fica fora dos blocos do book, no fim, como IV (Renan, 16/12/2026) */
-  {k:'fca', ic:'',tp:'IV',t:'Aderência ao FCA',         meta:85,  cl:pm(85,70), dica:'Corporativo, fora dos blocos do book'},
 ];
 const SCORE_K=['sv','se','cf','pv','al','os','dp','af','mm','ca'];   // a Média do Ranking do Gestão à Vista
 const clScore=v=>v>=90?'g':v>=80?'y':'r';
@@ -2322,6 +2322,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612161545"></script>
+<script src="../assets/build-check.js?v=202612161547"></script>
 </body>
 </html>
