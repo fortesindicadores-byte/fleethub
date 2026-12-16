@@ -132,6 +132,12 @@ const ABAS = [
   // Dias | Documento) — achada pela coluna "Documento" = aba Alinhamentos do Farol.
   { chave: 'alinhamentos', reportId: '3ab8927b-b1c5-4f10-8f36-dad6bb8a8a22',
     menu: ['FROTA', '3.4 - PNEUS'], header: 'Documento' },
+  // ADERÊNCIA DE AFERIÇÃO POR PLACA (16/12/2026: GRL de nov/26 saía 49% pelo Prolog, que está incompleto em Guarulhos,
+  // e o Ginfo mostra 100%). Botão direito no card ADERÊNCIA AFERIÇÃO → Drill-through → "Detalhes Aderência Pneus": o mesmo
+  // detalhe colado à mão na aba Pneus do Frota de Elite (o ano inteiro). Vai para ginfo_snapshot 'pneus-afericao', que o
+  // gerot-base usa nos meses que a aba ainda não tem.
+  { chave: 'pneus-afericao', reportId: '3ab8927b-b1c5-4f10-8f36-dad6bb8a8a22', menu: ['FROTA', '3.4 - PNEUS'], opcional: true,
+    drill: { card: 'ADERÊNCIA AFERIÇÃO', item: 'Detalhes Aderência Pneus' } },
   // reconhecimento da 3.4 PNEUS (16/12/2026): onde mora o detalhe da aferição por placa (o export
   // "detalhes" que hoje é colado à mão na aba Pneus do Frota de Elite). Só o modo tabelas lê.
   { chave: 'pneus-pag', reportId: '3ab8927b-b1c5-4f10-8f36-dad6bb8a8a22', menu: ['FROTA', '3.4 - PNEUS'], mapear: true,

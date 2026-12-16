@@ -37,15 +37,17 @@
     const src = (d.currentScript && d.currentScript.src) || '';
     if (src && !window.__ponteiroGEM) {
       const sc = d.createElement('script');
-      sc.src = src.replace(/modo-tv\.js(\?.*)?$/, 'ponteiro.js?v=202611261200');
+      sc.src = src.replace(/modo-tv\.js(\?.*)?$/, 'ponteiro.js?v=202612161700');
       (d.head || de).appendChild(sc);
     }
   } catch (e) {}
 
   const ativo = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  /* a tela cheia aberta pelo Modo TV fica marcada: o ponteiro de apresentação não aparece nela (Renan, 16/12/2026) */
   function entra() {
     const f = de.requestFullscreen || de.webkitRequestFullscreen;
     if (!f) return;
+    window.__modoTv = true;
     try { const p = f.call(de); if (p && p.catch) p.catch(() => {}); } catch (e) {}
   }
   function sai() {
@@ -136,6 +138,7 @@
     d.head.appendChild(st);
     pinta();
     ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => d.addEventListener(ev, () => {
+      if (!ativo()) window.__modoTv = false;
       pinta();
       setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
     }));

@@ -28,7 +28,7 @@
   const grava = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
   let ligado = ler(CH_LIG, '1') !== '0';
-  let tam = Math.min(140, Math.max(24, +ler(CH_TAM, '56') || 56));
+  let tam = Math.min(140, Math.max(24, +ler(CH_TAM, '44') || 44));
   let x = -200, y = -200, timer = 0;
 
   const st = d.createElement('style');
@@ -36,7 +36,7 @@
     '.gem-pt-on, .gem-pt-on *{cursor:none!important;}' +
     '#gem-ponteiro{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;border-radius:50%;' +
     'background:radial-gradient(circle, rgba(249,115,22,.42) 0%, rgba(249,115,22,.26) 58%, rgba(249,115,22,.10) 100%);' +
-    'border:2px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(0,0,0,.25), 0 0 18px rgba(249,115,22,.45);' +
+    'border:1px solid rgba(255,255,255,.55);box-shadow:0 0 14px rgba(249,115,22,.35);' +
     'transition:opacity .25s ease, width .12s ease, height .12s ease, background .12s ease;opacity:0;}' +
     '#gem-ponteiro.vivo{opacity:1;}' +
     '#gem-ponteiro.aperta{background:radial-gradient(circle, rgba(249,115,22,.75) 0%, rgba(249,115,22,.45) 70%, rgba(249,115,22,.15) 100%);}' +
@@ -53,7 +53,7 @@
   el.appendChild(dica);
 
   const fsEl = () => d.fullscreenElement || d.webkitFullscreenElement || null;
-  const ativo = () => ligado && !!fsEl();
+  const ativo = () => ligado && !!fsEl() && !window.__modoTv;   // no Modo TV não aparece (Renan, 16/12/2026)
 
   function posiciona(aperto) {
     const t = aperto ? tam * 0.6 : tam;
@@ -75,7 +75,7 @@
   function aplica() {
     const f = fsEl();
     d.querySelectorAll('.gem-pt-on').forEach(n => n.classList.remove('gem-pt-on'));
-    if (f && ligado) {
+    if (f && ligado && !window.__modoTv) {
       if (el.parentNode !== f) f.appendChild(el);
       f.classList.add('gem-pt-on');
       posiciona(false);
