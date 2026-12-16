@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612161930">
+<meta name="build" content="202612162010">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1690,16 +1690,10 @@ function abreDrill(k,dia,w){
   const DIARIO=new Set(['ch','chf','cha','che','chr','cko','cons','qg','dp','score']).has(k)||!!x.man||k==='dpu'||k==='dpw';
   const em2=h=>h?h.replace('<em>','<em class="e2">'):'';
   const mTx=SEM?metaTxt(k,null,w):metaTxt(k,dia), wAnt=somaD(W,-7), vW=SEM?v:valSem(k,W), vWa=valSem(k,wAnt);
-  const cards=[kp(SEM?'Real da semana':DIARIO?'Real do dia':'Real em '+ddmm(dia),fmtV(k,v),{cl,sub:mTx&&mTx!=='—'?'Meta '+mTx:'',
-    del:dl(v,SEM?mNum(null,w):mNum(dia),'vs meta')+(DIARIO?'':em2(dl(SEM?v:valDia(k,dia),SEM?vWa:valDia(k,somaD(dia,-7)),SEM?'vs S'+semN(wAnt):'vs '+ddmm(somaD(dia,-7)))))})];
-  if(DIARIO){
-    if(SEM) cards.push(kp('Semana anterior · S'+semN(wAnt),fmtV(k,vWa),{cl:clDe(k,vWa,metaDe(k,null,wAnt)),del:dl(v,vWa,'na S'+semN(w))}));
-    else cards.push(kp('Semana · S'+semN(W),fmtV(k,vW),{cl:clDe(k,vW,metaDe(k,null,W)),del:dl(vW,vWa,'vs S'+semN(wAnt))}));
-    const vM=valPer(k,dsM), aM=k==='cons'?consAgg(dsM):null, mM=k==='cons'?(aM?aM.m:null):mNum(dia), dP=dDe(mes+'-01'); dP.setMonth(dP.getMonth()-1); const pM=dISO(dP).slice(0,7), dsP=[]; for(let d=pM+'-01';d.slice(0,7)===pM;d=somaD(d,1)) dsP.push(d); const vP=valPer(k,dsP);
-    cards.push(kp('Acumulado de '+mesLb(mes),fmtV(k,vM),{cl:clDe(k,vM,mM),dica:'do dia 1 até '+ddmm(dia),del:vP!=null?dl(vM,vP,'vs '+mesLb(pM)):dl(vM,mM,'vs meta')})); }
-  { const f=faltaDe(k,x,dia,us); if(f) cards.push(kp('Para bater a meta',`${f.q}<u>${esc(f.q===1?f.um:f.vr)}</u>`,{sub:(f.todos?'resolvendo todas, sobe para ':'de '+f.F+' · sobe para ')+nf(f.v,0)+'%',dica:f.sc||''})); }
+  /* EM CIMA SÓ O REAL E A MÉDIA DA REDE (Renan, 16/12/2026: "Lá em cima, apenas Real e média geral de delta. Muito poluído, muita informação"):
+     o Real com a meta e o Δ contra a meta; a média da rede com o Δ contra a rede. Saíram semana, acumulado, para bater a meta e as unidades. */
+  const cards=[kp(SEM?'Real da semana':DIARIO?'Real do dia':'Real em '+ddmm(dia),fmtV(k,v),{cl,sub:mTx&&mTx!=='—'?'Meta '+mTx:'',del:dl(v,SEM?mNum(null,w):mNum(dia),'vs meta')})];
   if(k!=='cons') cards.push(kp('Média da rede','—',{id:'drRede'}));
-  if((usAll||us).length>1) (usAll||us).forEach(c=>{ const a=vu(c), ag=k==='cons'?consAgg(SEM?semDias(w):[dia],[c]):null; cards.push(kp(c,fmtV(k,a),{cl:clDe(k,a,ag?ag.m:null)})); });
   $('drK').innerHTML=cards.join(''); _dr.v=v; _dr.dl=dl; _dr.men=men;
   const uAc=us.length?us.slice().sort((a,b)=>{ const va=vu(a), vb=vu(b); return x.qtd?(vb||0)-(va||0):(va??1e9)-(vb??1e9); })[0]:CODS[0];
   /* bottom: a lista do próprio Gestão à Vista naquele dia (quebras: as do dia do lançamento) */
@@ -1723,7 +1717,11 @@ function abreDrill(k,dia,w){
     bot=bot.map(o=>reincide(o,k,dia,us)); }
   if(k!=='cons'&&k!=='score'&&!x.ev) bot=ordBot(k,bot);
   _drBot=bot;
-  const cols=bot.length?Object.keys(bot[0]).filter(c=>c[0]!=='_'&&bot.some(r=>r[c]!=null&&r[c]!=='')):[];
+  /* tabela limpa (Renan, 16/12/2026: "Dias na primeira coluna? Dias da última sem dados?"): a placa primeiro, o status no fim,
+     coluna toda vazia ou com traço fora, e sem a reincidência das últimas 4 semanas */
+  const vazio=v=>v==null||v===''||v==='—';
+  const cols=bot.length?(()=>{ const ks=[...new Set(bot.flatMap(r=>Object.keys(r)))].filter(c=>c[0]!=='_'&&c!=='Últimas 4 sem.'&&bot.some(r=>!vazio(r[c]))), pri=['Placa','Unidade'].filter(c=>ks.includes(c)), fim=['Status'].filter(c=>ks.includes(c));
+    return pri.concat(ks.filter(c=>!pri.includes(c)&&!fim.includes(c)),fim); })():[];
   const num=v=>typeof v==='number'?(Math.abs(v)>=1000?FS.brl(v):nf(v,Number.isInteger(v)?0:1)):esc(v==null?'':v);
   const nCol={}; cols.forEach(c=>{ const vs=bot.map(r=>r[c]).filter(v=>v!=null&&v!==''&&v!=='—'); nCol[c]=vs.length>0&&vs.every(ehNum); });
   const gv=GAV_VW[k], lk=gv?`<a class="dr-lk" target="_blank" rel="noopener" id="drGav" href="../gestao-a-vista/index.html?u=${encodeURIComponent(uAc)}&vw=${gv}">Ver todas no Gestão à Vista ↗</a>`:'';
@@ -2321,6 +2319,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612161930"></script>
+<script src="../assets/build-check.js?v=202612162010"></script>
 </body>
 </html>
