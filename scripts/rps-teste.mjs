@@ -120,7 +120,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
 {
   const { ctx, pg, errs } = await abre();
   const e = await pg.evaluate(() => ({ itens: DECK.map(d => d.item), vig: VIG, cods: CODS.join(','), sub: document.getElementById('titSub').textContent }));
-  t(JSON.stringify(e.itens) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'follow', 'gerot', 'gerot', 'gerot', 'plano', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot (3 slides, um por bloco do book) · Calendário de manutenção e DTO · Ações · encerramento', e.itens);
+  t(JSON.stringify(e.itens) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'follow', 'gerot', 'plano', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot (um slide) · Calendário de manutenção e DTO · Ações · encerramento', e.itens);
   t(e.vig === '2026-11-22', 'abre na semana do último dia com foto (22/11)', e.vig);
   t(e.cods === 'MCC T1,MCC T2', 'MCC = T1 + T2 (CGR fora)', e.cods);
   t(/S48 · 22\/11 a 28\/11/.test(e.sub), 'subtítulo com a semana', e.sub);
@@ -289,7 +289,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   if (SHOT) { await pg.evaluate(() => { POS = DECK.map(d => d.item).lastIndexOf('follow'); mostra(); }); await pg.waitForTimeout(500); await pg.screenshot({ path: path.join(SHOT, 'rps-follow-rpm.png') }); await pg.evaluate(() => { POS = DECK.findIndex(d => d.item === 'follow'); mostra(); }); await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(SHOT, 'rps-follow-rpq.png') }); }
   t(fr.n === 2 && /ações da RPM · out\/26/.test(fr.tx), 'follow-up em dois slides: última RPQ e ações da RPM (out/26)', fr.tx.slice(0, 160));
   t(JSON.stringify(fr.linhas) === JSON.stringify(['f1']), 'RPM: só as ações EM ABERTO da unidade no último mês tratado (sem a concluída, sem set/26, sem o mês da semana, sem fato sem ação, sem outra unidade)', fr.linhas);
-  t(fr.ac[0] === 'Vistoriar as placas listadas' && /Ações da RPM\s*2\s*Concluídas\s*1\s*Em aberto\s*1\s*Vencidas\s*1/.test(fr.tx), 'RPM: a ação sem o número, e as contagens (2 · 1 concluída · 1 em aberto · 1 vencida)', [fr.ac[0], fr.tx.slice(0, 200)]);
+  t(fr.ac[0] === 'Vistoriar as placas listadas' && /Ações da RPM\s*2\s*Concluídas\s*150% das ações\s*Em aberto\s*150% das ações\s*Vencidas\s*1/.test(fr.tx), 'RPM: a ação sem o número, e as contagens (2 · 1 concluída · 1 em aberto · 1 vencida)', [fr.ac[0], fr.tx.slice(0, 200)]);
   await pg.evaluate(() => { abreAc('f1', true); document.getElementById('acSt').value = 'Em andamento'; return salvaAc(); }); await pg.waitForTimeout(700);
   const uf = await pg.evaluate(() => window.__upd.filter(u => u.tab === 'fca').pop());
   t(uf && uf.id === 'f1' && uf.p.status === 'Em andamento' && !('acao' in uf.p), 'clicar na ação da RPM grava dono, prazo e status na tabela fca (o texto não é mexido)', uf);
@@ -426,34 +426,42 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   t(cfg && cfg.dados.off.join() === 'docs' && cfg.dados.extras.length === 1 && cfg.dados.extras[0].t === 'Tempo de box (horas)' && cfg.dados.extras[0].menor === true && cfg.dados.extras[0].un === 'num', 'personalizar: esconde Documentos vencidos e cria o indicador da unidade (rps_dado, chave ind)', cfg && cfg.dados);
   const linhas = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.filter(d => d.item === 'gerot').map(d => d.html).join(''); return [...x.querySelectorAll('table.rps-mx tbody td.ind')].map(e => (e.querySelector('.nome') || e).textContent); });
   t(!linhas.includes('Documentos vencidos') && linhas.includes('Tempo de box (horas)') && linhas[linhas.length - 1] === 'Score', 'Gerot sem a linha escondida e com o indicador da unidade', linhas);
-  // Gerot em 3 slides, um por bloco do book (DPO/VPO): IC = item do book, IVs embaixo (Renan, 16/12/2026)
-  const ord = await pg.evaluate(() => DECK.filter(d => d.item === 'gerot').map(g => { const x = document.createElement('div'); x.innerHTML = g.html; return { tit: (x.querySelector('.cab h2,.cab .tit,h2') || {}).textContent || '', ics: [...x.querySelectorAll('table.rps-mx tbody tr.ic')].map(tr => (tr.querySelector('.nm').textContent || '') + '|' + tr.querySelector('.nome').textContent), ivs: [...x.querySelectorAll('table.rps-mx tbody tr')].map(tr => (tr.classList.contains('ic') ? '#' + tr.querySelector('.nm').textContent : tr.classList.contains('score') ? 'Score' : (tr.querySelector('.nome') || tr.querySelector('td') || tr).textContent)), score: !!x.querySelector('tr.score'), book: [...x.querySelectorAll('[data-book]')].map(e => e.textContent.trim())[0] }; }));
-  t(ord.length === 3 && ord[0].ics.join(' ; ') === '1.1|Política de Controle de Ativos ; 1.2|Documentos / Autorizações ; 1.3|Padrões de Frota ; 1.4|Checklist de Frota ; 1.5|Descarte de Resíduos de Manutenção' && ord[1].ics.map(x => x.split('|')[0]).join() === '2.1,2.2,2.3,2.4' && ord[2].ics.map(x => x.split('|')[0]).slice(0, 5).join() === '3.1,3.2,3.3,3.4,4.2', 'Gerot em 3 slides pelos blocos do book, cada IC com a numeração do book (1.1 a 1.5 · 2.1 a 2.4 · 3.1 a 3.4 e 4.2)', ord.map(o => o.ics));
-  const i14 = ord[0].ivs.indexOf('#1.4'), i15 = ord[0].ivs.indexOf('#1.5');
-  t(ord[0].ivs.slice(i14 + 1, i15).join(' ; ') === 'Checklist Frota 031120 ; Checklist Armazém ; Checklist Empurrada ; Saída com OS crítica', 'os IVs ficam embaixo do IC: 1.4 Checklist com as três telas e a saída com OS crítica', ord[0].ivs);
-  t(!ord[0].score && !ord[1].score && ord[2].score && ord[2].ivs[ord[2].ivs.length - 1] === 'Score', 'a linha Score fecha o 3º slide (só ele)', ord.map(o => o.score));
-  t(ord[0].book === 'book DPO', 'MCC com T2 na reunião: o link do IC abre o book do DPO', ord[0].book);
-  t(ord[2].ivs.includes('Tempo de box (horas)') && ord[2].ivs.indexOf('Tempo de box (horas)') > ord[2].ivs.indexOf('#4.2'), 'indicador da unidade sem item do book vai no fim do 3º slide', ord[2].ivs);
-  // IV da unidade num IC, marcado como crítico; clicar no IC recolhe os IVs e deixa só o crítico
+  // Gerot num slide só, na ordem do book, SEM linha de divisão: só o número do item ao lado do indicador (Renan, 16/12/2026)
+  const ord = await pg.evaluate(() => DECK.filter(d => d.item === 'gerot').map(g => { const x = document.createElement('div'); x.innerHTML = g.html; return { ic: x.querySelectorAll('table.rps-mx tbody tr.ic').length, ls: [...x.querySelectorAll('table.rps-mx tbody tr')].map(tr => ({ n: (tr.querySelector('td.ind i.nm') || {}).textContent || '', t: (tr.querySelector('.nome') || tr.querySelector('td') || tr).textContent, sc: tr.classList.contains('score') })) }; }));
+  t(ord.length === 1 && ord[0].ic === 0, 'Gerot em UM slide, sem as linhas de divisão por item do book', ord.map(o => [o.ic, o.ls.length]));
+  const L = ord[0].ls, nums = L.filter(l => l.n).map(l => l.n), ordOk = nums.every((n, i) => !i || nums[i - 1].localeCompare(n, 'pt', { numeric: true }) <= 0);
+  t(ordOk && nums[0] === '1.1' && nums.includes('2.1') && nums.includes('3.4'), 'os indicadores seguem a ordem do book, cada um com o número do item ao lado', nums.join(' '));
+  t(L.filter(l => l.n === '1.4').map(l => l.t).join(' ; ') === 'Checklist Frota 031120 ; Checklist Armazém ; Checklist Empurrada ; Saída com OS crítica', '1.4: as três telas do checklist e a saída com OS crítica', L.filter(l => l.n === '1.4'));
+  t(L[L.length - 1].sc && L[L.length - 2].t === 'Tempo de box (horas)' && L[L.length - 2].n === '', 'indicador da unidade sem item do book vai no fim, antes do Score', L.slice(-3));
+  // indicador da unidade num item do book, marcado como crítico
   await pg.evaluate(() => { abrePers(); maisPiX(); const xs = document.querySelectorAll('#piX .pi-x'), x = xs[xs.length - 1]; x.querySelector('.pi-n').value = 'Checklist < 2min'; x.querySelector('.pi-p').value = '1.4'; x.querySelector('.pi-m').value = '5'; x.querySelector('.pi-s').value = '1'; x.querySelector('.pi-xc').checked = true; return salvaPers(); }); await pronto();
   u = await ups(); const cfg2 = u.filter(r => r.chave === 'ind').pop();
-  t(cfg2 && cfg2.dados.crit.length === 1 && cfg2.dados.extras.some(e => e.t === 'Checklist < 2min' && e.pai === '1.4'), 'personalizar grava o IC do indicador da unidade e o IV crítico', cfg2 && cfg2.dados);
+  t(cfg2 && cfg2.dados.crit.length === 1 && cfg2.dados.extras.some(e => e.t === 'Checklist < 2min' && e.pai === '1.4'), 'personalizar grava o item do book do indicador da unidade e o IV crítico', cfg2 && cfg2.dados);
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
-  const lsIc = () => pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, tb = d.querySelector('table.rps-mx'), trs = [...tb.querySelectorAll('tbody tr')], i = trs.findIndex(tr => tr.classList.contains('ic') && tr.querySelector('.nm').textContent === '1.4'); const out = []; for (let j = i + 1; j < trs.length && !trs[j].classList.contains('ic'); j++) out.push({ n: trs[j].querySelector('.nome').textContent, c: trs[j].className, crit: !!trs[j].querySelector('.ivc') }); return { ivs: out, pm: trs[i].querySelector('.pm').textContent, vis: getComputedStyle(d.querySelector('.slide:not([style*="display: none"]) table.rps-mx') || tb).display }; });
-  const iv0 = await lsIc();
-  t(iv0.ivs.length === 5 && iv0.ivs[4].n === 'Checklist < 2min' && /\bcrit\b/.test(iv0.ivs[4].c) && iv0.ivs[4].crit && iv0.pm === '−', 'o IV da unidade entra embaixo do IC 1.4, marcado como crítico', iv0);
-  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx [data-ic="1.4"]').click(); }); await pronto(); await pg.waitForTimeout(250);
-  const iv1 = await lsIc();
-  const onde = await pg.evaluate(() => ({ item: DECK[POS].item, n: DECK.slice(0, POS).filter(d => d.item === 'gerot').length }));
-  t(iv1.ivs.length === 1 && iv1.ivs[0].n === 'Checklist < 2min' && iv1.pm === '+', 'clicar no IC recolhe os IVs dele: só o IV crítico fica à vista (e o − vira +)', iv1);
-  t(onde.item === 'gerot' && onde.n === 0, 'depois do clique a prévia continua no mesmo slide do Gerot', onde);
+  const g2 = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), tb = s.querySelector('table.rps-mx'), trs = [...tb.querySelectorAll('tbody tr')];
+    const k = parseFloat(getComputedStyle(s).getPropertyValue('--k')) || 1, i = trs.findIndex(tr => (tr.querySelector('.nome') || {}).textContent === 'Checklist < 2min'), tr = trs[i];
+    return { n: tr && tr.querySelector('i.nm').textContent, crit: !!(tr && tr.classList.contains('crit') && tr.querySelector('.ivc')), ant: i > 0 ? trs[i - 1].querySelector('i.nm').textContent : '', k, alt: Math.max(...trs.map(x => x.offsetHeight)), n1: trs.length, item: DECK[POS].item }; });
+  t(g2.n === '1.4' && g2.crit && g2.ant === '1.4', 'o indicador da unidade entra junto do item 1.4, com o número ao lado e a marca de crítico', g2);
+  t(g2.alt <= 27 * g2.k + 2, 'a linha do Gerot não estica: no máximo 27 px × a escala do slide', g2);
   const mar = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, m = [...d.querySelectorAll('.cont .miolo:has(.rps-mxw)')].find(x => x.getBoundingClientRect().width > 0), r = m.getBoundingClientRect(), c = m.closest('.slide,.cont').getBoundingClientRect(), k = c.width / 1280; return [Math.round((r.left - c.left) / k), Math.round((r.top - c.top) / k)]; });
   t(mar[0] <= 26 && mar[1] <= 82, 'margens menores no Gerot: a tabela começa perto das bordas e do cabeçalho', mar);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-iv.png') });
-  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx [data-ic="1.4"]').click(); }); await pronto(); await pg.waitForTimeout(200);
-  t((await lsIc()).ivs.length === 5, 'clicar de novo mostra todos os IVs');
-  // o link "book" do IC abre os requisitos do processo (DPO no T2, VPO no T1), com o guia do VPO como "como evidenciar"
-  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx [data-book="1.4"]').click(); }); await pg.waitForTimeout(400);
+  // todo slide aparece na lateral: o bloco com mais de um slide tem uma linha por slide, e clicar vai direto
+  const lat = await pg.evaluate(() => ({ n: document.querySelectorAll('#seq .sq').length, deck: DECK.length, subs: [...document.querySelectorAll('#seq .sq.sub .sq-t b')].map(b => b.textContent), tor: [...document.querySelectorAll('#seq .sq[data-id="tor"] .sq-t b')].map(b => b.textContent) }));
+  t(lat.n === lat.deck && lat.tor.join(' ; ') === 'TOR · Termos de Referência ; Agenda e chamada' && lat.subs.some(x => /Follow-up · RPM|ações da RPM/.test(x)), 'a lateral lista TODOS os slides (uma linha por slide: TOR, Agenda e chamada, os dois follow-ups)', lat);
+  await pg.evaluate(() => { document.querySelector('#seq .sq.sub[data-id="tor"]').click(); }); await pg.waitForTimeout(200);
+  const lat2 = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); return { pos: POS, i0: DECK.findIndex(x => x.item === 'tor'), tit: (s.querySelector('.cab') || s).textContent.slice(0, 60), on: (document.querySelector('#seq .sq.on .sq-t b') || {}).textContent }; });
+  t(lat2.pos === lat2.i0 + 1 && /Agenda e chamada/.test(lat2.tit) && lat2.on === 'Agenda e chamada', 'clicar na linha "Agenda e chamada" abre esse slide e marca a linha', lat2);
+  // cards no padrão do layout novo: translúcido com filete, sem branco; status em texto com farol (sem pílula colorida)
+  const kp = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), c = s.querySelector('.rps-kp>div'), cs = getComputedStyle(c), st = s.querySelector('table.tor-ch .rps-st:not(.vz)'), ag = [...s.querySelectorAll('table.tor-ag tbody tr')];
+    return { bg: cs.backgroundColor, raio: cs.borderRadius, sombra: cs.boxShadow, borda: cs.borderTopWidth, corNum: [...s.querySelectorAll('.rps-kp b')].map(b => getComputedStyle(b).color), stBg: st ? getComputedStyle(st).backgroundColor : null, stFar: !!(st && st.querySelector('i')), altAg: Math.max(...ag.map(r => r.offsetHeight)), minAg: Math.min(...ag.map(r => r.offsetHeight)), th: getComputedStyle(s.querySelector('table.tor-ag th')).backgroundColor }; });
+  t(/rgba\(.*, 0\.0\d+\)/.test(kp.bg) && kp.raio === '0px' && kp.sombra === 'none' && new Set(kp.corNum).size === 1, 'cards da chamada no padrão: translúcidos, quadrados, sem sombra, número na cor do texto', kp);
+  t(kp.stBg === 'rgba(0, 0, 0, 0)' && kp.stFar, 'status da chamada em texto com farol, sem pílula colorida', kp);
+  t(kp.altAg === kp.minAg && kp.th === 'rgb(42, 42, 42)', 'agenda sem quebra de linha (todas as linhas da mesma altura) e cabeçalho no padrão de tabela', kp);
+  if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-chamada.png') });
+  await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
+  // clicar no número do item abre os requisitos do processo (DPO no T2, VPO no T1), com o guia do VPO como "como evidenciar"
+  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx i.nm[data-book="1.4"]').click(); }); await pg.waitForTimeout(400);
   const bk = await pg.evaluate(() => ({ on: document.getElementById('abF').classList.contains('on'), t: document.getElementById('abT').textContent, s: document.getElementById('abS').textContent, b: document.getElementById('abB').textContent, n: document.querySelectorAll('#abB table tbody tr').length }));
   t(bk.on && /1\.4 · Checklist de Frota/.test(bk.t) && /DPO/.test(bk.s) && bk.n === 2 && /Requisito de checklist do DPO/.test(bk.b) && /Tela de aderência do Ginfo/.test(bk.b) && /IVs deste IC/.test(bk.b), 'o book do IC abre na caixa: requisitos do DPO, nível e como evidenciar', bk);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-book.png') });
@@ -537,14 +545,6 @@ for (const [w, h, tema] of [[1366, 768, 'dark'], [1920, 1080, 'light']]) {
       return mi ? { sh: mi.scrollHeight, ch: mi.clientHeight, sw: mi.scrollWidth, cw: mi.clientWidth } : null; });
     t(m && m.sh <= m.ch + 2 && m.sw <= m.cw + 2, `${w}×${h} ${tema}: ${it} cabe no slide`, m);
     if (SHOT) await pg.screenshot({ path: path.join(SHOT, `rps-${it}-${w}-${tema}.png`) });
-  }
-  // os outros dois slides do Gerot (blocos 2 e 3/4 do book) também cabem
-  for (const n of [1, 2]) {
-    await pg.evaluate(n => { POS = DECK.findIndex(d => d.item === 'gerot') + n; mostra(); }, n); await pg.waitForTimeout(250);
-    const m = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); const mi = s && s.querySelector('.miolo'); const tb = s && s.querySelector('table.rps-mx');
-      return mi ? { item: DECK[POS].item, sh: mi.scrollHeight, ch: mi.clientHeight, sw: mi.scrollWidth, cw: mi.clientWidth, vaza: tb ? [...tb.querySelectorAll('td,th')].filter(c => c.scrollWidth > c.clientWidth + 1).length : -1 } : null; });
-    t(m && m.item === 'gerot' && m.sh <= m.ch + 2 && m.sw <= m.cw + 2 && m.vaza === 0, `${w}×${h} ${tema}: Gerot ${n + 1} cabe no slide`, m);
-    if (SHOT) await pg.screenshot({ path: path.join(SHOT, `rps-gerot${n + 1}-${w}-${tema}.png`) });
   }
   const pag = await pg.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth }));
   t(pag.sh <= pag.ih + 1 && pag.sw <= pag.iw + 1, `${w}×${h}: a página não rola`, pag);
