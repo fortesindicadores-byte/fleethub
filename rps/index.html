@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612161030">
+<meta name="build" content="202612161500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -536,7 +536,7 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
 .cx.cx-p{width:min(460px,96vw);}.di-l{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px;max-height:46vh;overflow:auto;}.di-i{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:1px solid var(--card-brd);color:var(--txt2);font:inherit;font-size:12px;padding:9px 11px;cursor:pointer;}.di-i:hover{border-color:var(--laranja);}.di-i i{flex:none;width:8px;height:8px;}.di-i i.dt{background:var(--txt);transform:rotate(45deg) scale(.85);}.di-i b{color:var(--txt);font-weight:800;}.di-i span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.di-i em{font-style:normal;font-size:10.5px;color:var(--txt3);}.di-v{font-size:12px;color:var(--txt3);padding:10px 0;}.cx.cx-m{width:min(760px,96vw);}.cx.cx-g{width:min(1040px,96vw);max-height:94vh;overflow:auto;}
 .cx.cx-p textarea,.cx.cx-m textarea,.cx.cx-g textarea{min-height:0;}
 .cx-tor .to-g{display:grid;grid-template-columns:1fr 1.1fr;gap:0 22px;}.cx-tor textarea{height:96px;resize:vertical;}.cx-tor #toRg,.cx-tor #toAg{height:150px;}.cx-tor #toPa{height:104px;}.cx-tor .dr-l textarea{margin-top:5px;height:92px;}
-.pi-l{columns:3;column-gap:22px;}.pi-ic{font-size:10.5px;font-weight:800;color:var(--txt2);margin:8px 0 2px;break-after:avoid;}.pi-c2{display:flex;align-items:center;gap:10px;break-inside:avoid;}.pi-c2>label:first-child{flex:1;min-width:0;}.cx label.pi-k{font-size:10.5px;font-weight:600;color:var(--txt3);padding:2px 0;}
+.pi-l{columns:3;column-gap:22px;}.pi-ic{font-size:10.5px;font-weight:800;color:var(--txt2);margin:8px 0 2px;break-after:avoid;}.pi-iv{padding-left:14px;}.pi-tp{display:inline-block;width:20px;font-size:9.5px;font-weight:800;opacity:.6;}.pi-c2{display:flex;align-items:center;gap:10px;break-inside:avoid;}.pi-c2>label:first-child{flex:1;min-width:0;}.cx label.pi-k{font-size:10.5px;font-weight:600;color:var(--txt3);padding:2px 0;}
 .cx label.pi-c{display:flex;align-items:center;gap:8px;margin:0;padding:5px 0;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--txt);cursor:pointer;}
 .cx label.pi-c input{width:15px;height:15px;flex:none;accent-color:var(--laranja);padding:0;}
 .pi-x{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) 70px 86px 132px 132px 74px 30px;gap:8px;margin-top:8px;align-items:center;}
@@ -808,8 +808,10 @@ const DIAS_SEM=['dom','seg','ter','qua','qui','sex','sáb'];
 /* ── os indicadores: as contas e os cortes do Ranking do Gestão à Vista ── */
 const pm=(g,y)=>v=>v>=g?'g':v>=y?'y':'r';
 /* O GEROT PELO BOOK DO DPO/VPO (Renan, 16/12/2026: "Desenhe com regra DPO/VPO… VPO é T1 e DPO é T2" · numeração: "Book").
-   IC = o processo do book (item bloco.processo); os indicadores são os IVs de cada IC. Um slide por bloco:
-   1 Conformidade · 2 Confiabilidade da Frota · 3 Gestão de Frotas (com a Sustentabilidade do bloco 4).
+   IC E IV NA LÓGICA DO FALCONI (Renan, 16/12/2026: "IC e IV deveria seguir a lógica que você mesmo descreveu… deve estar classificado
+   como IC e IV… Defina ICs e IVs para cada bloco"): em cada item do book (bloco.processo), o IC (item de controle, tp:'IC') é o
+   RESULTADO pelo qual a unidade é cobrada, e os IVs (itens de verificação, tp:'IV', pai = o IC) são as CAUSAS, embaixo dele,
+   recolhidos. O número ao lado é o do item do book (igual no DPO e no VPO).
    tier = IV que só existe num tier (Frota 031120 é T2, Empurrada é T1) · mq = meta pela regra do Termômetro, gravada na foto
    (melhor que o 3º quartil das unidades) · mtd = valor acumulado do mês na data (a semana e o mês usam o último dia). */
 const BOOK=[
@@ -830,32 +832,32 @@ const BOOK=[
 ];
 const BLOCO_T={1:'Conformidade',2:'Confiabilidade da Frota',3:'Gestão de Frotas e Autonomia'};
 const IND=[
-  {k:'sv',  ic:'1.1',t:'Stress Test Veículos',     meta:100, cl:pm(99.95,95)},
-  {k:'se',  ic:'1.1',t:'Stress Test Empilhadeiras',meta:100, cl:pm(99.95,95)},
-  {k:'tel', ic:'1.1',t:'Frota sem telemetria',     meta:0,   menor:1, mtd:1, cl:v=>v>0.05?'r':'g', dica:'2.1 - Indisp. Manut. Veículos do Ginfo: parcela da indisponibilidade do mês por falta de sinal de telemetria'},
-  {k:'docs',ic:'1.2',t:'Documentos vencidos',      meta:0,   qtd:1, cl:v=>v>0?'r':'g'},
-  {k:'conf',ic:'1.3',t:'Conformidade',             meta:100, cl:pm(99.95,90)},
-  {k:'blz', ic:'1.3',t:'Blitz de Segurança',       meta:100, cl:pm(99.95,90)},
-  {k:'cf',  ic:'1.3',t:'CIVF',                     meta:100, cl:pm(99.95,95)},
-  {k:'chf', ic:'1.4',t:'Checklist Frota 031120',   meta:95,  tier:'T2', cl:pm(95,85), dica:'Aderência Frota - 031120 do Ginfo: aderência ao checklist no dia'},
-  {k:'cha', ic:'1.4',t:'Checklist Armazém',        meta:95,  cl:pm(95,85), dica:'Aderência Armazém do Ginfo (empilhadeira): aderência ao checklist no dia'},
-  {k:'che', ic:'1.4',t:'Checklist Empurrada',      meta:95,  tier:'T1', cl:pm(95,85), dica:'Aderência Empurrada do Ginfo (saída): aderência ao checklist no dia'},
-  {k:'ck',  ic:'1.4',t:'Saída com OS crítica',     meta:100, cl:v=>v>=100?'g':'r'},
-  {k:'res', ic:'1.5',t:'Resíduos · pendências',    meta:0,   qtd:1, cl:v=>v>0?'r':'g', dica:'Resíduos do Ginfo: LO ou AF fora do OK, documentos de fornecedor vencidos e CDF pendente'},
-  {k:'dp',  ic:'2.1',t:'Disponibilidade',          meta:95,  cl:pm(95,93)},
-  {k:'ig',  ic:'2.1',t:'Indisp. Ginfo',            menor:1, mq:1, mtd:1, cl:()=>'', dica:'2.1 - Indisp. Manut. Veículos do Ginfo: indisponibilidade total do mês (stress test, telemetria e manutenção). Meta: melhor que o 3º quartil das unidades'},
-  {k:'pv',  ic:'2.2',t:'Preventivas',              meta:100, cl:pm(99.95,95)},
-  {k:'mtbf',ic:'2.2',t:'MTBF (horas)',             num:1, mq:1, mtd:1, cl:()=>'', dica:'MTBF e MTTR do Ginfo, no mês: tempo médio entre falhas, em horas. Meta: melhor que o 3º quartil das unidades'},
-  {k:'os',  ic:'2.4',t:'OS no prazo',              meta:90,  cl:pm(90,70)},
-  {k:'mttr',ic:'2.4',t:'MTTR (horas)',             num:1, menor:1, mq:1, mtd:1, cl:()=>'', dica:'MTBF e MTTR do Ginfo, no mês: tempo médio de reparo, em horas. Meta: melhor que o 3º quartil das unidades'},
-  {k:'sla', ic:'2.4',t:'SLA de atendimento',       meta:75,  mtd:1, cl:pm(75,65), dica:'Ordem de Serviço do Ginfo, no mês: OS atendidas dentro do SLA'},
-  {k:'fca', ic:'3.1',t:'Aderência ao FCA',         meta:85,  cl:pm(85,70)},
-  {k:'qg',  ic:'3.2',t:'Quebras Grandes',          meta:0,   qtd:1, cl:v=>v>0?'r':'g', custo:1, dica:'Lançamentos da Carta de Custos acima de 10% do remunerado da conta no mês'},
-  {k:'cons',ic:'3.3',t:'Consumo Km/L',             cons:1, custo:1, cl:()=>'', dica:'Km/L dos abastecimentos de diesel do ERP (km pelo hodômetro entre um abastecimento e o anterior da placa) contra o Km/L remunerado do projeto no mês'},
-  {k:'af',  ic:'3.4',t:'Aferições',                meta:95,  cl:pm(95,85)},
-  {k:'mm',  ic:'3.4',t:'Milimetragem',             meta:90,  cl:pm(90,75)},
-  {k:'ca',  ic:'3.4',t:'Calibragem',               meta:90,  cl:pm(90,75)},
-  {k:'al',  ic:'3.4',t:'Alinhamento',              meta:80,  cl:v=>v>=80?'g':'r'},
+  {k:'sv',  ic:'1.1',tp:'IC',t:'Stress Test Veículos',     meta:100, cl:pm(99.95,95)},
+  {k:'se',  ic:'1.1',tp:'IC',t:'Stress Test Empilhadeiras',meta:100, cl:pm(99.95,95)},
+  {k:'tel', ic:'1.1',tp:'IV',pai:'sv',t:'Frota sem telemetria',     meta:0,   menor:1, mtd:1, cl:v=>v>0.05?'r':'g', dica:'2.1 - Indisp. Manut. Veículos do Ginfo: parcela da indisponibilidade do mês por falta de sinal de telemetria'},
+  {k:'docs',ic:'1.2',tp:'IC',t:'Documentos vencidos',      meta:0,   qtd:1, cl:v=>v>0?'r':'g'},
+  {k:'conf',ic:'1.3',tp:'IC',t:'Conformidade',             meta:100, cl:pm(99.95,90)},
+  {k:'blz', ic:'1.3',tp:'IV',pai:'conf',t:'Blitz de Segurança',       meta:100, cl:pm(99.95,90)},
+  {k:'cf',  ic:'1.3',tp:'IC',t:'CIVF',                     meta:100, cl:pm(99.95,95)},
+  {k:'chf', ic:'1.4',tp:'IC',t:'Checklist Frota 031120',   meta:95,  tier:'T2', cl:pm(95,85), dica:'Aderência Frota - 031120 do Ginfo: aderência ao checklist no dia'},
+  {k:'cha', ic:'1.4',tp:'IC',t:'Checklist Armazém',        meta:95,  cl:pm(95,85), dica:'Aderência Armazém do Ginfo (empilhadeira): aderência ao checklist no dia'},
+  {k:'che', ic:'1.4',tp:'IC',t:'Checklist Empurrada',      meta:95,  tier:'T1', cl:pm(95,85), dica:'Aderência Empurrada do Ginfo (saída): aderência ao checklist no dia'},
+  {k:'ck',  ic:'1.4',tp:'IV',pai:'chf',t:'Saída com OS crítica',     meta:100, cl:v=>v>=100?'g':'r'},
+  {k:'res', ic:'1.5',tp:'IC',t:'Resíduos · pendências',    meta:0,   qtd:1, cl:v=>v>0?'r':'g', dica:'Resíduos do Ginfo: LO ou AF fora do OK, documentos de fornecedor vencidos e CDF pendente'},
+  {k:'dp',  ic:'2.1',tp:'IC',t:'Disponibilidade',          meta:95,  cl:pm(95,93)},
+  {k:'ig',  ic:'2.1',tp:'IV',pai:'dp',t:'Indisp. Ginfo',            menor:1, mq:1, mtd:1, cl:()=>'', dica:'2.1 - Indisp. Manut. Veículos do Ginfo: indisponibilidade total do mês (stress test, telemetria e manutenção). Meta: melhor que o 3º quartil das unidades'},
+  {k:'pv',  ic:'2.2',tp:'IC',t:'Preventivas',              meta:100, cl:pm(99.95,95)},
+  {k:'sla', ic:'2.4',tp:'IC',t:'SLA de atendimento',       meta:75,  mtd:1, cl:pm(75,65), dica:'Ordem de Serviço do Ginfo, no mês: OS atendidas dentro do SLA'},
+  {k:'os',  ic:'2.4',tp:'IV',pai:'sla',t:'OS no prazo',              meta:90,  cl:pm(90,70)},
+  {k:'mttr',ic:'2.4',tp:'IV',pai:'sla',t:'MTTR (horas)',             num:1, menor:1, mq:1, mtd:1, cl:()=>'', dica:'MTBF e MTTR do Ginfo, no mês: tempo médio de reparo, em horas. Meta: melhor que o 3º quartil das unidades'},
+  {k:'mtbf',ic:'2.4',tp:'IV',pai:'sla',t:'MTBF (horas)',             num:1, mq:1, mtd:1, cl:()=>'', dica:'MTBF e MTTR do Ginfo, no mês: tempo médio entre falhas, em horas. Meta: melhor que o 3º quartil das unidades'},
+  {k:'fca', ic:'3.1',tp:'IC',t:'Aderência ao FCA',         meta:85,  cl:pm(85,70)},
+  {k:'qg',  ic:'3.2',tp:'IV',t:'Quebras Grandes',          meta:0,   qtd:1, cl:v=>v>0?'r':'g', custo:1, dica:'Lançamentos da Carta de Custos acima de 10% do remunerado da conta no mês'},
+  {k:'cons',ic:'3.3',tp:'IC',t:'Consumo Km/L',             cons:1, custo:1, cl:()=>'', dica:'Km/L dos abastecimentos de diesel do ERP (km pelo hodômetro entre um abastecimento e o anterior da placa) contra o Km/L remunerado do projeto no mês'},
+  {k:'af',  ic:'3.4',tp:'IC',t:'Aferições',                meta:95,  cl:pm(95,85)},
+  {k:'mm',  ic:'3.4',tp:'IV',pai:'af',t:'Milimetragem',             meta:90,  cl:pm(90,75)},
+  {k:'ca',  ic:'3.4',tp:'IV',pai:'af',t:'Calibragem',               meta:90,  cl:pm(90,75)},
+  {k:'al',  ic:'3.4',tp:'IV',pai:'af',t:'Alinhamento',              meta:80,  cl:v=>v>=80?'g':'r'},
 ];
 const SCORE_K=['sv','se','cf','pv','al','os','dp','af','mm','ca'];   // a Média do Ranking do Gestão à Vista
 const clScore=v=>v>=90?'g':v>=80?'y':'r';
@@ -885,11 +887,19 @@ const dlNomes=()=>{ const e=$('dlNomes'); if(e) e.innerHTML=nomesUni().map(n=>`<
 
 /* ── indicadores personalizados: quais do padrão aparecem e os que a unidade criou (só com valor à mão) ── */
 const cfgInd=()=>{ const c=RD.ind||{}; return {crit:Array.isArray(c.crit)?c.crit:[],off:Array.isArray(c.off)?c.off.flatMap(k=>k==='ch'?['chf','cha','che']:[k]):[],extras:Array.isArray(c.extras)?c.extras.filter(e=>e&&e.k&&e.t):[]}; };
-const extraInd=e=>{ const meta=e.meta==null||e.meta===''?null:+e.meta; return {k:e.k,t:e.t,meta,num:e.un==='num',menor:!!e.menor,soma:!!e.soma,man:1,ic:icDe(e.pai),dica:'Indicador da unidade, lançado à mão',
+const extraInd=e=>{ const meta=e.meta==null||e.meta===''?null:+e.meta; return {k:e.k,t:e.t,meta,num:e.un==='num',menor:!!e.menor,soma:!!e.soma,man:1,...paiDe(e.pai),dica:'Indicador da unidade, lançado à mão',
   cl:v=>meta==null?'':((e.menor?v<=meta:v>=meta)?'g':'r')}; };
 function extraDe(k){ const e=cfgInd().extras.find(x=>x.k===k); return e?extraInd(e):null; }
-/* o IV da unidade entra no IC (item do book) escolhido; o que foi gravado como "IV de <indicador>" vai para o IC desse indicador */
-const icDe=p=>{ if(!p) return ''; if(BOOK.some(b=>b.ic===p)) return p; const x=IND.find(i=>i.k===p||(p==='ch'&&i.k==='chf')); return x?x.ic:''; };
+/* o indicador da unidade é IC de um item do book (pai 'ic:1.4', ou vazio = sem item) ou IV de um IC (pai = a chave do IC, do portal
+   ou da unidade). O que foi gravado antes só com o item do book ('1.4') vira IV do IC desse item; sem IC no item, vira o IC dele. */
+const ehIcX=o=>{ const q=o.pai||''; return !q||/^ic:/.test(q)||(BOOK.some(b=>b.ic===q)&&!IND.some(i=>i.ic===q&&i.tp==='IC')); };
+const xIc=o=>{ const q=o.pai||''; return /^ic:/.test(q)?q.slice(3):BOOK.some(b=>b.ic===q)?q:''; };
+function paiDe(p,lista){ p=p==='ch'?'chf':(p||''); if(!p) return {tp:'IC',ic:'',pai:''}; if(/^ic:/.test(p)) return {tp:'IC',ic:p.slice(3),pai:''};
+  const x=IND.find(i=>i.k===p); if(x){ const c=x.tp==='IC'?x:(IND.find(i=>i.k===x.pai)||x); return {tp:'IV',ic:c.ic,pai:c.k}; }
+  const o=(lista||cfgInd().extras).find(e=>e.k===p); if(o&&ehIcX(o)) return {tp:'IV',ic:xIc(o),pai:o.k};
+  if(BOOK.some(b=>b.ic===p)){ const c=IND.find(i=>i.ic===p&&i.tp==='IC'); return c?{tp:'IV',ic:p,pai:c.k}:{tp:'IC',ic:p,pai:''}; }
+  return {tp:'IC',ic:'',pai:''}; }
+const selPai=(p,lista)=>{ const r=paiDe(p,lista); return r.tp==='IV'?r.pai:(r.ic?'ic:'+r.ic:''); };
 const INDS=()=>{ const c=cfgInd(); return IND.filter(x=>!c.off.includes(x.k)).concat(c.extras.map(extraInd)); };
 /* valor lançado à mão: no dia, ou na semana inteira quando a unidade só tem o número da semana */
 const manDia=(k,dia)=>{ const m=RD['manual|'+dia.slice(0,7)], o=m&&m[k]&&m[k][dia]; return o&&o.v!=null?o:null; };
@@ -1158,7 +1168,7 @@ function sAcoes(inst){
 }
 
 /* ── 3 · Gerot: a matriz dia a dia ── */
-let ABERTAS=new Set(), VIG_FECHADA=false;
+let ABERTAS=new Set(), VIG_FECHADA=false, IV_AB=new Set(), _ICS_IV=[];
 function sGerot(inst){
   const e=GD_ERR||Object.keys(CONS).length?(GD_ERR?semDados():''):semDados(); if(e) return vazioSl('Gerot',inst,e);
   const mes=mesDe(VIG), mesLb=FS.MES[+mes.slice(5,7)-1].slice(0,3).toLowerCase()+'/'+mes.slice(2,4);
@@ -1182,7 +1192,7 @@ function sGerot(inst){
     const tit=js.length?'Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '):mo?'Lançado à mão'+(mo.por?' por '+mo.por:'')+(mo.obs?': '+mo.obs:''):mao?'Inclui valor lançado à mão':rt.tit?rt.tit:(pode&&v==null?'Sem leitura: clique para lançar o valor à mão':'');
     return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}${mao?' mn':''}${pode&&v==null?' vz':''}"${tit?` title="${esc(tit)}"`:''}${at}>${v==null?'':fmtV(k,v)+(mao?'*':'')}</td>`; };
   /* Δ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
-  const linha=(x,nIv,iv)=>{ const r=valMes(x.k,mes), mt=x.cons?(()=>{ const a=consAgg(mesDias(mes)); return a?a.m:null; })():x.mq?metaFoto(x.k,mesDias(mes)):x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, men=x.qtd||x.menor, ruim=men?dl>0:dl<0, tol=x.cons?0.005:0.05;
+  const linha=(x,o)=>{ o=o||{}; const tp=o.tp||'IC', crit=tp==='IV'&&CRIT.has(x.k), r=valMes(x.k,mes), mt=x.cons?(()=>{ const a=consAgg(mesDias(mes)); return a?a.m:null; })():x.mq?metaFoto(x.k,mesDias(mes)):x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, men=x.qtd||x.menor, ruim=men?dl>0:dl<0, tol=x.cons?0.005:0.05;
     const cDl=dl==null?'':Math.abs(dl)<tol||!ruim?'cg':'cr', cDp=dp==null?'':Math.abs(dp)<0.05||!ruim?'cg':'cr';
     const dk=r!=null&&!x.man?` data-k="${x.k}" data-w="${VIG}"`:'';
     const fD=d=>d==null?'—':x.cons?(d>0?'+':'')+nf(d,2):x.qtd?(d>0?'+':'')+nf(d,0):x.num?(d>0?'+':'')+nf(d,1):(d>0?'+':'')+nf(d,1)+' pp';
@@ -1190,27 +1200,33 @@ function sGerot(inst){
     const yo=ytdDe(x.k), ry=yo?yo.v:null, my=x.cons?(yo?yo.m:null):x.meta, dy=ry==null||my==null?null:ry-my, ry2=men?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
     const dyp=ry==null||!my?null:(ry/my-1)*100, fP=v=>v==null?'—':(v>0?'+':'')+nf(v,0)+'%';   // Δ % e Δ YTD % inteiros, em % (Renan, 30/11/2026); contagem (meta 0) segue em unidades
     const fM=v=>v==null?'—':x.cons?nf(v,2):x.qtd?nf(v,0):x.num?nf(v,1):nf(v,1)+'%';   // Meta e Real com 1 casa (Renan, 30/11/2026)
-    return `<tr class="iv${CRIT.has(x.k)?' crit':''}"><td class="ind" title="${esc((CRIT.has(x.k)?'IV crítico · ':'')+(x.dica||''))}"><i class="nm"${x.ic&&ICT[x.ic]?` data-book="${x.ic}" title="${esc(x.ic+' · '+ICT[x.ic]+': ver os requisitos do book do '+ver)}"`:''}>${x.ic||''}</i><span class="nome">${esc(x.t)}</span>${CRIT.has(x.k)?'<i class="ivc">crítico</i>':''}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
+    const dica=(tp==='IC'?'IC · item de controle: o resultado do item'+(x.ic&&ICT[x.ic]?' '+x.ic+' '+ICT[x.ic]:'')+(o.nIv?' · '+o.nIv+(o.nIv>1?' IVs':' IV')+' embaixo (clique para '+(o.ab?'recolher':'abrir')+')':''):(crit?'IV crítico':'IV · item de verificação')+(o.de?' de '+o.de:'')+': causa que a unidade acompanha')+(x.dica?' · '+x.dica:'');
+    return `<tr class="${tp==='IV'?'iv':'ic'}${crit?' crit':''}${o.orf?' orf':''}" data-ind="${esc(x.k)}"><td class="ind"${o.nIv?` data-ivs="${esc(x.k)}"`:''} title="${esc(dica)}"><i class="nm"${x.ic&&ICT[x.ic]?` data-book="${x.ic}" title="${esc(x.ic+' · '+ICT[x.ic]+': ver os requisitos do book do '+ver)}"`:''}>${x.ic||''}</i><i class="tp">${tp}</i><span class="nome">${esc(x.t)}</span>${crit?'<i class="ivc">crítico</i>':''}${o.nIv?`<i class="pm">${o.ab?'−':'+'+o.nIv}</i>`:''}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
       `<td class="n b ${cDp}"${dk} title="▲ ${esc(tDl)}">${fP(dp)}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))+(x.cons&&my!=null?' vs '+nf(my,2)+' rem.':'')+' · '+esc(yo.f)}">${x.qtd?fD(dy):fP(dyp)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
-  /* SEM LINHA DE DIVISÃO POR IC (Renan, 16/12/2026: "Ficou muito bosta essas divisões. Mantenha apenas o número do lado"):
-     os indicadores seguem a ordem do book e cada um leva o número do item ao lado; clicar no número abre os requisitos do book
-     (DPO no T2, VPO no T1). Indicador da unidade entra no item escolhido em Personalizar; sem item, vai no fim. */
+  /* SEM LINHA DE DIVISÃO (Renan, 16/12/2026: "Ficou muito bosta essas divisões. Mantenha apenas o número do lado"): a ordem é a do
+     book e cada linha leva o número do item e a classificação IC ou IV. O IC fica sempre à vista; os IVs dele ficam embaixo,
+     recolhidos (clicar no IC abre e recolhe); o IV crítico fica à vista. IV sem IC na tela (IC escondido, de outro tier, ou item
+     que ainda não tem IC) aparece sempre. Clicar no número abre os requisitos do book (DPO no T2, VPO no T1). */
   const INS=INDS(), CRIT=new Set(cfgInd().crit), temT=t=>CODS.some(c=>tierCod(c)===t);
-  const dosIc=ic=>INS.filter(x=>x.ic===ic&&(!x.tier||temT(x.tier)));
+  const V=INS.filter(x=>!x.tier||temT(x.tier)), porK={}; V.forEach(x=>{ porK[x.k]=x; });
+  const temPai=x=>!!(x.pai&&porK[x.pai]&&porK[x.pai].tp!=='IV');
+  _ICS_IV=V.filter(c=>c.tp!=='IV'&&V.some(f=>f.tp==='IV'&&f.pai===c.k)).map(c=>c.k);
+  const dosIc=ic=>{ const ls=[]; V.filter(x=>(x.ic||'')===ic&&x.tp!=='IV').forEach(c=>{ const fs=V.filter(f=>f.tp==='IV'&&f.pai===c.k), ab=IV_AB.has(c.k);
+      ls.push({x:c,o:{tp:'IC',nIv:fs.length,ab}}); fs.forEach(f=>{ if(ab||CRIT.has(f.k)) ls.push({x:f,o:{tp:'IV',de:c.t}}); }); });
+    V.filter(x=>(x.ic||'')===ic&&x.tp==='IV'&&!temPai(x)).forEach(f=>ls.push({x:f,o:{tp:'IV',orf:1}})); return ls; };
   const ver=verBook(), ICT={}; BOOK.forEach(o=>{ ICT[o.ic]=o.t; });
-  const soltos=INS.filter(x=>!x.ic);
   const fech=!cols.some(c=>c.d);
   const rs=valMes('score',mes);
   const yso=ytdDe('score'), ys=yso?yso.v:null, score=`<tr class="score"><td class="ind">Score</td><td class="n">90,0</td><td class="n"${rs!=null?` data-k="score" data-w="${VIG}"`:''}>${fmtV('score',rs)}</td>${(()=>{ const yt=ys==null?'<td class="n b">—</td>':`<td class="n b ${ys-90>=-0.05?'cg':'cr'}" title="YTD ${nf(ys,1)} (${(ys-90>0?'+':'')+nf(ys-90,1)} pts) · ${esc(yso.f)}">${(ys-90>0?'+':'')+nf((ys/90-1)*100,0)}%</td>`; if(rs==null) return '<td class="n b">—</td>'+yt; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}" title="▲ ${(dl>0?'+':'')+nf(dl,1)} pts">${(dp>0?'+':'')+nf(dp,0)}%</td>`+yt; })()}${cols.map(c=>{ const v=c.d?valDia('score',c.d):valSem('score',c.w); const cl=v==null?'':clScore(v), rt=rtAttr('score',c,v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}"${rt.tit?` title="${rt.tit}"`:''}${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="score" data-w="${c.w}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
   const mesT=FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4);
-  const leg=`<div class="rps-leg"><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias · no número para os requisitos do book${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}${GD.some(r=>r.dados&&r.dados.retro)?' · pontilhado = reconstruído do histórico':''} · célula vazia: clique para lançar à mão (sai com *)</span><span class="li so-ed rps-lk" data-pers="1">Personalizar indicadores</span></div>`;
+  const leg=`<div class="rps-leg"><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir os dias · no IC para abrir os IVs · no número para o book${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}${GD.some(r=>r.dados&&r.dados.retro)?' · pontilhado = reconstruído':''} · célula vazia: clique para lançar à mão (*)</span><span class="rps-lks so-ed">${_ICS_IV.length?`<span class="li rps-lk" data-ivall="1">${IV_AB.size?'Recolher os IVs':'Abrir os IVs'}</span>`:''}<span class="li rps-lk" data-pers="1">Personalizar indicadores</span></span></div>`;
   /* UM SLIDE (Renan, 16/12/2026: "Não precisa ser 3 slide. Apenas precisa ficar proporcional e caber"): só divide quando passa de
      GER_MAX linhas, em páginas equilibradas, sem partir um item do book. A linha não estica além de GER_ALT (a altura "ridícula"). */
-  const grupos=BOOK.map(o=>dosIc(o.ic)).filter(g=>g.length).concat(soltos.length?[soltos]:[]);
+  const grupos=BOOK.map(o=>dosIc(o.ic)).concat([dosIc('')]).filter(g=>g.length);
   const total=grupos.reduce((t,g)=>t+g.length,0), pg=Math.max(1,Math.ceil((total+1)/GER_MAX)), alvo=Math.ceil(total/pg);
   const pags=[[]]; let c=0; grupos.forEach(g=>{ if(c&&c+g.length>alvo&&pags.length<pg){ pags.push([]); c=0; } const u=pags[pags.length-1]; g.forEach(x=>u.push(x)); c+=g.length; });
   return pags.map((ls,i)=>{ const ult=i===pags.length-1, nl=ls.length+(ult?1:0);
-    return sl({titulo:`Gerot · ${mesT}${pags.length>1?` · ${i+1} de ${pags.length}`:''}`,corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr" style="max-height:calc(${nl*GER_ALT+26}px*var(--k))">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${ls.map(x=>linha(x)).join('')}${ult?score:''}</tbody></table>${leg}</div>`},inst,i?null:'Gerot'); });
+    return sl({titulo:`Gerot · ${mesT}${pags.length>1?` · ${i+1} de ${pags.length}`:''}`,corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr" style="max-height:calc(${nl*GER_ALT+26}px*var(--k))">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${ls.map(l=>linha(l.x,l.o)).join('')}${ult?score:''}</tbody></table>${leg}</div>`},inst,i?null:'Gerot'); });
 }
 const GER_MAX=30, GER_ALT=27;
 /* T1 = Empurrada, Insumos e armazém (VPO); T2 = CDDs e CDI (DPO) */
@@ -1224,8 +1240,8 @@ async function abreBook(ic){ const o=BOOK.find(b=>b.ic===ic); if(!o) return; con
   catch(e){ $('abB').innerHTML=`<div class="dr-vz">${/dpo_book|schema cache|does not exist/i.test((e&&e.message)||'')?'O book ainda não está no banco (tabela dpo_book).':'Não deu para ler o book: '+esc((e&&e.message)||e)}</div>`; return; }
   const NIV=['Mandatório','Básico','Intermediário','Sustentável','Top Performance'], guia={}; _BOOK.filter(r=>r.versao==='VPO').forEach(r=>{ guia[r.cod]=r.guia; });
   const rs=_BOOK.filter(r=>r.versao===ver&&r.item===ic).sort((a,b)=>a.cod.localeCompare(b.cod,'pt',{numeric:true}));
-  const ivs=INDS().filter(x=>x.ic===ic).map(x=>`${esc(x.t)} ${fmtV(x.k,valSem(x.k,VIG))}`).join(' · ');
-  $('abB').innerHTML=(ivs?`<div class="dr-q" style="margin-bottom:10px"><b>IVs deste IC na semana:</b> ${ivs}</div>`:'')+(rs.length?`<table class="dr-t"><thead><tr><th>Cód.</th><th>Nível</th><th>Requisito</th><th>Como evidenciar</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.cod)}</td><td>${r.nivel} · ${NIV[r.nivel]||''}</td><td class="tx">${esc(r.requisito)}</td><td class="tx">${esc(r.guia||guia[r.cod]||'—')}</td></tr>`).join('')}</tbody></table>`:'<div class="dr-vz">Sem requisitos deste item no book.</div>'); }
+  const ivs=INDS().filter(x=>x.ic===ic).map(x=>`<b>${x.tp}</b> ${esc(x.t)} ${fmtV(x.k,valSem(x.k,VIG))}`).join(' · ');
+  $('abB').innerHTML=(ivs?`<div class="dr-q" style="margin-bottom:10px">Indicadores deste item na semana: ${ivs}</div>`:'')+(rs.length?`<table class="dr-t"><thead><tr><th>Cód.</th><th>Nível</th><th>Requisito</th><th>Como evidenciar</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.cod)}</td><td>${r.nivel} · ${NIV[r.nivel]||''}</td><td class="tx">${esc(r.requisito)}</td><td class="tx">${esc(r.guia||guia[r.cod]||'—')}</td></tr>`).join('')}</tbody></table>`:'<div class="dr-vz">Sem requisitos deste item no book.</div>'); }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
   return {html:AS.conteudo({titulo:t.titulo||'Recado do gestor',uni:UNI(),per:PER(),corpo:`<div class="card" style="height:100%;padding:28px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px">${ls.map(l=>`<div style="display:flex;gap:14px;align-items:baseline"><span style="flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#F97316;transform:translateY(-3px)"></span><p style="font-size:calc(17px*var(--k));line-height:1.5">${esc(l)}</p></div>`).join('')||'<p>Escreva o recado.</p>'}</div>`}),sum:t.titulo||'Recado do gestor'}; }
 
@@ -1391,8 +1407,10 @@ function excluiMan(){ if(confirm('Apagar o valor lançado à mão?')) gravaMan(n
 /* ── personalizar indicadores: mostrar ou esconder os do padrão e criar os da unidade ── */
 let _piX=[];
 function abrePers(){ const c=cfgInd(); _piX=JSON.parse(JSON.stringify(c.extras));
-  $('piL').innerHTML=BOOK.map(b=>{ const fs=IND.filter(x=>x.ic===b.ic); return fs.length?`<div class="pi-ic">${b.ic} · ${esc(b.t)}</div>`+fs.map(x=>`<div class="pi-c2"><label class="pi-c"><input type="checkbox" class="pi-on" value="${x.k}"${c.off.includes(x.k)?'':' checked'}><span>${esc(x.t)}</span></label><label class="pi-c pi-k" title="IV crítico: o principal deste IC (fica à vista com o IC recolhido)"><input type="checkbox" class="pi-cr" value="${x.k}"${c.crit.includes(x.k)?' checked':''}><span>crítico</span></label></div>`).join(''):''; }).join(''); pintaPiX(); $('piF').classList.add('on'); }
-function pintaPiX(){ $('piX').innerHTML=_piX.length?_piX.map((e,i)=>`<div class="pi-x" data-i="${i}"><input class="pi-n" maxlength="40" placeholder="Nome do indicador" value="${esc(e.t||'')}"><select class="pi-p" title="O indicador entra como IV do item do book escolhido"><option value="">Sem item do book</option>${BOOK.map(b=>`<option value="${b.ic}"${icDe(e.pai)===b.ic?' selected':''}>IV de ${b.ic} ${esc(b.t)}</option>`).join('')}</select><input class="pi-m" placeholder="Meta" inputmode="decimal" value="${e.meta==null||e.meta===''?'':String(e.meta).replace('.',',')}">
+  $('piL').innerHTML=BOOK.map(b=>{ const fs=IND.filter(x=>x.ic===b.ic); if(!fs.length) return ''; const ord=[]; fs.filter(x=>x.tp!=='IV').forEach(ic=>{ ord.push(ic); fs.filter(x=>x.pai===ic.k).forEach(f=>ord.push(f)); }); fs.forEach(x=>{ if(!ord.includes(x)) ord.push(x); });
+    return `<div class="pi-ic">${b.ic} · ${esc(b.t)}</div>`+ord.map(x=>`<div class="pi-c2${x.tp==='IV'?' pi-iv':''}"><label class="pi-c"><input type="checkbox" class="pi-on" value="${x.k}"${c.off.includes(x.k)?'':' checked'}><span><b class="pi-tp">${x.tp}</b>${esc(x.t)}</span></label>${x.tp==='IV'?`<label class="pi-c pi-k" title="IV crítico: o principal deste IC (fica à vista com os IVs recolhidos)"><input type="checkbox" class="pi-cr" value="${x.k}"${c.crit.includes(x.k)?' checked':''}><span>crítico</span></label>`:''}</div>`).join(''); }).join(''); pintaPiX(); $('piF').classList.add('on'); }
+function pintaPiX(){ $('piX').innerHTML=_piX.length?_piX.map((e,i)=>`<div class="pi-x" data-i="${i}"><input class="pi-n" maxlength="40" placeholder="Nome do indicador" value="${esc(e.t||'')}"><select class="pi-p" title="IC = o resultado do item do book · IV = a causa, fica embaixo do IC">${(()=>{ const v=selPai(e.pai,_piX), ics=IND.filter(x=>x.tp==='IC').map(x=>({k:x.k,t:x.ic+' '+x.t})).concat(_piX.filter(o=>o!==e&&o.t&&ehIcX(o)).map(o=>({k:o.k,t:o.t})));
+      return `<option value="">IC · sem item do book</option><optgroup label="IC do item do book">${BOOK.map(b=>`<option value="ic:${b.ic}"${v==='ic:'+b.ic?' selected':''}>IC de ${b.ic} ${esc(b.t)}</option>`).join('')}</optgroup><optgroup label="IV de um IC (fica embaixo dele)">${ics.map(o=>`<option value="${esc(o.k)}"${v===o.k?' selected':''}>IV de ${esc(o.t)}</option>`).join('')}</optgroup>`; })()}</select><input class="pi-m" placeholder="Meta" inputmode="decimal" value="${e.meta==null||e.meta===''?'':String(e.meta).replace('.',',')}">
     <select class="pi-u"><option value="pct"${e.un==='num'?'':' selected'}>%</option><option value="num"${e.un==='num'?' selected':''}>Número</option></select>
     <select class="pi-s"><option value="0"${e.menor?'':' selected'}>Maior é melhor</option><option value="1"${e.menor?' selected':''}>Menor é melhor</option></select>
     <select class="pi-a"><option value="0"${e.soma?'':' selected'}>Semana = média</option><option value="1"${e.soma?' selected':''}>Semana = soma</option></select>
@@ -1437,11 +1455,13 @@ table.rps-ac tr[data-rps],table.rps-ac tr[data-fca]{cursor:pointer}
 .cont .miolo:has(.rps-mxw){left:24px!important;right:24px!important;top:80px!important;bottom:18px!important}   /* 14 px ficou demais: "Aumente um pouquinho, bem pouco" */
 table.rps-mx td.ind i.nm{display:inline-block;width:calc(21px*var(--k));font-style:normal;font-weight:600;opacity:.55;font-size:.92em}
 table.rps-mx td.ind i.pm{font-style:normal;font-weight:700;color:#F97316;margin-left:6px}
-/* IC = o item do book, em linha de título; os IVs embaixo, recuados */
-table.rps-mx tr.ic{height:1px}table.rps-mx tbody tr.ic td.ind{padding-top:calc(5px*var(--k));padding-bottom:calc(3px*var(--k));font-weight:800!important;background-color:rgba(15,23,42,.045)!important;overflow:visible}
-body.escuro table.rps-mx tbody tr.ic td.ind{background-color:rgba(255,255,255,.055)!important}
-table.rps-mx tr.ic .icn{cursor:pointer}table.rps-mx tr.ic i.nm{opacity:.75;width:calc(24px*var(--k))}table.rps-mx tr.ic small{font-weight:500;opacity:.6;margin-left:calc(10px*var(--k))}
-table.rps-mx tr.ic .icb{float:right;font-weight:600;font-size:.92em}
+/* IC e IV: a classificação ao lado do número; o IC mais forte, os IVs embaixo dele, recuados */
+table.rps-mx td.ind i.tp{display:inline-block;width:calc(17px*var(--k));font-style:normal;font-weight:800;font-size:.84em;letter-spacing:.3px}
+table.rps-mx tbody tr.ic td.ind .nome{font-weight:700}
+table.rps-mx tbody tr.iv td.ind i.tp{font-weight:600;opacity:.6}table.rps-mx tbody tr.iv td.ind .nome{font-weight:500}
+table.rps-mx tbody tr.iv:not(.orf) td.ind .nome{padding-left:calc(9px*var(--k))}
+body:not(.final) table.rps-mx td.ind[data-ivs]{cursor:pointer}
+.rps-lks{display:inline-flex;gap:calc(16px*var(--k));white-space:nowrap}
 table.rps-mx tr.iv td.ind i.ivc{font-style:normal;font-weight:700;font-size:.82em;margin-left:calc(7px*var(--k));padding:0 calc(5px*var(--k));border:var(--fio,1px) solid currentColor;opacity:.7}
 body:not(.final) table.rps-mx td.ind i.nm[data-book]{cursor:pointer}body:not(.final) table.rps-mx td.ind i.nm[data-book]:hover{opacity:1;text-decoration:underline}
 /* a tabela ocupa a altura do card e as fileiras dividem a sobra (Renan, 29/11/2026: "pode aumentar um pouco a altura da tabela para distribuir melhor") */
@@ -1941,6 +1961,8 @@ function ligaPrev(){
   d.addEventListener('mouseleave',limpa);
   d.addEventListener('click',e=>{ const fb=e.target.closest('.fbt[data-f]'); if(fb){ abreNoCab(fb.dataset.f,fb); return; } fechaUn(); const td=e.target.closest('td[data-k]'); if(td){ abreDrill(td.dataset.k,td.dataset.d||null,td.dataset.w||null); return; }
     const bk=e.target.closest('[data-book]'); if(bk){ abreBook(bk.dataset.book); return; }
+    const ivt=e.target.closest('td.ind[data-ivs]'); if(ivt){ const k=ivt.dataset.ivs; if(IV_AB.has(k)) IV_AB.delete(k); else IV_AB.add(k); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
+    if(e.target.closest('[data-ivall]')){ if(IV_AB.size) IV_AB.clear(); else _ICS_IV.forEach(k=>IV_AB.add(k)); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
     const th=e.target.closest('th.sw[data-sem]'); if(th){ const w=th.dataset.sem; if(w===VIG) VIG_FECHADA=!VIG_FECHADA; else if(ABERTAS.has(w)) ABERTAS.delete(w); else ABERTAS.add(w); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
     const tr=e.target.closest('tr[data-rps]'); if(tr){ abreAc(tr.dataset.rps); return; }
     const tf=e.target.closest('tr[data-fca]'); if(tf){ abreAc(tf.dataset.fca,true); return; }
@@ -2212,6 +2234,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612161030"></script>
+<script src="../assets/build-check.js?v=202612161500"></script>
 </body>
 </html>

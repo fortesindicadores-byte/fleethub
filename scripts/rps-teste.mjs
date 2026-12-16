@@ -111,6 +111,7 @@ async function abre({ w = 1600, h = 900, tema = 'dark', semRps = false } = {}) {
   await pg.waitForFunction(() => window.__apresPronto === true, null, { timeout: 30000 });
   await pg.waitForFunction(() => { const f = document.getElementById('prev'); return f && f.contentWindow && f.contentWindow.__deckPronto; }, null, { timeout: 20000 });
   await pg.waitForTimeout(500);
+  await pg.evaluate(() => { _ICS_IV.forEach(k => IV_AB.add(k)); monta(); }); await pg.waitForTimeout(900);
   return { ctx, pg, errs };
 }
 const slideTxt = (pg, item) => pg.evaluate(it => { const s = DECK.find(d => d.item === it); if (!s) return ''; const d = document.createElement('div'); d.innerHTML = s.html; return d.textContent.replace(/\s+/g, ' '); }, item);
@@ -426,22 +427,39 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   t(cfg && cfg.dados.off.join() === 'docs' && cfg.dados.extras.length === 1 && cfg.dados.extras[0].t === 'Tempo de box (horas)' && cfg.dados.extras[0].menor === true && cfg.dados.extras[0].un === 'num', 'personalizar: esconde Documentos vencidos e cria o indicador da unidade (rps_dado, chave ind)', cfg && cfg.dados);
   const linhas = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.filter(d => d.item === 'gerot').map(d => d.html).join(''); return [...x.querySelectorAll('table.rps-mx tbody td.ind')].map(e => (e.querySelector('.nome') || e).textContent); });
   t(!linhas.includes('Documentos vencidos') && linhas.includes('Tempo de box (horas)') && linhas[linhas.length - 1] === 'Score', 'Gerot sem a linha escondida e com o indicador da unidade', linhas);
-  // Gerot num slide só, na ordem do book, SEM linha de divisão: só o número do item ao lado do indicador (Renan, 16/12/2026)
-  const ord = await pg.evaluate(() => DECK.filter(d => d.item === 'gerot').map(g => { const x = document.createElement('div'); x.innerHTML = g.html; return { ic: x.querySelectorAll('table.rps-mx tbody tr.ic').length, ls: [...x.querySelectorAll('table.rps-mx tbody tr')].map(tr => ({ n: (tr.querySelector('td.ind i.nm') || {}).textContent || '', t: (tr.querySelector('.nome') || tr.querySelector('td') || tr).textContent, sc: tr.classList.contains('score') })) }; }));
-  t(ord.length === 1 && ord[0].ic === 0, 'Gerot em UM slide, sem as linhas de divisão por item do book', ord.map(o => [o.ic, o.ls.length]));
+  // Gerot num slide só, na ordem do book, SEM linha de título: cada linha com o número do item e a classificação IC ou IV (Renan, 16/12/2026)
+  const lerG = () => pg.evaluate(() => DECK.filter(d => d.item === 'gerot').map(g => { const x = document.createElement('div'); x.innerHTML = g.html; return { tit: [...x.querySelectorAll('table.rps-mx tbody tr')].filter(tr => tr.children.length < 5).length, ls: [...x.querySelectorAll('table.rps-mx tbody tr:not(.h1):not(.h2)')].map(tr => ({ n: (tr.querySelector('td.ind i.nm') || {}).textContent || '', tp: (tr.querySelector('td.ind i.tp') || {}).textContent || '', cl: tr.className, pm: (tr.querySelector('td.ind i.pm') || {}).textContent || '', t: (tr.querySelector('.nome') || tr.querySelector('td') || tr).textContent, sc: tr.classList.contains('score') })) }; }));
+  const ord = await lerG();
+  t(ord.length === 1 && ord[0].tit === 0, 'Gerot em UM slide, sem linha de título por item do book', ord.map(o => [o.tit, o.ls.length]));
   const L = ord[0].ls, nums = L.filter(l => l.n).map(l => l.n), ordOk = nums.every((n, i) => !i || nums[i - 1].localeCompare(n, 'pt', { numeric: true }) <= 0);
   t(ordOk && nums[0] === '1.1' && nums.includes('2.1') && nums.includes('3.4'), 'os indicadores seguem a ordem do book, cada um com o número do item ao lado', nums.join(' '));
-  t(L.filter(l => l.n === '1.4').map(l => l.t).join(' ; ') === 'Checklist Frota 031120 ; Checklist Armazém ; Checklist Empurrada ; Saída com OS crítica', '1.4: as três telas do checklist e a saída com OS crítica', L.filter(l => l.n === '1.4'));
-  t(L[L.length - 1].sc && L[L.length - 2].t === 'Tempo de box (horas)' && L[L.length - 2].n === '', 'indicador da unidade sem item do book vai no fim, antes do Score', L.slice(-3));
+  t(L.filter(l => !l.sc).every(l => (l.tp === 'IC' && /\bic\b/.test(l.cl)) || (l.tp === 'IV' && /\biv\b/.test(l.cl))), 'toda linha vem classificada como IC ou IV', L.filter(l => !l.sc && !l.tp));
+  t(L.filter(l => l.n === '1.4').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC Checklist Frota 031120 ; IV Saída com OS crítica ; IC Checklist Armazém ; IC Checklist Empurrada', '1.4: os três checklists são ICs e a saída com OS crítica é IV do Checklist Frota, embaixo dele', L.filter(l => l.n === '1.4'));
+  t(L.filter(l => l.n === '2.4').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC SLA de atendimento ; IV OS no prazo ; IV MTTR (horas) ; IV MTBF (horas)', '2.4: SLA é o IC; OS no prazo, MTTR e MTBF são os IVs (MTBF no 2.4, como o book cita)', L.filter(l => l.n === '2.4'));
+  t(L.filter(l => l.n === '3.4').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC Aferições ; IV Milimetragem ; IV Calibragem ; IV Alinhamento' && L.filter(l => l.n === '2.1').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC Disponibilidade ; IV Indisp. Ginfo', '3.4 e 2.1: IC com os IVs embaixo', L.filter(l => l.n === '3.4' || l.n === '2.1'));
+  t(L[L.length - 1].sc && L[L.length - 2].t === 'Tempo de box (horas)' && L[L.length - 2].n === '' && L[L.length - 2].tp === 'IC', 'indicador da unidade sem item do book vai no fim, como IC, antes do Score', L.slice(-3));
+  // recolhido (o padrão): só os ICs à vista, com o "+N" dos IVs; clicar no IC abre os IVs dele; o link abre e recolhe todos
+  await pg.evaluate(() => { IV_AB.clear(); monta(); }); await pronto();
+  const rc = (await lerG())[0].ls;
+  t(rc.filter(l => l.tp === 'IV').map(l => l.t).join() === 'Quebras Grandes' && rc.find(l => l.t === 'Aferições').pm === '+3' && rc.find(l => l.t === 'SLA de atendimento').pm === '+3' && rc.find(l => l.t === 'Preventivas').pm === '', 'recolhido: só os ICs (e o IV sem IC na tela), com o +N dos IVs escondidos', rc.map(l => l.tp + ' ' + l.t + l.pm));
+  await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
+  if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-recolhido.png') });
+  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx td.ind[data-ivs="af"] .nome').click(); }); await pronto();
+  const ab1 = (await lerG())[0].ls, pos1 = await pg.evaluate(() => DECK[POS].item);
+  t(ab1.filter(l => l.tp === 'IV' && l.n === '3.4').length === 3 && ab1.find(l => l.t === 'Aferições').pm === '−' && ab1.filter(l => l.tp === 'IV' && l.n === '2.4').length === 0 && pos1 === 'gerot', 'clicar no IC abre só os IVs dele e a prévia fica no Gerot', ab1.filter(l => l.tp === 'IV').map(l => l.t));
+  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); s.querySelector('[data-ivall]').click(); }); await pronto();
+  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); s.querySelector('[data-ivall]').click(); }); await pronto();
+  const ab2 = (await lerG())[0].ls, lk = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); return s.querySelector('[data-ivall]').textContent; });
+  t(ab2.filter(l => l.tp === 'IV').length >= 10 && lk === 'Recolher os IVs', 'o link abre todos os IVs (e vira Recolher os IVs)', [ab2.filter(l => l.tp === 'IV').length, lk]);
   // indicador da unidade num item do book, marcado como crítico
-  await pg.evaluate(() => { abrePers(); maisPiX(); const xs = document.querySelectorAll('#piX .pi-x'), x = xs[xs.length - 1]; x.querySelector('.pi-n').value = 'Checklist < 2min'; x.querySelector('.pi-p').value = '1.4'; x.querySelector('.pi-m').value = '5'; x.querySelector('.pi-s').value = '1'; x.querySelector('.pi-xc').checked = true; return salvaPers(); }); await pronto();
+  await pg.evaluate(() => { abrePers(); maisPiX(); const xs = document.querySelectorAll('#piX .pi-x'), x = xs[xs.length - 1]; x.querySelector('.pi-n').value = 'Checklist < 2min'; x.querySelector('.pi-p').value = 'chf'; x.querySelector('.pi-m').value = '5'; x.querySelector('.pi-s').value = '1'; x.querySelector('.pi-xc').checked = true; return salvaPers(); }); await pronto();
   u = await ups(); const cfg2 = u.filter(r => r.chave === 'ind').pop();
-  t(cfg2 && cfg2.dados.crit.length === 1 && cfg2.dados.extras.some(e => e.t === 'Checklist < 2min' && e.pai === '1.4'), 'personalizar grava o item do book do indicador da unidade e o IV crítico', cfg2 && cfg2.dados);
+  t(cfg2 && cfg2.dados.crit.length === 1 && cfg2.dados.extras.some(e => e.t === 'Checklist < 2min' && e.pai === 'chf'), 'personalizar grava o indicador da unidade como IV do IC escolhido (Checklist Frota) e o IV crítico', cfg2 && cfg2.dados);
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
   const g2 = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), tb = s.querySelector('table.rps-mx'), trs = [...tb.querySelectorAll('tbody tr')];
     const k = parseFloat(getComputedStyle(s).getPropertyValue('--k')) || 1, i = trs.findIndex(tr => (tr.querySelector('.nome') || {}).textContent === 'Checklist < 2min'), tr = trs[i];
-    return { n: tr && tr.querySelector('i.nm').textContent, crit: !!(tr && tr.classList.contains('crit') && tr.querySelector('.ivc')), ant: i > 0 ? trs[i - 1].querySelector('i.nm').textContent : '', k, alt: Math.max(...trs.map(x => x.offsetHeight)), n1: trs.length, item: DECK[POS].item }; });
-  t(g2.n === '1.4' && g2.crit && g2.ant === '1.4', 'o indicador da unidade entra junto do item 1.4, com o número ao lado e a marca de crítico', g2);
+    return { n: tr && tr.querySelector('i.nm').textContent, tp: tr && tr.querySelector('i.tp').textContent, antT: i > 0 ? trs[i - 1].querySelector('.nome').textContent : '', crit: !!(tr && tr.classList.contains('crit') && tr.querySelector('.ivc')), ant: i > 0 ? trs[i - 1].querySelector('i.nm').textContent : '', k, alt: Math.max(...trs.filter(x => !/\bh[12]\b/.test(x.className)).map(x => x.offsetHeight)), n1: trs.length, item: DECK[POS].item }; });
+  t(g2.n === '1.4' && g2.tp === 'IV' && g2.crit && g2.ant === '1.4' && g2.antT === 'Saída com OS crítica', 'o IV da unidade entra embaixo do IC Checklist Frota (depois do IV do portal), com o número 1.4 e a marca de crítico', g2);
   t(g2.alt <= 27 * g2.k + 2, 'a linha do Gerot não estica: no máximo 27 px × a escala do slide', g2);
   const mar = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, m = [...d.querySelectorAll('.cont .miolo:has(.rps-mxw)')].find(x => x.getBoundingClientRect().width > 0), r = m.getBoundingClientRect(), c = m.closest('.slide,.cont').getBoundingClientRect(), k = c.width / 1280; return [Math.round((r.left - c.left) / k), Math.round((r.top - c.top) / k)]; });
   t(mar[0] <= 26 && mar[1] <= 82, 'margens menores no Gerot: a tabela começa perto das bordas e do cabeçalho', mar);
@@ -463,7 +481,7 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   // clicar no número do item abre os requisitos do processo (DPO no T2, VPO no T1), com o guia do VPO como "como evidenciar"
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx i.nm[data-book="1.4"]').click(); }); await pg.waitForTimeout(400);
   const bk = await pg.evaluate(() => ({ on: document.getElementById('abF').classList.contains('on'), t: document.getElementById('abT').textContent, s: document.getElementById('abS').textContent, b: document.getElementById('abB').textContent, n: document.querySelectorAll('#abB table tbody tr').length }));
-  t(bk.on && /1\.4 · Checklist de Frota/.test(bk.t) && /DPO/.test(bk.s) && bk.n === 2 && /Requisito de checklist do DPO/.test(bk.b) && /Tela de aderência do Ginfo/.test(bk.b) && /IVs deste IC/.test(bk.b), 'o book do IC abre na caixa: requisitos do DPO, nível e como evidenciar', bk);
+  t(bk.on && /1\.4 · Checklist de Frota/.test(bk.t) && /DPO/.test(bk.s) && bk.n === 2 && /Requisito de checklist do DPO/.test(bk.b) && /Tela de aderência do Ginfo/.test(bk.b) && /Indicadores deste item/.test(bk.b), 'o book do IC abre na caixa: requisitos do DPO, nível e como evidenciar', bk);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-book.png') });
   await pg.evaluate(() => { document.getElementById('abF').classList.remove('on'); });
   const kpis = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.find(d => d.item === 'tor').html; return x.textContent; });
