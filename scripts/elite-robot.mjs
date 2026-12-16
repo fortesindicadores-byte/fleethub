@@ -1380,6 +1380,10 @@ async function rodaDia(page) {
   const ate = /^\d{4}-\d{2}-\d{2}$/.test(process.env.ELITE_DIA_ATE || '') ? deIso(process.env.ELITE_DIA_ATE) : de;
   const dias = []; for (let d = new Date(de); d <= ate; d.setDate(d.getDate() + 1)) dias.push(new Date(d));
   const telas = ['checklist-t2', 'checklist-t1', 'checklist-wh'].map(k => INDICADORES.find(i => i.chave === k)).filter(Boolean);
+  /* o RETORNO da 1.3 - ADERÊNCIA FROTA - 031120: a mesma tela com o filtro Tipo = Retorno (Renan, 16/12/2026: "Checklist pode ter saída,
+     retorno e quantidade de anomalias"; a sonda do modo tabelas mostrou o slicer "Tipo Saida"). Só no modo dia, e a falha dela não derruba a rodada. */
+  const t2 = INDICADORES.find(i => i.chave === 'checklist-t2');
+  if (t2 && process.env.ELITE_RETORNO !== '0') telas.push({ ...t2, chave: 'checklist-t2-ret', opcionalDia: true, slicersFixos: [{ campo: 'Tipo', valor: 'Retorno' }] });
   const H = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
   log(`checklist dia a dia: ${dias.length} dia(s), ${iso(dias[0])} → ${iso(dias[dias.length - 1])}`);
   let erros = 0;
@@ -1395,11 +1399,12 @@ async function rodaDia(page) {
           log(`ERRO ${ind.chave} ${dia} (tentativa ${tent}):`, e.message);
           await shot(page, `99-erro-${ind.chave}-${dia}-t${tent}`);
           if (tent > 1) await garantirPortal(page);
-          if (tent === 3) erros++;
+          if (tent === 3 && !ind.opcionalDia) erros++;
+          if (tent === 3 && ind.opcionalDia) log(`::warning::${ind.chave} ${dia}: não coletado (o retorno fica vazio no dia)`);
         }
       }
     }
-    for (const [tela, ls] of Object.entries(porTela)) log(`  ${tela}: ${ls.map(r => Object.entries(r).filter(([k]) => /filial|ader|viagens|realizad|esperado/i.test(k)).map(([k, v]) => k + '=' + v).join(' ')).join(' | ')}`);
+    for (const [tela, ls] of Object.entries(porTela)) log(`  ${tela}: ${ls.map(r => Object.entries(r).filter(([k]) => /filial|ader|viagens|realizad|esperado|com os/i.test(k)).map(([k, v]) => k + '=' + v).join(' ')).join(' | ')}`);
     const val = chkPorUnidade(porTela);
     log(`${dia}: ${Object.keys(porTela).length} tela(s) · ${Object.entries(val).map(([c, o]) => `${c} ${o.v}%`).join(' · ') || 'nenhuma unidade'}`);
     if (!SB_KEY) continue;

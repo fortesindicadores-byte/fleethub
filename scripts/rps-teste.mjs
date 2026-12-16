@@ -69,6 +69,17 @@ const BOOKT = [
   { versao: 'DPO', cod: '1.4.2', item: '1.4', nivel: 2, requisito: 'Segundo requisito de checklist do DPO (dublê)', guia: null },
   { versao: 'VPO', cod: '1.4.1', item: '1.4', nivel: 1, requisito: 'Requisito de checklist do VPO (dublê)', guia: 'Tela de aderência do Ginfo (dublê)' },
   { versao: 'DPO', cod: '2.1.1', item: '2.1', nivel: 1, requisito: 'Requisito de disponibilidade (dublê)', guia: null }];
+// eventos do app de Indisponibilidade e a foto de ativos (IVs da Disponibilidade, 16/12/2026)
+const EVI = [
+  { unidade: 'MCC T2', placa: 'MCC9X99', tipo_veiculo: 'CAMINHÃO', grupo: 'CORRETIVA', status: 'Aguardando peça', data_parada: '2026-11-10', previsao_retorno: null, data_retorno: null },
+  { unidade: 'MCC T2', placa: 'MCC9X99', tipo_veiculo: 'CAMINHÃO', grupo: 'CORRETIVA', status: 'Em execução', data_parada: '2026-11-01', previsao_retorno: '2026-11-04', data_retorno: '2026-11-05' },
+  { unidade: 'MCC T1', placa: 'EMP0001', tipo_veiculo: 'EMPILHADEIRA', grupo: 'PREVENTIVA', status: 'Em execução', data_parada: '2026-11-20', previsao_retorno: '2026-11-30', data_retorno: null },
+  { unidade: 'CGR', placa: 'CGR1A11', tipo_veiculo: 'CAMINHÃO', grupo: 'CORRETIVA', status: '', data_parada: '2026-11-22', previsao_retorno: null, data_retorno: null },
+];
+const EVS = [
+  { data: '2026-11-24', unidade: 'MCC T2', tipo_veiculo: 'CAMINHÃO', ativos: 20, indisponiveis: 1 },
+  { data: '2026-11-24', unidade: 'MCC T1', tipo_veiculo: 'EMPILHADEIRA', ativos: 5, indisponiveis: 1 },
+];
 const SHIM = `(${function (T0) {
   if (window.top !== window) return;
   sessionStorage.setItem('gem_hub', '1'); window.__T = T0; window.__ins = []; window.__upd = []; window.__del = [];
@@ -89,7 +100,7 @@ const SHIM = `(${function (T0) {
         update: (p) => ({ eq: async (c, v) => { window.__upd.push({ tab, p, id: v }); (T[tab] || []).filter(r => r[c] === v).forEach(r => Object.assign(r, p)); return { error: null }; } }),
         delete: () => ({ eq: async (c, v) => { window.__del.push({ tab, id: v }); T[tab] = (T[tab] || []).filter(r => r[c] !== v); return { error: null }; } }) };
       return q; } }) };
-}})(${JSON.stringify({ gav_diario: GD, plano_acao: PA, fca: FCA, erp_abastecimentos: ERP, ca_consumo_km_litro: KML, consumo_auto_base: CAB, dpo_book: BOOKT })});`;
+}})(${JSON.stringify({ gav_diario: GD, plano_acao: PA, fca: FCA, erp_abastecimentos: ERP, ca_consumo_km_litro: KML, consumo_auto_base: CAB, dpo_book: BOOKT, indisponibilidade: EVI, disp_snapshot: EVS })});`;
 
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const srv = http.createServer((req, res) => { const u = decodeURIComponent(req.url.split('?')[0]); let f = path.join(RAIZ, u); if (u.endsWith('/')) f = path.join(f, 'index.html');
@@ -290,10 +301,33 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   if (SHOT) { await pg.evaluate(() => { POS = DECK.map(d => d.item).lastIndexOf('follow'); mostra(); }); await pg.waitForTimeout(500); await pg.screenshot({ path: path.join(SHOT, 'rps-follow-rpm.png') }); await pg.evaluate(() => { POS = DECK.findIndex(d => d.item === 'follow'); mostra(); }); await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(SHOT, 'rps-follow-rpq.png') }); }
   t(fr.n === 2 && /ações da RPM · out\/26/.test(fr.tx), 'follow-up em dois slides: última RPQ e ações da RPM (out/26)', fr.tx.slice(0, 160));
   t(JSON.stringify(fr.linhas) === JSON.stringify(['f1']), 'RPM: só as ações EM ABERTO da unidade no último mês tratado (sem a concluída, sem set/26, sem o mês da semana, sem fato sem ação, sem outra unidade)', fr.linhas);
-  t(fr.ac[0] === 'Vistoriar as placas listadas' && /Ações da RPM\s*2\s*Concluídas\s*150% das ações\s*Em aberto\s*150% das ações\s*Vencidas\s*1/.test(fr.tx), 'RPM: a ação sem o número, e as contagens (2 · 1 concluída · 1 em aberto · 1 vencida)', [fr.ac[0], fr.tx.slice(0, 200)]);
-  await pg.evaluate(() => { abreAc('f1', true); document.getElementById('acSt').value = 'Em andamento'; return salvaAc(); }); await pg.waitForTimeout(700);
+  t(fr.ac[0] === 'Vistoriar as placas listadas' && /Ações da RPM\s*2\s*ações no total\s*Concluídas\s*150% das ações\s*Em aberto\s*150% das ações\s*Vencidas\s*1/.test(fr.tx), 'RPM: a ação sem o número, e as contagens (2 · 1 concluída · 1 em aberto · 1 vencida)', [fr.ac[0], fr.tx.slice(0, 200)]);
+  t(!/Dono/.test(fr.tx) && /Fato\s*Ação\s*Prazo\s*Status/.test(fr.tx), 'follow-up enxuto: Fato · Ação · Prazo · Status, sem Dono', fr.tx.slice(0, 200));
+  // clicar na ação da RPM abre a MESMA caixa do FCA (Renan, 16/12/2026: "quando abre abre igual FCA ou Plano de ação")
+  await pg.evaluate(() => { abreFca('f1'); }); await pg.waitForTimeout(300);
+  const cx = await pg.evaluate(() => { const o = document.getElementById('kmodal-ov'); return { vis: o && getComputedStyle(o).display !== 'none', so: o && o.classList.contains('so-acao'), causa: !!document.getElementById('km-causa') }; });
+  t(cx.vis && !cx.so && cx.causa, 'a ação da RPM abre a caixa do FCA (com a causa)', cx);
+  await pg.evaluate(() => { document.getElementById('km-status').value = 'Em andamento'; return gravaFca(); }); await pg.waitForTimeout(300);
   const uf = await pg.evaluate(() => window.__upd.filter(u => u.tab === 'fca').pop());
-  t(uf && uf.id === 'f1' && uf.p.status === 'Em andamento' && !('acao' in uf.p), 'clicar na ação da RPM grava dono, prazo e status na tabela fca (o texto não é mexido)', uf);
+  t(uf && uf.id === 'f1' && uf.p.status === 'Em andamento', 'na caixa, o status grava na tabela fca', uf);
+  await pg.evaluate(() => fechaFca()); await pg.waitForTimeout(200);
+  await pg.evaluate(() => { abrePa('a2'); }); await pg.waitForTimeout(300);
+  const cp = await pg.evaluate(() => { const o = document.getElementById('kmodal-ov'), c = document.getElementById('km-causa').closest('.ac-bd>div'); return { vis: getComputedStyle(o).display !== 'none', so: o.classList.contains('so-acao'), causaVis: c ? getComputedStyle(c).display !== 'none' : null, acao: document.getElementById('km-acao').value }; });
+  t(cp.vis && cp.so && cp.causaVis === false && /Fechar as OS/.test(cp.acao), 'a ação da RPQ abre a mesma caixa, só com a ação (como no Plano de Ação)', cp);
+  await pg.evaluate(() => { document.getElementById('km-status').value = 'Em andamento'; return gravaFca(); }); await pg.waitForTimeout(300);
+  const up2 = await pg.evaluate(() => window.__upd.filter(u => u.tab === 'plano_acao').pop());
+  t(up2 && up2.id === 'a2' && up2.p.status === 'Em andamento' && !('causa' in up2.p), 'na caixa, a ação da RPQ grava no plano_acao', up2);
+  await pg.evaluate(() => fechaFca()); await pg.waitForTimeout(200);
+  // IVs da Disponibilidade, dos eventos do app e da foto de ativos (dia 24/11, MCC T1 + T2)
+  const ev = await pg.evaluate(() => ({ p7: valDia('p7', '2026-11-24'), pvv: valDia('pvv', '2026-11-24'), agp: valDia('agp', '2026-11-24'), rei: valDia('rei', '2026-11-24'), tmp: valDia('tmp', '2026-11-24'), dpu: valDia('dpu', '2026-11-24'), dpw: valDia('dpw', '2026-11-24'),
+    linhas: (() => { const x = document.createElement('div'); x.innerHTML = DECK.filter(d => d.item === 'gerot').map(d => d.html).join(''); return [...x.querySelectorAll('tr.iv')].map(r => r.querySelector('.nome').textContent); })() }));
+  t(ev.p7 === 1 && ev.pvv === 1 && ev.agp === 1 && ev.rei === 1 && ev.tmp === 9 && ev.dpu === 95 && ev.dpw === 80, 'IVs da Disponibilidade: +7 dias 1 · previsão vencida 1 · aguardando peça 1 · reincidência 1 · tempo médio 9 dias · DU 95% · WH 80%', ev);
+  t(['Disponibilidade DU', 'Disponibilidade WH', 'Paradas +7 dias', 'Aguardando peça', 'Reincidência 30 dias'].every(n => ev.linhas.includes(n)), 'os IVs aparecem embaixo da Disponibilidade no Gerot', ev.linhas);
+  await vaiItem(pg, 'gerot'); await pg.waitForTimeout(500);
+  await pg.evaluate(() => abreDrill('p7', '2026-11-24')); await pg.waitForTimeout(400);
+  const dp7 = await pg.evaluate(() => ({ tb: [...document.querySelectorAll('#drTb tbody tr')].map(r => r.textContent), th: [...document.querySelectorAll('#drTb th')].map(x => x.textContent) }));
+  t(dp7.tb.length === 1 && /MCC9X99/.test(dp7.tb[0]) && /14/.test(dp7.tb[0]) && dp7.th.includes('Dias parada'), 'o detalhe lista o veículo parado há mais de 7 dias', dp7);
+  await pg.evaluate(() => fechaDr()); await pg.waitForTimeout(200);
 
   // editar uma ação no slide
   await pg.evaluate(() => abreAc('a2')); await pg.evaluate(() => { document.getElementById('acSt').value = 'Concluída'; }); await pg.evaluate(() => salvaAc()); await pg.waitForTimeout(300);
@@ -434,9 +468,9 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   const L = ord[0].ls, nums = L.filter(l => l.n).map(l => l.n), ordOk = nums.every((n, i) => !i || nums[i - 1].localeCompare(n, 'pt', { numeric: true }) <= 0);
   t(ordOk && nums[0] === '1.1' && nums.includes('2.1') && nums.includes('3.4'), 'os indicadores seguem a ordem do book, cada um com o número do item ao lado', nums.join(' '));
   t(L.filter(l => !l.sc).every(l => (l.tp === 'IC' && /\bic\b/.test(l.cl)) || (l.tp === 'IV' && /\biv\b/.test(l.cl))), 'toda linha vem classificada como IC ou IV', L.filter(l => !l.sc && !l.tp));
-  t(L.filter(l => l.n === '1.4').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC Checklist Frota 031120 ; IV Saída com OS crítica ; IC Checklist Armazém ; IC Checklist Empurrada', '1.4: os três checklists são ICs e a saída com OS crítica é IV do Checklist Frota, embaixo dele', L.filter(l => l.n === '1.4'));
+  t(L.filter(l => l.n === '1.4').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC Checklist Frota 031120 ; IV Saída com OS crítica ; IV Checklist de retorno ; IV Anomalias no checklist ; IC Checklist Armazém ; IC Checklist Empurrada', '1.4: os três checklists são ICs e a saída com OS crítica é IV do Checklist Frota, embaixo dele', L.filter(l => l.n === '1.4'));
   t(L.filter(l => l.n === '2.4').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC SLA de atendimento ; IV OS no prazo ; IV MTTR (horas) ; IV MTBF (horas)', '2.4: SLA é o IC; OS no prazo, MTTR e MTBF são os IVs (MTBF no 2.4, como o book cita)', L.filter(l => l.n === '2.4'));
-  t(L.filter(l => l.n === '3.4').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC Aferições ; IV Milimetragem ; IV Calibragem ; IV Alinhamento' && L.filter(l => l.n === '2.1').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC Disponibilidade ; IV Indisp. Ginfo', '3.4 e 2.1: IC com os IVs embaixo', L.filter(l => l.n === '3.4' || l.n === '2.1'));
+  t(L.filter(l => l.n === '3.4').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC Aferições ; IV Milimetragem ; IV Calibragem ; IV Alinhamento' && L.filter(l => l.n === '2.1').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC Disponibilidade ; IV Indisp. Ginfo ; IV Disponibilidade DU ; IV Disponibilidade WH ; IV Paradas +7 dias ; IV Previsão vencida ; IV Aguardando peça ; IV Reincidência 30 dias ; IV Dias parado (média)', '3.4 e 2.1: IC com os IVs embaixo', L.filter(l => l.n === '3.4' || l.n === '2.1'));
   t(L[L.length - 1].sc && L[L.length - 2].t === 'Tempo de box (horas)' && L[L.length - 2].n === '' && L[L.length - 2].tp === 'IC', 'indicador da unidade sem item do book vai no fim, como IC, antes do Score', L.slice(-3));
   // recolhido (o padrão): só os ICs à vista, com o "+N" dos IVs; clicar no IC abre os IVs dele; o link abre e recolhe todos
   await pg.evaluate(() => { IV_AB.clear(); monta(); }); await pronto();
@@ -459,7 +493,7 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   const g2 = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), tb = s.querySelector('table.rps-mx'), trs = [...tb.querySelectorAll('tbody tr')];
     const k = parseFloat(getComputedStyle(s).getPropertyValue('--k')) || 1, i = trs.findIndex(tr => (tr.querySelector('.nome') || {}).textContent === 'Checklist < 2min'), tr = trs[i];
     return { n: tr && tr.querySelector('i.nm').textContent, tp: tr && tr.querySelector('i.tp').textContent, antT: i > 0 ? trs[i - 1].querySelector('.nome').textContent : '', crit: !!(tr && tr.classList.contains('crit') && tr.querySelector('.ivc')), ant: i > 0 ? trs[i - 1].querySelector('i.nm').textContent : '', k, alt: Math.max(...trs.filter(x => !/\bh[12]\b/.test(x.className)).map(x => x.offsetHeight)), n1: trs.length, item: DECK[POS].item }; });
-  t(g2.n === '1.4' && g2.tp === 'IV' && g2.crit && g2.ant === '1.4' && g2.antT === 'Saída com OS crítica', 'o IV da unidade entra embaixo do IC Checklist Frota (depois do IV do portal), com o número 1.4 e a marca de crítico', g2);
+  t(g2.n === '1.4' && g2.tp === 'IV' && g2.crit && g2.ant === '1.4' && g2.antT === 'Anomalias no checklist', 'o IV da unidade entra embaixo do IC Checklist Frota (depois do IV do portal), com o número 1.4 e a marca de crítico', g2);
   t(g2.alt <= 27 * g2.k + 2, 'a linha do Gerot não estica: no máximo 27 px × a escala do slide', g2);
   const mar = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, m = [...d.querySelectorAll('.cont .miolo:has(.rps-mxw)')].find(x => x.getBoundingClientRect().width > 0), r = m.getBoundingClientRect(), c = m.closest('.slide,.cont').getBoundingClientRect(), k = c.width / 1280; return [Math.round((r.left - c.left) / k), Math.round((r.top - c.top) / k)]; });
   t(mar[0] <= 26 && mar[1] <= 82, 'margens menores no Gerot: a tabela começa perto das bordas e do cabeçalho', mar);

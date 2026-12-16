@@ -115,7 +115,8 @@ export function montaDia(dia, cod, { disp, pneus, mensal, ch }) {
   Object.entries((mensal && mensal[cod]) || {}).forEach(([k, o]) => { ind[k] = o; });
   if (ch && ch[cod] && ch[cod].v != null) ind.ch = { v: ch[cod].v, cls: ch[cod].v >= 95 ? 'cg' : ch[cod].v >= 85 ? 'cy' : 'cr', n: 0, b: [], f: 'retro' };
   /* o checklist por tela do Ginfo (Frota 031120 · Armazém · Empurrada), dia a dia */
-  if (ch && ch[cod] && ch[cod].porTela) for (const [tela, k] of Object.entries({ 'checklist-t2': 'chf', 'checklist-wh': 'cha', 'checklist-t1': 'che' })) { const v = ch[cod].porTela[tela]; if (v != null) ind[k] = { v, cls: v >= 95 ? 'cg' : v >= 85 ? 'cy' : 'cr', n: 0, b: [] }; }
+  if (ch && ch[cod] && ch[cod].porTela) for (const [tela, k] of Object.entries({ 'checklist-t2': 'chf', 'checklist-wh': 'cha', 'checklist-t1': 'che', 'checklist-t2-ret': 'chr' })) { const v = ch[cod].porTela[tela]; if (v != null) ind[k] = { v, cls: v >= 95 ? 'cg' : v >= 85 ? 'cy' : 'cr', n: 0, b: [] }; }
+  if (ch && ch[cod] && ch[cod].os != null) ind.cko = { v: ch[cod].os, cls: '', n: 0, b: [], f: 'retro' };   // anomalias: checklists que abriram OS
   if (!Object.keys(ind).length) return null;
   const score = cod === 'ANG' ? null : avgA(['sv', 'se', 'cf', 'pv', 'al', 'os', 'dp', 'af', 'mm', 'ca'].map(k => ind[k] ? ind[k].v : null));
   return { dia, unidade: cod, dados: { score: r1(score), ind, retro: true } };
@@ -194,7 +195,7 @@ export async function main() {
   let recs = [];
   try { recs = await carregaElite(KEY, RAIZ); console.log(`Frota de Elite: ${recs.length} registros`); } catch (e) { console.log(`::warning::Frota de Elite não leu: ${e.message}`); }
   let chk = null; try { chk = await import('./checklist-dia.mjs'); } catch (e) {}
-  const hist = chk ? await lePag(KEY, 'ginfo_hist', `select=dia,chave,data&dia=gte.${DE}&dia=lte.${ATE}&chave=in.(checklist-t2-dia,checklist-t1-dia,checklist-wh-dia)`, 'dia,chave') : [];
+  const hist = chk ? await lePag(KEY, 'ginfo_hist', `select=dia,chave,data&dia=gte.${DE}&dia=lte.${ATE}&chave=in.(checklist-t2-dia,checklist-t1-dia,checklist-wh-dia,checklist-t2-ret-dia)`, 'dia,chave') : [];
   console.log(`checklist (ginfo_hist): ${hist.length} telas-dia`);
 
   /* monta */

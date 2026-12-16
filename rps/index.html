@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612161500">
+<meta name="build" content="202612161930">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -843,9 +843,23 @@ const IND=[
   {k:'cha', ic:'1.4',tp:'IC',t:'Checklist Armazém',        meta:95,  cl:pm(95,85), dica:'Aderência Armazém do Ginfo (empilhadeira): aderência ao checklist no dia'},
   {k:'che', ic:'1.4',tp:'IC',t:'Checklist Empurrada',      meta:95,  tier:'T1', cl:pm(95,85), dica:'Aderência Empurrada do Ginfo (saída): aderência ao checklist no dia'},
   {k:'ck',  ic:'1.4',tp:'IV',pai:'chf',t:'Saída com OS crítica',     meta:100, cl:v=>v>=100?'g':'r'},
+  /* o Checklist Frota 031120 é a SAÍDA (a tela do Ginfo vem com Tipo = Saída, como no Frota de Elite); embaixo dele o retorno e as anomalias
+     (Renan, 16/12/2026: "Checklist pode ter saída, retorno e quantidade de anomalias"). Retorno = a mesma tela com Tipo = Retorno;
+     anomalias = os checklists que abriram OS no dia (coluna "Checklist com OS" da tela). */
+  {k:'chr', ic:'1.4',tp:'IV',pai:'chf',t:'Checklist de retorno',     meta:95,  tier:'T2', cl:pm(95,85), dica:'Aderência Frota - 031120 do Ginfo com o filtro Tipo = Retorno: aderência ao checklist de retorno no dia'},
+  {k:'cko', ic:'1.4',tp:'IV',pai:'chf',t:'Anomalias no checklist',   qtd:1, soma:1, tier:'T2', cl:()=>'', dica:'Aderência Frota - 031120 do Ginfo: checklists de saída que abriram OS no dia (itens NOK). A semana e o mês somam os dias'},
   {k:'res', ic:'1.5',tp:'IC',t:'Resíduos · pendências',    meta:0,   qtd:1, cl:v=>v>0?'r':'g', dica:'Resíduos do Ginfo: LO ou AF fora do OK, documentos de fornecedor vencidos e CDF pendente'},
   {k:'dp',  ic:'2.1',tp:'IC',t:'Disponibilidade',          meta:95,  cl:pm(95,93)},
   {k:'ig',  ic:'2.1',tp:'IV',pai:'dp',t:'Indisp. Ginfo',            menor:1, mq:1, mtd:1, cl:()=>'', dica:'2.1 - Indisp. Manut. Veículos do Ginfo: indisponibilidade total do mês (stress test, telemetria e manutenção). Meta: melhor que o 3º quartil das unidades'},
+  /* IVs da Disponibilidade, lidos do app de Indisponibilidade e da foto diária de ativos (Renan, 16/12/2026: "Disponibilidade pode ter
+     mais coisas. Pense e mais IVs. Seja criativo"). Saem dos eventos (indisponibilidade) e do disp_snapshot: têm histórico desde o app. */
+  {k:'dpu', ic:'2.1',tp:'IV',pai:'dp',ev:1,t:'Disponibilidade DU',       meta:95,  cl:pm(95,93), dica:'Veículos de entrega: ativos menos parados na foto do dia (app de Indisponibilidade)'},
+  {k:'dpw', ic:'2.1',tp:'IV',pai:'dp',ev:1,t:'Disponibilidade WH',       meta:95,  cl:pm(95,93), dica:'Armazém: empilhadeiras e paleteiras ativas menos paradas na foto do dia'},
+  {k:'p7',  ic:'2.1',tp:'IV',pai:'dp',ev:1,t:'Paradas +7 dias', meta:0, qtd:1, cl:v=>v>0?'r':'g', dica:'Veículos indisponíveis no dia com mais de 7 dias de parada'},
+  {k:'pvv', ic:'2.1',tp:'IV',pai:'dp',ev:1,t:'Previsão vencida', meta:0, qtd:1, cl:v=>v>0?'r':'g', dica:'Veículos parados com a previsão de retorno já passada, ou em branco'},
+  {k:'agp', ic:'2.1',tp:'IV',pai:'dp',ev:1,t:'Aguardando peça',          meta:0, qtd:1, cl:v=>v>0?'r':'g', dica:'Veículos parados com o status do evento falando em peça (liga com o 2.3 Estoque de peças)'},
+  {k:'rei', ic:'2.1',tp:'IV',pai:'dp',ev:1,t:'Reincidência 30 dias',  meta:0, qtd:1, cl:v=>v>0?'r':'g', dica:'Placas que pararam 2 vezes ou mais nos últimos 30 dias'},
+  {k:'tmp', ic:'2.1',tp:'IV',pai:'dp',ev:1,t:'Dias parado (média)', num:1, menor:1, mq:1, cl:()=>'', dica:'Média de dias parados dos veículos indisponíveis no dia. Meta: melhor que o 3º quartil das unidades'},
   {k:'pv',  ic:'2.2',tp:'IC',t:'Preventivas',              meta:100, cl:pm(99.95,95)},
   {k:'sla', ic:'2.4',tp:'IC',t:'SLA de atendimento',       meta:75,  mtd:1, cl:pm(75,65), dica:'Ordem de Serviço do Ginfo, no mês: OS atendidas dentro do SLA'},
   {k:'os',  ic:'2.4',tp:'IV',pai:'sla',t:'OS no prazo',              meta:90,  cl:pm(90,70)},
@@ -914,6 +928,7 @@ const DIAS_COM=()=>[...new Set(GDL.filter(r=>CODS.includes(r.unidade)).map(r=>r.
 /* valDiaL = o que foi LIDO (foto diária, ERP, Carta); valDia = o lido ou, sem leitura, o valor lançado à mão */
 function valDiaL(k,dia){
   if(k==='cons'){ const a=consAgg([dia]); return a?a.v:null; }
+  if((indDe(k)||{}).ev) return evVal(k,dia);
   /* quebra conta no dia do LANÇAMENTO, pela lista mais recente do mês: vale também nos dias sem foto do Gestão à Vista
      (antes de 27/11), senão as semanas fechadas ficavam vazias (Renan, 29/11/2026: "porque quebras grandes não aparecem na semana?") */
   if(k==='qg'){ if(dia>=dISO(new Date())) return null;
@@ -999,7 +1014,7 @@ const clDe=(k,v,m)=>v==null?'':k==='cons'?(m?(v/m>=1?'g':v/m>=0.95?'y':'r'):''):
 /* meta gravada na foto (MTTR, MTBF, Indisp. Ginfo): a do último dia do recorte que tem foto */
 const metaFoto=(k,ds)=>{ for(let i=ds.length-1;i>=0;i--){ const ms=GD.filter(r=>r.dia===ds[i]&&CODS.includes(r.unidade)).map(r=>r.dados&&r.dados.ind&&r.dados.ind[k]&&r.dados.ind[k].m).filter(m=>m!=null); if(ms.length) return ms.reduce((a,b)=>a+b,0)/ms.length; } return null; };
 /* meta e cor num dia ou numa semana (o consumo tem a meta do próprio recorte: o Km/L remunerado dos projetos que abasteceram) */
-const metaDe=(k,dia,w)=>{ if((indDe(k)||{}).mq) return metaFoto(k,dia?[dia]:semDias(w)); if(k!=='cons') return null; const a=consAgg(dia?[dia]:semDias(w)); return a?a.m:null; };
+const metaDe=(k,dia,w)=>{ if((indDe(k)||{}).ev&&(indDe(k)||{}).mq) return evMeta(k,dia?[dia]:semDias(w)); if((indDe(k)||{}).mq) return metaFoto(k,dia?[dia]:semDias(w)); if(k!=='cons') return null; const a=consAgg(dia?[dia]:semDias(w)); return a?a.m:null; };
 const clDia=(k,dia)=>clDe(k,valDia(k,dia),metaDe(k,dia));
 const metaTxt=(k,dia,w)=>{ if(k==='score') return '90'; if(k==='cons'){ const m=metaDe(k,dia,w); return m==null?'—':nf(m,2); } if((indDe(k)||{}).mq){ const m=metaDe(k,dia,w); return m==null?'—':fmtV(k,m); } return fmtMeta(indDe(k)); };
 
@@ -1021,6 +1036,46 @@ function codDoProj(p){ const m=projKey(p).match(/^(.+?) - ([A-Z]{3})$/); if(!m) 
   return b; }
 function consAgg(dias,cods){ let km=0,lit=0,prev=0; dias.forEach(d=>{ const m=CONS[d]; if(!m) return; (cods||CODS).forEach(c=>{ const o=m[c]; if(o){ km+=o.km; lit+=o.lit; prev+=o.prev; } }); });
   return lit>0&&prev>0?{v:km/lit,m:km/prev,km,lit}:null; }
+/* ── IVs da Disponibilidade pelos eventos do app (indisponibilidade) e pela foto de ativos (disp_snapshot) ── */
+let EVI=[], EVS=[], EV_ERR='';
+const WH_RE=/EMPILH|PALET|TRANSPAL|REBOCADOR/i;
+const diasEntre=(a,b)=>Math.round((dDe(b)-dDe(a))/864e5);
+async function leEv(){ EVI=[]; EVS=[]; EV_ERR='';
+  const hj=new Date(), ini=dISO(new Date(hj.getFullYear(),0,1)), ini2=dISO(new Date(Date.now()-130*864e5));
+  try{ [EVI,EVS]=await Promise.all([
+      pagina(()=>sb.from('indisponibilidade').select('unidade,placa,tipo_veiculo,grupo,status,data_parada,previsao_retorno,data_retorno').or('data_retorno.is.null,data_retorno.gte.'+ini).order('data_parada')),
+      pagina(()=>sb.from('disp_snapshot').select('data,unidade,tipo_veiculo,ativos,indisponiveis').in('unidade',CODS).gte('data',ini2).order('data'))]);
+    EVI.forEach(r=>{ ['data_parada','previsao_retorno','data_retorno'].forEach(c=>{ if(r[c]) r[c]=String(r[c]).slice(0,10); }); });
+    EVS.forEach(r=>{ r.data=String(r.data).slice(0,10); }); }
+  catch(e){ EV_ERR=(e&&e.message)||String(e); } }
+const evAbertos=(c,d)=>EVI.filter(r=>r.unidade===c&&r.data_parada<=d&&(!r.data_retorno||r.data_retorno>d));
+const evTem=(c,d)=>d<dISO(new Date())&&(EVS.some(r=>r.unidade===c&&r.data===d)||EVI.some(r=>r.unidade===c&&r.data_parada<=d));
+function evUni(k,c,d){
+  if(!evTem(c,d)) return null;
+  if(k==='dpu'||k==='dpw'){ const rs=EVS.filter(r=>r.unidade===c&&r.data===d&&(k==='dpw')===WH_RE.test(r.tipo_veiculo||'')), a=rs.reduce((s,r)=>s+(+r.ativos||0),0), i=rs.reduce((s,r)=>s+(+r.indisponiveis||0),0); return a?{v:(a-i)/a*100,w:a}:null; }
+  const ab=evAbertos(c,d);
+  if(k==='p7') return {v:ab.filter(r=>diasEntre(r.data_parada,d)>7).length};
+  if(k==='pvv') return {v:ab.filter(r=>!r.previsao_retorno||r.previsao_retorno<d).length};
+  if(k==='agp') return {v:ab.filter(r=>/pe[çc]a/i.test(r.status||'')).length};
+  if(k==='tmp') return ab.length?{v:ab.reduce((s,r)=>s+diasEntre(r.data_parada,d),0)/ab.length,w:ab.length}:{v:0,w:0};
+  if(k==='rei'){ const de=somaD(d,-29), n={}; EVI.filter(r=>r.unidade===c&&r.data_parada>=de&&r.data_parada<=d).forEach(r=>{ n[r.placa]=(n[r.placa]||0)+1; }); return {v:Object.values(n).filter(x=>x>1).length}; }
+  return null; }
+function evVal(k,d,cods){ const os=(cods||CODS).map(c=>evUni(k,c,d)).filter(Boolean); if(!os.length) return null; const x=indDe(k)||{};
+  if(x.qtd) return os.reduce((s,o)=>s+o.v,0); const w=os.reduce((s,o)=>s+(o.w||0),0); return w?os.reduce((s,o)=>s+o.v*(o.w||0),0)/w:os.reduce((s,o)=>s+o.v,0)/os.length; }
+/* meta do tempo médio parado: melhor que o 3º quartil das unidades no dia (menor é melhor → abaixo do 1º quartil), só unidades com veículo parado */
+function evMeta(k,ds){ for(let i=ds.length-1;i>=0;i--){ const d=ds[i]; if(d>=dISO(new Date())) continue; const us=[...new Set(EVI.map(r=>r.unidade))], vs=us.map(c=>{ const ab=evAbertos(c,d); return ab.length?ab.reduce((s,r)=>s+diasEntre(r.data_parada,d),0)/ab.length:null; }).filter(v=>v!=null).sort((a,b)=>a-b);
+    if(vs.length>=4){ const p=(vs.length-1)*0.25, j=Math.floor(p); return vs[j]+(vs[Math.min(j+1,vs.length-1)]-vs[j])*(p-j); } } return null; }
+/* a lista do detalhe: os veículos do dia, do pior para o melhor */
+function evBot(k,d,us){ const out=[];
+  if(k==='rei'){ const de=somaD(d,-29); us.forEach(c=>{ const g={}; EVI.filter(r=>r.unidade===c&&r.data_parada>=de&&r.data_parada<=d).forEach(r=>{ (g[r.placa]=g[r.placa]||[]).push(r); });
+      Object.entries(g).filter(([,l])=>l.length>1).forEach(([p,l])=>{ const o={Placa:p,'Paradas em 30 dias':l.length,'Última parada':ddmm(l.map(r=>r.data_parada).sort().pop()),Motivo:[...new Set(l.map(r=>r.grupo).filter(Boolean))].join(' · ')||'—',_n:l.length}; if(us.length>1) o.Unidade=c; out.push(o); }); });
+    return out.sort((a,b)=>b._n-a._n); }
+  us.forEach(c=>evAbertos(c,d).forEach(r=>{ const di=diasEntre(r.data_parada,d), venc=!r.previsao_retorno||r.previsao_retorno<d, wh=WH_RE.test(r.tipo_veiculo||'');
+    if(k==='p7'&&di<=7) return; if(k==='pvv'&&!venc) return; if(k==='agp'&&!/pe[çc]a/i.test(r.status||'')) return; if(k==='dpu'&&wh) return; if(k==='dpw'&&!wh) return;
+    const o={Placa:r.placa,Tipo:r.tipo_veiculo||'—','Parada desde':ddmm(r.data_parada),'Dias parada':di,'Previsão':r.previsao_retorno?ddmm(r.previsao_retorno):'em branco',Motivo:r.grupo||'—','Situação':r.status||'—',_d:di,_cc:{'Previsão':venc?'r':''}};
+    if(us.length>1) o.Unidade=c; out.push(o); }));
+  return out.sort((a,b)=>b._d-a._d); }
+
 async function leCons(){
   CONS={}; CONS_ERR=''; CONS_ATE='';
   const suf=[...new Set(CODS.map(BASE))].flatMap(b=>b==='GNA'?['GNA','GOI']:[b]);
@@ -1083,7 +1138,8 @@ const semDados=()=>GD_ERR?'Não deu para ler a foto diária: '+GD_ERR:!DIAS_COM(
 const farolCel=h=>String(h).replace(/<span style="color:(#[0-9A-Fa-f]{6})">([\s\S]*?)<\/span>/g,'$2<i class="fl" style="background:$1"></i>').replace(/<b class="(cr|cg)">([\s\S]*?)<\/b>/g,(m,c,t)=>t+'<i class="fl" style="background:'+(c==='cr'?'#FF0000':'#00B300')+'"></i>');
 const heroInd=(rot,val,corv,cells,leit)=>`<div class="card hero"><div class="rot">${rot}</div><div class="v">${val}${val==='—'?'':`<i class="fl" style="background:${corv}"></i>`}</div><div class="gr">${cells.map((c,i)=>`<div${i===cells.length-1&&cells.length%2?' class="gr2"':''}><span class="rot">${c[0]}</span><b>${c[1]}</b>${c[2]?`<small>${c[2]}</small>`:''}</div>`).join('')}</div>${leit?`<div class="leit">${leit}</div>`:''}</div>`;
 const corpoInd=(hero,graf,dq)=>`<div class="g2" style="grid-template-columns:370px 1fr;grid-template-rows:1fr 1fr">${hero.replace('class="card hero"','class="card hero" style="grid-row:1/3"')}${graf}${dq}</div>`;
-const NCUR={'Disponibilidade':'Disponib.','Preventivas':'Prevent.','Aferições':'Aferiç.','Milimetragem':'Milimetr.','Calibragem':'Calibr.','Alinhamento':'Alinham.','Stress Test Veículos':'ST Veíc.','Stress Test Empilhadeiras':'ST Emp.','CIVF':'CIVF','OS no prazo':'OS prazo','Checklist':'Checklist','Saída com OS crítica':'Saída crít.','Conformidade':'Conform.','Blitz de Segurança':'Blitz','Aderência ao FCA':'FCA'};
+/* nomes curtos do gráfico do Resumo (Renan, 16/12/2026: "Nomes mais curtos que deem pra entender ainda": quebravam no meio, "Disponi b.") */
+const NCUR={'Disponibilidade':'Disp.','Preventivas':'Prev.','Aferições':'Aferiç.','Milimetragem':'Milim.','Calibragem':'Calibr.','Alinhamento':'Alinh.','Stress Test Veículos':'ST Veíc.','Stress Test Empilhadeiras':'ST Emp.','CIVF':'CIVF','OS no prazo':'OS prazo','Checklist':'Checkl.','Checklist Frota 031120':'Checkl. DU','Checklist Armazém':'Checkl. WH','Checklist Empurrada':'Checkl. T1','Checklist de retorno':'Checkl. ret.','Saída com OS crítica':'Saída crít.','Conformidade':'Conf.','Blitz de Segurança':'Blitz','Aderência ao FCA':'FCA','SLA de atendimento':'SLA','Indisp. Ginfo':'Indisp.','Frota sem telemetria':'S/ telem.','Disponibilidade DU':'Disp. DU','Disponibilidade WH':'Disp. WH'};
 const COR=c=>({g:'#00B300',y:'#E9A400',r:'#FF0000'})[c]||'#8E96A6';
 const ORD_COR={'#FF0000':0,'#E9A400':2,'#00B300':3};
 
@@ -1121,14 +1177,19 @@ const stTx=(t,cor)=>`<span class="rps-st"><i style="background:${cor}"></i>${esc
 const chipSt=s=>{ s=s||'Não iniciada'; return stTx(s,ST_COR[s]||'#8E96A6'); };
 /* card no padrão do layout novo: título · valor (farol ao lado) · linha pequena */
 const kpC=(t,v,sub,far)=>`<div><span>${t}</span><b>${v}${far?`<i class="fr ${far}"></i>`:''}</b><small>${sub||'&nbsp;'}</small></div>`;
+/* tabela enxuta do follow-up (Renan, 16/12/2026: "Tabela feia… texto grande e não precisa de dono… Pode ser resumida. quando abre
+   abre igual FCA ou Plano de ação"): Fato/Indicador · Ação · Prazo · Status, letra menor, o clique abre a caixa do FCA */
+const tabFollow=(rs,vazio,tipo)=>!rs.length?`<div class="card tb rps-tb"><div class="rps-vz">${esc(vazio)}</div></div>`:
+  `<div class="card tb rps-tb"><table class="dre rps-ac rps-fu"><thead><tr><th>${tipo==='fca'?'Fato':'Indicador'}</th><th>Ação</th><th>Prazo</th><th>Status</th></tr></thead><tbody>${rs.map(r=>
+  `<tr ${tipo==='fca'?'data-fca':'data-rps'}="${esc(r.id)}"><td class="nm">${esc(String(r.fato||'').split('\n')[0])}<small>${esc(tipo==='fca'?[CODS.length>1?r.unidade:'',r.origem,String(r.projeto||'').split(' - ')[0]].filter(Boolean).join(' · '):[CODS.length>1?r.unidade:'',ddmm(diaAcao(r))].filter(Boolean).join(' · '))}</small></td><td class="rps-txt">${esc(semNum(r.acao)||'—').replace(/\n/g,'<br>')}</td><td>${prazoCel(r)}</td><td>${chipSt(r.status)}</td></tr>`).join('')}</tbody></table></div>`;
 const prazoCel=r=>{ if(!r.prazo) return '—'; const v=!/conclu|cancel/i.test(r.status||'')&&String(r.prazo).slice(0,10)<dISO(new Date()); return v?stTx(ddmmaa(String(r.prazo).slice(0,10)),'#FF0000').replace('class="rps-st"','class="rps-st" title="Prazo vencido"'):ddmmaa(String(r.prazo).slice(0,10)); };
 function tabAcoes(rs,vazio,js){
   js=js||[];
   if(!rs.length&&!js.length) return `<div class="card tb rps-tb"><div class="rps-vz">${esc(vazio)}</div></div>`;
   rs=rs.slice().sort((a,b)=>diaAcao(a).localeCompare(diaAcao(b))||String(a.created_at).localeCompare(String(b.created_at)));
-  return `<div class="card tb rps-tb"><table class="dre rps-ac"><thead><tr><th>Data</th><th>Indicador</th><th>Ação</th><th>Dono</th><th>Prazo</th><th>Status</th></tr></thead><tbody>${rs.map(r=>
-    `<tr data-rps="${esc(r.id)}"><td class="nm">${ddmm(diaAcao(r))}</td><td class="nm">${esc(r.fato||'')}</td><td class="rps-txt">${esc(r.acao||'—').replace(/\n/g,'<br>')}</td><td>${esc(r.responsavel||'—')}</td><td>${prazoCel(r)}</td><td>${chipSt(r.status)}</td></tr>`).join('')}${js.slice().sort((a,b)=>a.dia.localeCompare(b.dia)).map(j=>
-    `<tr><td class="nm">${ddmm(j.dia)}</td><td class="nm">${esc((indDe(j.indicador)||{t:j.indicador}).t)}${CODS.length>1?' · '+esc(j.unidade):''}</td><td class="rps-txt">${esc(j.obs).replace(/\n/g,'<br>')}</td><td>${esc(j.autor||'—')}</td><td>—</td><td>${stTx('Justificado','#8E96A6')}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="card tb rps-tb"><table class="dre rps-ac rps-fu"><thead><tr><th>Indicador</th><th>Ação</th><th>Prazo</th><th>Status</th></tr></thead><tbody>${rs.map(r=>
+    `<tr data-rps="${esc(r.id)}"><td class="nm">${esc(r.fato||'')}<small>${ddmm(diaAcao(r))}</small></td><td class="rps-txt">${esc(r.acao||'—').replace(/\n/g,'<br>')}</td><td>${prazoCel(r)}</td><td>${chipSt(r.status)}</td></tr>`).join('')}${js.slice().sort((a,b)=>a.dia.localeCompare(b.dia)).map(j=>
+    `<tr><td class="nm">${esc((indDe(j.indicador)||{t:j.indicador}).t)}<small>${[ddmm(j.dia),CODS.length>1?esc(j.unidade):''].filter(Boolean).join(' · ')}</small></td><td class="rps-txt">${esc(j.obs).replace(/\n/g,'<br>')}</td><td>—</td><td>${stTx('Justificado','#8E96A6')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 const acoesDaSem=w=>PA.filter(r=>semAcao(r)===w);
 /* Follow-up em dois slides (Renan, 15/12/2026: "no follow, deve ter as ações da última reunião em um slide e ações da RPM
@@ -1136,35 +1197,34 @@ const acoesDaSem=w=>PA.filter(r=>semAcao(r)===w);
    não é sempre a semana anterior). RPM = as ações do FCA (tabela fca, Custos e RPM) do último mês tratado antes desta semana. */
 const kpAc=(rot,rs)=>{ const hj=dISO(new Date()), fe=rs.filter(r=>/conclu/i.test(r.status||'')).length, ca=rs.filter(r=>/cancel/i.test(r.status||'')).length, venc=rs.filter(r=>r.prazo&&!/conclu|cancel/i.test(r.status||'')&&String(r.prazo).slice(0,10)<hj).length;
   const ab=rs.length-fe-ca, pc=n=>rs.length?Math.round(n/rs.length*100)+'% das ações':'';
-  return `<div class="rps-kp">${kpC(rot,rs.length,ca?ca+(ca>1?' canceladas':' cancelada'):'')}${kpC('Concluídas',fe,pc(fe))}${kpC('Em aberto',ab,pc(ab))}${kpC('Vencidas',venc,venc?'prazo passado, sem conclusão':'nenhuma fora do prazo',rs.length?(venc?'cr':'cg'):'')}</div>`; };
+  return `<div class="rps-kp">${kpC(rot,rs.length,ca?ca+(ca>1?' canceladas':' cancelada'):rs.length?'ações no total':'nenhuma ação')}${kpC('Concluídas',fe,pc(fe))}${kpC('Em aberto',ab,pc(ab))}${kpC('Vencidas',venc,venc?'prazo passado, sem conclusão':'nenhuma fora do prazo',rs.length?(venc?'cr':'cg'):'')}</div>`; };
 const vigKey=v=>{ const m=String(v||'').trim().toLowerCase().match(/^([a-zç]{3})[a-zç]*\.?\/(\d{2}|\d{4})$/); if(!m) return ''; const i=MES3.indexOf(m[1]); return i<0?'':`${m[2].length===2?'20'+m[2]:m[2]}-${String(i+1).padStart(2,'0')}`; };
 const semNum=t=>String(t||'').replace(/^\s*\d+(\.\d+)*\.\s*/,'');
-const FR_PAG=10;
+const FR_PAG=12;
 function sFollowRpm(inst){
   if(FR_ERR) return vazioSl('Follow-up · ações da RPM',inst,'Não deu para ler o FCA: '+FR_ERR);
   const lim=somaD(VIG,6).slice(0,7), vks=[...new Set(FRPM.map(r=>vigKey(r.vigencia)).filter(k=>k&&k<lim))].sort(), vk=vks.pop();
-  if(!vk) return [sl({titulo:'Follow-up · ações da RPM',kmax:1.1,corpo:`<div class="rps-col">${kpAc('Ações da RPM',[])}<div class="card tb rps-tb"><div class="rps-vz">Nenhuma ação da RPM para acompanhar.</div></div></div>`},inst,'Follow-up · RPM')];
+  if(!vk) return [sl({titulo:'Follow-up · ações da RPM',kmax:.95,corpo:`<div class="rps-col">${kpAc('Ações da RPM',[])}<div class="card tb rps-tb"><div class="rps-vz">Nenhuma ação da RPM para acompanhar.</div></div></div>`},inst,'Follow-up · RPM')];
   const hj=dISO(new Date()), ord=r=>/conclu|cancel/i.test(r.status||'')?2:(r.prazo&&String(r.prazo).slice(0,10)<hj?0:1);
   const rs=FRPM.filter(r=>vigKey(r.vigencia)===vk).sort((a,b)=>ord(a)-ord(b)||String(a.prazo||'9999').localeCompare(String(b.prazo||'9999'))||String(a.fato||'').localeCompare(String(b.fato||'')));
   /* SÓ AS EM ABERTO na tabela, nos dois follow-ups (Renan, 15/12/2026: "Só as em aberto no follow da RPM. Nas duas reuniões");
      os cards de cima continuam contando todas (concluídas inclusive) */
   const top=kpAc('Ações da RPM',rs), ab=rs.filter(aberta), mu=CODS.length>1, pg=Math.max(1,Math.ceil(ab.length/FR_PAG)), out=[];
-  if(!ab.length) return [sl({titulo:'Follow-up · ações da RPM · '+mesLb(vk),kmax:1.1,corpo:`<div class="rps-col">${top}<div class="card tb rps-tb"><div class="rps-vz">Nenhuma ação da RPM em aberto.</div></div></div>`},inst,'Follow-up · RPM')];
+  if(!ab.length) return [sl({titulo:'Follow-up · ações da RPM · '+mesLb(vk),kmax:.95,corpo:`<div class="rps-col">${top}<div class="card tb rps-tb"><div class="rps-vz">Nenhuma ação da RPM em aberto.</div></div></div>`},inst,'Follow-up · RPM')];
   for(let i=0;i<pg;i++){ const fat=ab.slice(i*FR_PAG,(i+1)*FR_PAG);
-    const tab=`<div class="card tb rps-tb"><table class="dre rps-ac"><thead><tr><th>Origem</th><th>Fato</th><th>Ação</th><th>Dono</th><th>Prazo</th><th>Status</th></tr></thead><tbody>${fat.map(r=>
-      `<tr data-fca="${esc(r.id)}"><td class="nm">${esc(r.origem||'')}</td><td class="nm">${esc(r.fato||'')}<small>${esc([mu?r.unidade:'',String(r.projeto||'').split(' - ')[0]].filter(Boolean).join(' · '))}</small></td><td class="rps-txt">${esc(semNum(r.acao)).replace(/\n/g,'<br>')}</td><td>${esc(r.responsavel||'—')}</td><td>${prazoCel(r)}</td><td>${chipSt(r.status)}</td></tr>`).join('')}</tbody></table></div>`;
-    out.push(sl({titulo:'Follow-up · ações da RPM · '+mesLb(vk)+(pg>1?` · ${i+1} de ${pg}`:''),kmax:1.1,corpo:`<div class="rps-col">${top}${tab}</div>`},inst,i?null:'Follow-up · RPM')); }
+    const tab=tabFollow(fat,'','fca');
+    out.push(sl({titulo:'Follow-up · ações da RPM · '+mesLb(vk)+(pg>1?` · ${i+1} de ${pg}`:''),kmax:.95,corpo:`<div class="rps-col">${top}${tab}</div>`},inst,i?null:'Follow-up · RPM')); }
   return out;
 }
 function sFollow(inst){
   if(PA_ERR) return vazioSl('Follow-up · última RPQ',inst,'Não deu para ler o Plano de Ação: '+PA_ERR).concat(sFollowRpm(inst));
   const w=[...new Set(PA.map(semAcao))].filter(x=>x<VIG).sort().pop(), rs=w?acoesDaSem(w):[];
-  return [sl({titulo:'Follow-up · última RPQ'+(w?' · '+semLb(w):''),kmax:1.1,corpo:`<div class="rps-col">${kpAc('Ações da última RPQ',rs)}${tabAcoes(rs.filter(aberta),rs.length?'Nenhuma ação da última RPQ em aberto.':'Nenhuma ação de RPQ anterior a esta semana.')}</div>`},inst,'Follow-up · última RPQ')].concat(sFollowRpm(inst));
+  return [sl({titulo:'Follow-up · última RPQ'+(w?' · '+semLb(w):''),kmax:.95,corpo:`<div class="rps-col">${kpAc('Ações da última RPQ',rs)}${tabFollow(rs.filter(aberta),rs.length?'Nenhuma ação da última RPQ em aberto.':'Nenhuma ação de RPQ anterior a esta semana.','pa')}</div>`},inst,'Follow-up · última RPQ')].concat(sFollowRpm(inst));
 }
 function sAcoes(inst){
   if(PA_ERR) return vazioSl('Ações da semana',inst,'Não deu para ler o Plano de Ação: '+PA_ERR);
   const rs=acoesDaSem(VIG), fim=somaD(VIG,6), js=JU.filter(j=>j.dia>=VIG&&j.dia<=fim);
-  return [sl({titulo:'Ações da semana',kmax:1.1,corpo:tabAcoes(rs,'Nenhuma ação gerada ainda. Clique num dia do Gerot para abrir o detalhe e gerar a ação ou justificar.',js)},inst,'Ações da semana')];
+  return [sl({titulo:'Ações da semana',kmax:.95,corpo:tabAcoes(rs,'Nenhuma ação gerada ainda. Clique num dia do Gerot para abrir o detalhe e gerar a ação ou justificar.',js)},inst,'Ações da semana')];
 }
 
 /* ── 3 · Gerot: a matriz dia a dia ── */
@@ -1192,7 +1252,7 @@ function sGerot(inst){
     const tit=js.length?'Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '):mo?'Lançado à mão'+(mo.por?' por '+mo.por:'')+(mo.obs?': '+mo.obs:''):mao?'Inclui valor lançado à mão':rt.tit?rt.tit:(pode&&v==null?'Sem leitura: clique para lançar o valor à mão':'');
     return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}${mao?' mn':''}${pode&&v==null?' vz':''}"${tit?` title="${esc(tit)}"`:''}${at}>${v==null?'':fmtV(k,v)+(mao?'*':'')}</td>`; };
   /* Δ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
-  const linha=(x,o)=>{ o=o||{}; const tp=o.tp||'IC', crit=tp==='IV'&&CRIT.has(x.k), r=valMes(x.k,mes), mt=x.cons?(()=>{ const a=consAgg(mesDias(mes)); return a?a.m:null; })():x.mq?metaFoto(x.k,mesDias(mes)):x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, men=x.qtd||x.menor, ruim=men?dl>0:dl<0, tol=x.cons?0.005:0.05;
+  const linha=(x,o)=>{ o=o||{}; const tp=o.tp||'IC', crit=tp==='IV'&&CRIT.has(x.k), r=valMes(x.k,mes), mt=x.cons?(()=>{ const a=consAgg(mesDias(mes)); return a?a.m:null; })():x.mq?(x.ev?evMeta(x.k,mesDias(mes)):metaFoto(x.k,mesDias(mes))):x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, men=x.qtd||x.menor, ruim=men?dl>0:dl<0, tol=x.cons?0.005:0.05;
     const cDl=dl==null?'':Math.abs(dl)<tol||!ruim?'cg':'cr', cDp=dp==null?'':Math.abs(dp)<0.05||!ruim?'cg':'cr';
     const dk=r!=null&&!x.man?` data-k="${x.k}" data-w="${VIG}"`:'';
     const fD=d=>d==null?'—':x.cons?(d>0?'+':'')+nf(d,2):x.qtd?(d>0?'+':'')+nf(d,0):x.num?(d>0?'+':'')+nf(d,1):(d>0?'+':'')+nf(d,1)+' pp';
@@ -1208,7 +1268,9 @@ function sGerot(inst){
      recolhidos (clicar no IC abre e recolhe); o IV crítico fica à vista. IV sem IC na tela (IC escondido, de outro tier, ou item
      que ainda não tem IC) aparece sempre. Clicar no número abre os requisitos do book (DPO no T2, VPO no T1). */
   const INS=INDS(), CRIT=new Set(cfgInd().crit), temT=t=>CODS.some(c=>tierCod(c)===t);
-  const V=INS.filter(x=>!x.tier||temT(x.tier)), porK={}; V.forEach(x=>{ porK[x.k]=x; });
+  /* IV que a unidade não tem (ex.: Disponibilidade WH num CDD sem empilhadeira no app) não vira linha vazia */
+  const temEv=x=>!x.ev||ws.some(w=>valSem(x.k,w)!=null)||valMes(x.k,mes)!=null;
+  const V=INS.filter(x=>(!x.tier||temT(x.tier))&&temEv(x)), porK={}; V.forEach(x=>{ porK[x.k]=x; });
   const temPai=x=>!!(x.pai&&porK[x.pai]&&porK[x.pai].tp!=='IV');
   _ICS_IV=V.filter(c=>c.tp!=='IV'&&V.some(f=>f.tp==='IV'&&f.pai===c.k)).map(c=>c.k);
   const dosIc=ic=>{ const ls=[]; V.filter(x=>(x.ic||'')===ic&&x.tp!=='IV').forEach(c=>{ const fs=V.filter(f=>f.tp==='IV'&&f.pai===c.k), ab=IV_AB.has(c.k);
@@ -1226,9 +1288,9 @@ function sGerot(inst){
   const total=grupos.reduce((t,g)=>t+g.length,0), pg=Math.max(1,Math.ceil((total+1)/GER_MAX)), alvo=Math.ceil(total/pg);
   const pags=[[]]; let c=0; grupos.forEach(g=>{ if(c&&c+g.length>alvo&&pags.length<pg){ pags.push([]); c=0; } const u=pags[pags.length-1]; g.forEach(x=>u.push(x)); c+=g.length; });
   return pags.map((ls,i)=>{ const ult=i===pags.length-1, nl=ls.length+(ult?1:0);
-    return sl({titulo:`Gerot · ${mesT}${pags.length>1?` · ${i+1} de ${pags.length}`:''}`,corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr" style="max-height:calc(${nl*GER_ALT+26}px*var(--k))">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${ls.map(l=>linha(l.x,l.o)).join('')}${ult?score:''}</tbody></table>${leg}</div>`},inst,i?null:'Gerot'); });
+    return sl({titulo:`Gerot · ${mesT}${pags.length>1?` · ${i+1} de ${pags.length}`:''}`,corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr" style="max-height:calc(${nl*GER_ALT+20}px*var(--k))">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${ls.map(l=>linha(l.x,l.o)).join('')}${ult?score:''}</tbody></table>${leg}</div>`},inst,i?null:'Gerot'); });
 }
-const GER_MAX=30, GER_ALT=27;
+const GER_MAX=44, GER_ALT=27;   /* um slide só, mesmo com os IVs abertos (Renan, 16/12/2026: "Não precisa ser 3 slide. Apenas precisa ficar proporcional e caber") */
 /* T1 = Empurrada, Insumos e armazém (VPO); T2 = CDDs e CDI (DPO) */
 const tierCod=c=>/T1|^PIR$/.test(c)?'T1':'T2';
 const verBook=()=>CODS.length&&CODS.every(c=>tierCod(c)==='T1')?'VPO':'DPO';
@@ -1434,11 +1496,15 @@ html:root,html body,html body.escuro{--fil:var(--linha)} .miolo:has(.hero){--fio
    árvore roic"): quadrado translúcido com filete de 1 px, sem branco e sem sombra; título em caixa normal · número na cor do texto
    com o farol ao lado · linha pequena embaixo */
 .rps-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(12px*var(--k));flex:none}
-.rps-kp>div{background:rgba(28,27,25,.045);border:1px solid rgba(15,23,42,.12);padding:calc(12px*var(--k)) calc(16px*var(--k)) calc(10px*var(--k));min-width:0}
-.rps-kp span{display:block;font-size:calc(11.5px*var(--k));font-weight:500;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rps-kp b{display:flex;align-items:center;gap:calc(9px*var(--k));font-size:calc(25px*var(--k));font-weight:800;line-height:1.1;color:var(--txt);margin-top:calc(5px*var(--k));white-space:nowrap}
+.rps-kp>div{background:rgba(28,27,25,.045);border:1px solid rgba(15,23,42,.12);padding:calc(14px*var(--k)) calc(18px*var(--k)) calc(12px*var(--k));min-width:0;display:flex;flex-direction:column;min-height:calc(104px*var(--k))}
+.rps-kp span{display:block;font-size:calc(12.5px*var(--k));font-weight:500;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rps-kp b{display:flex;align-items:center;gap:calc(9px*var(--k));font-size:calc(28px*var(--k));font-weight:800;line-height:1.1;color:var(--txt);margin-top:calc(4px*var(--k));white-space:nowrap}
 .rps-kp b i.fr{flex:none;width:calc(9px*var(--k));height:calc(9px*var(--k));border-radius:50%}.rps-kp b i.fr.cg{background:var(--verde)}.rps-kp b i.fr.cr{background:var(--vermelho)}.rps-kp b i.fr.cy{background:#E9A400}
-.rps-kp small{display:block;font-size:calc(10px*var(--k));font-weight:500;color:var(--txt3);margin-top:calc(4px*var(--k));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rps-kp small{display:block;font-size:calc(11px*var(--k));font-weight:500;color:var(--txt3);margin-top:auto;padding-top:calc(8px*var(--k));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* follow-up enxuto: letra menor, fato em cima da origem, prazo e status na largura do conteúdo */
+table.rps-fu td,table.rps-fu th{font-size:calc(10.5px*var(--k))!important;padding-top:calc(6px*var(--k))!important;padding-bottom:calc(6px*var(--k))!important}
+table.rps-fu th{font-size:calc(9px*var(--k))!important}
+table.rps-fu td.nm{width:22%;white-space:normal}table.rps-fu td:nth-child(3),table.rps-fu td:nth-child(4){width:1%;white-space:nowrap}
 /* TABELAS DOS SLIDES DA RPQ NO PADRÃO DE TABELA DO PORTAL, o mesmo do Gerot: cabeçalho #2A2A2A nos dois temas, caixa alta 700,
    sem linha vertical, filete fino entre as linhas, linha na altura do texto (não estica) */
 table.rps-ac{border-collapse:collapse}
@@ -1511,9 +1577,9 @@ table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(5
    do gerot, poderiam ficar iguais ao nosso padrão"): cabeçalho no tom dos cabeçalhos (#E1DFD9 claro · #2A2A2A escuro), em caixa alta e na cor
    do texto; filete --linha entre as linhas; nome do indicador em peso 600; sem o cinza no bloco do acumulado; e o Score como a linha Total
    (fundo do cabeçalho, texto forte, variação na cor de sempre). As cores das semanas e dos dias não mudam. */
-table.rps-mx tr.h2 th{background:#2A2A2A;box-shadow:1px 0 0 #2A2A2A;color:#F2EFE8;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:calc(7.6px*var(--k));padding-top:calc(6px*var(--k));padding-bottom:calc(6px*var(--k))}
+table.rps-mx tr.h2 th{background:#2A2A2A;box-shadow:1px 0 0 #2A2A2A;color:#F2EFE8;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:calc(7.6px*var(--k));padding-top:calc(3px*var(--k));padding-bottom:calc(3px*var(--k));line-height:1.12}   /* cabeçalho mais baixo (Renan, 16/12/2026: "Pode diminuir um pouco a altura do cabeçalho") */
 body.escuro table.rps-mx tr.h2 th{background:#2A2A2A;box-shadow:1px 0 0 #2A2A2A}
-table.rps-mx tr.h2 th small{font-size:calc(6.4px*var(--k));letter-spacing:.3px}
+table.rps-mx tr.h2 th small{font-size:calc(6.4px*var(--k));letter-spacing:.3px;line-height:1.1}
 table.rps-mx tbody tr:not(.score) td.ind{font-weight:600;color:var(--txt)!important}
 table.rps-mx tbody tr:not(.score) td.ind,table.rps-mx tbody tr:not(.score) td.n,body.escuro table.rps-mx tbody tr:not(.score) td.ind,body.escuro table.rps-mx tbody tr:not(.score) td.n{background-color:transparent!important}
 table.rps-mx{--fh:var(--fio,1px)}
@@ -1602,12 +1668,12 @@ function abreDrill(k,dia,w){
   _dr={k,dia,x,w:SEM?w:null};
   set('drT',x.t+' · '+(SEM?'S'+semN(w)+' · '+ddmm(w)+' a '+ddmm(somaD(w,6)):DIAS_SEM[dDe(dia).getDay()]+' '+ddmmaa(dia))); set('drS',UNI()+(x.dica?' · '+x.dica:''));
   /* por unidade do recorte (MCC = T1 e T2) */
-  const us=k==='cons'?CODS.filter(c=>CONS[dia]&&CONS[dia][c]):CODS.filter(c=>fotoDe(c,dia));
-  const vuD=(c,dia)=>{ if(k==='cons'){ const a=consAgg([dia],[c]); return a?a.v:null; } const f=fotoDe(c,dia); if(!f||!f.dados) return null; if(k==='score') return f.dados.score; if(k==='qg'){ const u=ultimaFoto(dia).find(r=>r.unidade===c), q=u&&u.dados.ind&&u.dados.ind.qg; return q?(q.b||[]).filter(b=>b.dia===dia).length:null; } const i=f.dados.ind&&f.dados.ind[k]; return i?i.v:null; };
+  const us=k==='cons'?CODS.filter(c=>CONS[dia]&&CONS[dia][c]):x.ev?CODS.filter(c=>evUni(k,c,dia)):CODS.filter(c=>fotoDe(c,dia));
+  const vuD=(c,dia)=>{ if(k==='cons'){ const a=consAgg([dia],[c]); return a?a.v:null; } if(x.ev){ const o=evUni(k,c,dia); return o?o.v:null; } const f=fotoDe(c,dia); if(!f||!f.dados) return null; if(k==='score') return f.dados.score; if(k==='qg'){ const u=ultimaFoto(dia).find(r=>r.unidade===c), q=u&&u.dados.ind&&u.dados.ind.qg; return q?(q.b||[]).filter(b=>b.dia===dia).length:null; } const i=f.dados.ind&&f.dados.ind[k]; return i?i.v:null; };
   /* na semana: a média dos dias (quantidades: o último dia; quebras: a soma), como a coluna da semana */
   const vu=c=>{ if(!SEM) return vuD(c,dia); if(k==='cons'){ const a=consAgg(semDias(w),[c]); return a?a.v:null; }
     const vs=semDias(w).map(d=>vuD(c,d)).filter(v=>v!=null); if(!vs.length) return null; if(k==='qg') return vs.reduce((a,b)=>a+b,0); if(x.qtd) return vs[vs.length-1]; return vs.reduce((a,b)=>a+b,0)/vs.length; };
-  const usAll=SEM?[...new Set(semDias(w).flatMap(d=>k==='cons'?CODS.filter(c=>CONS[d]&&CONS[d][c]):CODS.filter(c=>fotoDe(c,d))))]:null;
+  const usAll=SEM?[...new Set(semDias(w).flatMap(d=>k==='cons'?CODS.filter(c=>CONS[d]&&CONS[d][c]):x.ev?CODS.filter(c=>evUni(k,c,d)):CODS.filter(c=>fotoDe(c,d))))]:null;
   /* CARDS NO LUGAR DO GRÁFICO (Renan, 15/12/2026: "melhor cards e bottom (tabela)… mais cards, mais bonitos, no nosso padrão.
      Isso pra todo indicador"): o dia a dia já está na linha do Gerot; a caixa mostra o tamanho do desvio e deixa a altura para a tabela.
      Real · Meta · Semana · Acumulado do mês · Dias fora da meta · Para bater a meta · Média da rede · uma por unidade do recorte. */
@@ -1621,7 +1687,7 @@ function abreDrill(k,dia,w){
      do outro. Meta pode estar dentro do Real. E Real do Dia? Não é acumulado? O mais importante é o Bottom" · "Isso pra todos os indicadores").
      Só checklist, consumo, quebras, disponibilidade e Score são resultado DO DIA (têm Semana e Mês ao lado); os outros são a posição
      acumulada na data (o Ginfo e o Prolog entregam assim): um card Real com a meta e a variação contra a semana anterior. */
-  const DIARIO=new Set(['ch','chf','cha','che','cons','qg','dp','score']).has(k)||!!x.man;
+  const DIARIO=new Set(['ch','chf','cha','che','chr','cko','cons','qg','dp','score']).has(k)||!!x.man||k==='dpu'||k==='dpw';
   const em2=h=>h?h.replace('<em>','<em class="e2">'):'';
   const mTx=SEM?metaTxt(k,null,w):metaTxt(k,dia), wAnt=somaD(W,-7), vW=SEM?v:valSem(k,W), vWa=valSem(k,wAnt);
   const cards=[kp(SEM?'Real da semana':DIARIO?'Real do dia':'Real em '+ddmm(dia),fmtV(k,v),{cl,sub:mTx&&mTx!=='—'?'Meta '+mTx:'',
@@ -1651,16 +1717,17 @@ function abreDrill(k,dia,w){
   else if(k==='score'&&SEM){ tit='Indicadores da semana'; bot=IND.filter(i=>!i.qtd).map(i=>{ const c=clDe(i.k,valSem(i.k,w),metaDe(i.k,null,w)); return {Indicador:i.t,Real:fmtV(i.k,valSem(i.k,w)),Meta:metaTxt(i.k,null,w),_c:c,_cc:{Real:c}}; }).filter(r=>r.Real!=='—').sort((a,b)=>({r:0,y:1,g:2}[a._c]??3)-({r:0,y:1,g:2}[b._c]??3)); }
   else if(k==='score'){ tit='Indicadores do dia'; bot=IND.filter(i=>!i.qtd).map(i=>({Indicador:i.t,Real:fmtV(i.k,valDia(i.k,dia)),Meta:metaTxt(i.k,dia),_c:clDia(i.k,dia),_cc:{Real:clDia(i.k,dia)}})).filter(r=>r.Real!=='—').sort((a,b)=>({r:0,y:1,g:2}[a._c]??3)-({r:0,y:1,g:2}[b._c]??3)); }
   else if(k==='qg'){ tit='Lançamentos da Carta acima de 10% do remunerado da conta'; ultimaFoto(dia).forEach(r=>{ const q=r.dados.ind&&r.dados.ind.qg; (q&&q.b||[]).filter(b=>SEM?semDias(w).includes(b.dia):b.dia===dia).forEach(b=>{ const o=Object.assign({},b); if(SEM) o.Dia=ddmm(b.dia); delete o.dia; if(us.length>1) o.Unidade=r.unidade; bot.push(o); }); }); }
+  else if(x.ev){ tit=SEM?'Veículos no último dia · '+DIAS_SEM[dDe(dia).getDay()]+' '+ddmm(dia):k==='rei'?'Placas que voltaram a parar nos últimos 30 dias':'Veículos parados no dia'; bot=evBot(k,dia,us); }
   else { tit=SEM?'Bottom do último dia · '+DIAS_SEM[dDe(dia).getDay()]+' '+ddmm(dia):'Bottom do dia'; us.forEach(c=>{ const i=fotoDe(c,dia).dados.ind[k]; (i&&i.b||[]).forEach(b=>{ const o=Object.assign({},b); if(us.length>1) o.Unidade=c; bot.push(o); }); });
     const n=us.reduce((s,c)=>{ const i=fotoDe(c,dia).dados.ind[k]; return s+(i?i.n||0:0); },0); if(n>bot.length) tit+=` · ${bot.length} de ${n}`;
     bot=bot.map(o=>reincide(o,k,dia,us)); }
-  if(k!=='cons'&&k!=='score') bot=ordBot(k,bot);
+  if(k!=='cons'&&k!=='score'&&!x.ev) bot=ordBot(k,bot);
   _drBot=bot;
   const cols=bot.length?Object.keys(bot[0]).filter(c=>c[0]!=='_'&&bot.some(r=>r[c]!=null&&r[c]!=='')):[];
   const num=v=>typeof v==='number'?(Math.abs(v)>=1000?FS.brl(v):nf(v,Number.isInteger(v)?0:1)):esc(v==null?'':v);
   const nCol={}; cols.forEach(c=>{ const vs=bot.map(r=>r[c]).filter(v=>v!=null&&v!==''&&v!=='—'); nCol[c]=vs.length>0&&vs.every(ehNum); });
   const gv=GAV_VW[k], lk=gv?`<a class="dr-lk" target="_blank" rel="noopener" id="drGav" href="../gestao-a-vista/index.html?u=${encodeURIComponent(uAc)}&vw=${gv}">Ver todas no Gestão à Vista ↗</a>`:'';
-  $('drB').innerHTML=(tit||lk?`<div class="dr-h5"><h5>${esc(tit)}</h5>${lk}</div>`:'')+(bot.length?`<div class="dr-tw"><table class="dr-t" id="drTb"><thead><tr>${cols.map(c=>`<th${nCol[c]?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${bot.map(r=>`<tr>${cols.map(c=>c==='Status'&&r._s?`<td class="st"><i class="${r._s}"></i>${esc(r[c])}</td>`:`<td class="${nCol[c]?'n':''}${r._cc&&r._cc[c]?' c'+r._cc[c]:''}">${num(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="dr-vz">${k==='fca'?'A aderência ao FCA não tem lista por placa.':/^ch/.test(k)?'O checklist do Ginfo não tem lista por placa: a aderência vem por filial.':'Nada pendente neste dia.'}</div>`);
+  $('drB').innerHTML=(tit||lk?`<div class="dr-h5"><h5>${esc(tit)}</h5>${lk}</div>`:'')+(bot.length?`<div class="dr-tw"><table class="dr-t" id="drTb"><thead><tr>${cols.map(c=>`<th${nCol[c]?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${bot.map(r=>`<tr>${cols.map(c=>c==='Status'&&r._s?`<td class="st"><i class="${r._s}"></i>${esc(r[c])}</td>`:`<td class="${nCol[c]?'n':''}${r._cc&&r._cc[c]?' c'+r._cc[c]:''}">${num(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="dr-vz">${k==='fca'?'A aderência ao FCA não tem lista por placa.':/^ch|^cko$/.test(k)?'O checklist do Ginfo não tem lista por placa: a aderência vem por filial.':'Nada pendente neste dia.'}</div>`);
   poeRede(k,dia,SEM?w:null);
   _drAbs=abertasDe(k,x,bot); $('drAbB').style.display=_drAbs.length?'':'none'; $('drAbB').textContent=`Verificar ações já abertas (${_drAbs.length})`;
   $('drPl').style.display=bot.some(r=>r.Placa&&r.Placa!=='—')?'':'none';
@@ -1786,7 +1853,7 @@ let _drBot=[];
 function preenchePlacas(){ const v=_drBot.filter(r=>r.Placa&&r.Placa!=='—'), venc=v.filter(r=>r._s==='cr'), us=(venc.length?venc:v).map(r=>r.Placa);
   const pl=[...new Set(us)]; if(!pl.length) return; const t=$('drA'); t.value=`${_dr?_dr.x.t+': ':''}tratar ${pl.join(', ')}. `+t.value.replace(/^.*?tratar [^.]*\.\s*/,''); t.focus(); t.setSelectionRange(t.value.length,t.value.length); }
 /* visão do Gestão à Vista de cada indicador (link "Ver todas") */
-const GAV_VW={dp:'disp',pv:'prev',af:'pneus-afer',mm:'pneus-mm',ca:'pneus-cal',al:'alinh',sv:'stressv',se:'stresse',cf:'cifv',os:'os',ck:'chk',conf:'conf',blz:'blitz',fca:'fca',docs:'docs',qg:'custos'};
+const GAV_VW={dp:'disp',dpu:'disp',dpw:'disp',p7:'disp',pvv:'disp',agp:'disp',tmp:'disp',rei:'disp',pv:'prev',af:'pneus-afer',mm:'pneus-mm',ca:'pneus-cal',al:'alinh',sv:'stressv',se:'stresse',cf:'cifv',os:'os',ck:'chk',conf:'conf',blz:'blitz',fca:'fca',docs:'docs',qg:'custos'};
 function donos(u,atual){ const ns=window.FcaCaixa&&FcaCaixa.nomesDe?FcaCaixa.nomesDe(u,PERFIS):[], l=ns.slice(); if(atual&&!l.includes(atual)) l.push(atual);
   $('drD').innerHTML=l.map(n=>`<option${n===atual?' selected':''}>${esc(n)}</option>`).join('')||'<option value="">—</option>'; }
 $('drU').addEventListener('change',()=>donos($('drU').value,$('drD').value));
@@ -1843,7 +1910,7 @@ async function leJU(){ JU=[]; JU_ERR='';
   catch(e){ JU_ERR=(e&&e.message)||String(e); } }
 let FRPM=[], FR_ERR='';
 async function leFR(){ FRPM=[]; FR_ERR='';
-  try{ FRPM=(await pagina(()=>sb.from('fca').select('id,unidade,vigencia,origem,projeto,fato,acao,responsavel,prazo,status').in('unidade',CODS).order('id'))).filter(r=>(r.acao||'').trim()); }
+  try{ FRPM=(await pagina(()=>sb.from('fca').select('*').in('unidade',CODS).order('id'))).filter(r=>(r.acao||'').trim()); }
   catch(e){ FR_ERR=(e&&e.message)||String(e); } }
 async function lePA(){ PA=[]; PA_ERR='';
   try{ PA=await pagina(()=>sb.from('plano_acao').select('*').in('unidade',CODS).eq('origem','RPS').order('created_at').order('id')); }
@@ -1964,8 +2031,8 @@ function ligaPrev(){
     const ivt=e.target.closest('td.ind[data-ivs]'); if(ivt){ const k=ivt.dataset.ivs; if(IV_AB.has(k)) IV_AB.delete(k); else IV_AB.add(k); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
     if(e.target.closest('[data-ivall]')){ if(IV_AB.size) IV_AB.clear(); else _ICS_IV.forEach(k=>IV_AB.add(k)); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
     const th=e.target.closest('th.sw[data-sem]'); if(th){ const w=th.dataset.sem; if(w===VIG) VIG_FECHADA=!VIG_FECHADA; else if(ABERTAS.has(w)) ABERTAS.delete(w); else ABERTAS.add(w); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
-    const tr=e.target.closest('tr[data-rps]'); if(tr){ abreAc(tr.dataset.rps); return; }
-    const tf=e.target.closest('tr[data-fca]'); if(tf){ abreAc(tf.dataset.fca,true); return; }
+    const tr=e.target.closest('tr[data-rps]'); if(tr){ abrePa(tr.dataset.rps); return; }
+    const tf=e.target.closest('tr[data-fca]'); if(tf){ abreFca(tf.dataset.fca); return; }
     const mk=e.target.closest('td[data-mk]'); if(mk){ abreMan(mk.dataset.mk,mk.dataset.d||null,mk.dataset.w||null); return; }
     if(e.target.closest('[data-pers]')){ abrePers(); return; } if(e.target.closest('[data-tor]')){ abreTor(); return; }
     if(e.target.closest('[data-pmn]')){ abrePm(''); return; } if(e.target.closest('[data-pms]')){ sugerePm(); return; } if(e.target.closest('[data-dton]')){ abreDto(''); return; }
@@ -2033,6 +2100,7 @@ function avisos(){
   if(GD_ERR) a.push('Não deu para ler a foto diária dos indicadores: '+GD_ERR+'.');
   else if(!DIAS_COM().length) a.push('Ainda não há foto diária dos indicadores desta unidade: a primeira entra na próxima rodada do robô do Ginfo (04:00).');
   if(PA_ERR) a.push('Não deu para ler o Plano de Ação: '+PA_ERR+'.');
+  if(EV_ERR) a.push('Não deu para ler os eventos de indisponibilidade (IVs da Disponibilidade): '+EV_ERR+'.');
   if(RD_ERR) a.push('Não deu para ler a TOR, a chamada e os planos da reunião: '+RD_ERR+'.');
   else if(RD_LOCAL) a.push('TOR, chamada, plano de manutenção, DTO, indicadores e valores à mão estão guardados só neste navegador: falta criar a tabela rps_dado no banco.');
   const e=$('avisos'); e.style.display=a.length?'':'none'; e.textContent=a.join(' ');
@@ -2040,19 +2108,36 @@ function avisos(){
 
 /* ── FCA dentro da apresentação: a mesma caixa do painel FCA, gravando na mesma tabela ── */
 let _fcaId=null;
-const fcaRow=id=>FCA.find(r=>String(r.id)===String(id))||FCA_ANT.find(r=>String(r.id)===String(id));
-const irmasDe=r=>FCA.filter(x=>x.unidade===r.unidade&&x.vigencia===r.vigencia&&x.origem===r.origem&&(x.projeto||'')===(r.projeto||'')&&String(x.fato||'').split('\n')[0]===String(r.fato||'').split('\n')[0]);
+const fcaRow=id=>FCA.find(r=>String(r.id)===String(id))||FCA_ANT.find(r=>String(r.id)===String(id))||FRPM.find(r=>String(r.id)===String(id));
+const poolDe=r=>[FCA,FCA_ANT,FRPM].find(a=>a.includes(r))||FRPM;
+const irmasDe=r=>poolDe(r).filter(x=>x.unidade===r.unidade&&x.vigencia===r.vigencia&&x.origem===r.origem&&(x.projeto||'')===(r.projeto||'')&&String(x.fato||'').split('\n')[0]===String(r.fato||'').split('\n')[0]);
+/* a ação da RPQ (plano_acao) abre na MESMA caixa, como no Plano de Ação: só a ação, sem causa (Renan, 16/12/2026) */
+let _cxPa=null;
+function montaCx(){
+  if($('kmodal-ov')) return;
+  FcaCaixa.monta({editaFato:false,fechar:'fechaFca',novaAcao:'novaAcaoFca',novaCausa:'novaCausaFca',excluir:'excluiFca'});
+  ['km-causa','km-acao','km-resp','km-prazo','km-status','km-acomp'].forEach(i=>{ const el=$(i); if(el) el.addEventListener('change',gravaFca); });
+  const st=document.createElement('style'); st.textContent='#kmodal-ov.so-acao .ac-bd>div:has(#km-causa){display:none!important}#kmodal-ov.so-acao .ac-bd>div:has(#km-acao){grid-column:1/-1}#kmodal-ov.so-acao .ac-ft .lnk:not(.del){display:none}'; document.head.appendChild(st);
+}
+function abrePa(id){
+  const r=PA.find(x=>String(x.id)===String(id)); if(!r) return; _cxPa=r; _fcaId=null; montaCx(); $('kmodal-ov').classList.add('so-acao');
+  set('km-fato','Ação · RPQ'); set('km-ctx',[r.unidade,r.fato,ddmmaa(diaAcao(r))].filter(Boolean).join(' · '));
+  $('km-desv').innerHTML=`<b>${esc(String(r.fato||'').split('\n')[0])}</b>${r.fato_desvio?'<br>'+esc(String(r.fato_desvio).replace(/\s*·\s*RP[SQ] de .*$/,'')):''}`;
+  $('km-causa').value=''; $('km-acao').value=r.acao||''; $('km-prazo').value=r.prazo?String(r.prazo).slice(0,10):''; $('km-acomp').value=r.acompanhamento||'';
+  FcaCaixa.abre({unidade:r.unidade,responsavel:r.responsavel,perfis:PERFIS,status:r.status||'Não iniciada',irmas:0,sozinha:false});
+}
 function abreFca(id){
-  const r=fcaRow(id); if(!r) return; _fcaId=r.id;
-  if(!$('kmodal-ov')){ FcaCaixa.monta({editaFato:false,fechar:'fechaFca',novaAcao:'novaAcaoFca',novaCausa:'novaCausaFca',excluir:'excluiFca'});
-    ['km-causa','km-acao','km-resp','km-prazo','km-status','km-acomp'].forEach(i=>{ const el=$(i); if(el) el.addEventListener('change',gravaFca); }); }
+  const r=fcaRow(id); if(!r) return; _fcaId=r.id; _cxPa=null; montaCx(); $('kmodal-ov').classList.remove('so-acao');
   const nome=String(r.fato||'').split('\n')[0]; set('km-fato',nome); set('km-ctx',[r.origem,r.unidade,r.projeto,r.vigencia].filter(Boolean).join(' · '));
   const dc=FcaTabela.desvioCurto(r.fato_desvio||''); $('km-desv').innerHTML=`<b>${esc(nome)}</b>${dc.tot?' · '+esc(dc.tot):''}${dc.contas.length?'<br>'+dc.contas.map(esc).join(' · '):''}`;
   $('km-causa').value=r.causa||''; $('km-acao').value=r.acao||''; $('km-prazo').value=r.prazo?String(r.prazo).slice(0,10):''; $('km-acomp').value=r.acompanhamento||'';
   const ir=irmasDe(r); FcaCaixa.abre({unidade:r.unidade,responsavel:r.responsavel,perfis:PERFIS,status:r.status||'Não iniciada',irmas:FcaTabela.irmasDaCausa(ir,r).length,sozinha:FcaTabela.sozinha(ir,r)});
 }
-function fechaFca(){ const m=$('kmodal-ov'); if(m) m.style.display='none'; _fcaId=null; _foco=DECK[POS]&&DECK[POS].item; monta(); }
+function fechaFca(){ const m=$('kmodal-ov'); if(m) m.style.display='none'; _fcaId=null; _cxPa=null; _foco=DECK[POS]&&DECK[POS].item; monta(); }
 async function gravaFca(){
+  if(_cxPa){ const r=_cxPa, upd={acao:$('km-acao').value.trim()||null,responsavel:$('km-resp').value||null,prazo:$('km-prazo').value||null,status:$('km-status').value,acompanhamento:$('km-acomp').value||null};
+    const {error}=await sb.from('plano_acao').update(upd).eq('id',r.id); if(error){ alert('Não deu para gravar no Plano de Ação: '+error.message); return; }
+    Object.assign(r,upd); FcaCaixa.salvo(); return; }
   const r=fcaRow(_fcaId); if(!r) return;
   const upd={causa:$('km-causa').value||null,acao:FcaCaixa.acao()||null,responsavel:$('km-resp').value||null,prazo:$('km-prazo').value||null,status:$('km-status').value,acompanhamento:$('km-acomp').value||null};
   let irmas=[];
@@ -2067,14 +2152,16 @@ async function novaLinha(id,tipo){
     responsavel:(window.FcaAuto&&FcaAuto.gestorDe&&FcaAuto.gestorDe(r.unidade))||null,prazo:null,status:'Não iniciada',acompanhamento:null,locked:false};
   const nu=FcaTabela.numeracao(ir,causa,causa?'acao':'causa'); if(nu.causa) nova.causa=nu.causa; nova.acao=nu.acao||null;
   const {data,error}=await sb.from('fca').insert(nova).select('*').single(); if(error){ alert('Não deu para criar no FCA: '+error.message); return; }
-  FCA.push(data); _foco=DECK[POS]&&DECK[POS].item; monta(); abreFca(data.id);
+  poolDe(r).push(data); _foco=DECK[POS]&&DECK[POS].item; monta(); abreFca(data.id);
   const ta=$(causa?'km-acao':'km-causa'); if(ta){ ta.focus(); const n=ta.value.length; try{ ta.setSelectionRange(n,n); }catch(e){} }
 }
 async function novaAcaoFca(){ const r=fcaRow(_fcaId); if(!r) return; await gravaFca(); novaLinha(r.id,'acao'); }
 async function novaCausaFca(){ const r=fcaRow(_fcaId); if(!r) return; await gravaFca(); novaLinha(r.id,'causa'); }
-async function excluiFca(){ const r=fcaRow(_fcaId); if(!r) return; if(!confirm('Excluir esta ação do FCA?')) return;
+async function excluiFca(){
+  if(_cxPa){ const r=_cxPa; if(!confirm('Excluir esta ação do Plano de Ação?')) return; const {error}=await sb.from('plano_acao').delete().eq('id',r.id); if(error){ alert('Não deu para excluir: '+error.message); return; } PA=PA.filter(x=>x!==r); fechaFca(); return; }
+  const r=fcaRow(_fcaId); if(!r) return; if(!confirm('Excluir esta ação do FCA?')) return;
   const {error}=await sb.from('fca').delete().eq('id',r.id); if(error){ alert('Não deu para excluir: '+error.message); return; }
-  FCA=FCA.filter(x=>x!==r); fechaFca(); }
+  FCA=FCA.filter(x=>x!==r); FRPM=FRPM.filter(x=>x!==r); fechaFca(); }
 
 /* ── apresentar: tela cheia, setas passam, Esc sai ── */
 let SHOW=false, SP=0;
@@ -2175,7 +2262,7 @@ async function lePerfis(){ try{ let r=await sb.rpc('fca_perfis_resp'); if(r.erro
 async function carregar(){
   window.__apresPronto=false;
   set('titSub','Carregando…'); $('telaMsg').style.display=''; $('telaMsg').textContent='Montando os slides…';
-  await Promise.all([leGD(),lePA(),leFR(),leCons(),leJU(),leAbertas(),leRD()]);
+  await Promise.all([leGD(),lePA(),leFR(),leCons(),leJU(),leAbertas(),leRD(),leEv()]);
   const ds=DIAS_COM(), hoje=dISO(new Date());
   MESES=[...new Set(ds.concat(Object.keys(CONS)).map(domDe).concat([domDe(hoje)]))].sort().reverse();
   if(!VIG||!MESES.includes(VIG)) VIG=ds.length?domDe(ds[ds.length-1]):domDe(hoje);
@@ -2234,6 +2321,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612161500"></script>
+<script src="../assets/build-check.js?v=202612161930"></script>
 </body>
 </html>

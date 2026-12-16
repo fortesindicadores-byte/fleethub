@@ -185,7 +185,7 @@ const dia = /^\d{4}-\d{2}-\d{2}$/.test(process.env.GAV_DIA || '') ? process.env.
 // do dia em ginfo_hist; se já estiverem lá, entram na foto, senão o próprio robô do Elite junta depois.
 try {
   const { chkPorUnidade, chkPoe } = await import('./checklist-dia.mjs');
-  const r = await fetch(`${SB}/rest/v1/ginfo_hist?dia=eq.${dia}&chave=in.(checklist-t2-dia,checklist-t1-dia,checklist-wh-dia)&select=chave,data`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+  const r = await fetch(`${SB}/rest/v1/ginfo_hist?dia=eq.${dia}&chave=in.(checklist-t2-dia,checklist-t1-dia,checklist-wh-dia,checklist-t2-ret-dia)&select=chave,data`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
   const hs = r.ok ? await r.json() : [];
   if (hs.length) { const val = chkPorUnidade(Object.fromEntries(hs.map(h => [h.chave.replace(/-dia$/, ''), h.data])));
     Object.entries(val).forEach(([c, o]) => { if (foto[c]) chkPoe(foto[c].ind, o); }); console.log(`checklist do dia: ${Object.keys(val).length} unidade(s)`); }
