@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612160130">
+<meta name="build" content="202612160210">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1166,7 +1166,7 @@ function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).f
 /* ══════════════════ TOR · CHAMADA · PLANO DE MANUTENÇÃO · DTO (Renan, 15/12/2026) ══════════════════ */
 /* ── a TOR (Termos de Referência) da RPS: o padrão é a TOR da reunião semanal de frota adaptada à nossa RPS; a unidade edita ── */
 function torPadrao(){ const g=window.FcaAuto&&FcaAuto.gestorDe?FcaAuto.gestorDe(CODS[0]||COD):'';
-  return {reuniao:'RPQ de Frota · Reunião de Performance Quinzenal',
+  return {reuniao:'RPQ de Frota · Reunião de Planejamento Quinzenal',
     objetivo:'Analisar os resultados da semana no Gerot, com foco nos indicadores abaixo da meta, e definir ações para os desvios, com dono e prazo, no Plano de Ação.\nAlinhar com o GOD e os gerentes o plano de manutenção da semana e o cronograma de DTO, validando datas, horários, escopo dos reparos e impacto na operação.',
     dono:'Gestor de Frota'+(g?' · '+g:''), local:'Sala Logística', duracao:'60 minutos', frequencia:'Quinzenal',
     regras:['Respeite os outros: começar e terminar na hora, falar um de cada vez','Esteja onde estiver: ouvir uns aos outros','Desafie as ideias, não as pessoas','Faça o que você disse que faria','Sem hierarquia: todos são iguais','Venha preparado: 40% de preparação, 20% em reunião, 40% de acompanhamento','As ações são atualizadas durante a reunião, no Plano de Ação','Foco nas exceções: plano x real','Tenha um backup preparado para conduzir a reunião na ausência do dono'],
@@ -1177,7 +1177,7 @@ function torPadrao(){ const g=window.FcaAuto&&FcaAuto.gestorDe?FcaAuto.gestorDe(
 function torDe(){ const p=torPadrao(), t=RD.tor&&typeof RD.tor==='object'?RD.tor:{}; const o={};
   ['reuniao','objetivo','dono','local','duracao','frequencia'].forEach(k=>{ o[k]=typeof t[k]==='string'?t[k]:p[k]; });
   /* a reunião passou a se chamar RPQ, quinzenal (Renan, 15/12/2026): a TOR já gravada com o nome antigo aparece com o novo */
-  o.reuniao=o.reuniao.replace(/\bRPS\b/g,'RPQ').replace(/Performance Semanal/g,'Performance Quinzenal'); if(/^semanal$/i.test(o.frequencia.trim())) o.frequencia='Quinzenal';
+  o.reuniao=o.reuniao.replace(/\bRPS\b/g,'RPQ').replace(/(Performance|Planejamento) Semanal|Performance Quinzenal/g,'Planejamento Quinzenal'); if(/^semanal$/i.test(o.frequencia.trim())) o.frequencia='Quinzenal';
   ['regras','input','output'].forEach(k=>{ o[k]=Array.isArray(t[k])?t[k].map(String).filter(Boolean):p[k]; });
   o.agenda=Array.isArray(t.agenda)?t.agenda.filter(a=>a&&a.t).map(a=>({t:String(a.t),q:String(a.q||'')})):p.agenda;
   o.part=Array.isArray(t.part)?t.part.filter(a=>a&&(a.n||a.p)).map(a=>({n:String(a.n||''),p:String(a.p||'')})):p.part;
@@ -1247,7 +1247,7 @@ function sPlano(inst){
   const ordPm=(a,b)=>String(a.tipo||'').localeCompare(String(b.tipo||''))*-1||String(a.placa||'').localeCompare(String(b.placa||''));
   let g='<div class="h">Semana</div>'+DIAS_SEM.map(d=>`<div class="h">${d}</div>`).join('');
   for(let i=0;i<CAL_SEM;i++){ const dom=somaD(VIG,i*7);
-    g+=`<div class="sw${i?'':' at'}"><b>S${semN(dom)}</b><span>${ddmm(dom)}</span></div>`;
+    g+=`<div class="sw${i?'':' at'}"><b>S${semN(dom)}</b></div>`;
     semDias(dom).forEach(d=>{ const es=pm.filter(r=>r.dia===d).sort(ordPm).map(calPm).concat(dt.filter(r=>r.data===d).sort((a,b)=>String(a.hora||'').localeCompare(String(b.hora||''))).map(calDto));
       const vis=es.length>CAL_MAX?es.slice(0,CAL_MAX-1):es;
       g+=`<div class="cc${d===hj?' hj':''}" data-dia="${d}"><i class="dn">${+d.slice(8)}${d.slice(8)==='01'||d===VIG?'/'+d.slice(5,7):''}</i>${vis.join('')}${es.length>vis.length?`<span class="cal-m">+ ${es.length-vis.length}</span>`:''}</div>`; }); }
@@ -2076,6 +2076,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612160130"></script>
+<script src="../assets/build-check.js?v=202612160210"></script>
 </body>
 </html>

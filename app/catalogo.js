@@ -828,7 +828,7 @@ window.GEM_CATALOGO = {
   {
    "id": "rps",
    "nome": "RPQ de Frota",
-   "desc": "Reunião de Performance Quinzenal: os indicadores do Gestão à Vista dia a dia, o follow-up e as ações, em slides.",
+   "desc": "Reunião de Planejamento Quinzenal: os indicadores do Gestão à Vista dia a dia, o follow-up e as ações, em slides.",
    "href": "rps/",
    "cluster": "Processos",
    "adm": false,
