@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612161610">
+<meta name="build" content="202612161614">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -421,6 +421,14 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .palco-pe .nav{background:transparent;border:1px solid var(--card-brd);color:var(--txt);border-radius:50%;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .palco-pe .nav:hover{background:var(--hover);}
 .av-linha{flex:0 0 auto;font-size:10.5px;color:var(--ambar);margin-top:8px;line-height:1.5;}
+/* APRESENTAR EDITÁVEL (Renan, 16/12/2026: "No modo apresentação deveria dar pra editar também"): a própria prévia vai para a
+   tela cheia, com os cliques do slide valendo (detalhe, ações, chamada, calendário) e as caixas por cima */
+body.apr .app,body.apr .cols,body.apr .board,body.apr .vw,body.apr .ap,body.apr .palco{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important;filter:none!important;}
+body.apr #tela{position:fixed;inset:0;z-index:850;background:#000;align-items:center;justify-content:center;}
+body.apr .tela-q{border:0;border-radius:0;}
+body.apr .palco-pe{position:fixed;left:0;right:0;bottom:6px;z-index:860;margin:0;opacity:.35;transition:opacity .2s;}
+body.apr .palco-pe:hover{opacity:1;}
+body.apr .palco-pe .pe-dir{display:none;}
 /* apresentar: tela cheia, um slide por vez */
 #show{position:fixed;inset:0;z-index:9999;background:#000;display:none;align-items:center;justify-content:center;cursor:none;}
 #show.on{display:flex;}
@@ -2024,6 +2032,13 @@ function desenhaPrev(){
 function exportaNoDeck(d){ try{ if(!d||d.__xl) return; d.__xl=1; const s=d.createElement('script'); s.src=new URL('../assets/excel-export.js?v=202611291900',location.href).href; d.body.appendChild(s); }catch(e){} }
 function ligaPrev(){
   const d=$('prev').contentDocument; if(!d) return; exportaNoDeck(d);
+  const fr=$('prev'), repassa=(e,tipo)=>{ if(!APR) return; const r=fr.getBoundingClientRect(), k=r.width/1280||1;
+    try{ document.dispatchEvent(new MouseEvent(tipo,{clientX:r.left+e.clientX*k,clientY:r.top+e.clientY*k,buttons:e.buttons,button:e.button,bubbles:true})); }catch(x){} };
+  ['mousemove','mousedown','mouseup'].forEach(t=>d.addEventListener(t,e=>repassa(e,t),true));
+  d.addEventListener('keydown',e=>{ if(!APR||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return;
+    try{ document.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,bubbles:true,cancelable:true})); }catch(x){} e.preventDefault(); });
+  if(!d.getElementById('aprCur')){ const st=d.createElement('style'); st.id='aprCur'; st.textContent='html.apr-pt,html.apr-pt *{cursor:none!important}'; d.head.appendChild(st); }
+  d.documentElement.classList.toggle('apr-pt',APR);
   /* passar o mouse no Gerot acende a linha e a coluna num cinza bem claro, no lugar do contorno laranja (Renan, 29/11/2026) */
   const limpa=()=>d.querySelectorAll('table.rps-mx td.hl').forEach(x=>x.classList.remove('hl'));
   d.addEventListener('mouseover',e=>{ const td=e.target.closest('table.rps-mx tbody td'); limpa(); if(!td) return; const tr=td.parentElement; if(tr.classList.contains('score')) return;
@@ -2169,7 +2184,16 @@ async function excluiFca(){
 
 /* ── apresentar: tela cheia, setas passam, Esc sai ── */
 let SHOW=false, SP=0;
+let APR=false;
 function apresentar(){
+  if(!DECK.length) return; APR=true; document.body.classList.add('apr'); ajusta(); try{ $('prev').contentDocument.documentElement.classList.add('apr-pt'); }catch(e){}
+  const de=document.documentElement, fs=de.requestFullscreen||de.webkitRequestFullscreen;
+  if(fs){ try{ const p=fs.call(de); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
+  setTimeout(ajusta,150);
+}
+function sairApr(){ if(!APR) return; APR=false; document.body.classList.remove('apr'); setTimeout(ajusta,60); try{ $('prev').contentDocument.documentElement.classList.remove('apr-pt'); }catch(e){}
+  if(document.fullscreenElement||document.webkitFullscreenElement){ try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} } }
+function apresentarAntigo(){
   if(!DECK.length) return; SHOW=true; SP=POS; const o=$('show'), f=$('showF');
   f.onload=()=>{ escala(); mostraShow(); }; f.srcdoc=docAtual(true); o.classList.add('on'); escala();
   const fs=o.requestFullscreen||o.webkitRequestFullscreen; if(fs){ try{ const p=fs.call(o); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
@@ -2183,7 +2207,7 @@ function sairShow(){ if(!SHOW) return; SHOW=false; $('show').classList.remove('o
   if(document.fullscreenElement||document.webkitFullscreenElement){ try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} } }
 function passo(d){ SP=Math.max(0,Math.min(DECK.length-1,SP+d)); mostraShow(); }
 $('show').addEventListener('click',()=>passo(1));
-document.addEventListener('fullscreenchange',()=>{ if(SHOW&&!document.fullscreenElement) sairShow(); else escala(); });
+document.addEventListener('fullscreenchange',()=>{ if(APR&&!document.fullscreenElement){ sairApr(); return; } if(SHOW&&!document.fullscreenElement) sairShow(); else escala(); if(APR) setTimeout(ajusta,60); });
 window.addEventListener('resize',()=>{ if(SHOW) escala(); });
 document.addEventListener('keydown',e=>{
   for(const [i,f] of [['mnF',fechaMan],['piF',fechaPers],['pmF',fechaPm],['dtF',fechaDto],['toF',fechaTor],['diF',fechaDia]]){ if($(i).classList.contains('on')){ if(e.key==='Escape') f(); return; } }
@@ -2192,6 +2216,10 @@ document.addEventListener('keydown',e=>{
   if($('drF').classList.contains('on')){ if(e.key==='Escape') fechaDr(); return; }
   if($('acF').classList.contains('on')){ if(e.key==='Escape') fechaAc(); return; }
   const km=$('kmodal-ov'); if(km&&km.style.display==='flex') return;
+  if(APR){ if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return;
+    if(['ArrowRight','PageDown',' ','ArrowDown'].includes(e.key)){ e.preventDefault(); vai(1); }
+    else if(['ArrowLeft','PageUp','ArrowUp'].includes(e.key)){ e.preventDefault(); vai(-1); }
+    else if(e.key==='Escape') sairApr(); return; }
   if(SHOW){ if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(e.key)){ e.preventDefault(); passo(1); }
     else if(['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(e.key)){ e.preventDefault(); passo(-1); }
     else if(e.key==='Home'){ SP=0; mostraShow(); } else if(e.key==='End'){ SP=DECK.length-1; mostraShow(); } else if(e.key==='Escape') sairShow(); return; }
@@ -2325,6 +2353,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612161610"></script>
+<script src="../assets/build-check.js?v=202612161614"></script>
 </body>
 </html>

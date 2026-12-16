@@ -478,6 +478,15 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   t(rc.filter(l => l.tp === 'IV').length === 0 && rc.find(l => l.t === 'Aferições').pm === '+3' && rc.find(l => l.t === 'SLA de atendimento').pm === '+4' && rc.find(l => l.t === 'Preventivas').pm === '', 'recolhido: só os ICs, com o +N dos IVs escondidos', rc.map(l => l.tp + ' ' + l.t + l.pm));
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-recolhido.png') });
+  // Apresentar editável: a própria prévia ocupa a tela e o clique no dia abre o detalhe
+  await pg.evaluate(() => apresentar()); await pg.waitForTimeout(400);
+  const ap = await pg.evaluate(() => { const r = document.getElementById('tela').getBoundingClientRect(), q = document.getElementById('telaQ').getBoundingClientRect(); return { apr: document.body.classList.contains('apr'), w: r.width, h: r.height, vw: innerWidth, vh: innerHeight, qw: q.width }; });
+  t(ap.apr && Math.abs(ap.w - ap.vw) < 2 && Math.abs(ap.h - ap.vh) < 2 && ap.qw > ap.vw * 0.8, 'Apresentar: a prévia ocupa a tela inteira', ap);
+  if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-apresentar.png') });
+  await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx td[data-k][data-d]').click(); }); await pg.waitForTimeout(300);
+  t(await pg.evaluate(() => document.getElementById('drF').classList.contains('on')), 'Apresentar: clicar no dia abre o detalhe (dá para editar)');
+  await pg.evaluate(() => { fechaDr(); sairApr(); }); await pg.waitForTimeout(200);
+  t(await pg.evaluate(() => !document.body.classList.contains('apr')), 'Apresentar: sair volta à tela normal');
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx td.ind[data-ivs="af"] .nome').click(); }); await pronto();
   const ab1 = (await lerG())[0].ls, pos1 = await pg.evaluate(() => DECK[POS].item);
   t(ab1.filter(l => l.tp === 'IV' && l.n === '3.4').length === 3 && ab1.find(l => l.t === 'Aferições').pm === '−' && ab1.filter(l => l.tp === 'IV' && l.n === '2.4').length === 0 && pos1 === 'gerot', 'clicar no IC abre só os IVs dele e a prévia fica no Gerot', ab1.filter(l => l.tp === 'IV').map(l => l.t));
