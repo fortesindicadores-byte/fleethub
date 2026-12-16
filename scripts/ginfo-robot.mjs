@@ -77,12 +77,12 @@ const ABAS = [
   // por filial, MTR · NF · CDF · CDF pendente; e as duas listas de detalhe (documentos de fornecedor e CDF pendente).
   { chave: 'residuos-filial', reportId: '847e1eac-4687-4c23-948c-5c9846c74c9c', menu: ['FROTA', '1.4 - RESÍDUOS'], header: 'Status LO', opcional: true },
   { chave: 'residuos-cdf-filial', reportId: '847e1eac-4687-4c23-948c-5c9846c74c9c', menu: ['FROTA', '1.4 - RESÍDUOS'], headers: ['Filial', 'MTR', 'CDF PENDENTE'], opcional: true },
-  { chave: 'residuos-fornecedores', reportId: '847e1eac-4687-4c23-948c-5c9846c74c9c', menu: ['FROTA', '1.4 - RESÍDUOS'], header: 'Aprovado', opcional: true },
-  { chave: 'residuos-cdf', reportId: '847e1eac-4687-4c23-948c-5c9846c74c9c', menu: ['FROTA', '1.4 - RESÍDUOS'], header: 'Data Cadastro', opcional: true },
+  { chave: 'residuos-fornecedores', reportId: '847e1eac-4687-4c23-948c-5c9846c74c9c', menu: ['FROTA', '1.4 - RESÍDUOS'], header: 'Aprovado', opcional: true, mapear: true },   // o "..." fica atrás da rolagem do visual: ainda não exporta
+  { chave: 'residuos-cdf', reportId: '847e1eac-4687-4c23-948c-5c9846c74c9c', menu: ['FROTA', '1.4 - RESÍDUOS'], header: 'Data Cadastro', opcional: true, mapear: true },
   // 2.1 INDISP. MANUT. VEÍCULOS (reportId 98188cba…, mês atual por padrão): a tabela por filial (Ginfo · Freightech · Indisp. Total ·
   // Indisp. Contratada · % Stress Test · % Telemetria · % Manutenção) e a lista por placa e dia (Horas Manutenção, Dias Sem Telemetria…).
   { chave: 'indisp-manut-filial', reportId: '98188cba-ab03-42f6-89c5-ad7680275db8', menu: ['FROTA', '2.1 - INDISP. MANUT. VEÍCULOS'], headers: ['Filial', 'Freightech Ativo'], opcional: true },
-  { chave: 'indisp-manut-placas', reportId: '98188cba-ab03-42f6-89c5-ad7680275db8', menu: ['FROTA', '2.1 - INDISP. MANUT. VEÍCULOS'], header: 'Dias Sem Telemetria', opcional: true, mapear: true },
+  { chave: 'indisp-manut-placas', reportId: '98188cba-ab03-42f6-89c5-ad7680275db8', menu: ['FROTA', '2.1 - INDISP. MANUT. VEÍCULOS'], header: 'Dias Sem Telemetria', opcional: true },
   { chave: 'mtbf-mttr', menu: ['FROTA', '2.4 - MTBF E MTTR'], mapear: true, opcional: true },
   // 2.4 MTBF E MTTR (reportId 3da3aed9…): por filial e por placa (Executadas · Tempo Indisponível · MTTR · MTBF · Disponibilidade Veículos)
   { chave: 'mtbf-mttr-filial', reportId: '3da3aed9-7def-4ab5-b070-c907ceead10e', menu: ['FROTA', '2.4 - MTBF E MTTR'], headers: ['Filial', 'MTTR Veículos'], opcional: true, mapear: true },
@@ -1083,6 +1083,8 @@ function resumo(chave, linhas) {
     const vals = linhas.map(l => String(l[col] ?? '').trim()).filter(Boolean);
     const dist = [...new Set(vals)];
     if (!dist.length || dist.length > 25) continue;   // texto livre / alta cardinalidade
+    /* coluna numérica (percentual, contagem, valor): só a forma, nunca os valores (o log do Actions é público) */
+    if (dist.every(v => /^-?[\d.,]+(e-?\d+)?%?$/i.test(v))) { log(`   ${col}: numérica · ${vals.length} preenchida(s) · ${dist.length} valor(es) distinto(s)`); continue; }
     const cnt = {};
     vals.forEach(v => { cnt[v] = (cnt[v] || 0) + 1; });
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([v, n]) => `${v}=${n}`);
