@@ -106,7 +106,7 @@ export function mensalDe(recs, mes) {
 }
 
 /* ── a linha de um dia × unidade ── */
-export function montaDia(dia, cod, { disp, pneus, mensal, ch }) {
+export function montaDia(dia, cod, { disp, pneus, mensal, ch, extras }) {
   const ind = {};
   const put = (k, v, cls, f) => { if (v == null || !isFinite(v)) return; ind[k] = { v: r1(v), cls, n: 0, b: [], f }; };
   if (disp && disp[cod] != null) put('dp', disp[cod], dispCls(disp[cod]), 'retro');
@@ -116,6 +116,12 @@ export function montaDia(dia, cod, { disp, pneus, mensal, ch }) {
   if (ch && ch[cod] && ch[cod].v != null) ind.ch = { v: ch[cod].v, cls: ch[cod].v >= 95 ? 'cg' : ch[cod].v >= 85 ? 'cy' : 'cr', n: 0, b: [], f: 'retro' };
   /* o checklist por tela do Ginfo (Frota 031120 · Armazém · Empurrada), dia a dia */
   if (ch && ch[cod] && ch[cod].porTela) for (const [tela, k] of Object.entries({ 'checklist-t2': 'chf', 'checklist-wh': 'cha', 'checklist-t1': 'che', 'checklist-t2-ret': 'chr' })) { const v = ch[cod].porTela[tela]; if (v != null) ind[k] = { v, cls: v >= 95 ? 'cg' : v >= 85 ? 'cy' : 'cr', n: 0, b: [] }; }
+  /* MTTR, MTBF e SLA do mês (elite_snapshot), na mesma régua da foto diária (scripts/gav-ginfo-extra.mjs) */
+  Object.entries((extras && extras[cod]) || {}).forEach(([k, o]) => { if (['mttr', 'mtbf', 'sla'].includes(k)) ind[k] = o; });
+  if (ch && ch[cod]) { const c = ch[cod];
+    if (c.tm != null) ind.ckt = { v: c.tm, cls: c.tm >= 2 ? 'cg' : 'cr', n: 0, b: [], f: 'retro' };
+    if (c.sem != null) ind.ckp = { v: c.sem, cls: c.sem > 0 ? 'cr' : 'cg', n: 0, b: [], f: 'retro' };
+    if (c.rap != null) ind.ckm = { v: c.rap, cls: c.rap > 0 ? 'cr' : 'cg', n: 0, b: [], f: 'retro' }; }
   if (ch && ch[cod] && ch[cod].os != null) ind.cko = { v: ch[cod].os, cls: '', n: 0, b: [], f: 'retro' };   // anomalias: checklists que abriram OS
   if (!Object.keys(ind).length) return null;
   const score = cod === 'ANG' ? null : avgA(['sv', 'se', 'cf', 'pv', 'al', 'os', 'dp', 'af', 'mm', 'ca'].map(k => ind[k] ? ind[k].v : null));
@@ -195,6 +201,8 @@ export async function main() {
   let recs = [];
   try { recs = await carregaElite(KEY, RAIZ); console.log(`Frota de Elite: ${recs.length} registros`); } catch (e) { console.log(`::warning::Frota de Elite não leu: ${e.message}`); }
   let chk = null; try { chk = await import('./checklist-dia.mjs'); } catch (e) {}
+  let ext = null; try { ext = await import('./gav-ginfo-extra.mjs'); } catch (e) { console.log(`::warning::gav-ginfo-extra: ${e.message}`); }
+  const extPorMes = {};
   const hist = chk ? await lePag(KEY, 'ginfo_hist', `select=dia,chave,data&dia=gte.${DE}&dia=lte.${ATE}&chave=in.(checklist-t2-dia,checklist-t1-dia,checklist-wh-dia,checklist-t2-ret-dia)`, 'dia,chave') : [];
   console.log(`checklist (ginfo_hist): ${hist.length} telas-dia`);
 
@@ -204,9 +212,12 @@ export async function main() {
     const mes = dia.slice(0, 7);
     const mensal = mensalPorMes[mes] || (mensalPorMes[mes] = mensalDe(recs, mes));
     const disp = dispDia(dia, snap, eventos), pneus = pneusDia(dia, M);
+    if (ext && !(mes in extPorMes)) { const vig = `${mes.slice(5, 7)}/${mes.slice(0, 4)}`;
+      const fx = await ext.leExtras({ SB, KEY, vig }); extPorMes[mes] = ext.montaExtras({ disp: fx.disp, sla: fx.sla }); }
+    const extras = ext ? extPorMes[mes] : null;
     let ch = null; if (chk) { const hs = hist.filter(h => diaDe(h.dia) === dia); if (hs.length) ch = chk.chkPorUnidade(Object.fromEntries(hs.map(h => [h.chave.replace(/-dia$/, ''), h.data]))); }
     for (const cod of [...UNIDADES, 'ANG']) {
-      const n0 = montaDia(dia, cod, { disp, pneus, mensal, ch }); if (!n0) continue;
+      const n0 = montaDia(dia, cod, { disp, pneus, mensal, ch, extras }); if (!n0) continue;
       /* GAV_SO=chf,cha,che: completa SÓ esses indicadores (para não mexer no resto das fotos de verdade) */
       if (SO.length) { n0.dados.ind = Object.fromEntries(Object.entries(n0.dados.ind).filter(([k]) => SO.includes(k))); if (!Object.keys(n0.dados.ind).length) continue; }
       const ex = JA[`${dia}|${cod}`]; const l = ex ? mesclaDia(ex, n0) : n0;

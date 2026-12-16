@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612161614">
+<meta name="build" content="202612161735">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -857,6 +857,10 @@ const IND=[
      anomalias = os checklists que abriram OS no dia (coluna "Checklist com OS" da tela). */
   {k:'chr', ic:'1.4',tp:'IV',pai:'chf',t:'Checklist de retorno',     meta:95,  tier:'T2', cl:pm(95,85), dica:'Aderência Frota - 031120 do Ginfo com o filtro Tipo = Retorno: aderência ao checklist de retorno no dia'},
   {k:'cko', ic:'1.4',tp:'IV',pai:'chf',t:'Anomalias no checklist',   qtd:1, soma:1, tier:'T2', cl:()=>'', dica:'Aderência Frota - 031120 do Ginfo: checklists de saída que abriram OS no dia (itens NOK). A semana e o mês somam os dias'},
+  /* tempo médio do checklist, placas sem checklist e o checklist feito rápido demais no Armazém (Renan, 16/12/2026: "continue buscando") */
+  {k:'ckt', ic:'1.4',tp:'IV',pai:'chf',t:'Tempo do checklist (min)', meta:2, num:1, tier:'T2', cl:v=>v>=2?'g':'r', dica:'Aderência Frota - 031120 do Ginfo: tempo médio do checklist no dia, em minutos (ponderado pelas viagens). Checklist feito em menos de 2 minutos não foi feito direito'},
+  {k:'ckp', ic:'1.4',tp:'IV',pai:'chf',t:'Placas sem checklist',     meta:0, qtd:1, soma:1, tier:'T2', cl:v=>v>0?'r':'g', dica:'Aderência Frota - 031120 do Ginfo: placas que saíram sem checklist no dia. A semana e o mês somam os dias'},
+  {k:'ckm', ic:'1.4',tp:'IV',pai:'cha',t:'Checklist WH < tempo mín.', meta:0, qtd:1, soma:1, cl:v=>v>0?'r':'g', dica:'Aderência Armazém do Ginfo: checklists de empilhadeira realizados abaixo do tempo mínimo no dia. A semana e o mês somam os dias'},
   {k:'res', ic:'1.5',tp:'IC',t:'Resíduos · pendências',    meta:0,   qtd:1, cl:v=>v>0?'r':'g', dica:'Resíduos do Ginfo: LO ou AF fora do OK, documentos de fornecedor vencidos e CDF pendente'},
   {k:'dp',  ic:'2.1',tp:'IC',t:'Disponibilidade',          meta:95,  cl:pm(95,93)},
   {k:'ig',  ic:'2.1',tp:'IV',pai:'dp',t:'Indisp. Ginfo',            menor:1, mq:1, mtd:1, cl:()=>'', dica:'2.1 - Indisp. Manut. Veículos do Ginfo: indisponibilidade total do mês (stress test, telemetria e manutenção). Meta: melhor que o 3º quartil das unidades'},
@@ -1701,7 +1705,7 @@ function abreDrill(k,dia,w){ { const xa=indDe(k); if(xa&&xa.alias) k=xa.alias; }
      do outro. Meta pode estar dentro do Real. E Real do Dia? Não é acumulado? O mais importante é o Bottom" · "Isso pra todos os indicadores").
      Só checklist, consumo, quebras, disponibilidade e Score são resultado DO DIA (têm Semana e Mês ao lado); os outros são a posição
      acumulada na data (o Ginfo e o Prolog entregam assim): um card Real com a meta e a variação contra a semana anterior. */
-  const DIARIO=new Set(['ch','chf','chs','cha','che','chr','cko','cons','qg','dp','score']).has(k)||!!x.man||k==='dpu'||k==='dpw';
+  const DIARIO=new Set(['ch','chf','chs','cha','che','chr','cko','ckt','ckp','ckm','cons','qg','dp','score']).has(k)||!!x.man||k==='dpu'||k==='dpw';
   const em2=h=>h?h.replace('<em>','<em class="e2">'):'';
   const mTx=SEM?metaTxt(k,null,w):metaTxt(k,dia), wAnt=somaD(W,-7), vW=SEM?v:valSem(k,W), vWa=valSem(k,wAnt);
   /* EM CIMA SÓ O REAL E A MÉDIA DA REDE (Renan, 16/12/2026: "Lá em cima, apenas Real e média geral de delta. Muito poluído, muita informação"):
@@ -2353,6 +2357,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612161614"></script>
+<script src="../assets/build-check.js?v=202612161735"></script>
 </body>
 </html>
