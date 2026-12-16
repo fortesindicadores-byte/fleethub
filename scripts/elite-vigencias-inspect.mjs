@@ -59,7 +59,7 @@ if (IND && FIL) {
   console.log(`\n── ${IND} · filial contendo "${FIL}" ──`);
   rs.sort((a, b) => ordVig(a.vigencia) - ordVig(b.vigencia) || a.escopo.localeCompare(b.escopo)).forEach(r => {
     const ls = (Array.isArray(r.data) ? r.data : []).filter(l => Object.entries(l).some(([k, v]) => /filial|unidade/i.test(k) && semAc(v).includes(semAc(FIL))));
-    const txt = ls.map(l => Object.entries(l).filter(([k, v]) => typeof v === 'number' || /ader|realiz|venc|prazo|total|previst|filial/i.test(k))
+    const txt = ls.map(l => Object.entries(l).filter(([k, v]) => typeof v === 'number' || /ader|realiz|venc|prazo|total|previst|filial|mttr|mtbf|tempo/i.test(k))
       .map(([k, v]) => `${k.trim()}=${typeof v === 'number' ? Math.round(v * 10000) / 10000 : v}`).join(' · ')).join(' || ');
     console.log(' ', r.vigencia, r.escopo.padEnd(3), '· coletado', String(r.updated_at || '').slice(0, 16), '·', ls.length ? txt : '(sem linha da filial)');
   });
