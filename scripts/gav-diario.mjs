@@ -199,8 +199,9 @@ try {
 } catch (e) { console.log('indicadores novos do Ginfo: não lidos', e.message); }
 const linhas = Object.entries(foto).map(([unidade, dados]) => ({ dia, unidade, dados, updated_at: new Date().toISOString() }));
 for (const l of linhas) {
-  const i = l.dados.ind, cont = Object.keys(i).map(k => `${k} ${i[k].v == null ? '—' : i[k].v}${i[k].n ? '(' + i[k].n + ')' : ''}`).join(' · ');
-  console.log(`${l.unidade.padEnd(10)} score ${l.dados.score ?? '—'} · ${cont}`);
+  // o log do Actions é público: só quais indicadores vieram com valor, nunca o valor
+  const i = l.dados.ind, com = Object.keys(i).filter(k => i[k].v != null), sem = Object.keys(i).filter(k => i[k].v == null);
+  console.log(`${l.unidade.padEnd(10)} score ${l.dados.score == null ? 'sem' : 'ok'} · ${com.length} com valor (${com.join(' ')})${sem.length ? ' · sem valor: ' + sem.join(' ') : ''}`);
 }
 if (SECO) console.log(`seco: ${linhas.length} unidades, nada gravado`);
 else {
