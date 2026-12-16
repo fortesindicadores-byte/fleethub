@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612160300">
+<meta name="build" content="202612160400">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -539,7 +539,7 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
 .pi-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px;}
 .cx label.pi-c{display:flex;align-items:center;gap:8px;margin:0;padding:5px 0;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--txt);cursor:pointer;}
 .cx label.pi-c input{width:15px;height:15px;flex:none;accent-color:var(--laranja);padding:0;}
-.pi-x{display:grid;grid-template-columns:minmax(0,2.2fr) 90px 104px 150px 150px 30px;gap:8px;margin-top:8px;align-items:center;}
+.pi-x{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) 76px 92px 138px 138px 30px;gap:8px;margin-top:8px;align-items:center;}
 .pi-x :is(input,select){height:36px;box-sizing:border-box;margin:0!important;padding:0 10px;}
 .pi-d{background:transparent;border:1px solid var(--card-brd);color:var(--txt2);height:36px;font-size:16px;line-height:1;cursor:pointer;}
 @media(max-width:860px){ .cx-tor .to-g,.pi-l{grid-template-columns:1fr;} .pi-x{grid-template-columns:1fr 1fr;} }
@@ -669,7 +669,7 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
 <div class="cx-fundo" id="piF"><div class="cx cx-g">
   <h4>Personalizar indicadores</h4><div class="dr-sub">O que aparece no Gerot, no Resumo e nos KPIs da TOR desta unidade. O Score não muda.</div>
   <h5>Indicadores do portal</h5><div class="pi-l" id="piL"></div>
-  <h5>Indicadores da unidade (valor lançado à mão)</h5><div id="piX"></div>
+  <h5>Indicadores da unidade (valor lançado à mão)</h5><div class="dic" style="margin:0 0 2px">Escolha "IV de…" para o indicador ficar embaixo de um indicador do portal, recolhido: no Gerot ele abre no + e fecha no −.</div><div id="piX"></div>
   <button class="dr-lk" style="margin:8px 0 0" onclick="maisPiX()">+ Adicionar indicador</button>
   <div class="cx-pe"><button class="bt" onclick="fechaPers()">Cancelar</button><button class="bt pri" onclick="salvaPers()">Salvar</button></div>
 </div></div>
@@ -807,23 +807,26 @@ const DIAS_SEM=['dom','seg','ter','qua','qui','sex','sáb'];
 
 /* ── os indicadores: as contas e os cortes do Ranking do Gestão à Vista ── */
 const pm=(g,y)=>v=>v>=g?'g':v>=y?'y':'r';
+/* NA ORDEM DO MENU DO GINFO, COM A NUMERAÇÃO DELE (Renan, 16/12/2026: "No Gerot, siga essa ordem. pode ter a numeração também"):
+   1.1 Documentos · 1.2 Aderência Conformidade · 1.3 Aderência Frota/Armazém/Empurrada · 2.1 Indisp. Manut. Veículos · 2.2 Preventivas ·
+   2.4 Ordem Serviço · 3.4 Pneus · Stress Test · CIVF · Segurança. Depois, o que não é do Ginfo (FCA, consumo e quebras). n = o número do menu. */
 const IND=[
-  {k:'dp',  t:'Disponibilidade',          meta:95,  cl:pm(95,93)},
-  {k:'pv',  t:'Preventivas',              meta:100, cl:pm(99.95,95)},
-  {k:'af',  t:'Aferições',                meta:95,  cl:pm(95,85)},
-  {k:'mm',  t:'Milimetragem',             meta:90,  cl:pm(90,75)},
-  {k:'ca',  t:'Calibragem',               meta:90,  cl:pm(90,75)},
-  {k:'al',  t:'Alinhamento',              meta:80,  cl:v=>v>=80?'g':'r'},
+  {k:'docs',n:'1.1',t:'Documentos vencidos',      meta:0,   qtd:1, cl:v=>v>0?'r':'g'},
+  {k:'conf',n:'1.2',t:'Conformidade',             meta:100, cl:pm(99.95,90)},
+  {k:'ch',  n:'1.3',t:'Checklist',                meta:95,  cl:pm(95,85), dica:'Aderência ao checklist no dia, no Ginfo: 031120 (T2), Empurrada (saída) e Armazém (empilhadeira)'},
+  {k:'ck',  n:'1.3',t:'Saída com OS crítica',     meta:100, cl:v=>v>=100?'g':'r'},
+  {k:'dp',  n:'2.1',t:'Disponibilidade',          meta:95,  cl:pm(95,93)},
+  {k:'pv',  n:'2.2',t:'Preventivas',              meta:100, cl:pm(99.95,95)},
+  {k:'os',  n:'2.4',t:'OS no prazo',              meta:90,  cl:pm(90,70)},
+  {k:'af',  n:'3.4',t:'Aferições',                meta:95,  cl:pm(95,85)},
+  {k:'mm',  n:'3.4',t:'Milimetragem',             meta:90,  cl:pm(90,75)},
+  {k:'ca',  n:'3.4',t:'Calibragem',               meta:90,  cl:pm(90,75)},
+  {k:'al',  n:'3.4',t:'Alinhamento',              meta:80,  cl:v=>v>=80?'g':'r'},
   {k:'sv',  t:'Stress Test Veículos',     meta:100, cl:pm(99.95,95)},
   {k:'se',  t:'Stress Test Empilhadeiras',meta:100, cl:pm(99.95,95)},
   {k:'cf',  t:'CIVF',                     meta:100, cl:pm(99.95,95)},
-  {k:'os',  t:'OS no prazo',              meta:90,  cl:pm(90,70)},
-  {k:'ch',  t:'Checklist',                meta:95,  cl:pm(95,85), dica:'Aderência ao checklist no dia, no Ginfo: 031120 (T2), Empurrada (saída) e Armazém (empilhadeira)'},
-  {k:'ck',  t:'Saída com OS crítica',     meta:100, cl:v=>v>=100?'g':'r'},
-  {k:'conf',t:'Conformidade',             meta:100, cl:pm(99.95,90)},
   {k:'blz', t:'Blitz de Segurança',       meta:100, cl:pm(99.95,90)},
   {k:'fca', t:'Aderência ao FCA',         meta:85,  cl:pm(85,70)},
-  {k:'docs',t:'Documentos vencidos',      meta:0,   qtd:1, cl:v=>v>0?'r':'g'},
   {k:'cons',t:'Consumo Km/L',             cons:1, custo:1, cl:()=>'', dica:'Km/L dos abastecimentos de diesel do ERP (km pelo hodômetro entre um abastecimento e o anterior da placa) contra o Km/L remunerado do projeto no mês'},
   {k:'qg',  t:'Quebras Grandes',          meta:0,   qtd:1, cl:v=>v>0?'r':'g', custo:1, dica:'Lançamentos da Carta de Custos acima de 10% do remunerado da conta no mês'},
 ];
@@ -855,10 +858,13 @@ const dlNomes=()=>{ const e=$('dlNomes'); if(e) e.innerHTML=nomesUni().map(n=>`<
 
 /* ── indicadores personalizados: quais do padrão aparecem e os que a unidade criou (só com valor à mão) ── */
 const cfgInd=()=>{ const c=RD.ind||{}; return {off:Array.isArray(c.off)?c.off:[],extras:Array.isArray(c.extras)?c.extras.filter(e=>e&&e.k&&e.t):[]}; };
-const extraInd=e=>{ const meta=e.meta==null||e.meta===''?null:+e.meta; return {k:e.k,t:e.t,meta,num:e.un==='num',menor:!!e.menor,soma:!!e.soma,man:1,dica:'Indicador da unidade, lançado à mão',
+const extraInd=e=>{ const meta=e.meta==null||e.meta===''?null:+e.meta; return {k:e.k,t:e.t,meta,num:e.un==='num',menor:!!e.menor,soma:!!e.soma,man:1,pai:e.pai||'',dica:'Indicador da unidade, lançado à mão',
   cl:v=>meta==null?'':((e.menor?v<=meta:v>=meta)?'g':'r')}; };
 function extraDe(k){ const e=cfgInd().extras.find(x=>x.k===k); return e?extraInd(e):null; }
-const INDS=()=>{ const c=cfgInd(); return IND.filter(x=>!c.off.includes(x.k)).concat(c.extras.map(extraInd)); };
+/* o IV (indicador da unidade com "abaixo de") vem logo depois do indicador dele; sem pai, ou com o pai escondido, vai no fim */
+const INDS=()=>{ const c=cfgInd(), ex=c.extras.map(extraInd), vis=IND.filter(x=>!c.off.includes(x.k)), out=[]; vis.forEach(x=>{ out.push(x); ex.filter(e=>e.pai===x.k).forEach(e=>out.push(e)); });
+  return out.concat(ex.filter(e=>!vis.some(x=>x.k===e.pai)).map(e=>Object.assign(e,{pai:''}))); };
+let IV_AB=new Set();   /* indicadores com os IVs à vista no Gerot (fechados ao abrir) */
 /* valor lançado à mão: no dia, ou na semana inteira quando a unidade só tem o número da semana */
 const manDia=(k,dia)=>{ const m=RD['manual|'+dia.slice(0,7)], o=m&&m[k]&&m[k][dia]; return o&&o.v!=null?o:null; };
 const manSem=(k,w)=>{ const m=RD['manual|'+w.slice(0,7)], o=m&&m[k]&&m[k]['w:'+w]; return o&&o.v!=null?o:null; };
@@ -1141,7 +1147,7 @@ function sGerot(inst){
     const tit=js.length?'Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '):mo?'Lançado à mão'+(mo.por?' por '+mo.por:'')+(mo.obs?': '+mo.obs:''):mao?'Inclui valor lançado à mão':rt.tit?rt.tit:(pode&&v==null?'Sem leitura: clique para lançar o valor à mão':'');
     return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}${mao?' mn':''}${pode&&v==null?' vz':''}"${tit?` title="${esc(tit)}"`:''}${at}>${v==null?'':fmtV(k,v)+(mao?'*':'')}</td>`; };
   /* Δ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
-  const linha=x=>{ const r=valMes(x.k,mes), mt=x.cons?(()=>{ const a=consAgg(mesDias(mes)); return a?a.m:null; })():x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, men=x.qtd||x.menor, ruim=men?dl>0:dl<0, tol=x.cons?0.005:0.05;
+  const linha=(x,nIv,iv)=>{ const r=valMes(x.k,mes), mt=x.cons?(()=>{ const a=consAgg(mesDias(mes)); return a?a.m:null; })():x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, men=x.qtd||x.menor, ruim=men?dl>0:dl<0, tol=x.cons?0.005:0.05;
     const cDl=dl==null?'':Math.abs(dl)<tol||!ruim?'cg':'cr', cDp=dp==null?'':Math.abs(dp)<0.05||!ruim?'cg':'cr';
     const dk=r!=null&&!x.man?` data-k="${x.k}" data-w="${VIG}"`:'';
     const fD=d=>d==null?'—':x.cons?(d>0?'+':'')+nf(d,2):x.qtd?(d>0?'+':'')+nf(d,0):x.num?(d>0?'+':'')+nf(d,1):(d>0?'+':'')+nf(d,1)+' pp';
@@ -1149,14 +1155,17 @@ function sGerot(inst){
     const yo=ytdDe(x.k), ry=yo?yo.v:null, my=x.cons?(yo?yo.m:null):x.meta, dy=ry==null||my==null?null:ry-my, ry2=men?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
     const dyp=ry==null||!my?null:(ry/my-1)*100, fP=v=>v==null?'—':(v>0?'+':'')+nf(v,0)+'%';   // Δ % e Δ YTD % inteiros, em % (Renan, 30/11/2026); contagem (meta 0) segue em unidades
     const fM=v=>v==null?'—':x.cons?nf(v,2):x.qtd?nf(v,0):x.num?nf(v,1):nf(v,1)+'%';   // Meta e Real com 1 casa (Renan, 30/11/2026)
-    return `<tr><td class="ind"${x.dica?` title="${esc(x.dica)}"`:''}>${esc(x.t)}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
+    return `<tr${iv?' class="iv"':''}><td class="ind${nIv?' pai':''}"${nIv?` data-iv="${x.k}"`:''} title="${esc(nIv?(IV_AB.has(x.k)?'Recolher':'Expandir')+' os '+nIv+' IV'+(nIv>1?'s':'')+' de '+x.t:(x.dica||''))}"><i class="nm">${iv?'':esc(x.n||'')}</i><span class="nt">${esc(x.t)}</span>${nIv?`<i class="pm">${IV_AB.has(x.k)?'−':'+'}</i>`:''}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
       `<td class="n b ${cDp}"${dk} title="▲ ${esc(tDl)}">${fP(dp)}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))+(x.cons&&my!=null?' vs '+nf(my,2)+' rem.':'')+' · '+esc(yo.f)}">${x.qtd?fD(dy):fP(dyp)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
-  const INS=INDS(), corpo=INS.filter(x=>!x.custo).map(linha).join('')+INS.filter(x=>x.custo).map(linha).join('');
+  /* IVs: ficam embaixo do indicador, escondidos; o + no nome abre e o − recolhe (Renan, 16/12/2026) */
+  const INS=INDS(), filhos={}; INS.forEach(x=>{ if(x.pai) (filhos[x.pai]=filhos[x.pai]||[]).push(x); });
+  const tops=INS.filter(x=>!x.pai), bloco=x=>{ const fs=filhos[x.k]||[]; return linha(x,fs.length)+(IV_AB.has(x.k)?fs.map(f=>linha(f,0,1)).join(''):''); };
+  const corpo=tops.filter(x=>!x.custo).map(bloco).join('')+tops.filter(x=>x.custo).map(bloco).join('');
   /* todas as semanas fechadas: o Indicadores com 26% e as outras colunas repartindo o resto por igual (Renan, 29/11/2026: "Quando eu fechar as semanas, deixe melhor distribuído") */
   const fech=!cols.some(c=>c.d);
   const rs=valMes('score',mes);
   const yso=ytdDe('score'), ys=yso?yso.v:null, score=`<tr class="score"><td class="ind">Score</td><td class="n">90,0</td><td class="n"${rs!=null?` data-k="score" data-w="${VIG}"`:''}>${fmtV('score',rs)}</td>${(()=>{ const yt=ys==null?'<td class="n b">—</td>':`<td class="n b ${ys-90>=-0.05?'cg':'cr'}" title="YTD ${nf(ys,1)} (${(ys-90>0?'+':'')+nf(ys-90,1)} pts) · ${esc(yso.f)}">${(ys-90>0?'+':'')+nf((ys/90-1)*100,0)}%</td>`; if(rs==null) return '<td class="n b">—</td>'+yt; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}" title="▲ ${(dl>0?'+':'')+nf(dl,1)} pts">${(dp>0?'+':'')+nf(dp,0)}%</td>`+yt; })()}${cols.map(c=>{ const v=c.d?valDia('score',c.d):valSem('score',c.w); const cl=v==null?'':clScore(v), rt=rtAttr('score',c,v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}"${rt.tit?` title="${rt.tit}"`:''}${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="score" data-w="${c.w}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
-  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}${GD.some(r=>r.dados&&r.dados.retro)?' · pontilhado = reconstruído do histórico (antes da 1ª foto)':''} · célula vazia: clique para lançar o valor à mão (sai com *)</span><span class="li so-ed rps-lk" data-pers="1">Personalizar indicadores</span></div></div>`},inst,'Gerot')];
+  return [sl({titulo:'Gerot · '+FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4),corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${corpo}${score}</tbody></table><div class="rps-leg"><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir ou fechar os dias${Object.keys(filhos).length?' · no + do indicador para abrir os IVs':''}${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}${GD.some(r=>r.dados&&r.dados.retro)?' · pontilhado = reconstruído do histórico (antes da 1ª foto)':''} · célula vazia: clique para lançar o valor à mão (sai com *)</span><span class="li so-ed rps-lk" data-pers="1">Personalizar indicadores</span></div></div>`},inst,'Gerot')];
 }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
   return {html:AS.conteudo({titulo:t.titulo||'Recado do gestor',uni:UNI(),per:PER(),corpo:`<div class="card" style="height:100%;padding:28px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px">${ls.map(l=>`<div style="display:flex;gap:14px;align-items:baseline"><span style="flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#F97316;transform:translateY(-3px)"></span><p style="font-size:calc(17px*var(--k));line-height:1.5">${esc(l)}</p></div>`).join('')||'<p>Escreva o recado.</p>'}</div>`}),sum:t.titulo||'Recado do gestor'}; }
@@ -1324,13 +1333,13 @@ function excluiMan(){ if(confirm('Apagar o valor lançado à mão?')) gravaMan(n
 let _piX=[];
 function abrePers(){ const c=cfgInd(); _piX=JSON.parse(JSON.stringify(c.extras));
   $('piL').innerHTML=IND.map(x=>`<label class="pi-c"><input type="checkbox" value="${x.k}"${c.off.includes(x.k)?'':' checked'}><span>${esc(x.t)}</span></label>`).join(''); pintaPiX(); $('piF').classList.add('on'); }
-function pintaPiX(){ $('piX').innerHTML=_piX.length?_piX.map((e,i)=>`<div class="pi-x" data-i="${i}"><input class="pi-n" maxlength="40" placeholder="Nome do indicador" value="${esc(e.t||'')}"><input class="pi-m" placeholder="Meta" inputmode="decimal" value="${e.meta==null||e.meta===''?'':String(e.meta).replace('.',',')}">
+function pintaPiX(){ $('piX').innerHTML=_piX.length?_piX.map((e,i)=>`<div class="pi-x" data-i="${i}"><input class="pi-n" maxlength="40" placeholder="Nome do indicador" value="${esc(e.t||'')}"><select class="pi-p" title="Como IV, o indicador fica embaixo do indicador escolhido, recolhido, e abre no +"><option value="">Linha própria</option>${IND.map(x=>`<option value="${x.k}"${e.pai===x.k?' selected':''}>IV de ${esc(x.t)}</option>`).join('')}</select><input class="pi-m" placeholder="Meta" inputmode="decimal" value="${e.meta==null||e.meta===''?'':String(e.meta).replace('.',',')}">
     <select class="pi-u"><option value="pct"${e.un==='num'?'':' selected'}>%</option><option value="num"${e.un==='num'?' selected':''}>Número</option></select>
     <select class="pi-s"><option value="0"${e.menor?'':' selected'}>Maior é melhor</option><option value="1"${e.menor?' selected':''}>Menor é melhor</option></select>
     <select class="pi-a"><option value="0"${e.soma?'':' selected'}>Semana = média</option><option value="1"${e.soma?' selected':''}>Semana = soma</option></select>
     <button class="pi-d" onclick="tiraPiX(${i})" title="Excluir o indicador">×</button></div>`).join(''):'<div class="dic">Nenhum indicador da unidade. Use para o que o portal não lê: o valor é lançado à mão no Gerot, por dia ou por semana.</div>'; }
-function lePiX(){ document.querySelectorAll('#piX .pi-x').forEach(el=>{ const e=_piX[+el.dataset.i]; if(!e) return; e.t=el.querySelector('.pi-n').value.trim(); e.meta=numBr(el.querySelector('.pi-m').value); e.un=el.querySelector('.pi-u').value; e.menor=el.querySelector('.pi-s').value==='1'; e.soma=el.querySelector('.pi-a').value==='1'; }); }
-function maisPiX(){ lePiX(); _piX.push({k:'x'+novoId(),t:'',meta:null,un:'pct',menor:false,soma:false}); pintaPiX(); const ns=document.querySelectorAll('#piX .pi-n'); if(ns.length) ns[ns.length-1].focus(); }
+function lePiX(){ document.querySelectorAll('#piX .pi-x').forEach(el=>{ const e=_piX[+el.dataset.i]; if(!e) return; e.t=el.querySelector('.pi-n').value.trim(); e.pai=el.querySelector('.pi-p').value; e.meta=numBr(el.querySelector('.pi-m').value); e.un=el.querySelector('.pi-u').value; e.menor=el.querySelector('.pi-s').value==='1'; e.soma=el.querySelector('.pi-a').value==='1'; }); }
+function maisPiX(){ lePiX(); _piX.push({k:'x'+novoId(),t:'',pai:'',meta:null,un:'pct',menor:false,soma:false}); pintaPiX(); const ns=document.querySelectorAll('#piX .pi-n'); if(ns.length) ns[ns.length-1].focus(); }
 function tiraPiX(i){ lePiX(); _piX.splice(i,1); pintaPiX(); }
 function fechaPers(){ $('piF').classList.remove('on'); }
 async function salvaPers(){ lePiX(); const off=[...document.querySelectorAll('#piL input')].filter(i=>!i.checked).map(i=>i.value);
@@ -1351,7 +1360,12 @@ html:root,html body,html body.escuro{--fil:var(--linha)} .miolo:has(.hero){--fio
 table.rps-ac td{vertical-align:top}table.rps-ac td.rps-txt{white-space:normal;min-width:40%}
 table.rps-ac tr[data-rps],table.rps-ac tr[data-fca]{cursor:pointer}
 .rps-st{display:inline-block;padding:2px 8px;color:#fff;font-weight:800;font-size:calc(10px*var(--k));white-space:nowrap}
-.rps-mxw{height:100%;display:flex;flex-direction:column;padding:calc(6px*var(--k))!important}
+.rps-mxw{height:100%;display:flex;flex-direction:column;padding:0!important}
+/* margens menores no Gerot, dos lados e em cima da tabela (Renan, 16/12/2026: "podem ser menores para aproveitarmos melhor os espaços") */
+.cont .miolo:has(.rps-mxw){left:14px!important;right:14px!important;top:74px!important;bottom:12px!important}
+table.rps-mx td.ind i.nm{display:inline-block;width:calc(21px*var(--k));font-style:normal;font-weight:600;opacity:.55;font-size:.92em}
+table.rps-mx td.ind.pai{cursor:pointer}table.rps-mx td.ind i.pm{font-style:normal;font-weight:700;color:#F97316;margin-left:5px}
+table.rps-mx tr.iv td.ind{font-weight:500}table.rps-mx tr.iv td.ind span.nt{padding-left:calc(9px*var(--k))}table.rps-mx tr.iv td{font-size:.95em}
 /* a tabela ocupa a altura do card e as fileiras dividem a sobra (Renan, 29/11/2026: "pode aumentar um pouco a altura da tabela para distribuir melhor") */
 .rps-mxw table.rps-mx{flex:1 1 auto}table.rps-mx tr.h1,table.rps-mx tr.h2{height:1px}table.rps-mx tr.h2 th small.dt{font-weight:600}table.rps-mx tr.h2 th.dia:not(.sem){font-weight:500}table.rps-mx tr.h2 th.dia:not(.sem) small{font-weight:500}
 table.rps-mx{width:100%;border-collapse:collapse;font-size:calc(8.7px*var(--k));table-layout:auto}
@@ -1398,7 +1412,7 @@ table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(5
 /* colunas repartidas: Indicadores 22%, Meta/Real/▲/Δ%/YTD 5,6% cada, e as colunas de dados (semanas, dias e resultado) dividindo o resto por igual (Renan, 30/11/2026: "não parece distribuído igual os espaços das colunas com dados") */
 table.rps-mx.fech{table-layout:fixed}table.rps-mx.fech col.ci{width:22%}table.rps-mx.fech col.ca{width:5.6%}table.rps-mx.fech th.dia,table.rps-mx.fech td.v{width:auto;min-width:0;max-width:none}
 /* TODA coluna de dado (Meta, Real, Δ, Δ %, Δ YTD, dias e semanas) com a MESMA largura, abertas ou fechadas (Renan, 30/11/2026: "Porque ainda não estão distribuídas iguais as larguras das colunas quando abro e fecho as semanas?"): Indicadores 150 px e cada coluna 46 px numa grade fixa de 100%; sobrando largura, o Chrome reparte a sobra na proporção; faltando (as 5 semanas abertas), a tabela cresce e o --k encolhe */
-table.rps-mx.abr{table-layout:fixed}table.rps-mx.abr col.ci{width:calc(150px*var(--k))}table.rps-mx.abr col.ca{width:calc(46px*var(--k))}table.rps-mx.abr th.dia,table.rps-mx.abr td.v{width:auto;min-width:0;max-width:none;padding-left:2px;padding-right:2px}table.rps-mx.abr td.ind{overflow:hidden;text-overflow:ellipsis}
+table.rps-mx.abr{table-layout:fixed}table.rps-mx.abr col.ci{width:calc(170px*var(--k))}table.rps-mx.abr col.ca{width:calc(46px*var(--k))}table.rps-mx.abr th.dia,table.rps-mx.abr td.v{width:auto;min-width:0;max-width:none;padding-left:2px;padding-right:2px}table.rps-mx.abr td.ind{overflow:hidden;text-overflow:ellipsis}
 table.rps-mx th.sw i.pm{font-style:normal;font-weight:700;color:#F97316;margin-left:3px}
 /* valor à mão e célula sem leitura (15/12/2026) */
 body:not(.final) table.rps-mx td.vz{cursor:pointer}body:not(.final) table.rps-mx td.vz:hover{background-image:linear-gradient(rgba(15,23,42,.10),rgba(15,23,42,.10))}body.escuro:not(.final) table.rps-mx td.vz:hover{background-image:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.10))}
@@ -1823,6 +1837,7 @@ function ligaPrev(){
     if(i>0) tb.querySelectorAll('tbody tr:not(.score)').forEach(r=>{ const c=r.children[i]; if(c) c.classList.add('hl'); }); });
   d.addEventListener('mouseleave',limpa);
   d.addEventListener('click',e=>{ const fb=e.target.closest('.fbt[data-f]'); if(fb){ abreNoCab(fb.dataset.f,fb); return; } fechaUn(); const td=e.target.closest('td[data-k]'); if(td){ abreDrill(td.dataset.k,td.dataset.d||null,td.dataset.w||null); return; }
+    const iv=e.target.closest('td[data-iv]'); if(iv){ const q=iv.dataset.iv; if(IV_AB.has(q)) IV_AB.delete(q); else IV_AB.add(q); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
     const th=e.target.closest('th.sw[data-sem]'); if(th){ const w=th.dataset.sem; if(w===VIG) VIG_FECHADA=!VIG_FECHADA; else if(ABERTAS.has(w)) ABERTAS.delete(w); else ABERTAS.add(w); _foco=DECK[POS]&&DECK[POS].item; monta(); return; }
     const tr=e.target.closest('tr[data-rps]'); if(tr){ abreAc(tr.dataset.rps); return; }
     const tf=e.target.closest('tr[data-fca]'); if(tf){ abreAc(tf.dataset.fca,true); return; }
@@ -2094,6 +2109,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612160300"></script>
+<script src="../assets/build-check.js?v=202612160400"></script>
 </body>
 </html>
