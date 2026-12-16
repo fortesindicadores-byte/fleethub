@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612160400">
+<meta name="build" content="202612160450">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1155,7 +1155,7 @@ function sGerot(inst){
     const yo=ytdDe(x.k), ry=yo?yo.v:null, my=x.cons?(yo?yo.m:null):x.meta, dy=ry==null||my==null?null:ry-my, ry2=men?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
     const dyp=ry==null||!my?null:(ry/my-1)*100, fP=v=>v==null?'—':(v>0?'+':'')+nf(v,0)+'%';   // Δ % e Δ YTD % inteiros, em % (Renan, 30/11/2026); contagem (meta 0) segue em unidades
     const fM=v=>v==null?'—':x.cons?nf(v,2):x.qtd?nf(v,0):x.num?nf(v,1):nf(v,1)+'%';   // Meta e Real com 1 casa (Renan, 30/11/2026)
-    return `<tr${iv?' class="iv"':''}><td class="ind${nIv?' pai':''}"${nIv?` data-iv="${x.k}"`:''} title="${esc(nIv?(IV_AB.has(x.k)?'Recolher':'Expandir')+' os '+nIv+' IV'+(nIv>1?'s':'')+' de '+x.t:(x.dica||''))}"><i class="nm">${iv?'':esc(x.n||'')}</i><span class="nt">${esc(x.t)}</span>${nIv?`<i class="pm">${IV_AB.has(x.k)?'−':'+'}</i>`:''}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
+    return `<tr${iv?' class="iv"':''}><td class="ind${nIv?' pai':''}"${nIv?` data-iv="${x.k}"`:''} title="${esc(nIv?(IV_AB.has(x.k)?'Recolher':'Expandir')+' os '+nIv+' IV'+(nIv>1?'s':'')+' de '+x.t:(x.dica||''))}"><i class="nm">${iv?'':esc(x.n||'')}</i><span class="nome">${esc(x.t)}</span>${nIv?`<i class="pm">${IV_AB.has(x.k)?'−':'+'}</i>`:''}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
       `<td class="n b ${cDp}"${dk} title="▲ ${esc(tDl)}">${fP(dp)}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))+(x.cons&&my!=null?' vs '+nf(my,2)+' rem.':'')+' · '+esc(yo.f)}">${x.qtd?fD(dy):fP(dyp)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
   /* IVs: ficam embaixo do indicador, escondidos; o + no nome abre e o − recolhe (Renan, 16/12/2026) */
   const INS=INDS(), filhos={}; INS.forEach(x=>{ if(x.pai) (filhos[x.pai]=filhos[x.pai]||[]).push(x); });
@@ -1365,7 +1365,7 @@ table.rps-ac tr[data-rps],table.rps-ac tr[data-fca]{cursor:pointer}
 .cont .miolo:has(.rps-mxw){left:14px!important;right:14px!important;top:74px!important;bottom:12px!important}
 table.rps-mx td.ind i.nm{display:inline-block;width:calc(21px*var(--k));font-style:normal;font-weight:600;opacity:.55;font-size:.92em}
 table.rps-mx td.ind.pai{cursor:pointer}table.rps-mx td.ind i.pm{font-style:normal;font-weight:700;color:#F97316;margin-left:5px}
-table.rps-mx tr.iv td.ind{font-weight:500}table.rps-mx tr.iv td.ind span.nt{padding-left:calc(9px*var(--k))}table.rps-mx tr.iv td{font-size:.95em}
+table.rps-mx tr.iv td.ind{font-weight:500}table.rps-mx tr.iv td.ind span.nome{padding-left:calc(9px*var(--k))}table.rps-mx tr.iv td{font-size:.95em}
 /* a tabela ocupa a altura do card e as fileiras dividem a sobra (Renan, 29/11/2026: "pode aumentar um pouco a altura da tabela para distribuir melhor") */
 .rps-mxw table.rps-mx{flex:1 1 auto}table.rps-mx tr.h1,table.rps-mx tr.h2{height:1px}table.rps-mx tr.h2 th small.dt{font-weight:600}table.rps-mx tr.h2 th.dia:not(.sem){font-weight:500}table.rps-mx tr.h2 th.dia:not(.sem) small{font-weight:500}
 table.rps-mx{width:100%;border-collapse:collapse;font-size:calc(8.7px*var(--k));table-layout:auto}
@@ -1409,6 +1409,22 @@ body.escuro table.rps-mx td.n.cg,body.escuro table.rps-mx td.n.cr,body.escuro ta
 /* Score: só a fonte na cor da faixa; dias e Sem. com a mesma largura (Renan, 29/11/2026: "os dias tem que ter a mesma largura… proporcional") */
 table.rps-mx tr.score td.n.cg{color:#3BD13B!important}table.rps-mx tr.score td.n.cr{color:#FF6B6B!important}table.rps-mx tr.score td.v.cg{color:#3BD13B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.v.cr{color:#FF6B6B!important}
 table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(50px*var(--k));max-width:calc(50px*var(--k))}
+/* O GEROT NO PADRÃO DE TABELA DO PORTAL (Renan, 16/12/2026, com a Análise Nominal ao lado: "cabeçalhos e estilo das linhas, tabela em geral,
+   do gerot, poderiam ficar iguais ao nosso padrão"): cabeçalho no tom dos cabeçalhos (#E1DFD9 claro · #2A2A2A escuro), em caixa alta e na cor
+   do texto; filete --linha entre as linhas; nome do indicador em peso 600; sem o cinza no bloco do acumulado; e o Score como a linha Total
+   (fundo do cabeçalho, texto forte, variação na cor de sempre). As cores das semanas e dos dias não mudam. */
+table.rps-mx tr.h2 th{background:#E1DFD9;box-shadow:1px 0 0 #E1DFD9;color:var(--txt);font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:calc(7.6px*var(--k));padding-top:calc(6px*var(--k));padding-bottom:calc(6px*var(--k))}
+body.escuro table.rps-mx tr.h2 th{background:#2A2A2A;box-shadow:1px 0 0 #2A2A2A}
+table.rps-mx tr.h2 th small{font-size:calc(6.4px*var(--k));letter-spacing:.3px}
+table.rps-mx tbody td.ind{font-weight:600;color:var(--txt)!important}table.rps-mx tbody tr.iv td.ind{font-weight:500}
+table.rps-mx tbody tr:not(.score) td.ind,table.rps-mx tbody tr:not(.score) td.n,body.escuro table.rps-mx tbody tr:not(.score) td.ind,body.escuro table.rps-mx tbody tr:not(.score) td.n{background-color:transparent!important}
+table.rps-mx{--fh:var(--fio,1px)}
+table.rps-mx tbody tr:not(.score) td{box-shadow:inset 0 calc(-1*var(--fh)) 0 rgba(15,23,42,.10)}body.escuro table.rps-mx tbody tr:not(.score) td{box-shadow:inset 0 calc(-1*var(--fh)) 0 rgba(255,255,255,.07)}
+html.h2c table.rps-mx tbody tr:not(.score) td{box-shadow:none;border-bottom:1px solid rgba(15,23,42,.10)}html.h2c body.escuro table.rps-mx tbody tr:not(.score) td{border-bottom-color:rgba(255,255,255,.07)}
+table.rps-mx tr.score td{background:#E1DFD9!important;box-shadow:1px 0 0 #E1DFD9;color:var(--txt);font-weight:700}table.rps-mx tr.score td.ind{font-weight:800}
+body.escuro table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A}
+table.rps-mx tr.score td.n.cg,table.rps-mx tr.score td.v.cg{color:#00A000!important}table.rps-mx tr.score td.v.cy{color:#B07C00!important}table.rps-mx tr.score td.n.cr,table.rps-mx tr.score td.v.cr{color:#E00000!important}
+body.escuro table.rps-mx tr.score td.n.cg,body.escuro table.rps-mx tr.score td.v.cg{color:#3BB33B!important}body.escuro table.rps-mx tr.score td.v.cy{color:#F4A100!important}body.escuro table.rps-mx tr.score td.n.cr,body.escuro table.rps-mx tr.score td.v.cr{color:#FF5252!important}
 /* colunas repartidas: Indicadores 22%, Meta/Real/▲/Δ%/YTD 5,6% cada, e as colunas de dados (semanas, dias e resultado) dividindo o resto por igual (Renan, 30/11/2026: "não parece distribuído igual os espaços das colunas com dados") */
 table.rps-mx.fech{table-layout:fixed}table.rps-mx.fech col.ci{width:22%}table.rps-mx.fech col.ca{width:5.6%}table.rps-mx.fech th.dia,table.rps-mx.fech td.v{width:auto;min-width:0;max-width:none}
 /* TODA coluna de dado (Meta, Real, Δ, Δ %, Δ YTD, dias e semanas) com a MESMA largura, abertas ou fechadas (Renan, 30/11/2026: "Porque ainda não estão distribuídas iguais as larguras das colunas quando abro e fecho as semanas?"): Indicadores 150 px e cada coluna 46 px numa grade fixa de 100%; sobrando largura, o Chrome reparte a sobra na proporção; faltando (as 5 semanas abertas), a tabela cresce e o --k encolhe */
@@ -2109,6 +2125,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612160400"></script>
+<script src="../assets/build-check.js?v=202612160450"></script>
 </body>
 </html>
