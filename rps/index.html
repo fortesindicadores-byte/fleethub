@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612162010">
+<meta name="build" content="202612161545">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -865,13 +865,16 @@ const IND=[
   {k:'os',  ic:'2.4',tp:'IV',pai:'sla',t:'OS no prazo',              meta:90,  cl:pm(90,70)},
   {k:'mttr',ic:'2.4',tp:'IV',pai:'sla',t:'MTTR (horas)',             num:1, menor:1, mq:1, mtd:1, cl:()=>'', dica:'MTBF e MTTR do Ginfo, no mês: tempo médio de reparo, em horas. Meta: melhor que o 3º quartil das unidades'},
   {k:'mtbf',ic:'2.4',tp:'IV',pai:'sla',t:'MTBF (horas)',             num:1, mq:1, mtd:1, cl:()=>'', dica:'MTBF e MTTR do Ginfo, no mês: tempo médio entre falhas, em horas. Meta: melhor que o 3º quartil das unidades'},
-  {k:'fca', ic:'3.1',tp:'IC',t:'Aderência ao FCA',         meta:85,  cl:pm(85,70)},
-  {k:'qg',  ic:'3.2',tp:'IV',t:'Quebras Grandes',          meta:0,   qtd:1, cl:v=>v>0?'r':'g', custo:1, dica:'Lançamentos da Carta de Custos acima de 10% do remunerado da conta no mês'},
+  /* quebra grande é manutenção corretiva: IV do 2.4 (Renan, 16/12/2026: "Quebras grandes deve ser IV de alguma coisa, talvez
+     disponibilidade ou algum bloco de corretiva") */
+  {k:'qg',  ic:'2.4',tp:'IV',pai:'sla',t:'Quebras Grandes',          meta:0,   qtd:1, cl:v=>v>0?'r':'g', custo:1, dica:'Lançamentos da Carta de Custos acima de 10% do remunerado da conta no mês'},
   {k:'cons',ic:'3.3',tp:'IC',t:'Consumo Km/L',             cons:1, custo:1, cl:()=>'', dica:'Km/L dos abastecimentos de diesel do ERP (km pelo hodômetro entre um abastecimento e o anterior da placa) contra o Km/L remunerado do projeto no mês'},
   {k:'af',  ic:'3.4',tp:'IC',t:'Aferições',                meta:95,  cl:pm(95,85)},
   {k:'mm',  ic:'3.4',tp:'IV',pai:'af',t:'Milimetragem',             meta:90,  cl:pm(90,75)},
   {k:'ca',  ic:'3.4',tp:'IV',pai:'af',t:'Calibragem',               meta:90,  cl:pm(90,75)},
   {k:'al',  ic:'3.4',tp:'IV',pai:'af',t:'Alinhamento',              meta:80,  cl:v=>v>=80?'g':'r'},
+  /* a Aderência ao FCA é do corporativo: fica fora dos blocos do book, no fim, como IV (Renan, 16/12/2026) */
+  {k:'fca', ic:'',tp:'IV',t:'Aderência ao FCA',         meta:85,  cl:pm(85,70), dica:'Corporativo, fora dos blocos do book'},
 ];
 const SCORE_K=['sv','se','cf','pv','al','os','dp','af','mm','ca'];   // a Média do Ranking do Gestão à Vista
 const clScore=v=>v>=90?'g':v>=80?'y':'r';
@@ -1469,8 +1472,8 @@ function excluiMan(){ if(confirm('Apagar o valor lançado à mão?')) gravaMan(n
 /* ── personalizar indicadores: mostrar ou esconder os do padrão e criar os da unidade ── */
 let _piX=[];
 function abrePers(){ const c=cfgInd(); _piX=JSON.parse(JSON.stringify(c.extras));
-  $('piL').innerHTML=BOOK.map(b=>{ const fs=IND.filter(x=>x.ic===b.ic); if(!fs.length) return ''; const ord=[]; fs.filter(x=>x.tp!=='IV').forEach(ic=>{ ord.push(ic); fs.filter(x=>x.pai===ic.k).forEach(f=>ord.push(f)); }); fs.forEach(x=>{ if(!ord.includes(x)) ord.push(x); });
-    return `<div class="pi-ic">${b.ic} · ${esc(b.t)}</div>`+ord.map(x=>`<div class="pi-c2${x.tp==='IV'?' pi-iv':''}"><label class="pi-c"><input type="checkbox" class="pi-on" value="${x.k}"${c.off.includes(x.k)?'':' checked'}><span><b class="pi-tp">${x.tp}</b>${esc(x.t)}</span></label>${x.tp==='IV'?`<label class="pi-c pi-k" title="IV crítico: o principal deste IC (fica à vista com os IVs recolhidos)"><input type="checkbox" class="pi-cr" value="${x.k}"${c.crit.includes(x.k)?' checked':''}><span>crítico</span></label>`:''}</div>`).join(''); }).join(''); pintaPiX(); $('piF').classList.add('on'); }
+  $('piL').innerHTML=BOOK.concat([{ic:'',t:'Corporativo · fora dos blocos'}]).map(b=>{ const fs=IND.filter(x=>x.ic===b.ic); if(!fs.length) return ''; const ord=[]; fs.filter(x=>x.tp!=='IV').forEach(ic=>{ ord.push(ic); fs.filter(x=>x.pai===ic.k).forEach(f=>ord.push(f)); }); fs.forEach(x=>{ if(!ord.includes(x)) ord.push(x); });
+    return `<div class="pi-ic">${b.ic?b.ic+' · ':''}${esc(b.t)}</div>`+ord.map(x=>`<div class="pi-c2${x.tp==='IV'?' pi-iv':''}"><label class="pi-c"><input type="checkbox" class="pi-on" value="${x.k}"${c.off.includes(x.k)?'':' checked'}><span><b class="pi-tp">${x.tp}</b>${esc(x.t)}</span></label>${x.tp==='IV'?`<label class="pi-c pi-k" title="IV crítico: o principal deste IC (fica à vista com os IVs recolhidos)"><input type="checkbox" class="pi-cr" value="${x.k}"${c.crit.includes(x.k)?' checked':''}><span>crítico</span></label>`:''}</div>`).join(''); }).join(''); pintaPiX(); $('piF').classList.add('on'); }
 function pintaPiX(){ $('piX').innerHTML=_piX.length?_piX.map((e,i)=>`<div class="pi-x" data-i="${i}"><input class="pi-n" maxlength="40" placeholder="Nome do indicador" value="${esc(e.t||'')}"><select class="pi-p" title="IC = o resultado do item do book · IV = a causa, fica embaixo do IC">${(()=>{ const v=selPai(e.pai,_piX), ics=IND.filter(x=>x.tp==='IC').map(x=>({k:x.k,t:x.ic+' '+x.t})).concat(_piX.filter(o=>o!==e&&o.t&&ehIcX(o)).map(o=>({k:o.k,t:o.t})));
       return `<option value="">IC · sem item do book</option><optgroup label="IC do item do book">${BOOK.map(b=>`<option value="ic:${b.ic}"${v==='ic:'+b.ic?' selected':''}>IC de ${b.ic} ${esc(b.t)}</option>`).join('')}</optgroup><optgroup label="IV de um IC (fica embaixo dele)">${ics.map(o=>`<option value="${esc(o.k)}"${v===o.k?' selected':''}>IV de ${esc(o.t)}</option>`).join('')}</optgroup>`; })()}</select><input class="pi-m" placeholder="Meta" inputmode="decimal" value="${e.meta==null||e.meta===''?'':String(e.meta).replace('.',',')}">
     <select class="pi-u"><option value="pct"${e.un==='num'?'':' selected'}>%</option><option value="num"${e.un==='num'?' selected':''}>Número</option></select>
@@ -2319,6 +2322,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612162010"></script>
+<script src="../assets/build-check.js?v=202612161545"></script>
 </body>
 </html>
