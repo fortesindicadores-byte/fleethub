@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612161547">
+<meta name="build" content="202612161610">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -842,6 +842,7 @@ const IND=[
   {k:'chf', ic:'1.4',tp:'IC',t:'Checklist Frota 031120',   meta:95,  tier:'T2', cl:pm(95,85), dica:'Aderência Frota - 031120 do Ginfo: aderência ao checklist no dia'},
   {k:'cha', ic:'1.4',tp:'IC',t:'Checklist Armazém',        meta:95,  cl:pm(95,85), dica:'Aderência Armazém do Ginfo (empilhadeira): aderência ao checklist no dia'},
   {k:'che', ic:'1.4',tp:'IC',t:'Checklist Empurrada',      meta:95,  tier:'T1', cl:pm(95,85), dica:'Aderência Empurrada do Ginfo (saída): aderência ao checklist no dia'},
+  {k:'chs', ic:'1.4',tp:'IV',pai:'chf',alias:'chf',t:'Checklist de saída',  meta:95,  tier:'T2', cl:pm(95,85), dica:'Aderência Frota - 031120 do Ginfo com o filtro Tipo = Saída (a mesma régua do Frota de Elite)'},
   {k:'ck',  ic:'1.4',tp:'IV',pai:'chf',t:'Saída com OS crítica',     meta:100, cl:v=>v>=100?'g':'r'},
   /* o Checklist Frota 031120 é a SAÍDA (a tela do Ginfo vem com Tipo = Saída, como no Frota de Elite); embaixo dele o retorno e as anomalias
      (Renan, 16/12/2026: "Checklist pode ter saída, retorno e quantidade de anomalias"). Retorno = a mesma tela com Tipo = Retorno;
@@ -869,7 +870,7 @@ const IND=[
      disponibilidade ou algum bloco de corretiva") */
   /* a Aderência ao FCA fica no 3.1 Reuniões Semanais (Renan, 16/12/2026: "FCA mantenha ali. Reuniões semanais") */
   {k:'fca', ic:'3.1',tp:'IC',t:'Aderência ao FCA',         meta:85,  cl:pm(85,70)},
-  {k:'qg',  ic:'2.4',tp:'IV',pai:'sla',t:'Quebras Grandes',          meta:0,   qtd:1, cl:v=>v>0?'r':'g', custo:1, dica:'Lançamentos da Carta de Custos acima de 10% do remunerado da conta no mês'},
+  {k:'qg',  ic:'2.4',tp:'IV',pai:'sla',t:'Quebras Grandes',          meta:0,   qtd:1, cl:v=>v>0?'r':'g', custo:1, dica:'Lançamentos da Carta de Custos acima de 10% do valor do ativo no Freightech (valor de compra da placa)'},
   {k:'cons',ic:'3.3',tp:'IC',t:'Consumo Km/L',             cons:1, custo:1, cl:()=>'', dica:'Km/L dos abastecimentos de diesel do ERP (km pelo hodômetro entre um abastecimento e o anterior da placa) contra o Km/L remunerado do projeto no mês'},
   {k:'af',  ic:'3.4',tp:'IC',t:'Aferições',                meta:95,  cl:pm(95,85)},
   {k:'mm',  ic:'3.4',tp:'IV',pai:'af',t:'Milimetragem',             meta:90,  cl:pm(90,75)},
@@ -932,6 +933,7 @@ const DIAS_COM=()=>[...new Set(GDL.filter(r=>CODS.includes(r.unidade)).map(r=>r.
 function valDiaL(k,dia){
   if(k==='cons'){ const a=consAgg([dia]); return a?a.v:null; }
   if((indDe(k)||{}).ev) return evVal(k,dia);
+  { const xa=indDe(k); if(xa&&xa.alias) return valDiaL(xa.alias,dia); }
   /* quebra conta no dia do LANÇAMENTO, pela lista mais recente do mês: vale também nos dias sem foto do Gestão à Vista
      (antes de 27/11), senão as semanas fechadas ficavam vazias (Renan, 29/11/2026: "porque quebras grandes não aparecem na semana?") */
   if(k==='qg'){ if(dia>=dISO(new Date())) return null;
@@ -971,6 +973,7 @@ function mesDias(m){ const fim=somaD(VIG,6), ds=[]; for(let d=m+'-01';d.slice(0,
 const valMes=(k,m)=>valPer(k,mesDias(m));
 const FOTO_INI='27/11/2026';
 function ytdDe(k){
+  { const xa=indDe(k); if(xa&&xa.alias) return ytdDe(xa.alias); }
   if(YTD[k]) return YTD[k];
   if(k==='score'){ const vs=SCORE_K.map(x=>ytdDe(x)).filter(o=>o&&o.v!=null); if(!vs.length) return null; return {v:vs.reduce((a,o)=>a+o.v,0)/vs.length,m:90,f:'média dos indicadores do Score no acumulado do ano'}; }
   const v=valYtd(k); if(v==null) return null;
@@ -1162,7 +1165,7 @@ function sResumo(inst){
     ['vs S-1',d==null?'—':FS.seta(d,nf(Math.abs(d),1)+' pts',false),'contra a semana anterior'],
     ['Posição',rk.length>1&&pos?pos+'º de '+rk.length:'—','entre as unidades'],
     ['Indicadores críticos',`<span style="color:${crit?'#FF0000':'#00B300'}">${crit}</span>`,'abaixo do corte'],
-    ['Quebras Grandes',qg==null?'—':`<span style="color:${qg?'#FF0000':'#00B300'}">${qg}</span>`,'lançamentos acima de 10% do rem.']],
+    ['Quebras Grandes',qg==null?'—':`<span style="color:${qg?'#FF0000':'#00B300'}">${qg}</span>`,'lançamentos acima de 10% do valor do ativo']],
     pior?`<b>Pior indicador:</b> ${esc(pior.x.t)} (${fmtV(pior.x.k,pior.v)}).`:'');
   const ws=[]; for(let i=7;i>=0;i--) ws.push(somaD(VIG,-7*i));
   const FX=[[90,'#00B300'],[80,'#E9A400'],[-1e9,'#FF0000']];
@@ -1284,7 +1287,7 @@ function sGerot(inst){
   const rs=valMes('score',mes);
   const yso=ytdDe('score'), ys=yso?yso.v:null, score=`<tr class="score"><td class="ind">Score</td><td class="n">90,0</td><td class="n"${rs!=null?` data-k="score" data-w="${VIG}"`:''}>${fmtV('score',rs)}</td>${(()=>{ const yt=ys==null?'<td class="n b">—</td>':`<td class="n b ${ys-90>=-0.05?'cg':'cr'}" title="YTD ${nf(ys,1)} (${(ys-90>0?'+':'')+nf(ys-90,1)} pts) · ${esc(yso.f)}">${(ys-90>0?'+':'')+nf((ys/90-1)*100,0)}%</td>`; if(rs==null) return '<td class="n b">—</td>'+yt; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}" title="▲ ${(dl>0?'+':'')+nf(dl,1)} pts">${(dp>0?'+':'')+nf(dp,0)}%</td>`+yt; })()}${cols.map(c=>{ const v=c.d?valDia('score',c.d):valSem('score',c.w); const cl=v==null?'':clScore(v), rt=rtAttr('score',c,v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}"${rt.tit?` title="${rt.tit}"`:''}${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="score" data-w="${c.w}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
   const mesT=FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4);
-  const leg=`<div class="rps-leg"><span class="li">Clique no dia para o detalhe e a ação · na semana para abrir os dias · no IC para abrir os IVs · no número para o book${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}${GD.some(r=>r.dados&&r.dados.retro)?' · pontilhado = reconstruído':''} · célula vazia: clique para lançar à mão (*)</span><span class="rps-lks so-ed">${_ICS_IV.length?`<span class="li rps-lk" data-ivall="1">${IV_AB.size?'Recolher os IVs':'Abrir os IVs'}</span>`:''}<span class="li rps-lk" data-pers="1">Personalizar indicadores</span></span></div>`;
+  const leg=`<div class="rps-leg"><span class="li" title="Clique no dia para o detalhe e a ação · na semana para abrir os dias · no IC para abrir os IVs · no número para ver o book · célula vazia: clique para lançar à mão (*)">Clique no dia, na semana, no IC ou no número${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}${GD.some(r=>r.dados&&r.dados.retro)?' · pontilhado = reconstruído':''} · * = à mão</span><span class="rps-lks so-ed">${_ICS_IV.length?`<span class="li rps-lk" data-ivall="1">${IV_AB.size?'Recolher os IVs':'Abrir os IVs'}</span>`:''}<span class="li rps-lk" data-pers="1">Personalizar indicadores</span></span></div>`;
   /* UM SLIDE (Renan, 16/12/2026: "Não precisa ser 3 slide. Apenas precisa ficar proporcional e caber"): só divide quando passa de
      GER_MAX linhas, em páginas equilibradas, sem partir um item do book. A linha não estica além de GER_ALT (a altura "ridícula"). */
   const grupos=BOOK.map(o=>dosIc(o.ic)).concat([dosIc('')]).filter(g=>g.length);
@@ -1531,7 +1534,7 @@ table.rps-mx tbody tr.iv td.ind i.tp{font-weight:600;opacity:.6}table.rps-mx tbo
 table.rps-mx tbody tr.iv:not(.orf) td.ind .nome{padding-left:calc(9px*var(--k))}
 body:not(.final) table.rps-mx td.ind[data-ivs]{cursor:pointer}
 .rps-lks{display:inline-flex;gap:calc(16px*var(--k));white-space:nowrap}
-table.rps-mx tr.iv td.ind i.ivc{font-style:normal;font-weight:700;font-size:.82em;margin-left:calc(7px*var(--k));padding:0 calc(5px*var(--k));border:var(--fio,1px) solid currentColor;opacity:.7}
+table.rps-mx tr.iv td.ind i.ivc{font-style:normal;font-weight:700;font-size:.82em;margin-left:calc(7px*var(--k));color:#F97316}
 body:not(.final) table.rps-mx td.ind i.nm[data-book]{cursor:pointer}body:not(.final) table.rps-mx td.ind i.nm[data-book]:hover{opacity:1;text-decoration:underline}
 /* a tabela ocupa a altura do card e as fileiras dividem a sobra (Renan, 29/11/2026: "pode aumentar um pouco a altura da tabela para distribuir melhor") */
 .rps-mxw table.rps-mx{flex:1 1 auto}table.rps-mx tr.h1,table.rps-mx tr.h2{height:1px}table.rps-mx tr.h2 th small.dt{font-weight:600}table.rps-mx tr.h2 th.dia:not(.sem){font-weight:500}table.rps-mx tr.h2 th.dia:not(.sem) small{font-weight:500}
@@ -1663,7 +1666,7 @@ const fmtMeta=x=>x.meta==null?'—':(x.qtd||x.num)?String(x.meta):x.meta+'%';
 function fotoDe(cod,dia){ return GD.find(r=>r.dia===dia&&r.unidade===cod); }
 /* clique na SEMANA (ou no Real/Δ do acumulado, que é a semana da RPS): o detalhe é da semana inteira e o gráfico
    mostra as semanas, não os dias (Renan, 29/11/2026: "quando clica na semana, deve ter todas semanas, não dias") */
-function abreDrill(k,dia,w){
+function abreDrill(k,dia,w){ { const xa=indDe(k); if(xa&&xa.alias) k=xa.alias; }
   const SEM=!dia&&!!w;
   if(SEM){ const ds=semDias(w).filter(d=>valDiaL(k,d)!=null); dia=ds[ds.length-1]; if(!dia&&!(k==='cons'&&valSem(k,w)!=null)) return; if(!dia) dia=semDias(w).filter(d=>CONS[d]).pop(); if(!dia) return; }
   const x=k==='score'?{k:'score',t:'Score',meta:90,cl:clScore}:indDe(k); if(!x) return;
@@ -1690,7 +1693,7 @@ function abreDrill(k,dia,w){
      do outro. Meta pode estar dentro do Real. E Real do Dia? Não é acumulado? O mais importante é o Bottom" · "Isso pra todos os indicadores").
      Só checklist, consumo, quebras, disponibilidade e Score são resultado DO DIA (têm Semana e Mês ao lado); os outros são a posição
      acumulada na data (o Ginfo e o Prolog entregam assim): um card Real com a meta e a variação contra a semana anterior. */
-  const DIARIO=new Set(['ch','chf','cha','che','chr','cko','cons','qg','dp','score']).has(k)||!!x.man||k==='dpu'||k==='dpw';
+  const DIARIO=new Set(['ch','chf','chs','cha','che','chr','cko','cons','qg','dp','score']).has(k)||!!x.man||k==='dpu'||k==='dpw';
   const em2=h=>h?h.replace('<em>','<em class="e2">'):'';
   const mTx=SEM?metaTxt(k,null,w):metaTxt(k,dia), wAnt=somaD(W,-7), vW=SEM?v:valSem(k,W), vWa=valSem(k,wAnt);
   /* EM CIMA SÓ O REAL E A MÉDIA DA REDE (Renan, 16/12/2026: "Lá em cima, apenas Real e média geral de delta. Muito poluído, muita informação"):
@@ -2322,6 +2325,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612161547"></script>
+<script src="../assets/build-check.js?v=202612161610"></script>
 </body>
 </html>

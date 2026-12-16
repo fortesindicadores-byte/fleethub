@@ -546,9 +546,36 @@
   // elite_snapshot, em vez de ficar "—" (Renan, 19/11/2026). Medido antes: o
   // Prolog reproduz o Realizado/Não Realizado da aba em 95% das placa-mês.
   const pneusCont = (vig, apiRows) => (pneusSheetOk() && PNEUS[vig]) ? PNEUS[vig] : contagemPneus(apiRows||[]);
+  /* ADERÊNCIA DE AFERIÇÃO DIRETO DO GINFO (16/12/2026: GRL de nov/26 saía 49% pelo Prolog, que está incompleto em
+     Guarulhos desde agosto, e o Ginfo mostra 100%). O robô do Ginfo grava em ginfo_snapshot 'pneus-afericao' o mesmo
+     detalhe que é colado na aba Pneus (Filial · Evento · Placa · Projeto · Período · Status), com o ano inteiro. O mês
+     que o Ginfo trouxe substitui o da aba (é a mesma fonte, mais nova); o mês que nenhum dos dois tem cai no Prolog. */
+  async function loadPneusGinfo(){
+    try{
+      const sb = global.supabase.createClient(GEM_URL, GEM_KEY);
+      const {data,error} = await sb.from('ginfo_snapshot').select('data').eq('chave','pneus-afericao');
+      if(error) throw error;
+      const rows = (data&&data[0]&&Array.isArray(data[0].data)) ? data[0].data : [];
+      const s0 = rows[0]; if(!s0) return {};
+      const kF=kOf(s0,'Filial'), kP=kOf(s0,'Projeto'), kPer=kOf(s0,'Período','Periodo','Mês','Mes'), kSt=kOf(s0,'Status');
+      if(!kF||!kPer||!kSt) return {};
+      const G={};
+      rows.forEach(r=>{
+        if(!FIL2COD[NK(r[kF])]) return;
+        const unit=canonUnit(r[kF], kP?r[kP]:'');
+        const pv=r[kPer];
+        const vig = typeof pv==='number' ? (()=>{ const d=new Date(Date.UTC(1899,11,30)+pv*864e5); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'); })() : pvig({v:pv,f:pv});
+        if(!unit||!vig) return;
+        const o=((G[vig]=G[vig]||{})[unit]=G[vig][unit]||{ok:0,n:0});
+        o.n++; if(NK(r[kSt])!=='NAO REALIZADO') o.ok++;
+      });
+      return G;
+    }catch(e){ console.error('Gerot base — falha pneus do Ginfo (fica a aba/Prolog)', e); return {}; }
+  }
   async function loadPneusSheet(){
     PNEUS={};
-    let rows; try{ rows=await fetchTabFrom(ELITE_WB,PNEUS_TAB); }catch(e){ console.error('Gerot base — falha aba Pneus (usando fallback da API)', e); return; }
+    const gP=loadPneusGinfo();
+    let rows=[]; try{ rows=await fetchTabFrom(ELITE_WB,PNEUS_TAB); }catch(e){ console.error('Gerot base — falha aba Pneus (usando fallback da API)', e); }
     rows.forEach(r=>{
       const c=r.c||[];
       const val=i=>c[i]&&c[i].v!=null?c[i].v:(c[i]&&c[i].f!=null?c[i].f:'');
@@ -559,6 +586,7 @@
       const o=((PNEUS[vig]=PNEUS[vig]||{})[unit]=PNEUS[vig][unit]||{ok:0,n:0});
       o.n++; if(NK(val(6))!=='NAO REALIZADO') o.ok++;
     });
+    const G=await gP; Object.keys(G).forEach(vig=>{ PNEUS[vig]=G[vig]; });
   }
 
   // CONSUMO REMUNERADO EM CONTESTAÇÃO (Renan, 15/12/2026, regra do Frota de Elite comunicada às

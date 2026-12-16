@@ -110,6 +110,36 @@ const FOTO = async () => {
     if (r.erro) qErro = r.erro.message || String(r.erro); LANC = (r.data || []).filter(l => !l.origem);
   } catch (e) { qErro = e.message || String(e); }
   const canon = c => (CartaCalc.canonConta ? CartaCalc.canonConta(c) : c);
+  /* QUEBRA GRANDE = lançamento acima de 10% do VALOR DO ATIVO no Freightech (Renan, 16/12/2026: "transforme em 10% do valor
+     do ativo, e não 10% do remunerado. Valor do ativo no FT"). Valor = valor de compra do cavalo/caminhão + carroceria/
+     implemento (empilhadeira: compra + implemento), da quinzena mais recente do mês (ou do mês anterior). Lançamento sem placa
+     ou com placa fora do FT não entra. */
+  const nuQ = v => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+  const merc = p => { p = nuQ(p).replace(/[^A-Z0-9]/g, ''); return /^[A-Z]{3}\d{4}$/.test(p) ? p.slice(0, 4) + 'ABCDEFGHIJ'[+p[4]] + p.slice(5) : p; };
+  const numFT = v => { if (v == null || v === '' || typeof v === 'boolean') return 0; const x = typeof v === 'number' ? v : parseFloat(String(v).replace(/^[^:]*:\s*/, '').replace(',', '.')); return isFinite(x) ? x : 0; };
+  const ATIVO = {};
+  let qFt = '';
+  try {
+    const sbf = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const hj = new Date(), mes = [[hj.getFullYear(), hj.getMonth() + 1]]; { const p = new Date(hj.getFullYear(), hj.getMonth() - 1, 1); mes.push([p.getFullYear(), p.getMonth() + 1]); }
+    const EQ = [['ROTA', 'Caminhao'], ['ROTA', 'Van'], ['AS', 'CaminhaoAS'], ['EMPURRADA', 'CavaloEmpurrada'], ['EMPURRADA', 'CarretaEmpurrada'], ['INSUMOS', 'CavaloInsumos'], ['INSUMOS', 'CarretaInsumos'], ['ARMAZEM', 'EmpilhadeiraApoio']];
+    await Promise.all(EQ.map(async ([c, t]) => {
+      const vs = []; mes.forEach(([a, m]) => { if (c === 'ARMAZEM') vs.push(`ARMAZEM_1_${m}_${a}`); else vs.push(`${c}_2_${m}_${a}`, `${c}_1_${m}_${a}`); });
+      const { data: lays, error } = await sbf.from('ft_layout').select('vigencia,colunas').eq('canal', c).eq('tabela', t).in('vigencia', vs);
+      if (error) throw error; const lay = vs.map(v => (lays || []).find(l => l.vigencia === v)).find(Boolean); if (!lay) return;
+      const ix = {}; (lay.colunas || []).forEach((k, i) => { const n = nuQ(k); if (!(n in ix)) ix[n] = i; });
+      for (let off = 0; ; off += 1000) {
+        const { data: rs, error: e2 } = await sbf.from('ft_linha').select('placa,dados').eq('canal', c).eq('tabela', t).eq('vigencia', lay.vigencia).order('linha').range(off, off + 999);
+        if (e2) throw e2;
+        (rs || []).forEach(r => { const g = (...ls) => { for (const l of ls) { const i = ix[nuQ(l)]; if (i != null) { const v = r.dados[i]; if (v != null && v !== '') return v; } } return null; };
+          const pl = merc(r.placa || g('Placa', 'placa')); if (!pl) return;
+          const v = numFT(g('Valor de Compra Cavalo', 'valorCompraCavalo', 'valorNfCompra', 'valorCompraNf')) + numFT(g('Valor de Compra Carroceria', 'valorCompraCarroceria', 'implementoValorImplemento'));
+          if (v > 0) ATIVO[pl] = Math.max(ATIVO[pl] || 0, v); });
+        if (!rs || rs.length < 1000) break;
+      }
+    }));
+    if (!Object.keys(ATIVO).length) qFt = 'sem valor de ativo no Freightech';
+  } catch (e) { qFt = e.message || String(e); }
   // etapa do lançamento na Carta: conta desde a RC; NF lançada → NF, OC preenchida → OC, senão RC (Renan, 29/11/2026)
   const etapa = l => String(l.nf || '').trim() ? 'NF' : String(l.oc || '').trim() ? 'OC' : 'RC';
   const out = {};
@@ -120,9 +150,10 @@ const FOTO = async () => {
     const ab = (DATA.blitz || []).filter(r => r.cod === c), blz = ab.length && typeof blzPct === 'function' ? blzPct(ab) : null;
     const dv = (DATA.docs || []).filter(r => r.cod === c), dvenc = DATA.docs ? dv.filter(r => r.dias != null && r.dias < 0).length + (DATA.docsPend || []).filter(r => r.cod === c).length : null, d7 = dv.filter(r => r.dias != null && r.dias >= 0 && r.dias <= 7).length;
     const rem = {}; (DATA.custos || []).filter(x => x.cod === c).forEach(x => { rem[canon(x.conta)] = (rem[canon(x.conta)] || 0) + Math.abs(x.rem || 0); });
-    const qb = LANC.filter(l => l.unidade === c).map(l => { const ct = canon(l.conta), rm = rem[ct] || 0; return { l, ct, rm }; })
-      .filter(x => x.rm > 0 && Math.abs(+x.l.valor || 0) > 0.1 * x.rm)
-      .map(x => ({ Data: x.l.data ? String(x.l.data).slice(0, 10).split('-').reverse().join('/') : '', dia: x.l.data ? String(x.l.data).slice(0, 10) : '', Conta: x.ct, Grupo: x.l.grupo || '', Placa: x.l.equipamento || '', Fornecedor: x.l.fornecedor || '', Valor: Math.round(+x.l.valor || 0), 'Rem. da conta': Math.round(x.rm), '% do rem.': Math.round(Math.abs(+x.l.valor || 0) / x.rm * 100), Status: etapa(x.l) }));
+    const qb = LANC.filter(l => l.unidade === c).map(l => { const ct = canon(l.conta), va = ATIVO[merc(l.equipamento)] || 0; return { l, ct, va }; })
+      .filter(x => x.va > 0 && Math.abs(+x.l.valor || 0) > 0.1 * x.va)
+      .map(x => ({ Data: x.l.data ? String(x.l.data).slice(0, 10).split('-').reverse().join('/') : '', dia: x.l.data ? String(x.l.data).slice(0, 10) : '', Placa: x.l.equipamento || '', Conta: x.ct, Grupo: x.l.grupo || '', Fornecedor: x.l.fornecedor || '', Valor: Math.round(+x.l.valor || 0), 'Valor do ativo': Math.round(x.va), '% do ativo': Math.round(Math.abs(+x.l.valor || 0) / x.va * 100), Status: etapa(x.l) }))
+      .sort((a, b) => b['% do ativo'] - a['% do ativo']);
     const ind = {};
     /* nf = quantos itens do bottom derrubam o % (para o "quanto falta para a meta" da RPS): em Disponibilidade, Conformidade,
        pneus, Stress Test e CIVF todo item da lista conta; em Preventivas, Alinhamento, Aferições e OS só os vencidos (Atenção ainda está no prazo) */
@@ -145,7 +176,8 @@ const FOTO = async () => {
     put('blz', blz, clsPctMeta(blz, 100, 90), BOT.blz);
     put('fca', fca, fca == null ? 'mut' : fca < 70 ? 'cr' : fca < 85 ? 'cy' : 'cg', null);
     put('docs', dvenc, dvenc == null ? 'mut' : dvenc ? 'cr' : d7 ? 'cy' : 'cg', BOT.docs);
-    ind.qg = { v: qErro ? null : qb.length, cls: qErro ? 'mut' : qb.length ? 'cr' : 'cg', n: qb.length, b: qb.slice(0, 40), erro: qErro || undefined };
+    const qE = qErro || qFt;
+    ind.qg = { v: qE ? null : qb.length, cls: qE ? 'mut' : qb.length ? 'cr' : 'cg', n: qb.length, b: qb.slice(0, 40), erro: qE || undefined, regra: 'ativo' };
     const score = avgA([s.sv, s.se, s.cf, s.pv, s.al, s.os, s.dp, s.af, s.mm, s.ca]);
     out[c] = { score: score == null ? null : Math.round(score * 10) / 10, ind };
   });
