@@ -132,6 +132,10 @@ const ABAS = [
   // Dias | Documento) — achada pela coluna "Documento" = aba Alinhamentos do Farol.
   { chave: 'alinhamentos', reportId: '3ab8927b-b1c5-4f10-8f36-dad6bb8a8a22',
     menu: ['FROTA', '3.4 - PNEUS'], header: 'Documento' },
+  // reconhecimento da 3.4 PNEUS (16/12/2026): onde mora o detalhe da aferição por placa (o export
+  // "detalhes" que hoje é colado à mão na aba Pneus do Frota de Elite). Só o modo tabelas lê.
+  { chave: 'pneus-pag', reportId: '3ab8927b-b1c5-4f10-8f36-dad6bb8a8a22', menu: ['FROTA', '3.4 - PNEUS'], mapear: true,
+    sondaDrill: ['ADERÊNCIA AFERIÇÃO', 'ADERÊNCIA', 'AFERIÇÃO', 'CALIBRAGEM', 'MILIMETRAGEM'] },
   // 2.4 ORDEM SERVIÇO → botão direito no card "NÃO EXECUTADAS" → Drill-through →
   // "Detalhes Ordem Serviço" → tabela (Nº OS | Data | Status | Filial | Origem |
   // Tipo | Criticidade | SLAs | Segmento | Fornecedor | Mecânico | Motorista |
