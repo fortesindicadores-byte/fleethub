@@ -59,7 +59,9 @@ const INDICADORES = [
   // 1. Disponibilidade (e MTBF/MTTR, que saem do MESMO relatório)
   { chave: 'disponibilidade', menu: ['FROTA', '2.4 - MTBF E MTTR'],
     url: 'https://bi.ginfo.app.br/bi/3da3aed9-7def-4ab5-b070-c907ceead10e?autoAuth=true&ctid=c16300de-7070-4b58-80c8-af99af1e1f65',
-    periodo: { tipo: 'dropdown' },
+    // a tela trocou os slicers Ano/Mês por um intervalo "Data" (fim de nov/2026): o dropdown passou a
+    // dar "período não aplicado" e MTBF, MTTR e Disponibilidade ficaram sem nov e dez/26
+    periodo: { tipo: 'datas', rotulo: 'Data' },
     tabela: { header: 'Disponibilidade Veículos' } },
 
   // 2. Preventivas — filtro fica no bloco "VISÃO HISTÓRICA" (Data de Execução)
