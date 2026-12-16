@@ -150,6 +150,10 @@ const ABAS = [
   // Nº OS | Tipo Checklist | Status | Filial | Motorista | Placa | Tipo
   // Veículo | Projeto). Regra de período (Renan, 03/08/2026): até o 3º DIA
   // ÚTIL do mês ainda exporta o mês ANTERIOR; depois começa o mês atual.
+  // a página principal da 1.3 - ADERÊNCIA FROTA - 031120, só para o modo `tabelas` (Renan, 16/12/2026: o Checklist
+  // pode ter saída, retorno e quantidade de anomalias — ver quais cards, tabelas e slicers a página tem)
+  { chave: 'checklist-031120-pag', reportId: '76e82774-d5d4-4cda-bb13-65a1a64387ef', mapear: true,
+    menu: ['FROTA', '1.3 - ADERÊNCIA FROTA - 031120'] },
   { chave: 'checklist-031120', reportId: '76e82774-d5d4-4cda-bb13-65a1a64387ef',
     menu: ['FROTA', '1.3 - ADERÊNCIA FROTA - 031120'],
     drill: { card: 'SAÍDAS COM OS CRÍTICA', item: 'Detalhes Saídas Com OS Crítica' },
