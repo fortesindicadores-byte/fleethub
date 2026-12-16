@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612160450">
+<meta name="build" content="202612160500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -813,7 +813,10 @@ const pm=(g,y)=>v=>v>=g?'g':v>=y?'y':'r';
 const IND=[
   {k:'docs',n:'1.1',t:'Documentos vencidos',      meta:0,   qtd:1, cl:v=>v>0?'r':'g'},
   {k:'conf',n:'1.2',t:'Conformidade',             meta:100, cl:pm(99.95,90)},
-  {k:'ch',  n:'1.3',t:'Checklist',                meta:95,  cl:pm(95,85), dica:'Aderência ao checklist no dia, no Ginfo: 031120 (T2), Empurrada (saída) e Armazém (empilhadeira)'},
+  /* o checklist dividido como no Ginfo (Renan, 16/12/2026): uma linha por tela 1.3; a unidade que não tem a tela fica sem valor */
+  {k:'chf', n:'1.3',t:'Checklist Frota 031120',   meta:95,  cl:pm(95,85), dica:'1.3 - Aderência Frota - 031120 do Ginfo: aderência ao checklist no dia'},
+  {k:'cha', n:'1.3',t:'Checklist Armazém',        meta:95,  cl:pm(95,85), dica:'1.3 - Aderência Armazém do Ginfo (empilhadeira): aderência ao checklist no dia'},
+  {k:'che', n:'1.3',t:'Checklist Empurrada',      meta:95,  cl:pm(95,85), dica:'1.3 - Aderência Empurrada do Ginfo (saída): aderência ao checklist no dia'},
   {k:'ck',  n:'1.3',t:'Saída com OS crítica',     meta:100, cl:v=>v>=100?'g':'r'},
   {k:'dp',  n:'2.1',t:'Disponibilidade',          meta:95,  cl:pm(95,93)},
   {k:'pv',  n:'2.2',t:'Preventivas',              meta:100, cl:pm(99.95,95)},
@@ -857,7 +860,7 @@ const nomesUni=()=>{ const ns=window.FcaCaixa&&FcaCaixa.nomesDe?FcaCaixa.nomesDe
 const dlNomes=()=>{ const e=$('dlNomes'); if(e) e.innerHTML=nomesUni().map(n=>`<option value="${esc(n)}">`).join(''); };
 
 /* ── indicadores personalizados: quais do padrão aparecem e os que a unidade criou (só com valor à mão) ── */
-const cfgInd=()=>{ const c=RD.ind||{}; return {off:Array.isArray(c.off)?c.off:[],extras:Array.isArray(c.extras)?c.extras.filter(e=>e&&e.k&&e.t):[]}; };
+const cfgInd=()=>{ const c=RD.ind||{}; return {off:Array.isArray(c.off)?c.off.flatMap(k=>k==='ch'?['chf','cha','che']:[k]):[],extras:Array.isArray(c.extras)?c.extras.filter(e=>e&&e.k&&e.t):[]}; };
 const extraInd=e=>{ const meta=e.meta==null||e.meta===''?null:+e.meta; return {k:e.k,t:e.t,meta,num:e.un==='num',menor:!!e.menor,soma:!!e.soma,man:1,pai:e.pai||'',dica:'Indicador da unidade, lançado à mão',
   cl:v=>meta==null?'':((e.menor?v<=meta:v>=meta)?'g':'r')}; };
 function extraDe(k){ const e=cfgInd().extras.find(x=>x.k===k); return e?extraInd(e):null; }
@@ -937,6 +940,8 @@ async function leYtd(){
       const MAP={dp:'disp',pv:'prev',af:'pneus',conf:'conf',sv:'stVeic',se:'stEmp',cf:'civf'};
       Object.entries(MAP).forEach(([k,f])=>{ const v=med(de(ac,f).map(r=>r.real)); if(v!=null) YTD[k]={v,f:F_EL+(de(ac,f).some(r=>r.approx)?' (média dos meses)':'')}; });
       const ch=de(ac,'checkT').concat(de(ac,'checkWH')).map(r=>r.real); if(ch.length) YTD.ch={v:med(ch),f:F_EL};
+      { const emp=r=>/EMPURRADA/i.test(r.unit), f=de(ac,'checkT').filter(r=>!emp(r)).map(r=>r.real), e=de(ac,'checkT').filter(emp).map(r=>r.real), a=de(ac,'checkWH').map(r=>r.real);
+        if(f.length) YTD.chf={v:med(f),f:F_EL}; if(e.length) YTD.che={v:med(e),f:F_EL}; if(a.length) YTD.cha={v:med(a),f:F_EL}; }
       const ck=recs.filter(r=>r.field==='osCritica'&&units.includes(r.unit)&&vigs.includes(r.vig)); if(ck.length){ const n=ck.reduce((a,r)=>a+(+r.real||0),0); YTD.ck={v:n?0:100,f:`Frota de Elite · ${n} saída(s) com OS crítica no ano`}; }
       const bz=recs.filter(r=>r.field==='blitz'&&units.includes(r.unit)&&vigs.includes(r.vig)&&r.real!=null); if(bz.length) YTD.blz={v:med(bz.map(r=>r.real)),f:'Termômetro · média das quinzenas do ano'};
     }
@@ -1362,7 +1367,7 @@ table.rps-ac tr[data-rps],table.rps-ac tr[data-fca]{cursor:pointer}
 .rps-st{display:inline-block;padding:2px 8px;color:#fff;font-weight:800;font-size:calc(10px*var(--k));white-space:nowrap}
 .rps-mxw{height:100%;display:flex;flex-direction:column;padding:0!important}
 /* margens menores no Gerot, dos lados e em cima da tabela (Renan, 16/12/2026: "podem ser menores para aproveitarmos melhor os espaços") */
-.cont .miolo:has(.rps-mxw){left:14px!important;right:14px!important;top:74px!important;bottom:12px!important}
+.cont .miolo:has(.rps-mxw){left:24px!important;right:24px!important;top:80px!important;bottom:18px!important}   /* 14 px ficou demais: "Aumente um pouquinho, bem pouco" */
 table.rps-mx td.ind i.nm{display:inline-block;width:calc(21px*var(--k));font-style:normal;font-weight:600;opacity:.55;font-size:.92em}
 table.rps-mx td.ind.pai{cursor:pointer}table.rps-mx td.ind i.pm{font-style:normal;font-weight:700;color:#F97316;margin-left:5px}
 table.rps-mx tr.iv td.ind{font-weight:500}table.rps-mx tr.iv td.ind span.nome{padding-left:calc(9px*var(--k))}table.rps-mx tr.iv td{font-size:.95em}
@@ -1523,7 +1528,7 @@ function abreDrill(k,dia,w){
      do outro. Meta pode estar dentro do Real. E Real do Dia? Não é acumulado? O mais importante é o Bottom" · "Isso pra todos os indicadores").
      Só checklist, consumo, quebras, disponibilidade e Score são resultado DO DIA (têm Semana e Mês ao lado); os outros são a posição
      acumulada na data (o Ginfo e o Prolog entregam assim): um card Real com a meta e a variação contra a semana anterior. */
-  const DIARIO=new Set(['ch','cons','qg','dp','score']).has(k)||!!x.man;
+  const DIARIO=new Set(['ch','chf','cha','che','cons','qg','dp','score']).has(k)||!!x.man;
   const em2=h=>h?h.replace('<em>','<em class="e2">'):'';
   const mTx=SEM?metaTxt(k,null,w):metaTxt(k,dia), wAnt=somaD(W,-7), vW=SEM?v:valSem(k,W), vWa=valSem(k,wAnt);
   const cards=[kp(SEM?'Real da semana':DIARIO?'Real do dia':'Real em '+ddmm(dia),fmtV(k,v),{cl,sub:mTx&&mTx!=='—'?'Meta '+mTx:'',
@@ -1562,7 +1567,7 @@ function abreDrill(k,dia,w){
   const num=v=>typeof v==='number'?(Math.abs(v)>=1000?FS.brl(v):nf(v,Number.isInteger(v)?0:1)):esc(v==null?'':v);
   const nCol={}; cols.forEach(c=>{ const vs=bot.map(r=>r[c]).filter(v=>v!=null&&v!==''&&v!=='—'); nCol[c]=vs.length>0&&vs.every(ehNum); });
   const gv=GAV_VW[k], lk=gv?`<a class="dr-lk" target="_blank" rel="noopener" id="drGav" href="../gestao-a-vista/index.html?u=${encodeURIComponent(uAc)}&vw=${gv}">Ver todas no Gestão à Vista ↗</a>`:'';
-  $('drB').innerHTML=(tit||lk?`<div class="dr-h5"><h5>${esc(tit)}</h5>${lk}</div>`:'')+(bot.length?`<div class="dr-tw"><table class="dr-t" id="drTb"><thead><tr>${cols.map(c=>`<th${nCol[c]?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${bot.map(r=>`<tr>${cols.map(c=>c==='Status'&&r._s?`<td class="st"><i class="${r._s}"></i>${esc(r[c])}</td>`:`<td class="${nCol[c]?'n':''}${r._cc&&r._cc[c]?' c'+r._cc[c]:''}">${num(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="dr-vz">${k==='fca'?'A aderência ao FCA não tem lista por placa.':k==='ch'?'O checklist do Ginfo não tem lista por placa: a aderência vem por filial.':'Nada pendente neste dia.'}</div>`);
+  $('drB').innerHTML=(tit||lk?`<div class="dr-h5"><h5>${esc(tit)}</h5>${lk}</div>`:'')+(bot.length?`<div class="dr-tw"><table class="dr-t" id="drTb"><thead><tr>${cols.map(c=>`<th${nCol[c]?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${bot.map(r=>`<tr>${cols.map(c=>c==='Status'&&r._s?`<td class="st"><i class="${r._s}"></i>${esc(r[c])}</td>`:`<td class="${nCol[c]?'n':''}${r._cc&&r._cc[c]?' c'+r._cc[c]:''}">${num(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="dr-vz">${k==='fca'?'A aderência ao FCA não tem lista por placa.':/^ch/.test(k)?'O checklist do Ginfo não tem lista por placa: a aderência vem por filial.':'Nada pendente neste dia.'}</div>`);
   poeRede(k,dia,SEM?w:null);
   _drAbs=abertasDe(k,x,bot); $('drAbB').style.display=_drAbs.length?'':'none'; $('drAbB').textContent=`Verificar ações já abertas (${_drAbs.length})`;
   $('drPl').style.display=bot.some(r=>r.Placa&&r.Placa!=='—')?'':'none';
@@ -2125,6 +2130,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202611261200"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612160450"></script>
+<script src="../assets/build-check.js?v=202612160500"></script>
 </body>
 </html>

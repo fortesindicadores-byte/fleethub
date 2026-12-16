@@ -11,6 +11,9 @@ on:
       ate:
         description: "Último dia (AAAA-MM-DD); vazio = ontem"
         default: ""
+      so:
+        description: "Completar só estes indicadores (ex.: chf,cha,che); vazio = todos"
+        default: ""
       seco:
         description: "Só imprimir, sem gravar"
         type: boolean
@@ -33,3 +36,4 @@ jobs:
           GAV_SECO: ${{ github.event.inputs.seco == 'true' && '1' || '' }}
           GAV_DE: ${{ github.event.inputs.de }}
           GAV_ATE: ${{ github.event.inputs.ate }}
+          GAV_SO: ${{ github.event.inputs.so }}

@@ -1372,7 +1372,7 @@ async function coletar(page, ind, vigencia, escopo, opts = {}) {
 // entra em gav_diario.dados.ind.ch (a linha Checklist da RPS). Padrão: ontem em
 // Brasília; ELITE_DIA_DE / ELITE_DIA_ATE (AAAA-MM-DD) refazem um intervalo.
 async function rodaDia(page) {
-  const { chkPorUnidade, chkInd } = await import('./checklist-dia.mjs');
+  const { chkPorUnidade, chkPoe } = await import('./checklist-dia.mjs');
   const iso = d => `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
   const deIso = s => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d); };
   const brt = new Date(Date.now() - 3 * 3600e3), ontem = new Date(brt.getUTCFullYear(), brt.getUTCMonth(), brt.getUTCDate() - 1);
@@ -1414,7 +1414,7 @@ async function rodaDia(page) {
     const ex = rq.ok ? await rq.json() : [];
     const linhas = Object.entries(val).map(([unidade, o]) => {
       const e = ex.find(x => x.unidade === unidade), dados = (e && e.dados) || { score: null, ind: {} };
-      dados.ind = dados.ind || {}; dados.ind.ch = chkInd(o.v);
+      dados.ind = dados.ind || {}; chkPoe(dados.ind, o);
       return { dia, unidade, dados, updated_at: new Date().toISOString() };
     });
     const w = await fetch(`${SB_URL}/rest/v1/gav_diario?on_conflict=dia,unidade`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(linhas) });

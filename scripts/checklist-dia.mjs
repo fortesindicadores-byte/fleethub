@@ -50,16 +50,29 @@ export function chkPorUnidade(porTela) {
     rows.forEach(r => {
       const cod = codDaFilial(r[kFil], o.proj), v = pctVal(r[kVal]); if (!cod || v == null) return;
       const p = kPeso ? numVal(r[kPeso]) : null;
-      const x = g[cod] = g[cod] || { s: 0, sp: 0, vs: [], telas: [] };
+      const x = g[cod] = g[cod] || { s: 0, sp: 0, vs: [], telas: [], por: {} };
       x.vs.push(v); x.telas.push(tela); if (p != null && p > 0) { x.s += v * p; x.sp += p; }
+      const t = x.por[tela] = x.por[tela] || { s: 0, sp: 0, vs: [] }; t.vs.push(v); if (p != null && p > 0) { t.s += v * p; t.sp += p; }
     });
   }
   const out = {};
   for (const [c, x] of Object.entries(g)) {
     const v = x.sp > 0 && x.vs.length === x.telas.length ? x.s / x.sp : x.vs.reduce((a, b) => a + b, 0) / x.vs.length;
-    out[c] = { v: Math.round(v * 10) / 10, peso: x.sp || null, telas: [...new Set(x.telas)] };
+    const porTela = {};
+    for (const [tela, t] of Object.entries(x.por)) { const tv = t.sp > 0 ? t.s / t.sp : t.vs.reduce((a, b) => a + b, 0) / t.vs.length; porTela[tela] = Math.round(tv * 10) / 10; }
+    out[c] = { v: Math.round(v * 10) / 10, peso: x.sp || null, telas: [...new Set(x.telas)], porTela };
   }
   return out;
 }
 /* o indicador no formato do gav_diario (meta 95%, faixas do Frota de Elite) */
 export const chkInd = v => ({ v, cls: v == null ? 'mut' : v >= 95 ? 'cg' : v >= 85 ? 'cy' : 'cr', n: 0, b: [] });
+
+/* O CHECKLIST DIVIDIDO COMO NO GINFO (Renan, 16/12/2026: "acho que pode dividir igual o Ginfo"): além do `ch` (as três telas juntas),
+   a foto guarda um indicador por tela: chf = 1.3 Aderência Frota 031120 · cha = 1.3 Aderência Armazém · che = 1.3 Aderência Empurrada. */
+export const CHK_IND = { 'checklist-t2': 'chf', 'checklist-wh': 'cha', 'checklist-t1': 'che' };
+export function chkPoe(ind, o, extra) {
+  if (!ind || !o) return ind;
+  if (o.v != null && !(extra && extra.soFalta && ind.ch)) ind.ch = Object.assign(chkInd(o.v), extra && extra.f ? { f: extra.f } : {});
+  for (const [tela, k] of Object.entries(CHK_IND)) { const v = o.porTela ? o.porTela[tela] : null; if (v == null) continue; if (extra && extra.soFalta && ind[k]) continue; ind[k] = Object.assign(chkInd(v), extra && extra.f ? { f: extra.f } : {}); }
+  return ind;
+}

@@ -114,6 +114,8 @@ export function montaDia(dia, cod, { disp, pneus, mensal, ch }) {
   if (p) { put('af', p.af, clsPctMeta(p.af, 95, 85), 'retro'); put('mm', p.mm, clsPctMeta(p.mm, 90, 75), 'retro'); put('ca', p.ca, clsPctMeta(p.ca, 90, 75), 'retro'); }
   Object.entries((mensal && mensal[cod]) || {}).forEach(([k, o]) => { ind[k] = o; });
   if (ch && ch[cod] && ch[cod].v != null) ind.ch = { v: ch[cod].v, cls: ch[cod].v >= 95 ? 'cg' : ch[cod].v >= 85 ? 'cy' : 'cr', n: 0, b: [], f: 'retro' };
+  /* o checklist por tela do Ginfo (Frota 031120 · Armazém · Empurrada), dia a dia */
+  if (ch && ch[cod] && ch[cod].porTela) for (const [tela, k] of Object.entries({ 'checklist-t2': 'chf', 'checklist-wh': 'cha', 'checklist-t1': 'che' })) { const v = ch[cod].porTela[tela]; if (v != null) ind[k] = { v, cls: v >= 95 ? 'cg' : v >= 85 ? 'cy' : 'cr', n: 0, b: [] }; }
   if (!Object.keys(ind).length) return null;
   const score = cod === 'ANG' ? null : avgA(['sv', 'se', 'cf', 'pv', 'al', 'os', 'dp', 'af', 'mm', 'ca'].map(k => ind[k] ? ind[k].v : null));
   return { dia, unidade: cod, dados: { score: r1(score), ind, retro: true } };
@@ -162,6 +164,7 @@ export async function main() {
   const KEY = process.env.GEM_SUPABASE_SERVICE_KEY;
   if (!KEY) { console.error('sem GEM_SUPABASE_SERVICE_KEY'); process.exit(1); }
   const SECO = process.env.GAV_SECO === '1';
+  const SO = String(process.env.GAV_SO || '').split(',').map(x => x.trim()).filter(Boolean);
   const RAIZ = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
   const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
   const brt = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
@@ -203,12 +206,15 @@ export async function main() {
     let ch = null; if (chk) { const hs = hist.filter(h => diaDe(h.dia) === dia); if (hs.length) ch = chk.chkPorUnidade(Object.fromEntries(hs.map(h => [h.chave.replace(/-dia$/, ''), h.data]))); }
     for (const cod of [...UNIDADES, 'ANG']) {
       const n0 = montaDia(dia, cod, { disp, pneus, mensal, ch }); if (!n0) continue;
+      /* GAV_SO=chf,cha,che: completa SÓ esses indicadores (para não mexer no resto das fotos de verdade) */
+      if (SO.length) { n0.dados.ind = Object.fromEntries(Object.entries(n0.dados.ind).filter(([k]) => SO.includes(k))); if (!Object.keys(n0.dados.ind).length) continue; }
       const ex = JA[`${dia}|${cod}`]; const l = ex ? mesclaDia(ex, n0) : n0;
       if (!l) { intactas++; continue; }
       if (ex) mescladas++; else novas++;
       const antes = ex && ex.dados && ex.dados.ind ? ex.dados.ind : {};
       Object.entries(l.dados.ind).forEach(([k, o]) => { if (!antes[k] && o.f) cont[o.f][k] = (cont[o.f][k] || 0) + 1; });
       delete l.mesclada;
+      if (SO.length && ex) { if (ex.dados && ex.dados.retro) l.dados.retro = true; else delete l.dados.retro; }   /* completar a foto de verdade não a marca como reconstruída */
       l.updated_at = new Date().toISOString(); linhas.push(l);
     }
   }
