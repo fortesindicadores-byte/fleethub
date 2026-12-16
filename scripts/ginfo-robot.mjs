@@ -73,7 +73,20 @@ const ABAS = [
   // `mapear` = em reconhecimento pelo modo `tabelas` (fora do run diário até a tabela certa ser escolhida).
   { chave: 'residuos', menu: ['FROTA', '1.4 - RESÍDUOS'], mapear: true, opcional: true },
   { chave: 'indisp-manut', menu: ['FROTA', '2.1 - INDISP. MANUT. VEÍCULOS'], mapear: true, opcional: true },
+  // 1.4 RESÍDUOS (reportId 847e1eac…): por filial, a situação da LO e da AF e os documentos de fornecedor vencidos e a vencer;
+  // por filial, MTR · NF · CDF · CDF pendente; e as duas listas de detalhe (documentos de fornecedor e CDF pendente).
+  { chave: 'residuos-filial', reportId: '847e1eac-4687-4c23-948c-5c9846c74c9c', menu: ['FROTA', '1.4 - RESÍDUOS'], header: 'Status LO', opcional: true },
+  { chave: 'residuos-cdf-filial', reportId: '847e1eac-4687-4c23-948c-5c9846c74c9c', menu: ['FROTA', '1.4 - RESÍDUOS'], headers: ['Filial', 'MTR', 'CDF PENDENTE'], opcional: true },
+  { chave: 'residuos-fornecedores', reportId: '847e1eac-4687-4c23-948c-5c9846c74c9c', menu: ['FROTA', '1.4 - RESÍDUOS'], header: 'Aprovado', opcional: true },
+  { chave: 'residuos-cdf', reportId: '847e1eac-4687-4c23-948c-5c9846c74c9c', menu: ['FROTA', '1.4 - RESÍDUOS'], header: 'Data Cadastro', opcional: true },
+  // 2.1 INDISP. MANUT. VEÍCULOS (reportId 98188cba…, mês atual por padrão): a tabela por filial (Ginfo · Freightech · Indisp. Total ·
+  // Indisp. Contratada · % Stress Test · % Telemetria · % Manutenção) e a lista por placa e dia (Horas Manutenção, Dias Sem Telemetria…).
+  { chave: 'indisp-manut-filial', reportId: '98188cba-ab03-42f6-89c5-ad7680275db8', menu: ['FROTA', '2.1 - INDISP. MANUT. VEÍCULOS'], headers: ['Filial', 'Freightech Ativo'], opcional: true },
+  { chave: 'indisp-manut-placas', reportId: '98188cba-ab03-42f6-89c5-ad7680275db8', menu: ['FROTA', '2.1 - INDISP. MANUT. VEÍCULOS'], header: 'Dias Sem Telemetria', opcional: true, mapear: true },
   { chave: 'mtbf-mttr', menu: ['FROTA', '2.4 - MTBF E MTTR'], mapear: true, opcional: true },
+  // 2.4 MTBF E MTTR (reportId 3da3aed9…): por filial e por placa (Executadas · Tempo Indisponível · MTTR · MTBF · Disponibilidade Veículos)
+  { chave: 'mtbf-mttr-filial', reportId: '3da3aed9-7def-4ab5-b070-c907ceead10e', menu: ['FROTA', '2.4 - MTBF E MTTR'], headers: ['Filial', 'MTTR Veículos'], opcional: true, mapear: true },
+  { chave: 'mtbf-mttr-placas', reportId: '3da3aed9-7def-4ab5-b070-c907ceead10e', menu: ['FROTA', '2.4 - MTBF E MTTR'], headers: ['Placa', 'MTTR Veículos'], opcional: true, mapear: true },
   // STRESS TEST FROTA → tabela detalhada por placa (a de mais colunas da página).
   // Regra de período: até o dia 10, Mês = mês anterior e Quinzena = Segunda.
   // (Do dia 11 em diante: regra a confirmar com o Renan — por ora fica o padrão da página.)
@@ -335,6 +348,15 @@ async function acharAlvo(page, aba) {
         log(`última tabela escolhida (${tabs.length} na página, ${t.cols} colunas)`);
         return t;
       }
+    } else if (aba.headers) {
+      // a tabela que tem TODAS estas colunas (quando uma coluna só não separa: "Filial" existe em várias tabelas da página)
+      const alvo = await emFrames(page, async fr => {
+        let g = fr.locator(SEL_TABELA);
+        for (const hd of aba.headers) g = g.filter({ has: fr.locator(`[role="columnheader"]:has-text("${hd}")`) });
+        g = g.filter({ visible: true }).first();
+        return (await g.count()) ? { fr, v: g } : null;
+      }, aba);
+      if (alvo) { log(`tabela com as colunas ${JSON.stringify(aba.headers)} encontrada`); return alvo; }
     } else if (aba.header) {
       for (const hd of (Array.isArray(aba.header) ? aba.header : [aba.header])) {
         const alvo = await emFrames(page, async fr => {
@@ -1080,7 +1102,8 @@ async function main() {
     if (MODE === 'tabelas') { await tabelas(page); return; }
     if (!ABAS.length) { log('nenhuma aba configurada ainda em ABAS — mapeie as abas no scripts/ginfo-robot.mjs.'); return; }
     let erros = 0;
-    const alvos = SO_ABA ? ABAS.filter(a => a.chave === SO_ABA) : ABAS.filter(a => !a.mapear);
+    const SO_LISTA = SO_ABA.split(',').map(x => x.trim()).filter(Boolean);   /* GINFO_ABA aceita várias chaves separadas por vírgula */
+    const alvos = SO_ABA ? ABAS.filter(a => SO_LISTA.includes(a.chave)) : ABAS.filter(a => !a.mapear);
     if (SO_ABA && !alvos.length) { console.error(`GINFO_ABA="${SO_ABA}" não existe em ABAS`); process.exit(1); }
     if (SO_ABA) log(`rodando só a aba ${SO_ABA}`);
     for (const aba of alvos) {
