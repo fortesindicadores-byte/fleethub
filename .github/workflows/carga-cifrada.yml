@@ -1,0 +1,50 @@
+name: Carga Cifrada
+
+# Grava no banco um arquivo CIFRADO do branch de trabalho (conteúdo que não pode
+# ficar legível num repositório público). Só as tabelas permitidas no script.
+#   chave  = imprime a chave pública para cifrar
+#   ensaio = decifra e confere, sem gravar
+#   gravar = apaga o conteúdo das tabelas do arquivo e grava de novo
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'chave · ensaio · gravar'
+        required: false
+        default: 'chave'
+      ref:
+        description: 'branch que tem o arquivo cifrado'
+        required: false
+        default: 'claude/epic-edison-ae21sz'
+      arquivo:
+        description: 'caminho do arquivo cifrado nesse branch'
+        required: false
+        default: 'tmp-carga/carga.enc'
+
+concurrency: carga-cifrada
+permissions:
+  contents: read
+
+jobs:
+  carga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Buscar o arquivo cifrado
+        if: ${{ inputs.modo != 'chave' }}
+        env:
+          REF: ${{ inputs.ref }}
+          ARQ: ${{ inputs.arquivo }}
+        run: |
+          set -e
+          git fetch -q --depth=1 origin "$REF"
+          git show "FETCH_HEAD:$ARQ" > /tmp/carga.enc
+          ls -la /tmp/carga.enc
+      - name: Carga
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          MODO: ${{ inputs.modo }}
+        run: node scripts/carga-cifrada.mjs
