@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612171149">
+<meta name="build" content="202612171156">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -354,6 +354,10 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .s-salvo{margin-left:auto;font-size:9px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--txt3);}
 /* a lista dos slides do tamanho dela, com o mesmo passo dos itens das Ações; a sobra vai para baixo, antes do Voltar ao Hub (Renan, 17/12/2026: "está tudo aqui colado, e embaixo com espaçamento nas ações") */
 .side .seq-l{flex:0 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:0;padding:0;}
+/* LATERAL DA REUNIÃO COM UM PASSO SÓ (Renan, 17/12/2026, no notebook: "Olha no notebook"): os slides têm a mesma altura dos itens das
+   Ações e do Voltar, medida na própria tela (zoom e fonte do notebook incluídos); se não couber, todos encolhem juntos (ajustaLat) */
+@media(min-width:861px){ .side.lh>*{flex-shrink:0!important}.side.lh .seq-l{flex:0 0 auto!important}.side.lh .sq{flex:0 0 var(--lh)!important;height:var(--lh)!important;min-height:0!important}
+  .side.lh .s-item{height:var(--lh)!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important} }
 .side .sq{flex:0 1 31px;min-height:17px;gap:8px;padding:0 6px;border:0;border-radius:7px;background:transparent;}
 .side .sq:hover{background:var(--hover);}
 .side .sq.on{background:var(--hover);}
@@ -2024,6 +2028,15 @@ const LAPIS='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
 const COPIA='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 const LIXO='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
 const SEQ_ED={tor:['Editar a TOR e os participantes',()=>abreTor()],gerot:['Personalizar indicadores',()=>abrePers()],plano:['Organizar o calendário de manutenção e DTO',()=>{ const h=dISO(new Date()); abreDia(h>=VIG&&h<=somaD(VIG,CAL_SEM*7-1)?h:VIG); }]};
+function ajustaLat(){ const sd=document.querySelector('.side'); if(!sd||innerWidth<=860||sd.classList.contains('mini')){ if(sd){ sd.classList.remove('lh'); sd.style.removeProperty('--lh'); } return; }
+  sd.classList.remove('lh'); sd.style.removeProperty('--lh');
+  const ref=sd.querySelector('.s-acoes .s-item')||sd.querySelector('.s-volta .s-item')||sd.querySelector('.s-item'); let h=ref?Math.round(ref.getBoundingClientRect().height):31; if(!(h>0)) return;
+  const its=sd.querySelectorAll('#seq .sq, .s-item'); sd.style.setProperty('--lh',h+'px'); sd.classList.add('lh');
+  for(let i=0;i<8;i++){ const over=sd.scrollHeight-sd.clientHeight; if(over<=0||h<=16) break; h=Math.max(16,h-Math.ceil(over/Math.max(1,its.length))); sd.style.setProperty('--lh',h+'px'); } }
+addEventListener('resize',()=>{ clearTimeout(window._lat); window._lat=setTimeout(ajustaLat,120); });
+{ const f0=desenhaSeq; desenhaSeq=function(){ const r=f0.apply(this,arguments); try{ ajustaLat(); }catch(e){} return r; }; }
+if(typeof trocaMini==='function'){ const t0=trocaMini; trocaMini=function(){ const r=t0.apply(this,arguments); setTimeout(ajustaLat,50); return r; }; }
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ try{ ajustaLat(); }catch(e){} });
 function desenhaSeq(){
   const at=DECK[POS]&&DECK[POS].item;
   /* TODO SLIDE APARECE NA LATERAL (Renan, 16/12/2026: "Esses slides passando pro lado, ocultos, muito ruim"): o bloco com mais de um
@@ -2408,6 +2421,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612171149"></script>
+<script src="../assets/build-check.js?v=202612171156"></script>
 </body>
 </html>
