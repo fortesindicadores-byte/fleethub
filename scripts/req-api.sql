@@ -50,7 +50,7 @@ create table if not exists public.req_api_ajuste (
   handle_req   bigint primary key,
   unidade      text not null,
   grupo        text,
-  rateio       jsonb,                          -- [{"placa":"ABC1D23","pct":40}] = a parte que vai para a outra placa
+  rateio       jsonb,                          -- [{"placa":"ABC1D23","valor":300}] = a parte que vai para a outra placa (o resto fica na placa da RC)
   updated_at   timestamptz not null default now(),
   updated_by   uuid references auth.users(id) on delete set null,
   updated_nome text
