@@ -26,7 +26,18 @@ const metaQ = (vs, menor) => vs.filter(v => v != null).length >= 4 ? quartil(vs,
 const clsQ = (v, m, menor) => v == null ? 'mut' : m == null ? '' : (menor ? v <= m : v >= m) ? 'cg' : 'cr';
 
 /* { cod: { res:{…}, ig:{…}, tel:{…}, mttr:{…}, mtbf:{…}, sla:{…} } } */
-export function montaExtras({ resFilial = [], resCdf = [], indFilial = [], indPlacas = [], disp = [], sla = [] }, B = 25) {
+/* MTTR e MTBF (horas) por unidade a partir das linhas da tela 2.4 do Ginfo; meta = o quartil das unidades.
+   f = 'acum' (do dia 1 até o dia, Renan, 17/12/2026: "Sim, acumulado no dia") ou 'mes' (o mês do Elite) */
+export function mttrDe(disp, f = 'mes') {
+  const MT = {}, out = {};
+  (disp || []).forEach(r => { const c = codDaFilial(r[kOf(r, 'Filial')], ''); if (!c) return; MT[c] = { mttr: horas(r[kOf(r, 'MTTR Veículos')]), mtbf: horas(r[kOf(r, 'MTBF Veículos')]) }; });
+  const mR = metaQ(Object.values(MT).map(o => o.mttr), true), mB = metaQ(Object.values(MT).map(o => o.mtbf), false);
+  Object.entries(MT).forEach(([c, o]) => { const u = out[c] = {};
+    if (o.mttr != null) u.mttr = { v: r1(o.mttr), m: r1(mR), cls: clsQ(o.mttr, mR, true), n: 0, b: [], f };
+    if (o.mtbf != null) u.mtbf = { v: r1(o.mtbf), m: r1(mB), cls: clsQ(o.mtbf, mB, false), n: 0, b: [], f }; });
+  return out;
+}
+export function montaExtras({ resFilial = [], resCdf = [], indFilial = [], indPlacas = [], disp = [], dispDia = [], sla = [] }, B = 25) {
   const out = {}, U = c => (out[c] = out[c] || {});
   /* ── Resíduos ── */
   const R = {};
@@ -61,20 +72,18 @@ export function montaExtras({ resFilial = [], resCdf = [], indFilial = [], indPl
     U(c).ig = { v: r1(o.v), m: r1(mIg), cls: clsQ(o.v, mIg, true), n: b.length, nf: b.length, b: b.slice(0, B), ab: { man: r1(o.man), tel: r1(o.tel), st: r1(o.st), con: r1(o.con) } };
     if (o.tel != null) { const bt = lin.filter(x => x['Dias sem telemetria'] > 0).sort((x, y) => y['Dias sem telemetria'] - x['Dias sem telemetria']).map(x => ({ Placa: x.Placa, Projeto: x.Projeto, 'Tipo veículo': x['Tipo veículo'], 'Dias sem telemetria': x['Dias sem telemetria'], _s: 'cr' }));
       U(c).tel = { v: r1(o.tel), cls: o.tel > 0.05 ? 'cr' : 'cg', n: bt.length, nf: bt.length, b: bt.slice(0, B) }; } });
-  /* ── MTTR e MTBF (horas) e SLA de atendimento, do mês ── */
-  const MT = {};
-  disp.forEach(r => { const c = codDaFilial(r[kOf(r, 'Filial')], ''); if (!c) return; MT[c] = { mttr: horas(r[kOf(r, 'MTTR Veículos')]), mtbf: horas(r[kOf(r, 'MTBF Veículos')]) }; });
-  const mR = metaQ(Object.values(MT).map(o => o.mttr), true), mB = metaQ(Object.values(MT).map(o => o.mtbf), false);
-  Object.entries(MT).forEach(([c, o]) => { if (o.mttr != null) U(c).mttr = { v: r1(o.mttr), m: r1(mR), cls: clsQ(o.mttr, mR, true), n: 0, b: [], f: 'mes' };
-    if (o.mtbf != null) U(c).mtbf = { v: r1(o.mtbf), m: r1(mB), cls: clsQ(o.mtbf, mB, false), n: 0, b: [], f: 'mes' }; });
+  /* ── MTTR e MTBF (horas): acumulado do mês até o dia (dispDia), senão o do mês do Elite; SLA de atendimento, do mês ── */
+  Object.entries(mttrDe(dispDia && dispDia.length ? dispDia : disp, dispDia && dispDia.length ? 'acum' : 'mes')).forEach(([c, o]) => Object.assign(U(c), o));
   sla.forEach(r => { const c = codDaFilial(r[kOf(r, 'Filial')], ''), v = pct(r[kOf(r, 'SLA Atendimento')]); if (!c || v == null) return; U(c).sla = { v: r1(v), cls: v >= 75 ? 'cg' : v >= 65 ? 'cy' : 'cr', n: 0, b: [], f: 'mes' }; });
   return out;
 }
 /* a leitura: as quatro tabelas do robô do Ginfo e o mês do Elite (vig = MM/AAAA) */
-export async function leExtras({ SB, KEY, vig }) {
+export async function leExtras({ SB, KEY, vig, dia }) {
   const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
   const g = async ch => { try { const r = await fetch(`${SB}/rest/v1/ginfo_snapshot?chave=eq.${ch}&select=data`, { headers: H }); const j = r.ok ? await r.json() : []; return Array.isArray(j[0] && j[0].data) ? j[0].data : []; } catch (e) { return []; } };
   const e = async ind => { try { const r = await fetch(`${SB}/rest/v1/elite_snapshot?indicador=eq.${ind}&vigencia=eq.${encodeURIComponent(vig)}&escopo=eq.mes&select=data`, { headers: H }); const j = r.ok ? await r.json() : []; return Array.isArray(j[0] && j[0].data) ? j[0].data : []; } catch (x) { return []; } };
   const [resFilial, resCdf, indFilial, indPlacas, disp, sla] = await Promise.all([g('residuos-filial'), g('residuos-cdf-filial'), g('indisp-manut-filial'), g('indisp-manut-placas'), e('disponibilidade'), e('sla-manutencao')]);
-  return { resFilial, resCdf, indFilial, indPlacas, disp, sla };
+  let dispDia = [];
+  if (dia) try { const r = await fetch(`${SB}/rest/v1/ginfo_hist?chave=eq.mttr-acum-dia&dia=eq.${dia}&select=data`, { headers: H }); const j = r.ok ? await r.json() : []; dispDia = Array.isArray(j[0] && j[0].data) ? j[0].data : []; } catch (x) {}
+  return { resFilial, resCdf, indFilial, indPlacas, disp, dispDia, sla };
 }

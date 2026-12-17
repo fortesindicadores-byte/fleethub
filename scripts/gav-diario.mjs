@@ -252,7 +252,7 @@ try {
 // INDICADORES NOVOS DO GINFO (Renan, 16/12/2026): Resíduos, Indisp. Ginfo, telemetria, MTTR, MTBF e SLA de atendimento
 try {
   const { leExtras, montaExtras } = await import('./gav-ginfo-extra.mjs');
-  const ex = montaExtras(await leExtras({ SB, KEY, vig: dia.slice(5, 7) + '/' + dia.slice(0, 4) }), 25);
+  const ex = montaExtras(await leExtras({ SB, KEY, vig: dia.slice(5, 7) + '/' + dia.slice(0, 4), dia }), 25);
   let q = 0; Object.entries(ex).forEach(([c, ind]) => { if (!foto[c]) foto[c] = { score: null, ind: {} }; Object.assign(foto[c].ind, ind); q += Object.keys(ind).length; });
   console.log(`indicadores novos do Ginfo: ${q} em ${Object.keys(ex).length} unidade(s)`);
 } catch (e) { console.log('indicadores novos do Ginfo: não lidos', e.message); }

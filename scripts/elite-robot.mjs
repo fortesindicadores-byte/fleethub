@@ -1220,7 +1220,8 @@ async function coletarPneusApi(vigencia) {
 async function coletar(page, ind, vigencia, escopo, opts = {}) {
   const ref = refDe(vigencia);
   // opts.dia (Date): um dia só, data inicial = final (modo `dia`, checklist da RPS)
-  const ini = opts.dia || (escopo === 'ano' ? new Date(ref.getFullYear(), ind.mesInicial || 0, 1) : ref);
+  // opts.acum: do dia 1 do mês até opts.dia (MTTR e MTBF acumulados no dia, modo `dia`)
+  const ini = (opts.dia && opts.acum ? new Date(opts.dia.getFullYear(), opts.dia.getMonth(), 1) : opts.dia) || (escopo === 'ano' ? new Date(ref.getFullYear(), ind.mesInicial || 0, 1) : ref);
   // mês corrente (prévia): a data final é hoje, não o fim do mês
   const hojeD = new Date(); hojeD.setHours(0, 0, 0, 0);
   const fim = opts.dia || (fimDoMes(ref) > hojeD ? hojeD : fimDoMes(ref));
@@ -1390,7 +1391,14 @@ async function rodaDia(page) {
      retorno e quantidade de anomalias"; a sonda do modo tabelas mostrou o slicer "Tipo Saida"). Só no modo dia, e a falha dela não derruba a rodada. */
   const t2 = INDICADORES.find(i => i.chave === 'checklist-t2');
   if (t2 && process.env.ELITE_RETORNO !== '0') telas.push({ ...t2, chave: 'checklist-t2-ret', opcionalDia: true, slicersFixos: [{ campo: 'Tipo', valor: 'Retorno' }] });
+  /* MTTR e MTBF ACUMULADOS NO DIA (Renan, 17/12/2026: "Fica fixo ali? não varia dia a dia?" → "Sim, acumulado no dia"): a tela
+     2.4 com o intervalo do dia 1 do mês até o dia; vai para ginfo_hist `mttr-acum-dia` e para a foto do dia (gav_diario). */
+  const dp = INDICADORES.find(i => i.chave === 'disponibilidade');
+  if (dp && process.env.ELITE_MTTR !== '0') telas.push({ ...dp, chave: 'mttr-acum', opcionalDia: true, acum: true });
+  const so = (process.env.ELITE_IND || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (so.length) { const f = telas.filter(t => so.includes(t.chave)); telas.length = 0; telas.push(...f); }
   const H = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+  log(`telas do dia: ${telas.map(t => t.chave).join(', ')}`);
   log(`checklist dia a dia: ${dias.length} dia(s), ${iso(dias[0])} → ${iso(dias[dias.length - 1])}`);
   let erros = 0;
   for (const d of dias) {
@@ -1399,7 +1407,7 @@ async function rodaDia(page) {
       for (let tent = 1; tent <= 3; tent++) {
         try {
           if (/\/login/i.test(page.url())) { log('sessão caiu — refazendo o login'); await login(page); }
-          porTela[ind.chave] = await coletar(page, ind, vig, 'mes', { dia: d, gravar: l => l });
+          porTela[ind.chave] = await coletar(page, ind, vig, 'mes', { dia: d, acum: !!ind.acum, gravar: l => l });
           break;
         } catch (e) {
           log(`ERRO ${ind.chave} ${dia} (tentativa ${tent}):`, e.message);
@@ -1410,6 +1418,7 @@ async function rodaDia(page) {
         }
       }
     }
+    const mtLin = porTela['mttr-acum']; delete porTela['mttr-acum'];
     for (const [tela, ls] of Object.entries(porTela)) log(`  ${tela}: ${ls.map(r => Object.entries(r).filter(([k]) => /filial|ader|viagens|realizad|esperado|com os/i.test(k)).map(([k, v]) => k + '=' + v).join(' ')).join(' | ')}`);
     const val = chkPorUnidade(porTela);
     log(`${dia}: ${Object.keys(porTela).length} tela(s) · ${Object.entries(val).map(([c, o]) => `${c} ${o.v}%`).join(' · ') || 'nenhuma unidade'}`);
@@ -1419,18 +1428,24 @@ async function rodaDia(page) {
         body: JSON.stringify([{ chave: tela + '-dia', dia, data: linhas, linhas: linhas.length, updated_at: new Date().toISOString() }]) });
       if (!r.ok) log(`::warning::ginfo_hist ${tela} ${dia}: ${r.status} ${(await r.text()).slice(0, 160)}`);
     }
-    if (!Object.keys(val).length) continue;
+    let mt = {};
+    if (mtLin) { const { mttrDe } = await import('./gav-ginfo-extra.mjs'); mt = mttrDe(mtLin, 'acum');
+      log(`  mttr-acum: ${mtLin.length} linhas · ${Object.keys(mt).length} unidade(s) com MTTR/MTBF`);
+      const r = await fetch(`${SB_URL}/rest/v1/ginfo_hist?on_conflict=chave,dia`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify([{ chave: 'mttr-acum-dia', dia, data: mtLin, linhas: mtLin.length, updated_at: new Date().toISOString() }]) });
+      if (!r.ok) log(`::warning::ginfo_hist mttr-acum ${dia}: ${r.status} ${(await r.text()).slice(0, 160)}`); }
+    if (!Object.keys(val).length && !Object.keys(mt).length) continue;
     // junta na foto do dia: a linha que já existe ganha o ind.ch; unidade sem foto ganha uma linha só com ele
     const rq = await fetch(`${SB_URL}/rest/v1/gav_diario?dia=eq.${dia}&select=unidade,dados`, { headers: H });
     const ex = rq.ok ? await rq.json() : [];
-    const linhas = Object.entries(val).map(([unidade, o]) => {
+    const linhas = [...new Set([...Object.keys(val), ...Object.keys(mt)])].map(unidade => {
       const e = ex.find(x => x.unidade === unidade), dados = (e && e.dados) || { score: null, ind: {} };
-      dados.ind = dados.ind || {}; chkPoe(dados.ind, o);
+      dados.ind = dados.ind || {}; if (val[unidade]) chkPoe(dados.ind, val[unidade]); if (mt[unidade]) Object.assign(dados.ind, mt[unidade]);
       return { dia, unidade, dados, updated_at: new Date().toISOString() };
     });
     const w = await fetch(`${SB_URL}/rest/v1/gav_diario?on_conflict=dia,unidade`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(linhas) });
     if (!w.ok) { log(`::warning::gav_diario ${dia}: ${w.status} ${(await w.text()).slice(0, 160)}`); erros++; }
-    else log(`gav_diario ${dia}: checklist em ${linhas.length} unidade(s)`);
+    else log(`gav_diario ${dia}: checklist em ${Object.keys(val).length} · MTTR/MTBF em ${Object.keys(mt).length} unidade(s)`);
   }
   if (erros) { console.error(`${erros} coleta(s) do checklist do dia com erro`); process.exit(1); }
 }
