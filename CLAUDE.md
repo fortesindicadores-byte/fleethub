@@ -27,6 +27,10 @@ Cada painel é um arquivo `index.html` autocontido — sem framework, sem backen
 > para ele. Todo arquivo entregue (planilha, PDF, deck) vai também para a pasta
 > **Arquivos do Claude** do OneDrive dele, pelo conector Microsoft 365
 > (`sharepoint_upload_file`, `conflictBehavior: replace`), e o link vai na resposta.
+> **O link é o de DOWNLOAD DIRETO** (Renan, 17/12/2026: *"Quero baixar a porra da planilha. Vou ter
+> que repetir toda vez isso?"*): `https://conlogsa01-my.sharepoint.com/personal/renan_fortes_conlogsa_com_br/_layouts/15/download.aspx?UniqueId=<GUID>`,
+> com o GUID do `sourcedoc` que o upload devolve no `webUrl` (sem as chaves). O `webUrl` só abre no
+> navegador; ele quer baixar. O cartão do chat vai com `display: 'attach'`.
 > Arquivo com dado real continua fora do repositório.
 
 > **A query dos abastecimentos do ERP foi a TI que passou** para o Renan
