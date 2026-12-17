@@ -1,0 +1,39 @@
+name: Req API Robot
+
+# Carta de Custos pela API da TI: requisições de frota (RC → OC → NF, item a item) de todas as
+# filiais → req_api_item, que a Carta · API lê. A carga diária roda como passo do DRE API Robot
+# (mesmo relógio); este workflow é o disparo manual. O log leva só contagens.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'ensaio (só lê) ou gravar'
+        required: false
+        default: 'ensaio'
+      meses:
+        description: 'quantos meses de RC para trás (1 a 12)'
+        required: false
+        default: '5'
+
+concurrency:
+  group: req-api-robot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  carga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Requisições pela API
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          MODO: ${{ github.event.inputs.modo }}
+          REQ_MESES: ${{ github.event.inputs.meses }}
+        run: node scripts/req-api-robot.mjs

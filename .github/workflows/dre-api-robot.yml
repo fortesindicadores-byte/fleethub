@@ -54,6 +54,13 @@ jobs:
           MODO: ${{ github.event_name == 'schedule' && 'gravar' || github.event.inputs.modo }}
           MESES: ${{ github.event.inputs.meses }}
         run: node scripts/manut-api-robot.mjs
+      # Carta pela API (requisições de frota: RC → OC → NF por item → req_api_item): mesmo relógio
+      - name: Requisições pela API
+        if: always()
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          MODO: ${{ github.event_name == 'schedule' && 'gravar' || github.event.inputs.modo }}
+        run: node scripts/req-api-robot.mjs
       - name: Avisar por e-mail se falhar
         if: failure() && github.event_name == 'schedule'
         env:

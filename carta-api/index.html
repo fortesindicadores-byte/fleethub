@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="build" content="202612151500">
+<title>Carta de Custos · API</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<style>
+/* ============================================================
+   CARTA DE CUSTOS — no layout padrão do portal (painel de vidro
+   + lateral), migrada do painel antigo em 04/09/2026.
+
+   Visões: Resumo Gerencial · Lançamentos · Placas · Consolidado.
+   As duas últimas nasceram aqui: leem `custo_vigencia` no Supabase,
+   que cruza o hodômetro do ERP com o contrato de cada placa.
+   Dados, aprovação em duas etapas e regras de conta: idênticos ao
+   painel antigo — só a apresentação mudou.
+   ============================================================ */
+:root{
+  /* fundo UNIFORME (mesma regra do hub): o degradê diagonal clareava para o
+     canto superior direito e deixava metade da tela mais clara que a outra */
+  --fundo:
+    radial-gradient(80% 60% at 90% 0%, rgba(255,244,232,.035) 0%, transparent 60%),
+    linear-gradient(45deg, #121214 0%, #121214 100%);
+  --luz:      inset 0 1px 0 rgba(255,255,255,.09);
+  --luz-card: inset 0 1px 0 rgba(255,255,255,.08);
+  --app:      rgba(150,185,255,.045);
+  --side:     rgba(30,30,30,.50);
+  --linha:    rgba(255,255,255,.06);
+  --card:     rgba(44,44,46,.78);
+  --brilho:   linear-gradient(180deg, rgba(255,255,255,.022) 0%, rgba(255,255,255,0) 46%);
+  --card-brd: rgba(255,255,255,.07);
+  --txt:      #EEF2FA;
+  --txt2:     #C9D0DD;
+  --txt3:     #A9B1C0;
+  --txt4:     #7D8596;
+  --hover:    rgba(255,255,255,.06);
+  --azul:     #2E90E8;
+  --verde:    #3BB33B;
+  --vermelho: #FF5252;
+  --laranja:  #F97316;
+  --ambar:    #F4A100;
+  --cinza:    #5B657C;
+  --cabec:    #2B2B30;
+  --pop:      #26262B;   /* menus suspensos: OPACOS, nunca translúcidos */
+}
+body.claro{
+  --fundo:
+    radial-gradient(80% 60% at 90% 0%, rgba(255,255,255,.35) 0%, transparent 60%),
+    linear-gradient(45deg, #E1E2E5 0%, #E1E2E5 100%);
+  --luz:      inset 0 1px 0 rgba(255,255,255,.9);
+  --luz-card: inset 0 1px 0 rgba(255,255,255,1);
+  --app:      rgba(255,255,255,.20);
+  --side:     rgba(255,255,255,.50);
+  --linha:    rgba(15,23,42,.10);
+  --card:     rgba(255,255,255,.74);
+  --brilho:   linear-gradient(180deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,0) 46%);
+  --card-brd: rgba(15,23,42,.10);
+  --txt:      #161D2B;
+  --txt2:     #4A5568;
+  --txt3:     #737D91;
+  --txt4:     #8B94A6;
+  --hover:    rgba(15,23,42,.05);
+  --azul:     #1B6FC4;
+  --verde:    #00B300;
+  --vermelho: #FF0000;
+  --ambar:    #E9A400;
+  --cinza:    #939CAF;
+  --cabec:    #DCDFE6;
+  --pop:      #FFFFFF;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--txt3) 42%,transparent) transparent;}
+}
+::-webkit-scrollbar{width:11px;height:11px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--txt3) 42%,transparent);
+  border:3px solid transparent;background-clip:content-box;border-radius:9px;}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--txt3) 72%,transparent);background-clip:content-box;}
+::-webkit-scrollbar-corner{background:transparent;}
+::-webkit-scrollbar-button{display:none;width:0;height:0;}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");}
+.app{z-index:1;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Montserrat',-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;color:var(--txt);
+  background:var(--fundo);overflow:hidden;}
+
+.app{position:absolute;inset:16px;display:flex;border-radius:10px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.10);box-shadow:0 28px 70px rgba(0,0,0,.55), var(--luz);}
+.app::before{content:'';position:absolute;inset:0;background:var(--app);
+  z-index:0;}
+.side,.board{position:relative;z-index:1;}
+
+/* ── barra lateral ── */
+.side{width:264px;flex:0 0 264px;display:flex;flex-direction:column;
+  background:var(--side);border-right:1px solid var(--linha);padding:16px 10px 12px;
+  backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);
+  box-shadow:var(--luz), 8px 0 28px rgba(0,0,0,.25);overflow:auto;}
+.s-top{display:flex;align-items:center;gap:9px;padding:2px 8px 14px;}
+.s-top b{flex:1;font-size:13.5px;font-weight:600;}
+.s-mini{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex:0 0 24px;
+  background:transparent;border:0;border-radius:6px;color:var(--txt3);cursor:pointer;}
+.s-mini:hover{background:var(--hover);color:var(--txt);}
+.side.mini{width:64px;flex:0 0 64px;padding:16px 8px 12px;}
+.side.mini .s-top{justify-content:center;padding-bottom:12px;}
+.side.mini .s-top b,.side.mini .s-top>svg{display:none;}
+.side.mini .s-sec,.side.mini .s-item .n,.side.mini .s-user div{display:none;}
+.side.mini .s-item{font-size:0;justify-content:center;padding:9px 0;gap:0;}
+.side.mini .s-user{flex-wrap:wrap;gap:6px;justify-content:center;padding:12px 0 2px;}
+.side.mini .s-sair{margin:0;}
+.s-sec{display:flex;align-items:center;gap:6px;padding:14px 8px 8px;
+  font-size:10px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:1.1px;}
+.s-item{display:flex;align-items:center;gap:9px;width:100%;padding:7px 8px;border:0;border-radius:7px;
+  background:transparent;color:var(--txt2);font-family:inherit;font-size:12.5px;font-weight:500;text-align:left;cursor:pointer;}
+.s-item:hover{background:var(--hover);color:var(--txt);}
+.s-item.on{background:var(--hover);color:var(--txt);font-weight:600;}
+.s-item .n{margin-left:auto;font-size:11px;color:var(--txt3);font-weight:600;}
+.s-user{margin-top:auto;display:flex;align-items:center;gap:9px;padding:12px 8px 2px;border-top:1px solid var(--linha);}
+.s-volta{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;gap:2px;}
+.s-volta+.s-user{margin-top:6px;}
+@media(max-width:860px){.s-volta{display:contents;}}
+.s-user div{flex:1;min-width:0;}
+.s-user b{display:block;font-size:12px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.s-user i{display:block;font-size:9.5px;font-style:normal;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px;margin-top:2px;}
+.s-user .av{flex:0 0 24px;}
+.av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:800;letter-spacing:.2px;color:#2A1405;background:#F97316;flex:0 0 24px;
+  box-shadow:0 1px 4px rgba(0,0,0,.25);}
+.s-sair{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;
+  color:var(--txt3);text-decoration:none;flex:0 0 26px;}
+.s-sair:hover{background:var(--hover);color:var(--txt);}
+.dica{position:fixed;z-index:9000;transform:translateY(-50%);pointer-events:none;opacity:0;
+  background:var(--pop);color:var(--txt);border:1px solid var(--card-brd);border-radius:7px;
+  padding:5px 9px;font-size:11.5px;font-weight:600;white-space:nowrap;
+  box-shadow:0 8px 22px rgba(0,0,0,.45);transition:opacity .12s;}
+.dica.on{opacity:1;}
+
+/* ── quadro ── */
+.board{flex:1;min-width:0;display:flex;flex-direction:column;}
+.top{display:flex;align-items:center;gap:6px;padding:12px 24px 10px;flex-wrap:wrap;}
+.tit-wrap{flex:1;min-width:0;}
+.top h1{font-size:21px;font-weight:600;letter-spacing:-.3px;}
+.tit-sub{font-size:11px;color:var(--txt3);font-weight:600;margin-top:2px;letter-spacing:.2px;}
+.tool{display:flex;align-items:center;gap:7px;background:transparent;border:0;border-radius:7px;
+  padding:6px 10px;color:var(--txt2);font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer;}
+.tool:hover{background:var(--hover);color:var(--txt);}
+.tool.ico{padding:7px 9px;}
+.filtros{display:flex;align-items:center;gap:4px;min-width:0;}
+/* com RC, OC e NF são 12 filtros: no notebook eles apertam para o título não
+   ser espremido (Renan, 22/10/2026) */
+@media(min-width:861px) and (max-width:1750px){
+  .filtros{gap:0;}
+  .ms-btn{padding:6px 6px;gap:5px;font-size:12px;}
+  .ms-btn>svg{display:none;}
+}
+@media(min-width:861px) and (max-width:1500px){
+  .ms-btn{padding:6px 4px;font-size:11px;}
+  .top{padding-left:20px;padding-right:18px;}
+}
+
+/* ── filtros multi-select (mesma mecânica do painel original, visual do app) ── */
+.ms-wrap{position:relative;}
+.ms-btn{display:flex;align-items:center;gap:7px;background:transparent;border:0;border-radius:7px;
+  padding:6px 10px;color:var(--txt2);font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.ms-btn:hover{background:var(--hover);color:var(--txt);}
+.ms-wrap.ativo .ms-btn{background:var(--hover);color:var(--txt);}
+.ms-cnt{display:none;min-width:16px;height:16px;padding:0 5px;border-radius:9px;background:var(--laranja);
+  color:#2A1405;font-size:9.5px;font-weight:800;line-height:16px;text-align:center;}
+.ms-panel{display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:236px;
+  background:var(--pop);border:1px solid var(--card-brd);border-radius:10px;padding:6px;
+  box-shadow:0 18px 44px rgba(0,0,0,.55), 0 3px 10px rgba(0,0,0,.35);}
+body.claro .ms-panel{box-shadow:0 18px 44px rgba(15,23,42,.20), 0 3px 10px rgba(15,23,42,.10);}
+.ms-panel.open{display:block;}
+.ms-search{display:flex;align-items:center;gap:7px;padding:6px 8px;margin-bottom:4px;border-bottom:1px solid var(--linha);}
+.ms-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;font-family:inherit;font-size:12px;color:var(--txt);}
+.ms-list{max-height:262px;overflow:auto;}
+.ms-opt{display:flex;align-items:center;gap:9px;min-height:31px;padding:7px 9px;border-radius:7px;
+  color:var(--txt);font-size:12.5px;cursor:pointer;white-space:nowrap;}
+.ms-opt:hover{background:var(--hover);}
+.ms-opt input[type=checkbox]{accent-color:var(--azul);width:14px;height:14px;flex:0 0 14px;cursor:pointer;}
+.ms-opt.all-opt{font-weight:700;border-bottom:1px solid var(--linha);margin-bottom:4px;border-radius:0;}
+.ms-only{margin-left:auto;font-size:9px;font-weight:700;color:var(--laranja);padding:1px 7px;border-radius:4px;opacity:0;flex:0 0 auto;}
+.ms-opt:hover .ms-only{opacity:1;}
+.ms-only:hover{background:rgba(249,115,22,.2);}
+
+/* ── área de conteúdo ── */
+.cols{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0 24px 24px;}
+.vw{display:none;flex:1;min-height:0;flex-direction:column;gap:12px;}
+.vw.on{display:flex;overflow:auto;}
+.vw.rola{overflow:auto;padding-bottom:6px;}
+.card{border:1px solid var(--card-brd);border-radius:12px;background:var(--side);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--luz-card);}
+
+/* hero + KPIs */
+/* igual ao painel original: Receita na ponta esquerda, EBITDA na ponta direita
+   com o conteúdo alinhado à direita (.hero-ebitda{margin-left:auto;text-align:right}) */
+.fin-hero{display:flex;align-items:flex-end;gap:20px;flex:0 0 auto;}
+.heb{margin-left:auto;text-align:right;}
+.heb .hdel{justify-content:flex-end;}
+.hlbl{font-size:9.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.9px;}
+.hval{font-size:clamp(26px,3.6vh,40px);font-weight:800;line-height:1;margin:4px 0 7px;color:var(--txt);}
+.hdel{display:flex;gap:18px;flex-wrap:wrap;}
+/* margem líquida ao lado do EBITDA — mesma linha, menor e apagada */
+.hmg{font-size:.46em;font-weight:700;color:var(--txt3);letter-spacing:0;margin-left:7px;}
+.hdel div{font-size:9px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.7px;}
+.hdel b{display:block;font-size:13px;font-weight:800;color:var(--txt);margin-top:2px;letter-spacing:0;text-transform:none;}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex:0 0 auto;}
+.kpi{padding:19px 16px;border:1px solid var(--card-brd);border-radius:11px;background:var(--side);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+.kpi .kl{font-size:9.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px;}
+.kpi .kv{font-size:25px;font-weight:800;color:var(--txt);margin-top:7px;line-height:1.1;}
+.kpi .km{font-size:10.5px;color:var(--txt3);margin-top:8px;font-weight:600;}
+.kpi .km b{font-weight:800;}
+
+/* gráficos */
+.gr2{flex:1 1 auto;min-height:190px;max-height:44vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;}
+
+/* TELA BAIXA (notebook 1366x768 e afins) — o card de KPI tinha altura fixa em
+   qualquer tela, então quando a janela encolhia só o gráfico é que perdia
+   espaço: em 1600x900 a fileira de cards vale 0,54 do gráfico, e em 768 subia
+   para 0,65, com o gráfico achatado. Aqui o card também encolhe e o teto do
+   gráfico sobe para absorver a sobra. Acima de 820px nada muda. */
+@media(min-width:861px) and (max-height:820px){
+  .kpi{padding:11px 14px;}
+  .kpi .kv{font-size:21px;margin-top:5px;}
+  .kpi .km{margin-top:5px;}
+  .kpis{gap:8px;}
+  .gr2{max-height:52vh;}
+  /* três gráficos numa tela baixa comem a tabela inteira — a sobra é DIVIDIDA */
+
+}
+.gcard{min-height:0;min-width:0;display:flex;flex-direction:column;padding:12px 16px 10px;position:relative;}
+.gtit{font-size:12px;font-weight:800;}
+.gsub{font-size:10px;color:var(--txt3);margin:2px 0 6px;}
+.gcv{flex:1;min-height:0;position:relative;}
+.gleg{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:4px;}
+.gleg span{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;color:var(--txt3);letter-spacing:.5px;}
+.gleg i{width:14px;height:0;border-top:2px dashed currentColor;display:inline-block;}
+.gleg i.sq{width:9px;height:9px;border:0;border-radius:2px;background:currentColor;}
+
+/* botões de referência / dimensão */
+.rt{background:transparent;border:1px solid var(--card-brd);border-radius:20px;padding:3px 10px;cursor:pointer;
+  font-family:inherit;font-size:9.5px;font-weight:800;color:var(--txt2);letter-spacing:.6px;white-space:nowrap;}
+.rt:hover{background:var(--hover);color:var(--txt);}
+.rt .l{color:var(--txt3);font-weight:600;}
+.rt.abs{position:absolute;top:10px;right:12px;z-index:3;}
+.dims{display:flex;gap:4px;flex-wrap:wrap;}
+.dimb{background:transparent;border:1px solid var(--card-brd);border-radius:7px;padding:4px 10px;cursor:pointer;
+  font-family:inherit;font-size:10.5px;font-weight:700;color:var(--txt2);}
+.dimb:hover{background:var(--hover);color:var(--txt);}
+.dimb.on{background:var(--azul);border-color:transparent;color:#fff;}
+
+/* tabelas DRE */
+.tsec{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 16px 12px;}
+.thead-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:2px;}
+.ttit{font-size:14px;font-weight:800;}
+.tsub{font-size:10px;color:var(--txt3);margin-bottom:8px;}
+table.dre tr.nota-comb td{font-size:10px;font-style:italic;color:var(--ambar);padding-top:5px;padding-bottom:5px;cursor:help;white-space:normal;}
+.twrap{flex:1;min-height:0;overflow:auto;border:1px solid var(--card-brd);border-radius:10px;background:var(--side);}
+/* O ESPELHO ATRÁS DA TABELA FICA SEMPRE (Renan, 06/10/2026: "algumas ficaram estranhas sem o
+   espelho no fundo, pois como as bordas são arredondadas, fica comendo as bordas. Pode manter
+   sempre o espelho no fundo, mesmo que não tenha nada escrito"): o card da tabela voltou a ter
+   fundo, borda e padding. O título que repete a visão continua escondido. */
+.thead-row > .dim-toggle,.thead-row > .dims,.thead-row > .drill-tabs{margin-left:auto;}
+table.dre{width:100%;border-collapse:collapse;font-size:11px;}
+table.dre thead th{position:sticky;top:0;z-index:2;background:var(--cabec);text-align:left;
+  padding:10px 12px;font-size:9.5px;font-weight:700;color:var(--txt2);text-transform:uppercase;
+  letter-spacing:.7px;border-bottom:1px solid var(--card-brd);white-space:nowrap;}
+table.dre thead th .grp{display:block;font-size:8.5px;color:var(--txt3);letter-spacing:.6px;margin-bottom:1px;}
+table.dre td{padding:9px 12px;border-bottom:1px solid var(--linha);color:var(--txt2);white-space:nowrap;}
+table.dre td.conta{color:var(--txt);font-weight:600;text-align:left;}
+table.dre td.num{text-align:right;}
+table.dre tbody tr:hover{background:var(--hover);}
+/* totalizadores no tom do cabeçalho — vale para todas as tabelas do painel */
+table.dre tr.total td{font-weight:800;color:var(--txt);border-top:1px solid var(--card-brd);background:var(--cabec);}
+/* total de PACOTE um degrau mais claro que o Total Geral (Renan, 09/10/2026:
+   "as cores de fundo do totalizador dos pacotes um pouco menos cinza que o total") */
+#tbl-conta tr.total:not(.geral) td{background:color-mix(in srgb,var(--cabec) 55%,transparent);}
+table.dre tr.ref-row td{color:var(--txt);background:color-mix(in srgb,var(--azul) 8%,transparent);}
+table.dre tr.ebitda-row td{color:var(--txt);font-weight:700;background:var(--cabec);}
+table.dre .sep-l{border-left:1px solid var(--card-brd);}
+/* precisa vencer o "table.dre td{color:...}", que tem especificidade maior */
+table.dre td.cr,.cr{color:var(--vermelho)!important;font-weight:700;}
+table.dre td.cg,.cg{color:var(--verde)!important;font-weight:700;}
+table.dre td.cr-t,.cr-t{color:var(--vermelho)!important;font-weight:700;}
+table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
+
+@media(max-width:860px){
+  body{overflow:auto;}
+  .app{position:static;inset:auto;min-height:100%;border-radius:0;flex-direction:column;box-shadow:none;border:0;}
+  .app::before{position:fixed;inset:0;}
+  .side{width:auto;flex:none;border-right:0;border-bottom:1px solid var(--linha);padding:8px 10px;overflow:visible;}
+  .side.mini{width:auto;flex:none;padding:8px 10px;}
+  .s-user,.s-top,.s-sec{display:none;}
+  /* as visões viram uma fileira que rola de lado */
+  .side{display:flex;flex-direction:row;gap:6px;overflow-x:auto;scrollbar-width:none;}
+  .side::-webkit-scrollbar{display:none;}
+  .side .s-item{width:auto;flex:0 0 auto;white-space:nowrap;font-size:12px;padding:7px 11px;
+    border:1px solid var(--card-brd);border-radius:20px;}
+  .side.mini .s-item{font-size:12px;padding:7px 11px;gap:9px;}
+  .side .s-item.on{background:var(--laranja);border-color:transparent;color:#2A1405;}
+  .top{padding:12px 14px 8px;gap:4px;}
+  .tit-wrap{flex:1 1 auto;min-width:0;}
+  .top h1{font-size:17px;}
+  /* filtros numa faixa própria que rola de lado, em vez de quebrar em 3 linhas */
+  .filtros{order:3;flex:1 1 100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+  .filtros::-webkit-scrollbar{display:none;}
+  .filtros .ms-wrap{flex:0 0 auto;}
+  .ms-btn{font-size:12px;padding:6px 9px;}
+  .ms-panel{right:auto;left:0;min-width:210px;}
+  .cols{overflow:visible;padding:0 14px 22px;}
+  .vw{display:none;}
+  .vw.on{display:block;}                      /* sem flex: cada bloco cresce sozinho */
+  .vw>*{margin-bottom:12px;}
+  .fin-hero{gap:14px;flex-direction:column;align-items:flex-start;}
+  .heb{margin-left:0;text-align:left;}
+  .heb .hdel{justify-content:flex-start;}
+  .kpis{grid-template-columns:repeat(2,1fr);}
+  .gr2,.wf-grid{display:block;height:auto;}
+  .wf-grid .gcard{height:280px;margin-bottom:12px;}
+  .gcard{height:300px;margin-bottom:12px;}
+  .tsec{display:block;padding:12px 12px 10px;}
+  .thead-row{margin-bottom:6px;}
+  .twrap{max-height:none;overflow-x:auto;}
+  .emb{height:76vh;}
+}
+
+/* ══════════ o que é da Carta (portado do painel antigo) ══════════ */
+
+/* CABEÇALHO ALINHADO COM O CONTEÚDO: a casca alinha todo th à esquerda e só o
+   td.num vai para a direita, então coluna de número ficava com o rótulo de um
+   lado e o valor do outro. Vale para as quatro tabelas do painel. */
+table.dre thead th.num{text-align:right;}
+
+/* três gráficos lado a lado — o .gr2 da casca é de dois.
+   A VISÃO PREENCHE A TELA INTEIRA, QUALQUER QUE SEJA (Renan, 04/09/2026):
+   tabela e gráficos DIVIDEM a altura disponível em vez de terem teto fixo em
+   vh. Com teto, tela grande sobrava faixa vazia embaixo e tela pequena cortava
+   a tabela — os dois defeitos ao mesmo tempo. O `flex:1 1 0` reparte o que
+   existe, e o min-height só garante que nenhum dos dois desapareça. */
+/* minmax(0,1fr), não 1fr: com 1fr o mínimo da coluna é a largura do canvas,
+   e ao diminuir a janela o gráfico não encolhia e empurrava o terceiro card
+   para fora da tela (Renan, 07/10/2026) */
+.gr3{flex:1 1 0;min-height:170px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+/* O Resumo é SÓ a tabela (Renan, 09/10/2026: "Pode distribuir melhor a
+   tabela"): o card ocupa a altura toda da visão e as linhas se distribuem nela
+   (table height:100%); só rola por dentro se os três pacotes não couberem. */
+#vw-resumo .tsec{flex:1 1 0;min-height:0;}
+#vw-resumo .twrap{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;}
+#tbl-conta{height:100%;}
+#vw-graficos .gr3{flex:1 1 0;min-height:0;}
+/* layout novo: linhas na altura padrão das tabelas dos painéis, sem esticar para ocupar a visão
+   (Renan, 03/12/2026: "deixe com as linhas no padrão de altura das outras tabelas dos painéis") */
+html.deck #tbl-conta{height:auto;}
+html.deck #tbl-conta td{padding:9px 12px;}
+/* com a tabela sozinha na visão, a letra voltou ao tamanho normal */
+#tbl-conta{font-size:11.5px;}
+#tbl-conta thead th{font-size:9.5px;}
+#tbl-conta .tag-pill{font-size:10.5px;}
+#tbl-conta td{padding:7px 12px;}
+#tbl-conta thead th{padding:9px 12px;}
+#vw-placas .tsec{flex:1 1 0;min-height:220px;}
+/* Aderência ao Processo: cards de altura FIXA e o resto da altura para gráfico
+   e tabela, lado a lado (mesma regra do Resumo da Aderência às Aferições) */
+.ad-kpis{grid-template-columns:repeat(4,minmax(0,1fr));}
+.ad-kpis .kv{display:flex;align-items:center;gap:10px;color:var(--txt)!important;}
+.ad-far{display:inline-block;width:12px;height:12px;border-radius:50%;flex:0 0 auto;font-style:normal;}
+.ad-far.cg{background:var(--verde);} .ad-far.ca{background:var(--ambar,#F4A100);} .ad-far.cr{background:var(--vermelho);}
+.ad-kpis .kpi{height:clamp(112px,16.5vh,170px);display:flex;flex-direction:column;justify-content:center;}
+html.deck .ad-kpis.dk5{grid-template-columns:repeat(5,minmax(0,1fr));} html.deck .ad-kpis .kpi{height:var(--dk-card-h);justify-content:flex-start;} html.deck .ad-kpis .kpi .kv{font-size:30px;font-weight:800;margin-top:6px;} html.deck .ad-kpis .kpi .km{margin-top:auto;} html.deck .ad-kpis .kpi .km2{margin-top:2px;}
+#vw-ader .ad-tab{flex:1 1 0;min-height:220px;}
+#tbl-ader td.ok{color:var(--txt);font-weight:700;}
+table.dre td.ca,.ca{color:var(--ambar)!important;font-weight:700;}
+.ad-faixas{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:var(--txt3);font-weight:600;margin-bottom:8px;}
+.ad-faixas i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;}
+/* Consolidado: a tabela tem uma linha por unidade (altura conhecida) e fica
+   com o que precisa; o gráfico do ano leva toda a sobra. As linhas são mais
+   juntas aqui para o gráfico não virar uma faixa (Renan, 05/09/2026). */
+#vw-consol .twrap{flex:0 1 auto;max-height:52vh;}
+#vw-consol table.dre td{padding:8px 12px;}   /* 10 linhas agora, não 13: um pouco mais de ar */
+/* COLUNAS SEMPRE DA MESMA LARGURA (Renan, 05/09/2026): no layout automático a
+   coluna do mês crescia com o número que ela tinha, e a tabela mudava de forma
+   a cada filtro — mês vazio estreito, mês cheio largo. Com table-layout:fixed
+   os doze meses e o Total dividem a largura por igual; só Unidade é fixa. */
+#tbl-consol{table-layout:fixed;}
+#tbl-consol tr.mom td{border-top:0;}   /* mesmo tamanho e fundo do Total (Renan, 05/09/2026) */
+#tbl-consol th:first-child,#tbl-consol td:first-child{width:96px;}
+#vw-consol table.dre thead th{padding:8px 12px;}
+#vw-consol .gcard{flex:1 1 0;min-height:160px;}
+/* layout novo (Renan, 03/12/2026: "Porque isso tá assim?" · "nessa visão o gráfico não precisa ter card atrás"): a tabela
+   mostra todas as linhas, sem barra de rolagem por dentro, e o gráfico fica solto, sem card, com o resto da altura */
+html.deck #vw-consol .tsec{flex:0 0 auto;min-height:auto;} html.deck #vw-consol .twrap{max-height:none;overflow:visible;flex:0 0 auto;}
+html.deck #vw-consol table.dre td{padding:7px 12px;}
+html.deck #vw-consol .gcard{background:transparent;border:0;padding:12px 0 0;}
+/* o toggle estava colado na tabela: o .thead-row da casca tem 2px de margem
+   porque nos outros painéis ele é só um título. Com botões dentro, precisa
+   de respiro dos dois lados. */
+#vw-placas .thead-row{margin-bottom:10px;padding-top:2px;}
+
+/* fileira de ações dentro do cabeçalho da tabela */
+.tacts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.bt-laranja{background:var(--laranja);color:#2A1405;border:0;border-radius:7px;font-family:inherit;
+  font-weight:800;font-size:11.5px;padding:8px 14px;cursor:pointer;white-space:nowrap;}
+.bt-laranja:hover{filter:brightness(1.08);}
+/* busca pelo número da RC, OC ou NF (Renan, 22/10/2026) */
+.busca-doc{display:flex;align-items:center;gap:7px;background:var(--side);border:1px solid var(--card-brd);
+  border-radius:7px;padding:0 10px;height:31px;color:var(--txt3);}
+.busca-doc:focus-within{border-color:var(--laranja);}
+.busca-doc input{width:170px;background:transparent;border:0;outline:0;font-family:inherit;font-size:11.5px;color:var(--txt);}
+.busca-doc input::placeholder{color:var(--txt3);}
+.busca-doc input::-webkit-search-cancel-button{cursor:pointer;}
+
+/* enquanto a consulta do filtro não volta, o conteúdo apaga um pouco */
+.carregando{opacity:.45;transition:opacity .12s;pointer-events:none;}
+
+/* linha clicável (abre a caixa do lançamento) */
+table.dre tr.clicavel{cursor:pointer;}
+table.dre tr.pend td{background:rgba(244,161,0,.06);}
+table.dre tr.pend td:first-child{box-shadow:inset 3px 0 0 var(--ambar);}
+/* A TABELA DE LANÇAMENTOS CABE NA TELA, SEM ROLAGEM LATERAL (regra do padrão;
+   Renan cobrou de novo em 05/09/2026). A casca põe todo td em uma linha só, e
+   com 13 colunas Fornecedor e Conta sozinhas empurravam OK/OC/NF para fora da
+   tela. Aqui a fonte cai 1px, o respiro encolhe e as três colunas de texto
+   longo QUEBRAM a linha dentro de uma largura máxima — a tabela se ajusta em
+   vez de estourar. Fornecedor fica um pouco mais estreita que Descrição. */
+#tbl-lanc{font-size:11px;}
+#tbl-lanc td{padding:8px 7px;}
+#tbl-lanc thead th{padding:8px 7px;}
+#tbl-lanc td.wrap{white-space:normal;line-height:1.3;}
+#tbl-lanc td.forn{max-width:190px;}
+#tbl-lanc td.cta{max-width:150px;}
+#tbl-lanc td.desc{max-width:200px;}
+#vw-lanc .twrap{overflow-x:hidden;}
+.ro-uni{display:inline-block;background:rgba(249,115,22,.15);color:var(--laranja);border-radius:3px;
+  padding:0 5px;font-size:9px;font-weight:800;margin-right:4px;}
+.dash{color:var(--txt4);font-size:10px;}
+/* o número que a visão existe para mostrar (km e custo) vem em negrito, na cor
+   cheia do texto — o resto da linha é cadastro do veículo */
+table.dre td.forte{font-weight:800;color:var(--txt);}
+.tag-pill{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:10px;
+  min-width:50px;text-align:center;}
+.vazio{text-align:center;color:var(--txt3);padding:26px;font-size:12.5px;}
+
+/* farol de aprovação do coordenador */
+.aprv{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--vermelho);
+  box-shadow:0 0 0 2px rgba(255,82,82,.20);cursor:pointer;vertical-align:middle;
+  transition:background .12s,box-shadow .12s;}
+.aprv.on{background:var(--verde);box-shadow:0 0 0 2px rgba(59,179,59,.28);}
+.aprv.ro{cursor:default;}
+.aprv.dis{background:var(--txt4);box-shadow:none;cursor:default;opacity:.55;}
+
+/* chips de recorte das visões novas (unidade / vigência) */
+.chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.chips .rot{font-size:9.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px;
+  margin-right:2px;}
+.chip{background:transparent;border:1px solid var(--card-brd);border-radius:20px;padding:4px 12px;
+  cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:700;color:var(--txt2);white-space:nowrap;}
+.chip:hover{background:var(--hover);color:var(--txt);}
+.chip.on{background:var(--laranja);border-color:transparent;color:#2A1405;}
+.aviso{font-size:10.5px;color:var(--ambar);font-weight:700;}
+
+/* caixa de lançamento */
+.mbg{display:none;position:fixed;inset:0;background:rgba(6,9,14,.66);backdrop-filter:blur(3px);
+  z-index:900;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;}
+.mbg.open{display:flex;}
+.mbox{background:var(--pop);border:1px solid var(--card-brd);border-radius:14px;width:100%;max-width:760px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;}
+.mhead{display:flex;align-items:center;gap:12px;padding:16px 20px 12px;border-bottom:1px solid var(--linha);}
+.mhead h3{flex:1;font-size:14.5px;font-weight:800;color:var(--txt);}
+.mx{background:transparent;border:0;color:var(--txt3);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;}
+.mx:hover{color:var(--vermelho);}
+.mbody{padding:16px 20px;display:flex;flex-direction:column;gap:12px;}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.mgrid-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+.mf{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.mf-wide{width:100%;}
+.mf span{font-size:9.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.7px;}
+.mf input,.mf select{background:var(--side);border:1px solid var(--card-brd);border-radius:7px;color:var(--txt);
+  font-family:inherit;font-size:12.5px;padding:8px 10px;width:100%;}
+.mf input:focus,.mf select:focus{outline:none;border-color:var(--laranja);}
+.mf input:disabled{opacity:.45;cursor:not-allowed;}
+.mf select option{background:var(--pop);color:var(--txt);}
+/* lista de sugestões do Grupo (substitui o datalist, cuja altura não se controla) */
+#f-grupo{padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;cursor:pointer;caret-color:transparent;}
+#f-grupo.fixo{background-image:none;cursor:default;opacity:.8;}
+/* o menu tem a busca no topo, como os filtros (Renan, 07/10/2026), e a lista rola embaixo dela */
+.ac-pop{display:none;position:fixed;z-index:1000;flex-direction:column;overflow:hidden;padding:5px;border-radius:10px;
+  background:var(--pop);border:1px solid var(--card-brd);box-shadow:0 18px 44px rgba(0,0,0,.55), 0 3px 10px rgba(0,0,0,.35);}
+.ac-pop.open{display:flex;}
+.ac-pop .ms-search{flex:0 0 auto;}
+.ac-list{flex:1 1 auto;min-height:0;overflow:auto;}
+.ac-vazio{padding:7px 10px;font-size:11.5px;color:var(--txt3);}
+body.claro .ac-pop{box-shadow:0 18px 44px rgba(15,23,42,.20), 0 3px 10px rgba(15,23,42,.10);}
+.ac-opt{padding:6px 10px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--txt);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ac-opt:hover,.ac-opt.on{background:var(--hover);}
+.mhint{font-size:11px;color:var(--txt3);line-height:1.5;}
+.mfoot{display:flex;align-items:center;gap:10px;padding:13px 20px 16px;border-top:1px solid var(--linha);}
+.mfoot-r{margin-left:auto;display:flex;gap:8px;}
+.mfoot button{font-family:inherit;font-size:11px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.6px;padding:9px 18px;border-radius:7px;cursor:pointer;border:1px solid transparent;}
+.msave{background:var(--laranja);color:#2A1405;}
+.msave:hover{filter:brightness(1.08);}
+.mcancel{background:transparent;border-color:var(--card-brd);color:var(--txt2);}
+.mdel{background:transparent;border-color:rgba(255,82,82,.35);color:var(--vermelho);}
+.mdel:hover{background:rgba(255,82,82,.12);}
+.mctx{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:12px;border-bottom:1px solid var(--linha);}
+.rc-row{display:flex;align-items:center;gap:8px;}
+.rc-row input#f-rc{flex:1;min-width:0;}
+.semrc{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:var(--txt2);
+  white-space:nowrap;cursor:pointer;}
+.semrc input{margin:0;cursor:pointer;accent-color:var(--laranja);}
+/* ícone do calendário visível no tema escuro */
+input[type=date]{color-scheme:dark;}
+body.claro input[type=date]{color-scheme:light;}
+
+/* acesso negado */
+.restrito{max-width:520px;margin:40px auto;text-align:center;background:rgba(255,82,82,.08);
+  border:1px solid rgba(255,82,82,.25);border-radius:12px;padding:34px 30px;}
+.restrito h2{font-size:17px;color:var(--txt);margin-bottom:8px;}
+.restrito p{font-size:12.5px;color:var(--txt2);line-height:1.5;margin-bottom:18px;}
+
+@media(max-width:860px){
+  .gr3{display:block;height:auto;}
+  .gr3 .gcard{height:280px;margin-bottom:12px;}
+  .mgrid,.mgrid-4{grid-template-columns:1fr 1fr;}
+  .mbg{padding:16px 10px;}
+}
+
+/* números grandes acompanham a tela (Renan, 13/10/2026: "no notebook fica muito grande"):
+   no desktop cada número encolhe com a altura e a largura da janela,
+   até o tamanho de antes numa tela de 1920×950 */
+@media(min-width:861px){
+  .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
+}
+</style>
+<link rel="stylesheet" href="../assets/deck.css?v=202612141000">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
+<script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
+<script src="../assets/gviz-cache.js?v=202612151500"></script>
+<script src="../assets/carta-calc.js?v=202610132000"></script>
+</head>
+<body>
+
+<div class="app">
+  <!-- ══════════ lateral ══════════ -->
+  <aside class="side">
+    <div class="s-top">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--laranja)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+      <b>Carta · API</b>
+      <button class="s-mini" id="btMini" onclick="trocaMini()" title="Recolher menu">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+      </button>
+    </div>
+
+    <div class="s-sec">Visões</div>
+    <button class="s-item on" data-vw="resumo">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      Resumo Gerencial
+    </button>
+    <button class="s-item" data-vw="graficos">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h4V9H3zM10 17h4V4h-4zM17 17h4v-5h-4z"/></svg>
+      Gráficos
+    </button>
+    <button class="s-item" data-vw="lanc">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      Lançamentos
+    </button>
+    <button class="s-item" data-vw="ader">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+      Aderência ao Processo
+    </button>
+    <button class="s-item" data-vw="placas">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h3M6 14h8"/></svg>
+      Placas Contrato
+    </button>
+    <button class="s-item" data-vw="consol">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h4V9H3zM10 17h4V4h-4zM17 17h4v-5h-4z"/></svg>
+      Consolidado Contrato
+    </button>
+
+    <div class="s-sec">Atalhos</div>
+    <div id="pdf-slot"></div>
+    <button class="s-item" onclick="loadRows()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+      Atualizar dados
+    </button>
+
+    <div class="s-volta">
+      <a class="s-item" href="../" style="text-decoration:none" title="Voltar ao Hub">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        Voltar ao Hub
+      </a>
+    </div>
+
+    <div class="s-user">
+      <div class="av" id="euAv">GM</div>
+      <div><b id="euNome">Fleet Hub</b><i id="euSub">Frota</i></div>
+    </div>
+  </aside>
+
+  <!-- ══════════ conteúdo ══════════ -->
+  <main class="board">
+    <div class="top">
+      <div class="tit-wrap"><h1 id="tit">Resumo Gerencial</h1><div class="tit-sub" id="titSub">Carregando…</div></div>
+
+      <div class="filtros">
+        <div class="ms-wrap" id="ms-uni"><button class="ms-btn" onclick="toggleMs('ms-uni')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M10 21v-6h4v6"/></svg>
+          Unidade<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+          Ano<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Vigência<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-proj"><button class="ms-btn" onclick="toggleMs('ms-proj')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M6 12h12M9 18h6"/></svg>
+          Projeto<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <!-- só aparece quando o banco já tem o nº do contrato (buildContratoFilter) -->
+        <div class="ms-wrap" id="ms-contrato" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-contrato')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h5"/></svg>
+          Contrato<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-grupo"><button class="ms-btn" onclick="toggleMs('ms-grupo')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>
+          Grupo<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-forn"><button class="ms-btn" onclick="toggleMs('ms-forn')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/></svg>
+          Fornecedor<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h3M11 12h7"/></svg>
+          Placa<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-rc"><button class="ms-btn" onclick="toggleMs('ms-rc')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+          RC<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-oc"><button class="ms-btn" onclick="toggleMs('ms-oc')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+          OC<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-nf"><button class="ms-btn" onclick="toggleMs('ms-nf')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+          NF<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-pac"><button class="ms-btn" onclick="toggleMs('ms-pac')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg>
+          Pacote<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-conta"><button class="ms-btn" onclick="toggleMs('ms-conta')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Conta<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-data"><button class="ms-btn" onclick="toggleMs('ms-data')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/><path d="M8 14h3M13 14h3M8 18h3"/></svg>
+          Data<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+      </div>
+      <button class="tool ico" id="btTema" onclick="trocaTema()" title="Modo claro/escuro"></button>
+    </div>
+
+    <div class="cols" id="cols">
+
+      <!-- ══ 1 · RESUMO GERENCIAL ══ -->
+      <section class="vw on" id="vw-resumo">
+        <!-- SÓ A TABELA (Renan, 09/10/2026: "Deixe só a tabela no gerencial e
+             os gráficos em outra visão"): com os três pacotes a tabela cresceu e
+             os gráficos foram para a visão Gráficos. Os cards de KPI tinham saído
+             antes (04/09/2026): a linha "Total" já dá orçado, remunerado,
+             realizado, Δ e atingimento. -->
+        <div class="card tsec">
+          <div class="thead-row"><div><div class="ttit">Acompanhamento por Conta</div>
+            <div class="tsub">Orçado e Remunerado do DRE (aba Frota) · Contratos: mês fechado vem da planilha, mês em aberto vem do km do ERP (prévia) · Combustíveis: abastecimentos encerrados do ERP, sem PIS/COFINS · Ating. ≥90% âmbar, ≥100% vermelho · botão direito → exportar Excel</div></div></div>
+          <div class="twrap"><table class="dre" id="tbl-conta"></table></div>
+        </div>
+      </section>
+
+      <!-- ══ 1b · GRÁFICOS ══ -->
+      <section class="vw" id="vw-graficos">
+        <div class="gr3">
+          <div class="card gcard"><div class="gtit">Custo por Grupo</div><div class="gsub">no mês · top 15</div><div class="gcv"><canvas id="ch-grupo"></canvas></div></div>
+          <div class="card gcard"><div class="gtit">Custo por Placa</div><div class="gsub">top 15 equipamentos</div><div class="gcv"><canvas id="ch-placa"></canvas></div></div>
+          <div class="card gcard"><div class="gtit">Custo por Fornecedor</div><div class="gsub">top 15 fornecedores</div><div class="gcv"><canvas id="ch-forn"></canvas></div></div>
+        </div>
+      </section>
+
+      <!-- ══ 2 · LANÇAMENTOS ══ -->
+      <section class="vw" id="vw-lanc">
+        <div class="card tsec">
+          <div class="thead-row">
+            <div><div class="ttit">Custos lançados</div><div class="tsub" id="lanc-sub">—</div></div>
+            <div class="tacts"><label class="busca-doc" title="Busca o número na RC, na OC e na NF"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="search" id="lanc-busca" name="carta-busca-doc" data-lpignore="true" data-1p-ignore placeholder="Buscar RC, OC ou NF" autocomplete="off" oninput="buscaLanc()"></label></div>
+          </div>
+          <div class="twrap"><table class="dre" id="tbl-lanc"></table></div>
+        </div>
+      </section>
+
+      <!-- ══ 2b · ADERÊNCIA AO PROCESSO ══
+           RC → aprovação → OC → aprovação → NF. Só os custos lançados à mão:
+           o contrato da planilha entra com tudo pronto e inflaria a aderência. -->
+      <section class="vw" id="vw-ader">
+        <div class="fin-hero">
+          <div><div class="hlbl">Aderência ao processo</div>
+            <div class="hval" id="ad-hval">—</div>
+            <div class="hdel" id="ad-hdel"></div></div>
+        </div>
+        <div class="kpis ad-kpis" id="ad-kpis"></div>
+        <!-- sem gráfico (Renan, 07/10/2026: "Isso aqui não precisa. A tabela diz
+             tudo"): a tabela fica com a largura e a altura que sobram -->
+        <div class="card tsec ad-tab">
+          <!-- mesmas faixas da Aderência do FCA (assets/aderencia-view.js) -->
+          <div class="ad-faixas"><span><i style="background:var(--vermelho)"></i>&lt; 70% — Crítico</span><span><i style="background:var(--ambar)"></i>≥ 70% e &lt; 85% — Atenção</span><span><i style="background:var(--verde)"></i>≥ 85% — Adequado</span></div>
+          <div class="twrap"><table class="dre" id="tbl-ader"></table></div>
+        </div>
+      </section>
+
+      <!-- ══ 3 · PLACAS ══ -->
+      <section class="vw" id="vw-placas">
+        <!-- os cards ficam FORA do card da tabela, e o título da visão já está
+             no topo da tela — repeti-lo dentro do card era redundância -->
+        <div class="kpis" id="pl-kpis"></div>
+        <div class="card tsec">
+          <div class="thead-row">
+            <div><div class="tsub" id="pl-sub">—</div></div>
+            <!-- toggle de ABERTURA (contrato por km ou fixo), não de filtro -->
+            <div class="chips" id="pl-tipo"></div>
+          </div>
+          <div class="twrap"><table class="dre" id="tbl-placas"></table></div>
+        </div>
+      </section>
+
+      <!-- ══ 4 · CONSOLIDADO ══ -->
+      <section class="vw" id="vw-consol">
+        <!-- TABELA DIRETA, sem card em volta, sem toggle e sem legenda (Renan,
+             05/09/2026): o recorte de projeto é o do filtro do topo, e o texto
+             só repetia o que a tabela já mostra. O ano fica no gráfico. -->
+        <div class="card tsec"><div class="twrap" id="co-twrap"><table class="dre" id="tbl-consol"></table></div></div>
+        <div class="card gcard" id="co-graf">
+          <div class="gtit">Custo do contrato no ano</div>
+          <div class="gsub" id="co-gsub">fixo + variável por vigência</div>
+          <div class="gcv"><canvas id="ch-consol"></canvas></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ══════ caixa de lançamento ══════ -->
+<!-- CAIXA DE AJUSTE (Carta · API, Renan 17/12/2026): o lançamento vem do Benner pela API; a unidade
+     só escolhe o grupo e divide o valor entre placas (rateio). Grava em req_api_ajuste. -->
+<style>
+.aj-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;}
+.aj-info div{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.aj-info span{font-size:9.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.7px;}
+.aj-info b{font-size:12.5px;font-weight:600;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.aj-info .w2{grid-column:span 2;} .aj-info .w4{grid-column:span 4;}
+.aj-info .w4 b{white-space:normal;}
+.aj-rat{display:flex;flex-direction:column;gap:6px;}
+.aj-rat .ln{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px;gap:8px;align-items:center;}
+.aj-rat .ln button{background:transparent;border:0;color:var(--txt3);font-size:18px;cursor:pointer;}
+.aj-rat .ln button:hover{color:var(--vermelho);}
+.aj-rat .resto{font-size:11.5px;color:var(--txt2);}
+.aj-rat .resto.err{color:var(--vermelho);font-weight:700;}
+.aj-add{align-self:flex-start;background:transparent;border:0;color:var(--laranja);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:2px 0;}
+@media(max-width:860px){.aj-info{grid-template-columns:repeat(2,minmax(0,1fr));}.aj-info .w4{grid-column:span 2;}}
+</style>
+<div class="mbg" id="mbgA" onclick="if(event.target===this)fecharAjuste()">
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="aTit">
+    <div class="mhead">
+      <h3 id="aTit">Ajustar lançamento</h3>
+      <button class="mx" onclick="fecharAjuste()" title="Fechar" aria-label="Fechar">×</button>
+    </div>
+    <div class="mbody">
+      <div class="aj-info" id="aj-info"></div>
+      <div class="mgrid">
+        <label class="mf"><span>Grupo</span><select id="aj-grupo"></select></label>
+      </div>
+      <div class="mf mf-wide"><span>Rateio entre placas</span>
+        <div class="aj-rat" id="aj-rat"></div>
+        <button class="aj-add" onclick="ajLinha()">+ dividir com outra placa</button>
+      </div>
+      <p class="mhint" id="aj-hint"></p>
+    </div>
+    <div class="mfoot">
+      <button class="mdel" id="aj-del" onclick="ajVolta()">Voltar ao sugerido</button>
+      <div class="mfoot-r">
+        <button class="mcancel" onclick="fecharAjuste()">Cancelar</button>
+        <button class="msave" onclick="ajSalva()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mbg" id="mbg" onclick="if(event.target===this)fecharLanc()">
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTit">
+    <div class="mhead">
+      <h3 id="mTit">Lançamento</h3>
+      <button class="mx" onclick="fecharLanc()" title="Fechar" aria-label="Fechar">×</button>
+    </div>
+    <div class="mbody">
+      <div class="mgrid mctx" id="m-ctx" style="display:none">
+        <label class="mf"><span>Unidade</span><select id="f-unidade" onchange="ctxUnidadeMudou()"></select></label>
+        <label class="mf"><span>Vigência</span><select id="f-vigencia"></select></label>
+      </div>
+      <div class="mgrid">
+        <label class="mf"><span>Data</span><input type="date" id="f-data" onchange="dataMudou();travaCaixa()"></label>
+        <label class="mf"><span>Projeto</span><select id="f-projeto"></select></label>
+        <label class="mf"><span>Equipamento</span><input id="f-equipamento" placeholder="Placa" oninput="this.value=this.value.toUpperCase()"></label>
+        <label class="mf"><span>Fornecedor</span><input id="f-fornecedor" placeholder="FORNECEDOR" oninput="this.value=this.value.toUpperCase()"></label>
+        <label class="mf"><span>Conta</span><select id="f-conta" onchange="contaMudou()"></select></label>
+        <label class="mf"><span>Grupo</span><input id="f-grupo" placeholder="Grupo…" autocomplete="off"></label>
+      </div>
+      <label class="mf mf-wide"><span>Descrição</span><input id="f-descricao" placeholder="descrição do serviço"></label>
+      <div class="mgrid mgrid-4">
+        <label class="mf"><span>Valor</span><input type="text" inputmode="decimal" id="f-valor" placeholder="0,00" oninput="fmtValorInput(this)"></label>
+        <label class="mf"><span>RC</span>
+          <div class="rc-row">
+            <input id="f-rc" placeholder="nº">
+            <label class="semrc" title="Custo que nasce direto na OC"><input type="checkbox" id="f-semrc" onchange="aplicaSemRC()"> sem RC</label>
+          </div>
+        </label>
+        <label class="mf"><span>OC</span><input id="f-oc" placeholder="nº" oninput="travaCaixa()"></label>
+        <label class="mf"><span>NF</span><input id="f-nf" placeholder="nº"></label>
+      </div>
+      <p class="mhint" id="m-hint"></p>
+    </div>
+    <div class="mfoot">
+      <button class="mdel" id="m-del" onclick="excluirLancModal()">Excluir</button>
+      <div class="mfoot-r">
+        <button class="mcancel" onclick="fecharLanc()">Cancelar</button>
+        <button class="msave" onclick="salvarLancModal()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// ── Supabase ──
+const SUPABASE_URL='https://lozwipoeacpvplgkrxkq.supabase.co';
+const SUPABASE_KEY='sb_publishable_ggKEEebc5zjgQDVsF92Upw_6uoLmKe9';
+const ADMIN_EMAIL='fortesindicadores@gmail.com';
+let sb=null, SESSION=null, IS_ADMIN=false, ALLOWED=[];
+/* A CONTA DA CARTA MORA EM assets/carta-calc.js (Renan, 13/10/2026: "Farol
+   semanal custos: deve ser substituída pela carta de custos"). O Gestão à
+   Vista mostra o Resumo Gerencial do mês corrente, e as duas telas usam as
+   MESMAS funções — aqui ficam só apelidos com os nomes de sempre. */
+const CC=window.CartaCalc;
+// unidades (mesmo mapa do FCA) — CBA e MCC separadas por projeto/tier
+const DEPARA=CC.DEPARA;
+const {UNIT_BASE,UNIT_TIER,tierOfPrefix,unitMatchNv3}=CC;
+/* SÓ UNIDADE E SÓ PROJETO (Renan, 13/10/2026: "Deveria ter só unidade e só
+   projeto. Fica mais correto…" → "Não MCC T1 por exemplo" → "use as siglas").
+   O filtro Unidade mostra a sigla sem tier (MCC, CBA, PIR), o filtro Projeto mostra os projetos dela,
+   e o tier (MCC T1/T2, CBA T1/T1 WH/T2) sai do projeto na hora de gravar. Por
+   dentro tudo continua no código com tier (banco, RLS, DRE). */
+const NOME_BASE=b=>({CBA:'CUIABA',MCC:'MACACU'})[b]||DEPARA[b]||b;
+const nomeUni=c=>NOME_BASE(UNIT_BASE(c));
+const codigoDe=(base,proj)=>(base==='CBA'||base==='MCC')?base+' '+tierOfPrefix(base,proj):base;
+const PROJETOS=['ROTA','APOIO','EMPURRADA','AUTO SERVIÇO','INSUMOS'];
+const PROJETOS_EXCLUIR=new Set(['ADMINISTRATIVO','ADMINISTRATIVO APOIO','ADMINISTRATIVO T1','ADMINISTRATIVO T2','ASVD','DEEP ARRENDAMENTOS','DEEP ARRENDADOS','EMPURRADA BITREM','MOBILIZAÇÃO','PA PETRÓPOLIS','TERCEIROS','TERCEIROS ARRENDADOS','ROTA (VAN)','UDC']);
+let UNIT_PROJETOS=PROJETOS.slice();
+// contas por pacote (a ordem das chaves é a dos blocos no Resumo e do filtro Pacote)
+const CONTAS=CC.CONTAS;
+// pacotes cujo realizado vem de robô: ficam fora da caixa de lançamento
+const PAC_AUTO=new Set(['Combustíveis']);
+const GRUPOS={
+  'Manutenção':['Plano','Contrato','Motor','Transmissão','Embreagem','Diferencial','Elétrica','Freios','Suspensão','Direção','Arrefecimento','Combustível','Injeção','Climatização','Frio - Revisão Preventiva','Frio - Ventiladores','Frio - Condensadora','Frio - Sensor temperatura','Frio - Visor display','Rodagem','Eixos','Carroceria','Funilaria','Pintura','Revitalização','Vidros','Escapamento','Hidráulico','Pneumático','Implemento','Telemetria','Preventiva','Corretiva','Lavação','Lubrificação','Ferramentas','Solda','Guincho','Terceiros','Diversos'],
+  /* PNEUS (Renan, 07/10/2026): "Pneus Novos é só compra mesmo" → o grupo vem
+     sozinho e travado; "Recapagens e Outros Serviços" é que tem grupos */
+  'Pneus':['Recapagens','Rodízio','Vulcanização','Reparo','Manchão','Válvula','Câmara','Alinhamento','Balanceamento','Borracharia','Descarte']
+};
+const GRUPO_FIXO={'Pneus Novos':'Pneus Novos'};
+const {PACOTES,pacoteDaConta,pacDe}=CC;   // linha sem pacote: a conta decide (CC.pacDe)
+const gruposDaConta=c=>GRUPO_FIXO[c]?[GRUPO_FIXO[c]]:(GRUPOS[pacoteDaConta(c)||'Manutenção']||[]);
+/* SUGESTÕES DO GRUPO (Renan, 07/10/2026: "aumentar um pouco a altura para não ter que usar tanto a
+   barra de rolagem"): era um <datalist>, e a altura do menu nativo não se controla por CSS. Agora é
+   uma lista própria no <body> (dentro da caixa, que tem backdrop-filter, o position:fixed se ancoraria
+   nela): usa a altura que sobra na tela abaixo do campo (abre para cima se faltar), filtra pelo que se
+   digita e o campo continua livre. ↑/↓ escolhem, Enter confirma, Esc só fecha a lista.
+   BUSCA NO MENU, IGUAL OS FILTROS (Renan, 07/10/2026: "Ao abrir o menu de grupos
+   deve ter também uma pesquisa para digitar o nome, igual os filtros, pois ficarão
+   muitos grupos"): clicar no campo abre o menu com a caixa "Pesquisar…" no topo;
+   a lista é a da CONTA escolhida (gruposDaConta). Texto que não casa com nenhum
+   grupo continua valendo: Enter usa o que foi digitado. */
+(function(){
+  const norm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  let pop=null, inp=null, busca=null, lst=null, itens=[], ativo=-1;
+  const aberto=()=>!!pop&&pop.classList.contains('open');
+  const todos=()=>gruposDaConta((document.getElementById('f-conta')||{}).value||'');
+  function posiciona(){
+    if(!aberto()||!inp) return;
+    const r=inp.getBoundingClientRect(), M=12;
+    const baixo=innerHeight-r.bottom-4-M, cima=r.top-4-M;
+    const abreCima=baixo<240&&cima>baixo, lim=Math.max(140,abreCima?cima:baixo);
+    pop.style.left=r.left+'px'; pop.style.minWidth=r.width+'px'; pop.style.maxHeight=lim+'px';
+    const h=Math.min(pop.scrollHeight,lim);
+    pop.style.top=(abreCima?r.top-4-h:r.bottom+4)+'px';
+  }
+  function desenha(){
+    const q=norm(busca.value.trim());
+    itens=todos().filter(g=>norm(g).includes(q));
+    if(ativo>=itens.length) ativo=itens.length-1;
+    lst.innerHTML=itens.length
+      ? itens.map((g,i)=>`<div class="ac-opt${i===ativo?' on':''}" data-i="${i}">${escH(g)}</div>`).join('')
+      : `<div class="ac-vazio">${q?'Nenhum grupo. Enter usa “'+escH(busca.value.trim())+'”':'Nenhum grupo'}</div>`;
+    posiciona();
+    const on=lst.querySelector('.ac-opt.on'); if(on) on.scrollIntoView({block:'nearest'});
+  }
+  function abre(txt){
+    if(inp.classList.contains('fixo')) return;
+    busca.value=txt||''; ativo=txt?0:-1;
+    pop.classList.add('open'); desenha(); busca.focus();
+  }
+  function fecha(volta){ if(!aberto()) return; pop.classList.remove('open'); ativo=-1; if(volta) inp.focus(); }
+  function poe(v){ inp.value=v; inp.dispatchEvent(new Event('input',{bubbles:true})); fecha(true); }
+  document.addEventListener('DOMContentLoaded',()=>{
+    inp=document.getElementById('f-grupo'); if(!inp) return;
+    inp.readOnly=true;
+    pop=document.createElement('div'); pop.className='ac-pop'; pop.id='ac-grupo';
+    pop.innerHTML='<div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…" autocomplete="off"></div><div class="ac-list"></div>';
+    document.body.appendChild(pop);
+    busca=pop.querySelector('input'); lst=pop.querySelector('.ac-list');
+    lst.addEventListener('mousedown',e=>{ e.preventDefault(); const o=e.target.closest('.ac-opt'); if(o) poe(itens[+o.dataset.i]); });
+    inp.addEventListener('mousedown',e=>{ if(inp.classList.contains('fixo')) return; e.preventDefault(); aberto()?fecha(true):abre(''); });
+    inp.addEventListener('keydown',e=>{
+      if(inp.classList.contains('fixo')) return;
+      if(e.key==='Enter'||e.key==='ArrowDown'||e.key===' '){ e.preventDefault(); abre(''); }
+      else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ e.preventDefault(); abre(e.key); }
+      else if(e.key==='Backspace'||e.key==='Delete'){ e.preventDefault(); inp.value=''; }
+    });
+    busca.addEventListener('input',()=>{ ativo=busca.value.trim()?0:-1; desenha(); });
+    busca.addEventListener('keydown',e=>{
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!itens.length) return;
+        ativo=e.key==='ArrowDown'?Math.min(itens.length-1,ativo+1):Math.max(0,ativo-1); desenha(); }
+      else if(e.key==='Enter'){ e.preventDefault();
+        if(ativo>=0&&itens[ativo]) poe(itens[ativo]); else if(busca.value.trim()) poe(busca.value.trim()); }
+      else if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fecha(true); }
+      else if(e.key==='Tab'){ fecha(false); }
+    });
+    busca.addEventListener('blur',()=>setTimeout(()=>{ if(!pop.contains(document.activeElement)) fecha(false); },0));
+    addEventListener('resize',posiciona);
+    document.addEventListener('scroll',posiciona,true);
+  });
+})();
+/* A CONTA DECIDE OS GRUPOS: Pneus Novos vem com o grupo pronto e travado; ao
+   trocar de pacote, um grupo que não é do pacote novo é limpo (senão um "Motor"
+   ficaria pendurado num lançamento de pneu). Grupo antigo fora da lista, no
+   mesmo pacote, fica como está. */
+function contaMudou(){
+  const c=document.getElementById('f-conta').value, g=document.getElementById('f-grupo');
+  const fixo=GRUPO_FIXO[c], antes=g.dataset.conta||'';
+  if(fixo){ g.value=fixo; g.classList.add('fixo'); g.title='Pneus Novos é só compra: o grupo vem pronto'; }
+  else{
+    const eraFixo=!!GRUPO_FIXO[antes]; g.classList.remove('fixo'); g.title='';
+    if(eraFixo || (antes && pacoteDaConta(antes)!==pacoteDaConta(c) && !gruposDaConta(c).includes(g.value))) g.value='';
+  }
+  g.dataset.conta=c;
+}
+
+// ── seleção dos filtros (Set vazio = "Todos") ──
+const selUni=new Set(), selVig=new Set(), selProj=new Set(), selAno=new Set();
+/* FILTROS DO LANÇAMENTO (Renan, 05/09/2026): Grupo, Fornecedor, Conta e Data
+   do lançamento. Recortam NO CLIENTE — as opções nascem do que já foi lido
+   para o filtro de unidade/vigência, então não há nova consulta ao banco. */
+const selGrupo=new Set(), selForn=new Set(), selConta=new Set(), selData=new Set();
+/* PLACA (Renan, 14/12/2026: "coloque um filtro de placa nos lançamentos da carta de custos"):
+   o campo Equipamento do lançamento, em maiúsculo e sem traço/espaço. */
+const selPlaca=new Set();
+const plDe=r=>String(r.equipamento||'').toUpperCase().replace(/[^A-Z0-9]/g,'')||'—';
+/* FILTROS DE RC, OC E NF (Renan, 22/10/2026: "Coloque filtros de RC, OC e NF").
+   Pela situação de cada documento, a mesma dos faróis da tabela. Só os custos
+   lançados à mão passam pelo processo: com um destes filtros ligado, o
+   combustível do ERP, a prévia do contrato e as linhas de robô saem da tela. */
+const selRC=new Set(), selOC=new Set(), selNF=new Set();
+const OPS_RC=['Aprovada','Aguardando aprovação','N/A (sem RC)','Em branco'],
+      OPS_OC=['Aprovada','Aguardando aprovação','Em branco'],
+      OPS_NF=['Lançada','Em branco'];
+const manual=r=>!!r.id&&!r.origem;
+const stRC=r=>{ if(!manual(r)) return null; const v=String(r.rc||'').trim();
+  if(v.toUpperCase()==='N/A') return 'N/A (sem RC)'; if(!v) return 'Em branco';
+  return r.aprovado?'Aprovada':'Aguardando aprovação'; };
+const stOC=r=>manual(r)?(String(r.oc||'').trim()?(r.aprovado_oc?'Aprovada':'Aguardando aprovação'):'Em branco'):null;
+const stNF=r=>manual(r)?(String(r.nf||'').trim()?'Lançada':'Em branco'):null;
+const filtroDoc=()=>!!(selRC.size||selOC.size||selNF.size);
+/* PACOTE (Renan, 07/10/2026: "Caso filtre o pacote pneus ou conta relacionada a
+   pneus devem aparecer apenas os grupos de pneus para lançar"): Manutenção e
+   Pneus. As opções são fixas (não saem das linhas), senão o primeiro pneu nunca
+   poderia ser lançado com o filtro já em Pneus. */
+const selPac=new Set();
+/* pacotes que valem para a tela e para a caixa: o do filtro Pacote; sem ele, os
+   das contas marcadas no filtro Conta; sem os dois, todos */
+function pacsAtivos(){
+  if(selPac.size) return PACOTES.filter(p=>selPac.has(p));
+  const pc=new Set([...selConta].map(pacoteDaConta).filter(Boolean));
+  return pc.size ? PACOTES.filter(p=>pc.has(p)) : PACOTES.slice();
+}
+/* CONTRATO (Renan, 15/09/2026): recorta a visão Placas Contrato. As opções
+   saem do próprio contrato lido (contratos_placa → custo_vigencia), não de um
+   cadastro à parte — contrato que não tem placa no recorte não aparece. */
+const selContrato=new Set();
+const passaExtras=r=>(!selPac.size||selPac.has(pacDe(r)))
+  && (!selGrupo.size||selGrupo.has(r.grupo||'—'))
+  && (!selForn.size||selForn.has(r.fornecedor||'—'))
+  && (!selPlaca.size||selPlaca.has(plDe(r)))
+  && (!selConta.size||selConta.has(r.conta||'—'))
+  && (!selData.size||selData.has(String(r.data||'').slice(0,10)||'—'))
+  && (!selRC.size||selRC.has(stRC(r)))
+  && (!selOC.size||selOC.has(stOC(r)))
+  && (!selNF.size||selNF.has(stNF(r)));
+let VIG_OPTS=[], ROWS=[];
+// selUni guarda a unidade sem tier (MCC); um código com tier (MCC T1) também vale
+const curUnits =()=> ALLOWED.filter(c=>!selUni.size||selUni.has(c)||selUni.has(UNIT_BASE(c)));
+const BASES_PERM=()=>[...new Set(ALLOWED.map(UNIT_BASE))];
+const curBases =()=>[...new Set(curUnits().map(UNIT_BASE))];
+/* FILTRO DE ANO (Renan, 04/09/2026): "vamos precisar quando o ano virar".
+   O ano não é um filtro paralelo ao da vigência — ele RECORTA a lista dela.
+   Sem isso, na virada do ano a lista de meses cresceria sem parar e jan/27
+   apareceria misturado com jan/26 sem o usuário ter como separar os dois. */
+const anosDe=vs=>[...new Set(vs.map(v=>String(v).slice(0,4)))].sort().reverse();
+const ANO_OPTS=()=>anosDe(VIG_OPTS);
+const vigsDoAno=()=>selAno.size?VIG_OPTS.filter(v=>selAno.has(v.slice(0,4))):VIG_OPTS.slice();
+const curVigs  =()=>{
+  const base=vigsDoAno();
+  if(!selVig.size) return base;
+  const rec=[...selVig].filter(v=>base.includes(v));
+  return rec.length?rec:base;   // mês selecionado que não é do ano escolhido não zera a tela
+};
+const curProjs =()=> selProj.size ? [...selProj] : null;
+const singleCtx=()=> curBases().length===1 && curVigs().length===1;
+const charts={};
+let VW='resumo';
+
+// ── DRE (Orçado / Remunerado por unidade × conta × vigência) ──
+const {_normEb,ebIdx,_numBR,_mesNum,parseVigD,getUniLabel,getNv3Prefix,canonConta,mapTab}=CC;
+let FROTA=null;
+async function getFrota(){
+  if(FROTA)return FROTA;
+  FROTA=await CC.frota();   // aba Frota (1 h no localStorage, chave cc_frota_v1)
+  return FROTA;
+}
+let DRE={};
+function accDreForUnit(rows,m,unit,vigSet,years,projs){ CC.accDre(rows,m,unit,vigSet,years,projs,DRE); }
+async function loadDRE(){
+  DRE={};
+  const units=curUnits(), vigs=curVigs(), projs=curProjs();
+  if(!units.length||!vigs.length)return;
+  try{
+    const {header,rows}=await getFrota(); const m=mapTab(header);
+    const vigSet=new Set(vigs);
+    const years=new Set(vigs.map(v=>v.split('-')[0]));
+    units.forEach(u=>accDreForUnit(rows,m,u,vigSet,years,projs));
+  }catch(e){console.warn('DRE/Frota indisponível:',e); DRE={};}
+}
+const $=id=>document.getElementById(id);
+const set=(id,t)=>{const e=$(id);if(e)e.textContent=t;};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>{const neg=+v<0,a=Math.abs(+v);let s;if(a>=1e9)s=(a/1e9).toFixed(2)+' bi';else if(a>=1e6)s=(a/1e6).toFixed(2)+' mi';else if(a>=1e5)s=(a/1e3).toFixed(2)+'k';else s=Math.round(a).toLocaleString('pt-BR');return (neg?'-':'')+s;};
+const pct=v=>v==null||!isFinite(v)?'—':v.toFixed(1)+'%';
+const fmtFull=v=>Math.round(+v||0).toLocaleString('pt-BR');
+const numBR=v=>Math.round(+v||0).toLocaleString('pt-BR');
+
+// ── vigência ──
+const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function vigLabel(ym){const [y,m]=String(ym||'').split('-');return m?MESES[+m-1]+'/'+y.slice(2):String(ym||'');}
+
+// ── multi-select (mesma mecânica do painel antigo, visual do app) ──
+function toggleMs(id){
+  document.querySelectorAll('.ms-panel.open').forEach(p=>{if(p.closest('.ms-wrap').id!==id)p.classList.remove('open');});
+  document.querySelectorAll('.ms-wrap.ativo').forEach(w=>{if(w.id!==id)w.classList.remove('ativo');});
+  const wrap=$(id), panel=wrap&&wrap.querySelector('.ms-panel'); if(!panel)return;
+  const abriu=panel.classList.toggle('open');
+  wrap.classList.toggle('ativo',abriu);
+  if(abriu){const inp=panel.querySelector('input[type=text]');if(inp)setTimeout(()=>inp.focus(),50);}
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.ms-wrap')){
+  document.querySelectorAll('.ms-panel.open').forEach(p=>p.classList.remove('open'));
+  document.querySelectorAll('.ms-wrap.ativo').forEach(w=>w.classList.remove('ativo'));
+}});
+function _msRender(wrap,itemsFn,labelFn,sel,allLabel){
+  const list=wrap.querySelector('.ms-list'); if(!list)return;
+  const q=(wrap._q||'').toLowerCase();
+  const items=itemsFn();
+  const shown=items.filter(v=>labelFn(v).toLowerCase().includes(q));
+  const allChk=sel.size===0;
+  list.innerHTML=
+    (!q?`<label class="ms-opt all-opt"><input type="checkbox" class="ms-all" ${allChk?'checked':''}> ${allLabel}</label>`:'')+
+    shown.map(v=>`<label class="ms-opt"><input type="checkbox" data-v="${esc(v)}" ${allChk||sel.has(v)?'checked':''}> ${esc(labelFn(v).toUpperCase())}<span class="ms-only" data-v="${esc(v)}">só</span></label>`).join('');
+  const cnt=wrap.querySelector('.ms-cnt'); if(cnt){cnt.textContent=sel.size;cnt.style.display=sel.size?'':'none';}
+}
+function buildMs(id,itemsFn,labelFn,sel,onChange,allLabel){
+  const wrap=$(id); if(!wrap)return;
+  const list=wrap.querySelector('.ms-list'), src=wrap.querySelector('.ms-search input');
+  const rerender=()=>_msRender(wrap,itemsFn,labelFn,sel,allLabel);
+  wrap._render=rerender;
+  list.onchange=e=>{
+    const box=e.target; if(box.type!=='checkbox')return;
+    const items=itemsFn();
+    if(box.classList.contains('ms-all')){ sel.clear(); }
+    else if(sel.size===0){ if(!box.checked){ items.forEach(v=>{ if(String(v)!==box.dataset.v) sel.add(v); }); } }
+    else { const v=items.find(x=>String(x)===box.dataset.v);
+           if(box.checked){ if(v!=null) sel.add(v); } else { sel.delete(v); }
+           if(items.length&&items.every(x=>sel.has(x))) sel.clear(); }
+    rerender(); onChange();
+  };
+  list.onclick=e=>{
+    const only=e.target.closest('.ms-only'); if(!only)return;
+    e.preventDefault(); e.stopPropagation();
+    const v=itemsFn().find(x=>String(x)===only.dataset.v);
+    sel.clear(); if(v!=null) sel.add(v);
+    rerender(); onChange();
+  };
+  if(src){ src.oninput=()=>{wrap._q=src.value;rerender();}; src.onclick=e=>e.stopPropagation(); }
+  rerender();
+}
+// Tirar a marca "Todas" de uma lista grande dispara um clique por item, e cada
+// um abria a sua própria consulta. Junta os cliques numa rajada só.
+let _filtroT=null;
+function onFiltroUniVig(){
+  marcarCarregando(true);
+  clearTimeout(_filtroT);
+  _filtroT=setTimeout(()=>{ _filtroT=null; loadRows(); }, 260);
+}
+function marcarCarregando(on){
+  document.querySelectorAll('.twrap,.gr3').forEach(e=>e.classList.toggle('carregando',on));
+  if(on) set('lanc-sub','Carregando…');
+}
+async function onFiltroProj(){ await loadDRE(); render(); renderPlacas(); renderConsol(); }
+function buildUniFilter(){ buildMs('ms-uni', BASES_PERM, b=>b, selUni, onFiltroUniVig, 'Todas'); }
+function buildVigFilter(){
+  // de AGO/2026 — quando a carta começou a rodar de verdade — até 6 meses à
+  // frente. Mês que passou NÃO some da lista: na virada a unidade perderia o
+  // acesso aos lançamentos do mês anterior sem conseguir pôr OC/NF neles.
+  // a lista é RECONSTRUÍDA por união, não do zero: o filtro de ano chama esta
+  // função de novo, e zerar VIG_OPTS aqui apagaria as vigências do contrato
+  // que o loadContratos já tinha juntado (o histórico voltaria a sumir)
+  const now=new Date(); const base=[];
+  const fim=new Date(now.getFullYear(), now.getMonth()+6, 1);
+  for(let d=new Date(2026,7,1); d<=fim; d.setMonth(d.getMonth()+1)){
+    base.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));
+  }
+  VIG_OPTS=[...new Set(VIG_OPTS.concat(base))].sort();
+  const mesAtual=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  if(!selVig.size) selVig.add(VIG_OPTS.includes(mesAtual)?mesAtual:VIG_OPTS[0]);
+  // a LISTA do filtro vai do mês mais recente para o mais antigo (regra do portal,
+  // PADROES.md §6; Renan, 22/10/2026). Só a cópia do filtro inverte: VIG_OPTS e
+  // curVigs() seguem crescentes (a caixa de lançamento e o curVigs()[0] dependem disso)
+  buildMs('ms-vig', ()=>vigsDoAno().reverse(), vigLabel, selVig, onFiltroUniVig, 'Todas');
+}
+function buildAnoFilter(){ buildMs('ms-ano', ANO_OPTS, a=>a, selAno, onFiltroAno, 'Todos'); }
+function onFiltroAno(){
+  // trocar de ano remonta a lista de meses; os meses que não são dele saem da
+  // seleção, senão o filtro ficaria dizendo uma coisa e mostrando outra
+  [...selVig].forEach(v=>{ if(selAno.size && !selAno.has(v.slice(0,4))) selVig.delete(v); });
+  buildVigFilter(); onFiltroUniVig();
+}
+function buildProjFilter(){ buildMs('ms-proj', ()=>UNIT_PROJETOS.slice(), p=>p, selProj, onFiltroProj, 'Todos'); }
+// as opções saem das linhas já lidas; valor vazio aparece como "—"
+const opsDe=k=>[...new Set(ROWS.concat(COMB).map(r=>k==='data'?(String(r.data||'').slice(0,10)||'—'):(r[k]||'—')))].sort();
+function buildExtras(){
+  const limpa=(sel,ops)=>[...sel].forEach(v=>{ if(!ops.includes(v)) sel.delete(v); });
+  const g=opsDe('grupo'), f=opsDe('fornecedor'), c=opsDe('conta'), d=opsDe('data').reverse();
+  const pl=[...new Set(ROWS.concat(COMB).map(plDe))].sort();
+  limpa(selGrupo,g); limpa(selForn,f); limpa(selConta,c); limpa(selData,d); limpa(selPlaca,pl);
+  buildMs('ms-grupo', ()=>g, v=>v, selGrupo, render, 'Todos');
+  buildMs('ms-forn',  ()=>f, v=>v, selForn,  render, 'Todos');
+  buildMs('ms-placa', ()=>pl, v=>v, selPlaca, render, 'Todas');
+  buildMs('ms-rc',    ()=>OPS_RC, v=>v, selRC, render, 'Todas');
+  buildMs('ms-oc',    ()=>OPS_OC, v=>v, selOC, render, 'Todas');
+  buildMs('ms-nf',    ()=>OPS_NF, v=>v, selNF, render, 'Todas');
+  buildMs('ms-pac',   ()=>PACOTES, v=>v, selPac, render, 'Todos');
+  buildMs('ms-conta', ()=>c, v=>v, selConta, render, 'Todas');
+  buildMs('ms-data',  ()=>d, v=>v==='—'?v:dataBR(v), selData, render, 'Todas');
+}
+
+// ── DB ──
+const fromDB=CC.doBanco;
+/* ── CARTA DE CUSTOS · API (Renan, 17/12/2026: "Agora vamos para a API Requisições") ──
+   Os lançamentos vêm do Benner pela API da TI (requisicoes-frota), gravados pelo robô em
+   req_api_item: um item de RC por linha, com OC, NF, fornecedor, placa e conta. O mês é o
+   da ENTRADA DA NF ("Data de entrada da NF"); sem NF, o da RC, e a linha fica pendente (só
+   entra no Real com NF, como na Carta). A aprovação é a do Benner. A unidade só ajusta o
+   GRUPO (o robô sugere pelo nome da peça) e o RATEIO entre placas (req_api_ajuste). */
+let AJ={}, AJ_ABERTO=null;
+const AJ_ERR={v:''};
+const ajNumBR=v=>(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const parseBR=s=>{const t=String(s||'').trim().replace(/\s/g,'');if(!t)return 0;return +(t.includes(',')?t.replace(/\./g,'').replace(',','.'):t)||0;};
+function apiRow(it){
+  const valor=it.valor_oc!=null?+it.valor_oc:(+it.valor_req||0);
+  const desc=[it.produto,it.conjunto&&it.conjunto!==it.produto?it.conjunto:''].filter(Boolean).join(' · ');
+  return {id:String(it.handle_req),handle:+it.handle_req,origem:'',unidade:it.unidade,vigencia:it.vigencia,
+    pacote:CC.pacoteDaConta(it.conta)||'',data:it.data_nf||it.data_rc||'',projeto:it.projeto||'',
+    equipamento:String(it.placa||'').toUpperCase(),fornecedor:String(it.fornecedor||'').toUpperCase(),
+    rc:it.rc||'',oc:it.oc||'',nf:it.nf||'',conta:it.conta||'',grupo:it.grupo_sug||'',grupoSug:it.grupo_sug||'',
+    descricao:desc,valor,valorTotal:valor,aprovado:!!it.rc&&it.status_rc!=='Cadastrada',
+    aprovado_oc:!!it.oc&&!/^(Cadastrada|Cancelada)$/.test(it.status_oc||''),dataRc:it.data_rc||'',dataNf:it.data_nf||'',
+    statusOc:it.status_oc||''};
+}
+// aplica o ajuste: grupo trocado e o valor repartido (a linha original fica com o resto)
+function comAjuste(r){
+  const a=AJ[r.id]; if(!a) return [r];
+  const base={...r,grupo:a.grupo||r.grupo,ajustado:true};
+  const rat=(Array.isArray(a.rateio)?a.rateio:[]).filter(x=>x&&x.placa&&+x.valor);
+  if(!rat.length) return [base];
+  const soma=rat.reduce((s,x)=>s+(+x.valor||0),0);
+  return [{...base,valor:+(r.valorTotal-soma).toFixed(2)},
+    ...rat.map((x,i)=>({...base,id:r.id+'#'+(i+1),equipamento:String(x.placa).toUpperCase(),valor:+x.valor,rateio:true}))];
+}
+async function lerApi(units,vigs){
+  try{
+    const [its,ajs]=await Promise.all([
+      CC.pgAll(sb,'req_api_item','*',[['handle_req']],q=>q.in('unidade',units).in('vigencia',vigs)),
+      CC.pgAll(sb,'req_api_ajuste','*',[['handle_req']],q=>q.in('unidade',units)).catch(e=>{AJ_ERR.v=e.message||String(e);return [];})
+    ]);
+    AJ={}; ajs.forEach(a=>{AJ[String(a.handle_req)]=a;});
+    return {data:its.map(apiRow).flatMap(comAjuste),erro:null};
+  }catch(e){ return {data:[],erro:e}; }
+}
+const ajBase=id=>String(id||'').split('#')[0];
+function abrirAjuste(id){
+  const h=ajBase(id); const r=ROWS.find(x=>x.id===h); if(!r) return;
+  AJ_ABERTO=h;
+  const a=AJ[h]||{};
+  const i=(k,v,c)=>`<div class="${c||''}"><span>${k}</span><b title="${esc(v||'—')}">${esc(v||'—')}</b></div>`;
+  $('aj-info').innerHTML=i('Entrada da NF',dataBR(r.dataNf))+i('RC',r.rc+(r.dataRc?' · '+dataBR(r.dataRc):''))+i('OC',r.oc+(r.statusOc?' · '+r.statusOc:''))+i('NF',r.nf)
+    +i('Unidade',UNIT_BASE(r.unidade)||r.unidade)+i('Projeto',r.projeto)+i('Placa',r.equipamento)+i('Valor',fmtValorBR(r.valorTotal))
+    +i('Fornecedor',r.fornecedor,'w2')+i('Conta',r.conta,'w2')+i('Descrição',r.descricao,'w4');
+  const gs=gruposDaConta(r.conta), g=a.grupo||r.grupoSug;
+  const ops=[...new Set([g,...gs].filter(Boolean))];
+  $('aj-grupo').innerHTML=ops.map(x=>`<option value="${esc(x)}"${x===g?' selected':''}>${esc(x)}${x===r.grupoSug?' (sugerido)':''}</option>`).join('');
+  $('aj-rat').innerHTML='';
+  (Array.isArray(a.rateio)?a.rateio:[]).forEach(x=>ajLinha(x.placa,x.valor));
+  ajResto();
+  $('aj-del').style.display=AJ[h]?'':'none';
+  $('aj-hint').textContent=AJ[h]&&AJ[h].updated_nome?`Ajustado por ${AJ[h].updated_nome} em ${new Date(AJ[h].updated_at).toLocaleString('pt-BR')}`:'';
+  $('mbgA').classList.add('open');
+}
+function fecharAjuste(){ $('mbgA').classList.remove('open'); AJ_ABERTO=null; }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('mbgA').classList.contains('open')) fecharAjuste(); });
+function ajLinha(placa,valor){
+  const d=document.createElement('div'); d.className='ln';
+  d.innerHTML=`<label class="mf"><input class="aj-pl" placeholder="Placa" value="${esc(placa||'')}" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"></label>`
+    +`<label class="mf"><input class="aj-vl" inputmode="decimal" placeholder="Valor" value="${valor?ajNumBR(valor):''}" oninput="ajResto()"></label>`
+    +`<button title="Tirar" onclick="this.parentNode.remove();ajResto()">×</button>`;
+  const r=$('aj-rat'), rs=r.querySelector('.resto'); r.insertBefore(d,rs||null);
+  ajResto();
+}
+function ajRateio(){ return [...$('aj-rat').querySelectorAll('.ln')].map(l=>({placa:l.querySelector('.aj-pl').value.trim(),valor:parseBR(l.querySelector('.aj-vl').value)})).filter(x=>x.placa||x.valor); }
+function ajResto(){
+  const r=ROWS.find(x=>x.id===AJ_ABERTO); const box=$('aj-rat'); if(!r) return;
+  let rs=box.querySelector('.resto'); if(!rs){ rs=document.createElement('div'); rs.className='resto'; box.appendChild(rs); }
+  const rat=ajRateio(); if(!rat.length){ rs.className='resto'; rs.textContent='Sem rateio: o valor fica todo na placa '+(r.equipamento||'da requisição')+'.'; return; }
+  const resto=r.valorTotal-rat.reduce((s,x)=>s+x.valor,0);
+  rs.className='resto'+(resto<-0.005?' err':'');
+  rs.textContent=resto<-0.005?`O rateio passa do valor em ${fmtValorBR(-resto)}.`:`Fica na placa ${r.equipamento||'da requisição'}: ${fmtValorBR(resto)}`;
+}
+async function ajSalva(){
+  const r=ROWS.find(x=>x.id===AJ_ABERTO); if(!r) return;
+  const rat=ajRateio();
+  if(rat.some(x=>!x.placa||!(x.valor>0))) return alert('Cada linha do rateio precisa de placa e valor.');
+  if(r.valorTotal-rat.reduce((s,x)=>s+x.valor,0)<-0.005) return alert('O rateio passa do valor da requisição.');
+  const grupo=$('aj-grupo').value;
+  const row={handle_req:r.handle,unidade:r.unidade,grupo:grupo===r.grupoSug?null:grupo,rateio:rat.length?rat:null};
+  const {error}=await sb.from('req_api_ajuste').upsert(row,{onConflict:'handle_req'});
+  if(error) return alert('Não gravou: '+error.message+(/req_api_ajuste/.test(error.message)?' (rodar o SQL da Carta · API)':''));
+  fecharAjuste(); loadRows();
+}
+async function ajVolta(){
+  const h=AJ_ABERTO; if(!h||!AJ[h]) return;
+  if(!confirm('Voltar ao grupo sugerido e tirar o rateio?')) return;
+  const {error}=await sb.from('req_api_ajuste').delete().eq('handle_req',+h);
+  if(error) return alert('Não apagou: '+error.message);
+  fecharAjuste(); loadRows();
+}
+
+/* Aprovação em DUAS ETAPAS, uma por documento (Renan, 27/08/2026):
+     RC → farol 1 → libera a OC → farol 2 → libera a NF
+   cinza = documento anterior em branco · vermelho = aguardando o coordenador ·
+   verde = aprovado. Reprovar a 1ª etapa derruba a 2ª.                      */
+const ETAPAS = {
+  rc: { campo:'aprovado',    doc:'rc', libera:'oc', rotulo:'a OC' },
+  oc: { campo:'aprovado_oc', doc:'oc', libera:'nf', rotulo:'a NF' },
+};
+function aprvHTML(r, etapa){
+  const E=ETAPAS[etapa]||ETAPAS.rc;
+  const on=!!r[E.campo], saved=!!r.id;
+  const temDoc=String(r[E.doc]||'').trim();
+  const liberada = etapa==='rc' ? true : !!r.aprovado;
+  if(!saved) return `<span class="aprv dis" data-et="${etapa}" title="Preencha a RC para habilitar a aprovação"></span>`;
+  if(!liberada || !temDoc){
+    const pq = etapa==='rc' ? 'Preencha a RC para habilitar a aprovação'
+             : (!liberada ? 'Aprove a RC primeiro' : 'Preencha a OC para habilitar a aprovação');
+    return `<span class="aprv dis" data-et="${etapa}" title="${pq}"></span>`;
+  }
+  return `<span class="aprv ro${on?' on':''}" data-et="${etapa}" title="${on?'Aprovada no Benner':'Aguardando aprovação no Benner'}"></span>`;
+}
+async function toggleAprv(el){
+  if(!IS_ADMIN||!sb) return;
+  const tr=el.closest('tr'); const id=tr&&tr.dataset.id; if(!id) return;
+  const etapa=el.dataset.et||'rc', E=ETAPAS[etapa];
+  const on=!el.classList.contains('on');
+  const r=ROWS.find(x=>x.id===id);
+  const antes={aprovado:!!(r&&r.aprovado), aprovado_oc:!!(r&&r.aprovado_oc)};
+  const patch={[E.campo]:on};
+  if(etapa==='rc' && !on) patch.aprovado_oc=false;
+  if(r) Object.assign(r,patch);
+  const {error}=await sb.from('carta_custos').update(patch).eq('id',id);
+  if(error){ alert('Erro ao aprovar: '+error.message); if(r) Object.assign(r,antes); }
+  if(!r) return;
+  const tmp=document.createElement('tbody');
+  tmp.innerHTML = lancRowBox(r);
+  tr.replaceWith(tmp.firstElementChild);
+  renderAderencia(curRows());
+}
+let _loadSeq=0;
+async function loadRows(){
+  const units=curUnits(), vigs=curVigs();
+  if(!sb||!units.length||!vigs.length){ marcarCarregando(false); return; }
+  const seq=++_loadSeq;
+  marcarCarregando(true);
+  /* PAGINADO (bug real, 05/09/2026): o PostgREST devolve no máximo 1.000
+     linhas por pedido, sem erro. Com todas as unidades e vigências no filtro
+     a Carta mostrava "1000 lançamento(s)" — o teto, não o total — e o resto
+     simplesmente não existia na tela. (A leitura é CC.lerLancamentos.) */
+  const {data,erro}=await lerApi(units,vigs);
+  if(seq!==_loadSeq) return;
+  if(erro){ console.error(erro); ROWS=[]; }
+  else ROWS=data;
+  await Promise.all([loadDRE(), loadComb()]);
+  if(seq!==_loadSeq) return;
+  refreshProjetos(); buildExtras();
+  render();
+  renderPlacas(); renderConsol();   // as visões novas seguem o mesmo filtro
+  marcarCarregando(false);
+  const now=new Date();
+  atualizaSub();
+}
+function atualizaSub(){
+  const u=curBases(), v=curVigs();
+  const uL=u.length===1?NOME_BASE(u[0]):u.length+' unidades';
+  const vL=v.length===1?vigLabel(v[0]).toUpperCase():v.length+' vigências';
+  const now=new Date();
+  set('titSub', `${uL} · ${vL} · API do Benner · atualizado ${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`);
+}
+/* COMBUSTÍVEIS — realizado dos abastecimentos do ERP (Renan, 09/10/2026).
+   As regras (só OS encerradas, só diesel e Arla, unidade pelo projeto da OS,
+   preço absurdo pelo mediano, PIS/COFINS fora menos CGR e o diesel de FLP)
+   estão em CC.montaComb, com a validação contra o Qlik e o DRE. */
+let COMB=[], COMB_ERR='';
+const {PISCOFINS,COMB_RL_MIN,COMB_RL_MAX,semPisCofins,combProduto,combNv3}=CC;
+async function loadComb(){
+  COMB=[]; COMB_ERR='';
+  const units=curUnits(), vigs=curVigs().slice().sort();
+  if(!sb||!units.length||!vigs.length) return;
+  try{ COMB=await CC.lerComb(sb,units,vigs); }
+  catch(e){ console.warn('Abastecimentos do ERP indisponíveis:',e); COMB_ERR=e.message||String(e); }
+}
+const curComb=()=>{const ps=curProjs();return COMB.filter(r=>(!ps||ps.includes(r.projeto))&&passaExtras(r));};
+
+function projetosDaUnidade(){
+  if(!FROTA) return PROJETOS;
+  const m=mapTab(FROTA.header); const s=new Set(); const units=curUnits();
+  (FROTA.rows||[]).forEach(r=>{const nv3=m.nv3>=0?String(r[m.nv3]||''):'';if(units.some(u=>unitMatchNv3(u,nv3))){const p=getNv3Prefix(nv3).toUpperCase();if(p&&!PROJETOS_EXCLUIR.has(p))s.add(p);}});
+  return s.size?[...s].sort():PROJETOS;
+}
+function projetosDe(unit){
+  if(!FROTA) return PROJETOS;
+  const m=mapTab(FROTA.header); const s=new Set();
+  (FROTA.rows||[]).forEach(r=>{const nv3=m.nv3>=0?String(r[m.nv3]||''):'';if(unitMatchNv3(unit,nv3)){const p=getNv3Prefix(nv3).toUpperCase();if(p&&!PROJETOS_EXCLUIR.has(p))s.add(p);}});
+  return s.size?[...s].sort():PROJETOS;
+}
+// projetos que a caixa oferece para a unidade: só os de tier que o acesso cobre
+function projetosBox(base){ return projetosDe(base).filter(p=>ALLOWED.includes(codigoDe(base,p))); }
+function refreshProjetos(){
+  UNIT_PROJETOS=projetosDaUnidade();
+  [...selProj].forEach(p=>{ if(!UNIT_PROJETOS.includes(p)) selProj.delete(p); });
+  buildProjFilter();
+}
+
+// ── caixa de lançamento ──
+const selOpts=(list,sel)=>list.map(o=>`<option${o===sel?' selected':''}>${esc(o)}</option>`).join('');
+const fmtValorBR=n=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function parseValor(str){ if(str==null)return 0; let s=String(str).replace(/\./g,'').replace(',','.').replace(/[^\d.]/g,''); const f=parseFloat(s); return isNaN(f)?0:f; }
+function fmtValorInput(el){
+  let v=el.value.replace(/[^\d,]/g,'');
+  const i=v.indexOf(',');
+  if(i>=0) v=v.slice(0,i+1)+v.slice(i+1).replace(/,/g,'');
+  let [ip,dp]=v.split(',');
+  ip=(ip||'').replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  el.value = v.indexOf(',')>=0 ? (ip||'0')+','+(dp||'').slice(0,2) : ip;
+}
+let LANC_ABERTO=null;
+const dataBR=iso=>iso?String(iso).slice(0,10).split('-').reverse().join('/'):'—';
+const counts=CC.counts;   // NF preenchida e valor > 0
+const contaRC=r=>!!(r&&r.rc&&String(r.rc).trim())&&r.valor>0;
+function lancRowBox(r){
+  const pend=!counts(r);
+  /* UNIDADE É COLUNA, NÃO PÍLULA (Renan, 05/09/2026): a pílula laranja com
+     unidade e mês grudada no projeto não se lia. Unidade vira coluna de texto
+     — só quando há mais de uma no filtro, porque quem é de uma unidade só vê a
+     dela — e Projeto fica na coluna dele. O mês já está na Data. */
+  const multiUni=curBases().length>1;
+  return `<tr class="clicavel${pend?' pend':''}" data-id="${r.id||''}" onclick="abrirLanc('${r.id||''}')" title="Clique para abrir">
+    <td>${esc(dataBR(r.data))}</td>`+(multiUni?`<td>${esc(UNIT_BASE(r.unidade)||'—')}</td>`:'')+`
+    <td>${esc(r.projeto||'—')}</td>
+    <td>${esc(r.equipamento||'—')}</td>
+    <td class="wrap forn">${esc(r.fornecedor||'—')}</td>
+    <td class="wrap cta">${esc(r.conta||'—')}</td>
+    <td>${esc(r.grupo||'—')}</td>
+    <td class="wrap desc">${esc(r.descricao||'—')}</td>
+    <td class="num">${r.valor?fmtValorBR(r.valor):'—'}</td>
+    <td>${esc(r.rc||'—')}</td>
+    <td class="num" onclick="event.stopPropagation()">${aprvHTML(r,'rc')}</td>
+    <td>${esc(r.oc||'—')}</td>
+    <td class="num" onclick="event.stopPropagation()">${aprvHTML(r,'oc')}</td>
+    <td>${esc(r.nf||'—')}</td>
+  </tr>`;
+}
+function abrirLanc(id){ return abrirAjuste(id); }
+function abrirLancManual(id){
+  const r = id ? ROWS.find(x=>x.id===id) : null;
+  if(id && !r) return;
+  LANC_ABERTO = id || null;
+  const hoje=new Date(), iso=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+  /* lançamento novo nasce com a data dentro do mês filtrado: hoje, se o
+     filtro é o mês corrente; senão o dia 1º da vigência do filtro — a data é
+     que decide a vigência (vigDaData), então "hoje" jogaria o lançamento de
+     setembro para outubro sem ninguém pedir */
+  const vigF=curVigs()[0], dNovo=(vigF && iso.slice(0,7)!==vigF) ? vigF+'-01' : iso;
+  /* CONTA DA CAIXA: as do pacote em foco no filtro (Pacote, ou Conta). Novo
+     lançamento com UMA conta marcada no filtro já nasce nela. Ao editar, o
+     pacote do próprio lançamento entra sempre, senão a conta dele sumiria. */
+  // Combustíveis não se lança à mão (vem do ERP): fica fora da caixa
+  let pacs=pacsAtivos().filter(p=>!PAC_AUTO.has(p));
+  if(!pacs.length) pacs=PACOTES.filter(p=>!PAC_AUTO.has(p));
+  if(r && !pacs.includes(pacDe(r))) pacs.push(pacDe(r));
+  const contasOk=pacs.flatMap(p=>CONTAS[p]);
+  const contaFiltro=[...selConta].filter(c=>contasOk.includes(c));
+  const d = r || {data:dNovo, projeto:(selProj.size===1?[...selProj][0]:(UNIT_PROJETOS[0]||'')), conta:(contaFiltro.length===1?contaFiltro[0]:contasOk[0])||''};
+  set('mTit', r ? 'Editar lançamento' : 'Novo lançamento');
+  /* QUEM TEM MAIS DE UMA UNIDADE ESCOLHE A UNIDADE NA CAIXA (Erick, Macacu,
+     13/10/2026: "consegue liberar o meu acesso para lançar na carta da rota?").
+     O acesso estava liberado (MCC T1,MCC T2); a tela é que abria na 1ª unidade
+     do perfil (Empurrada) e a caixa só oferecia os projetos dela — a ROTA, que
+     é do MCC T2, só aparecia trocando o filtro Unidade lá em cima. */
+  const ctx=$('m-ctx'), agreg=!singleCtx() || (!IS_ADMIN && BASES_PERM().length>1);
+  ctx.style.display = agreg ? '' : 'none';
+  if(agreg){
+    const bs=BASES_PERM(), uni=UNIT_BASE((r && r.unidade) || curUnits()[0]);
+    const selB=bs.includes(uni)?uni:(curBases()[0]||bs[0]);
+    $('f-unidade').innerHTML  = bs.map(b=>`<option value="${esc(b)}"${b===selB?' selected':''}>${esc(b)}</option>`).join('');
+    const vig  = (r && r.vigencia) || curVigs()[0];
+    const vigs = VIG_OPTS.includes(vig) ? VIG_OPTS : [vig, ...VIG_OPTS];
+    $('f-vigencia').innerHTML = vigs.map(v=>`<option value="${esc(v)}"${v===vig?' selected':''}>${esc(vigLabel(v))}</option>`).join('');
+  }
+  const projs = projetosBox(agreg ? $('f-unidade').value : curBases()[0]);
+  $('f-projeto').innerHTML = selOpts(projs, d.projeto||projs[0]||'');
+  const contaSel=d.conta||contasOk[0]||'';
+  $('f-conta').innerHTML   = pacs.length>1
+    ? pacs.map(p=>`<optgroup label="${esc(p)}">${selOpts(CONTAS[p],contaSel)}</optgroup>`).join('')
+    : selOpts(CONTAS[pacs[0]], contaSel);
+  // conta antiga que não está mais na lista (ex.: nome do DRE) continua aparecendo
+  if(d.conta && !contasOk.includes(d.conta)) $('f-conta').insertAdjacentHTML('afterbegin',`<option selected>${esc(d.conta)}</option>`);
+  $('f-data').value        = d.data ? String(d.data).slice(0,10) : '';
+  $('f-equipamento').value = d.equipamento||'';
+  $('f-fornecedor').value  = d.fornecedor||'';
+  $('f-grupo').value       = d.grupo||'';
+  $('f-grupo').dataset.conta = $('f-conta').value; contaMudou();
+  $('f-descricao').value   = d.descricao||'';
+  $('f-valor').value       = d.valor?fmtValorBR(d.valor):'';
+  $('f-rc').value          = d.rc||'';
+  $('f-oc').value          = d.oc||'';
+  $('f-nf').value          = d.nf||'';
+  $('f-semrc').checked = String(d.rc||'').trim().toUpperCase()==='N/A';
+  aplicaSemRC();
+  $('m-del').style.display = r ? '' : 'none';
+  set('m-hint', r
+    ? (r.aprovado_oc ? 'OC aprovada. Sobe ao DRE quando tiver NF e Valor.'
+       : r.aprovado  ? 'RC aprovada — preencha a OC; a NF abre quando a OC for aprovada.'
+                     : 'Aguardando aprovação do coordenador — o farol na tabela libera a OC.')
+    : 'Informe a RC, ou marque "sem RC" quando o custo nascer direto na OC.');
+  $('mbg').classList.add('open');
+  setTimeout(()=>{ const f=$('f-equipamento'); if(f && !f.disabled) f.focus(); }, 30);
+}
+/* Alguns custos nascem direto na OC, sem RC (Renan, 27/08/2026). Marcar
+   "sem RC" grava N/A, trava o campo e dá a 1ª aprovação, liberando a OC na
+   hora. A 2ª aprovação continua valendo — o coordenador segue no circuito. */
+function aplicaSemRC(){
+  const sem=$('f-semrc').checked, rc=$('f-rc');
+  if(sem){ rc.value='N/A'; rc.disabled=true;  rc.title='Custo sem RC — nasce direto na OC'; }
+  else   { if(String(rc.value).trim().toUpperCase()==='N/A') rc.value=''; rc.disabled=false; rc.title=''; }
+  travaCaixa();
+}
+/* NF RETROATIVA (Renan, 11/12/2026: unidades sem conseguir subir as NFs de setembro — "NFs na carta
+   devem conseguir subir retroativo"). A trava da NF não é por mês: é a 2ª aprovação (a da OC), e as OCs
+   dos meses passados ficaram sem o farol verde. Lançamento de mês ANTERIOR ao corrente (data, senão a
+   vigência) com a OC preenchida libera a NF sem esperar o coordenador; o mês corrente segue a regra. */
+function mesPassado(r){
+  const h=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+  const cur=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0');
+  const v=vigDaData($('f-data').value) || (r&&r.vigencia) || '';
+  return !!v && v<cur;
+}
+function travaCaixa(){
+  const r = LANC_ABERTO ? ROWS.find(x=>x.id===LANC_ABERTO) : null;
+  const okRc = $('f-semrc').checked || !!(r && r.aprovado);
+  const temOc = !!String($('f-oc').value||'').trim();
+  const retro = mesPassado(r) && temOc;
+  const okOc = !!(r && r.aprovado_oc) || retro;
+  const s=(k,ok,msg)=>{ const e=$(k); if(!e) return; e.disabled=!ok; e.title=ok?'':msg; };
+  s('f-oc', okRc || mesPassado(r), 'Aguardando aprovação da RC (farol verde) para preencher');
+  s('f-nf', okOc, mesPassado(r) ? 'Preencha a OC para lançar a NF' : 'Aguardando aprovação da OC (farol verde) para preencher');
+}
+function ctxUnidadeMudou(){
+  const sel=$('f-projeto'), atual=sel.value;
+  const projs=projetosBox($('f-unidade').value);
+  sel.innerHTML = selOpts(projs, projs.includes(atual)?atual:(projs[0]||''));
+}
+/* A VIGÊNCIA SEGUE A DATA (Renan, 07/10/2026: "lançou em setembro, mas entrou
+   em outubro. Ele mudou a data, mas continuou em setembro"). Antes a vigência
+   vinha do filtro (ou do seletor da caixa) e a data era só um campo: mudar a
+   data para 02/10 deixava o custo em setembro. Agora o mês da data manda; sem
+   data, vale o de antes. O seletor Vigência da caixa acompanha a data. */
+const vigDaData=iso=>/^\d{4}-\d{2}-\d{2}/.test(String(iso||''))?String(iso).slice(0,7):'';
+function dataMudou(){
+  const vig=vigDaData($('f-data').value), sel=$('f-vigencia');
+  if(!vig || $('m-ctx').style.display==='none' || !sel) return;
+  if(![...sel.options].some(o=>o.value===vig)){
+    const o=document.createElement('option'); o.value=vig; o.textContent=vigLabel(vig); sel.prepend(o);
+  }
+  sel.value=vig;
+}
+function fecharLanc(){ $('mbg').classList.remove('open'); LANC_ABERTO=null; const p=$('ac-grupo'); if(p) p.classList.remove('open'); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !e.defaultPrevented && $('mbg').classList.contains('open')) fecharLanc(); });
+async function salvarLancModal(){
+  if(!sb) return;
+  const v=k=>{ const e=$(k); return e?e.value:''; };
+  const valor=parseValor(v('f-valor'));
+  const agreg=$('m-ctx').style.display!=='none';
+  const base=agreg?v('f-unidade'):curBases()[0], unidade=codigoDe(base,v('f-projeto'));
+  if(!ALLOWED.includes(unidade)){ alert('Seu acesso não cobre o projeto '+v('f-projeto')+' em '+NOME_BASE(base)+'. Fale com o corporativo.'); return; }
+  const payload={unidade,
+    vigencia: vigDaData(v('f-data')) || (agreg?v('f-vigencia'):curVigs()[0]), pacote:pacoteDaConta(v('f-conta'))||'Manutenção',
+    data:v('f-data')||null, projeto:v('f-projeto'),
+    equipamento:v('f-equipamento').trim().toUpperCase(), fornecedor:v('f-fornecedor').trim().toUpperCase(),
+    rc:v('f-rc').trim(), oc:v('f-oc').trim(), nf:v('f-nf').trim(),
+    conta:v('f-conta'), grupo:v('f-grupo'), descricao:v('f-descricao').trim(), valor:valor};
+  const semRC=$('f-semrc').checked;
+  if(semRC) payload.rc='N/A';
+  let idSalvo=LANC_ABERTO;
+  if(LANC_ABERTO){
+    const r=ROWS.find(x=>x.id===LANC_ABERTO);
+    if(semRC) payload.aprovado=true;
+    else if(r && String(r.rc||'').trim().toUpperCase()==='N/A'){ payload.aprovado=false; payload.aprovado_oc=false; }
+    const {error}=await sb.from('carta_custos').update(payload).eq('id',LANC_ABERTO);
+    if(error){ alert('Erro ao salvar: '+error.message); return; }
+    if(r) Object.assign(r,payload);
+  }else{
+    if(!payload.rc){ alert('Informe a RC, ou marque "sem RC" se o custo nasce direto na OC.'); $('f-rc').focus(); return; }
+    payload.aprovado=semRC;
+    payload.aprovado_oc=false;
+    const {data,error}=await sb.from('carta_custos').insert(payload).select('*').single();
+    if(error){ alert('Erro ao lançar: '+error.message); return; }
+    ROWS.unshift(fromDB(data)); idSalvo=data.id;
+  }
+  // a data levou o lançamento para um mês fora do filtro: sai da tela e avisa
+  // para onde foi, senão parece que sumiu
+  const foraVig=!curVigs().includes(payload.vigencia), foraUni=!curUnits().includes(payload.unidade);
+  if(foraVig||foraUni) ROWS=ROWS.filter(x=>x.id!==idSalvo);
+  fecharLanc(); render();
+  if(foraVig||foraUni){
+    const onde=[foraUni?nomeUni(payload.unidade):'', foraVig?vigLabel(payload.vigencia):''].filter(Boolean).join(' · ');
+    const marque=[foraUni?UNIT_BASE(payload.unidade)+' no filtro Unidade':'', foraVig?vigLabel(payload.vigencia)+' no filtro Vigência':''].filter(Boolean).join(' e ');
+    alert('Lançamento salvo em '+onde+'. Para vê-lo, marque '+marque+'.');
+  }
+}
+async function excluirLancModal(){
+  if(!LANC_ABERTO || !sb) return;
+  if(!confirm('Excluir este lançamento?')) return;
+  const {error}=await sb.from('carta_custos').delete().eq('id',LANC_ABERTO);
+  if(error){ alert('Erro ao excluir: '+error.message); return; }
+  ROWS=ROWS.filter(r=>r.id!==LANC_ABERTO);
+  fecharLanc(); render();
+}
+
+// ── render ──
+function curRows(){const ps=curProjs();return ROWS.filter(r=>(!ps||ps.includes(r.projeto))&&passaExtras(r));}
+function geralTotals(){
+  const real=curRows().filter(counts).reduce((s,r)=>s+r.valor,0);
+  let orc=0,rem=0,hasO=false;
+  pacsAtivos().forEach(pac=>CONTAS[pac].forEach(c=>{const d=DRE[c];if(d){orc+=d.orc;rem+=d.rem;hasO=true;}}));
+  return {real,orc:hasO?orc:null,rem:hasO?rem:null};
+}
+function render(){const rows=curRows();renderAcomp();renderLanc(rows);renderCharts(rows);renderAderencia(rows);}
+function aggBy(rows,key){const m=new Map();rows.forEach(r=>{const k=r[key]||'—';m.set(k,(m.get(k)||0)+r.valor);});return [...m.entries()].sort((a,b)=>b[1]-a[1]);}
+function atColor(p){
+  if(p==null||!isFinite(p))return '';
+  if(p>=100)return 'background:rgba(255,82,82,.18);color:var(--vermelho);';
+  if(p>=90)return 'background:rgba(244,161,0,.18);color:var(--ambar);';
+  return 'background:rgba(59,179,59,.16);color:var(--verde);';
+}
+const D='<span class="dash">—</span>';
+const nOr=v=>v!=null?fmt(v):D;
+function acompCells(orc,rem,real){
+  const dOrc=orc!=null?real-orc:null, dRem=rem!=null?real-rem:null;
+  const atO=orc?real/orc*100:null, atR=rem?real/rem*100:null;
+  return `<td class="num">${nOr(orc)}</td><td class="num">${nOr(rem)}</td><td class="num">${real?fmt(real):D}</td>`+
+    `<td class="num ${dOrc!=null?(dOrc>0?'cr':'cg'):''}">${dOrc!=null?fmt(dOrc):D}</td>`+
+    `<td class="num ${dRem!=null?(dRem>0?'cr':'cg'):''}">${dRem!=null?fmt(dRem):D}</td>`+
+    `<td class="num">${atO!=null?`<span class="tag-pill" style="${atColor(atO)}">${pct(atO)}</span>`:D}</td>`+
+    `<td class="num">${atR!=null?`<span class="tag-pill" style="${atColor(atR)}">${pct(atR)}</span>`:D}</td>`;
+}
+/* O CONTRATO SOBE PARA A CARTA (Renan, 05/09/2026: "filtrei outubro, cadê o
+   valor dos contratos?"). A conta "Contratos de Manutenção Fabricante" tem
+   duas origens, e elas NÃO se somam no mesmo mês:
+   · mês FECHADO — o robô já gravou em carta_custos as linhas da planilha
+     Contratos Man. (origem 'contratos-planilha'), uma por placa, com NF;
+   · mês ainda SEM fechamento — não há linha na planilha, então o valor vem do
+     km real do ERP (view custo_vigencia): é a prévia, e é o que aparece em
+     outubro no dia 5 de setembro.
+   O par unidade+vigência decide: se a planilha já cobriu, o ERP não entra. */
+const CONTA_CONTRATO=CC.CONTA_CONTRATO;
+function contratoPreviaLinhas(){ return CC.previaLinhas(contrDoFiltro(),ROWS.filter(r=>r.conta===CONTA_CONTRATO&&String(r.nf||'').trim()).map(r=>({origem:'contratos-planilha',unidade:r.unidade,vigencia:r.vigencia}))); }
+function contratoPrevia(){ return CC.somaPrevia(contratoPreviaLinhas()); }
+/* A PRÉVIA TAMBÉM ENTRA NOS GRÁFICOS (Renan, 25/09/2026: "contratos está ali
+   aparecendo e não está no top 10 grupo"). No mês fechado o contrato já chega
+   pelos gráficos como lançamento da planilha (grupo Contrato, equipamento =
+   placa, sem fornecedor); a prévia vira linha no MESMO formato, para o mês
+   aberto se comportar igual ao fechado. Sem fornecedor, ela fica fora do
+   gráfico de fornecedor, como o mês fechado já fica. */
+function contratoPreviaComoLanc(){
+  return contratoPreviaLinhas().map(r=>({grupo:'Contrato',equipamento:r.placa_origem||r.placa||'',
+    fornecedor:'',conta:CONTA_CONTRATO,data:'',valor:+r.custo_vig||0})).filter(r=>r.valor>0);
+}
+function renderAcomp(){
+  /* UM BLOCO POR PACOTE, cada um fechando no "Total <pacote>"; com os dois na
+     tela, o "Total Geral" embaixo (mesmo desenho da Carta antiga). A prévia do
+     contrato é conta de Manutenção e só entra nesse bloco. */
+  const pacs=pacsAtivos();
+  let h=`<thead><tr><th>Conta</th><th class="num">Orç</th><th class="num">Rem (tend.)</th><th class="num">Real</th><th class="num">Δ Orç</th><th class="num">Δ Rem</th><th class="num">Ating. Orç %</th><th class="num">Ating. Rem %</th></tr></thead><tbody>`;
+  let gR=0,gO=0,gRe=0,gHas=false;
+  // a conta é a CC.resumoPacotes — a mesma que o Gestão à Vista mostra
+  CC.resumoPacotes({pacs,rows:curRows(),comb:curComb(),previa:pacs.includes('Manutenção')&&!filtroDoc()?contratoPrevia():0,dre:DRE}).forEach(({pac,contas,tot})=>{
+    contas.forEach(({conta,orc,rem,real})=>{
+      h+=`<tr><td class="conta">${esc(conta)}</td>${acompCells(orc,rem,real)}</tr>`;
+    });
+    gR+=tot.real; if(tot.has){gO+=tot.orc;gRe+=tot.rem;gHas=true;}
+    h+=`<tr class="total"><td class="conta">Total ${esc(pac)}</td>${acompCells(tot.orc,tot.rem,tot.real)}</tr>`;
+    /* a linha âmbar "N abastecimentos com preço fora do normal entraram pelo
+       preço médio" SAIU (Renan, 09/10/2026: "aquela mensagem em amarelo não faz
+       sentido nenhum ter"); a correção continua acontecendo em silêncio (ver
+       CC.montaComb, r.corrigido). Fica só o aviso de banco fora, que é falha. */
+    if(pac==='Combustíveis'&&COMB_ERR) h+=`<tr class="nota-comb"><td colspan="8">Abastecimentos do ERP indisponíveis agora: ${esc(COMB_ERR)}</td></tr>`;
+  });
+  if(pacs.length>1) h+=`<tr class="total geral"><td class="conta">Total Geral</td>${acompCells(gHas?gO:null,gHas?gRe:null,gR)}</tr>`;
+  h+='</tbody>';
+  $('tbl-conta').innerHTML=h;
+}
+/* busca pelo número: casa a RC, a OC ou a NF do lançamento (sem espaço,
+   ponto ou traço, maiúscula/minúscula igual). Vale só na tabela de lançamentos. */
+let _lancRows=[];
+const normDoc=v=>String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+function buscaLanc(){ renderLanc(_lancRows); }
+function renderLanc(rows){
+  _lancRows=rows;
+  const q=normDoc(($('lanc-busca')||{}).value);
+  const tudo=rows.length;
+  if(q) rows=rows.filter(r=>[r.rc,r.oc,r.nf].some(v=>normDoc(v).includes(q)));
+  const single=singleCtx();
+  const multiUni=curBases().length>1;
+  const th=`<thead><tr><th>Data</th>${multiUni?'<th>Unidade</th>':''}<th>Projeto</th><th>Equipamento</th><th>Fornecedor</th><th>Conta</th><th>Grupo</th><th>Descrição</th><th class="num">Valor</th><th>RC</th><th class="num" title="Aprovação da RC — libera a OC">OK</th><th>OC</th><th class="num" title="Aprovação da OC — libera a NF">OK</th><th>NF</th></tr></thead><tbody>`;
+  let h=th;
+  set('lanc-sub', (q?rows.length+' de '+tudo:rows.length)+' lançamento(s) · '
+    + (single ? 'clique na linha para abrir o custo'
+              : 'visão agregada (várias unidades/meses) · a caixa mostra a unidade e a vigência de cada lançamento')
+    + ' · botão direito → exportar Excel');
+  if(!rows.length) h+=`<tr><td colspan="${multiUni?14:13}"><div class="vazio">${q?'Nenhum lançamento com RC, OC ou NF “'+esc(($('lanc-busca')||{}).value.trim())+'”.':(single?'Nenhum custo lançado neste mês.':'Nenhum custo lançado no filtro atual.')+' A API ainda não trouxe requisição.'}</div></td></tr>`;
+  h+=rows.map(lancRowBox).join('');
+  const tot=rows.filter(contaRC).reduce((s,r)=>s+r.valor,0);
+  h+=`</tbody><tfoot><tr class="total"><td class="conta">Total</td>${'<td></td>'.repeat(multiUni?7:6)}`
+   + `<td class="num" id="lanc-total">${fmt(tot)}</td>${'<td></td>'.repeat(5)}</tr></tfoot>`;
+  $('tbl-lanc').innerHTML=h;
+}
+
+// ── gráficos ──
+const isClaro=()=>document.body.classList.contains('claro');
+const getTick=(sz=10)=>({color:isClaro()?'#4A5568':'#B2BCD2',font:{family:'Montserrat',size:sz}});
+function hexLerp(c1,c2,t){const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];const a=p(c1),b=p(c2);const m=a.map((v,i)=>Math.round(v+(b[i]-v)*t));return `rgb(${m[0]},${m[1]},${m[2]})`;}
+const labelPlugin={afterDatasetsDraw(chart){const meta=chart.getDatasetMeta(0),ds=chart.data.datasets[0];if(!meta)return;const ctx=chart.ctx;ctx.save();ctx.font='700 10px Montserrat,sans-serif';ctx.fillStyle=isClaro()?'#161D2B':'#EEF2FA';ctx.textAlign='left';ctx.textBaseline='middle';ds.data.forEach((v,i)=>{const pt=meta.data[i];if(!pt||v==null)return;ctx.fillText(fmt(v),pt.x+6,pt.y);});ctx.restore();}};
+const TT={backgroundColor:'#141B26',titleColor:'#F97316',bodyColor:'#F1F5F9',borderColor:'#1E2D40',borderWidth:1,titleFont:{family:'Montserrat'},bodyFont:{family:'Montserrat'}};
+// barras verticais dos 12 meses (Consolidado: custo do ano)
+/* PADRÃO DO PORTAL (Renan, 05/09/2026): todo mês com valor aparece; o que está
+   no filtro vem cheio e com rótulo, o resto fica translúcido e sem rótulo —
+   igual à Visão Financeira (alfa CC no foco, 33 fora dele, borda cheia). */
+/* PADRÃO DE BARRA DO PAINEL KM (Renan, 20/09/2026): alfa D9 no foco / 33 fora
+   (A6 quando não há foco), borda cheia, canto 3, rótulo 14px/700 no topo pelo
+   plugin, eixo Y escondido, eixo X 15px, espaçamento padrão. */
+function anoChart(id,labels,vals,foco){
+  if(charts[id])charts[id].destroy();
+  if(!$(id))return;
+  const f=foco||labels.map(()=>true), temFoco=!!foco&&f.some(x=>!x);
+  const isMobile=window.innerWidth<768;
+  charts[id]=new Chart($(id),{type:'bar',
+    data:{labels,datasets:[{data:vals,
+      backgroundColor:vals.map((v,i)=>v?('#F97316'+(temFoco?(f[i]?'D9':'33'):'A6')):'transparent'),
+      borderColor:vals.map(v=>v?'#F97316':'transparent'),borderWidth:1,borderRadius:3}]},
+    plugins:typeof ChartDataLabels!=='undefined'?[ChartDataLabels]:[],
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:30}},
+      plugins:{legend:{display:false},tooltip:Object.assign({callbacks:{label:c=>fmt(c.raw)}},TT),
+        datalabels:{display:c=>!!vals[c.dataIndex]&&!!f[c.dataIndex],anchor:'end',align:'top',
+          color:isClaro()?'#333333':'#F1F5F9',font:{family:'Montserrat',size:isMobile?8:14,weight:'700'},formatter:v=>fmt(v)}},
+      scales:{x:{grid:{display:false},border:{display:false},ticks:getTick(isMobile?9:15)},
+        y:{display:false,beginAtZero:true,grace:'14%'}}}});
+}
+function barChart(id,pairs,max){
+  const top=pairs.slice(0,max||15);   // top 15 (Renan, 09/10/2026: "Pode colocar top 15 agora" — a visão Gráficos tem a altura inteira)
+  if(charts[id])charts[id].destroy();
+  if(!$(id))return;
+  charts[id]=new Chart($(id),{type:'bar',
+    data:{labels:top.map(p=>p[0]),datasets:[{data:top.map(p=>p[1]),backgroundColor:'#F97316A6',borderColor:'#F97316',borderWidth:1,borderRadius:3}]},
+    plugins:[labelPlugin],
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:48}},
+      plugins:{legend:{display:false},tooltip:Object.assign({callbacks:{label:c=>fmt(c.raw)}},TT)},
+      scales:{y:{grid:{display:false},border:{display:false},ticks:Object.assign({autoSkip:false,callback:function(v){const l=this.getLabelForValue(v);return l.length>18?l.slice(0,17)+'…':l;}},getTick())},
+        x:{display:false,beginAtZero:true,grace:'8%'}}}});
+}
+function renderCharts(rows){
+  const cr=rows.filter(counts).concat(contratoPreviaComoLanc().filter(passaExtras), curComb());
+  barChart('ch-grupo',aggBy(cr,'grupo'));
+  barChart('ch-placa',aggBy(cr,'equipamento').filter(p=>p[0]!=='—'));
+  barChart('ch-forn',aggBy(cr,'fornecedor').filter(p=>p[0]!=='—'));
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ADERÊNCIA AO PROCESSO (Renan, 07/10/2026: "Tipo um resumo gerencial, mas
+   olhando RC, OC e NF a aderência. Se estão aprovadas, se o processo chegou
+   até o fim (preenchimento do número da NF)").
+   O caminho de todo custo é RC → aprovação da RC → OC → aprovação da OC → NF.
+   "Sem RC" grava N/A com a 1ª aprovação dada, então conta como RC aprovada.
+   Ficam de fora as linhas que um robô grava (origem preenchida: o contrato da
+   planilha entra com as duas aprovações e a NF), porque não passaram pelo
+   processo e inflariam a aderência. Cada % é sobre o total de lançamentos.
+   ══════════════════════════════════════════════════════════════ */
+const temTxt=v=>!!String(v||'').trim();
+function etapaDe(r){
+  if(!temTxt(r.rc)) return 0;
+  if(!r.aprovado) return 1;
+  if(!temTxt(r.oc)) return 2;
+  if(!r.aprovado_oc) return 3;
+  if(!temTxt(r.nf)) return 4;
+  return 5;
+}
+function adConta(rows){
+  const n=rows.length, val=rows.reduce((s,r)=>s+(+r.valor||0),0);
+  const e=rows.map(etapaDe);
+  const c=k=>e.filter(x=>x>=k).length;      // chegou ao menos até a etapa k
+  const v=k=>rows.reduce((s,r,i)=>s+(e[i]>=k?(+r.valor||0):0),0);
+  return {n,val,rcAp:c(2),ocLan:c(3),ocAp:c(4),nf:c(5),valNf:v(5)};
+}
+const adPct=(a,n)=>n?a/n*100:null;
+/* ADERÊNCIA = MÉDIA DAS QUATRO ETAPAS (Renan, 07/10/2026: "No final da tabela,
+   última coluna, deve ter a aderência % média"): RC aprovada, OC lançada, OC
+   aprovada e NF lançada, cada uma valendo o mesmo. */
+/* CORES POR FAIXA (Renan, 07/10/2026: "as etapas devem estar coloridas em
+   cluster de percentuais, e a aderência total, última coluna, com % e pintado o
+   fundo"): as MESMAS faixas da Aderência do FCA — < 70% crítico, 70 a 85%
+   atenção, ≥ 85% adequado. Etapa = texto colorido; Aderência = pílula pintada. */
+const adCls=p=>p==null?'':p<70?'cr':p<85?'ca':'cg';
+const adFundo=p=>p==null?'':p<70?'background:rgba(255,82,82,.18);color:var(--vermelho);'
+  :p<85?'background:rgba(244,161,0,.18);color:var(--ambar);':'background:rgba(59,179,59,.16);color:var(--verde);';
+const adMedia=x=>x.n?(x.rcAp+x.ocLan+x.ocAp+x.nf)/(4*x.n)*100:null;
+function renderAderencia(rows){
+  if(!$('vw-ader')) return;
+  const lanc=rows.filter(r=>!r.origem);
+  const t=adConta(lanc);
+  // o número grande é a ADERÊNCIA TOTAL (média das quatro etapas, a mesma do
+  // Total da tabela); a NF lançada já está no 4º card (Renan, 07/10/2026)
+  set('ad-hval', pct(adMedia(t)));
+  $('ad-hdel').innerHTML=
+    `<div>Lançamentos<b>${t.n.toLocaleString('pt-BR')}</b></div>`+
+    `<div>Concluídos<b>${t.nf.toLocaleString('pt-BR')}</b></div>`+
+    `<div>Valor lançado<b>${fmt(t.val)}</b></div>`+
+    `<div>Valor com NF<b>${fmt(t.valNf)}</b></div>`;
+  // farol ao lado do número, pelas faixas da tabela (Renan, 03/12/2026: "podem ter os faróis pintados do lado dos indicadores")
+  const far=p=>p==null?'':`<i class="ad-far ${adCls(p)}" title="${p<70?'Crítico (< 70%)':p<85?'Atenção (70% a 85%)':'Adequado (≥ 85%)'}"></i>`;
+  const kpi=(l,a,txt)=>`<div class="kpi"><div class="kl">${l}</div><div class="kv">${pct(adPct(a,t.n))}${far(adPct(a,t.n))}</div>`+
+    `<div class="km">${a.toLocaleString('pt-BR')} de ${t.n.toLocaleString('pt-BR')} · ${txt}</div></div>`;
+  // layout novo: nada fora de card (Renan, 01/12/2026: "sem cards fora. deve estar em card com os deltas"); a aderência
+  // total vira o 1º card da fileira, com lançamentos e valores embaixo, e o número solto some
+  const DK=document.documentElement.classList.contains('deck');
+  const hero=document.querySelector('#vw-ader .fin-hero'); if(hero) hero.classList.toggle('dk-fora',DK);
+  $('ad-kpis').classList.toggle('dk5',DK);
+  $('ad-kpis').innerHTML=(DK?`<div class="kpi"><div class="kl">Aderência ao processo</div><div class="kv">${pct(adMedia(t))}${far(adMedia(t))}</div>`+
+    `<div class="km">${t.n.toLocaleString('pt-BR')} lançamentos · ${t.nf.toLocaleString('pt-BR')} concluídos</div>`+
+    `<div class="km km2">${fmt(t.val)} lançado · ${fmt(t.valNf)} com NF</div></div>`:'')+
+    kpi('RC aprovada',t.rcAp,(t.n-t.rcAp)+' aguardando')+
+    kpi('OC lançada',t.ocLan,(t.n-t.ocLan)+' sem OC')+
+    kpi('OC aprovada',t.ocAp,(t.n-t.ocAp)+' aguardando')+
+    kpi('NF lançada',t.nf,(t.n-t.nf)+' sem NF');
+  // tabela: por unidade quando há várias, senão por projeto
+  const multi=curBases().length>1, chave=multi?'unidade':'projeto';
+  const grupos=new Map();
+  lanc.forEach(r=>{ const k=(multi?UNIT_BASE(r.unidade):r.projeto)||'—'; if(!grupos.has(k)) grupos.set(k,[]); grupos.get(k).push(r); });
+  const linhas=[...grupos.entries()].map(([k,rs])=>[k,adConta(rs)])
+    .sort((a,b)=>((adMedia(b[1])??-1)-(adMedia(a[1])??-1))||(b[1].n-a[1].n));   // sempre pela aderência, da maior para a menor (Renan, 03/12/2026)
+  const cel=(a,n)=>{ const p=adPct(a,n); return `<td class="num ${adCls(p)}">${pct(p)}</td>`; };
+  const tr=(nome,x,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="conta">${esc(nome)}</td>`+
+    `<td class="num">${x.n.toLocaleString('pt-BR')}</td><td class="num">${fmt(x.val)}</td>`+
+    cel(x.rcAp,x.n)+cel(x.ocLan,x.n)+cel(x.ocAp,x.n)+cel(x.nf,x.n)+
+    `<td class="num">${fmt(x.val-x.valNf)}</td><td class="num">${(m=>m==null?D:`<span class="tag-pill" style="${adFundo(m)}">${pct(m)}</span>`)(adMedia(x))}</td></tr>`;
+  let h=`<thead><tr><th>${multi?'Unidade':'Projeto'}</th><th class="num">Lanç.</th><th class="num">Valor</th>`+
+    `<th class="num">RC aprov.</th><th class="num">OC lançada</th><th class="num">OC aprov.</th><th class="num">NF lançada</th>`+
+    `<th class="num" title="Valor dos lançamentos que ainda não têm NF">Sem NF</th>`+
+    `<th class="num" title="Média das quatro etapas: RC aprovada, OC lançada, OC aprovada e NF lançada">Aderência</th></tr></thead><tbody>`;
+  if(!linhas.length) h+=`<tr><td colspan="9"><div class="vazio">Nenhum custo lançado no filtro atual.</div></td></tr>`;
+  h+=linhas.map(([k,x])=>tr(k,x)).join('');
+  h+=`</tbody>`;
+  if(linhas.length) h+=`<tfoot>${tr('Total',t,'total')}</tfoot>`;
+  $('tbl-ader').innerHTML=h;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PLACAS e CONSOLIDADO — as duas visões novas (Renan, 04/09/2026)
+
+   Leem a view `custo_vigencia` do Supabase, que cruza o hodômetro do
+   ERP com o contrato de cada placa. Duas coisas dela mandam na tela:
+
+   · a cobrança é DEFASADA — a vigência cobra o km do mês anterior, e
+     por isso a tabela mostra as duas colunas (mês em que rodou e mês
+     em que fatura). Misturar as duas põe o custo no mês errado;
+   · o mês corrente é PRÉVIA, não vigência fechada: o km ainda está
+     sendo formado, e o fixo já entra inteiro desde o dia 1º.
+   ══════════════════════════════════════════════════════════════ */
+let CONTR=[], CONTR_OK=false;   // CONTR_OK: a leitura já respondeu (mesmo vazia)
+let CONTR_NUM=false;            // o banco já tem a coluna `contrato`?
+let CONTR_VW=false;             // …e as do portal da VW + os dois hodômetros?
+let CONTR_FX=false;             // …e o rótulo da faixa do contrato?
+// o PostgREST corta a resposta em 1.000 linhas e ignora um limit maior —
+// são ~360 placas × 9 vigências, então sem paginar a tabela vem pela metade
+const pgAll=(tabela,select,ordem,ajuste)=>CC.pgAll(sb,tabela,select,ordem,ajuste);
+async function loadContratos(){
+  if(!sb) return;
+  /* VIGÊNCIA = MÊS DE COBRANÇA (Renan, 05/09/2026): "o de setembro que estamos
+     rodando é que vai compor outubro". O km rodado num mês vira fatura no mês
+     seguinte, então a vigência da tela é a cobrança e o `vig_km` fica ao lado
+     só para dizer de qual mês veio o km. Eu tinha trocado isso por engano. */
+  const base='vig_cobranca,vig_km,placa,placa_origem,unidade,projeto,tipo,taxa_km,km_vig,'
+    +'valor_fixo,km_hodometro,divergencia_pct,origem_km,custo_vig,abastecimentos,ultimo_abast,previa,modelo';
+  /* A MATERIALIZADA PRIMEIRO (05/09/2026), com a view de reserva, e A LEITURA
+     EM DEGRAUS (as colunas `contrato` e as do portal da VW podem não estar no
+     banco ainda — cada degrau liga ou desliga o que a tela mostra): as duas
+     moram em CC.lerContratos. */
+  const c=await CC.lerContratos(sb,{base});
+  CONTR=c.rows; CONTR_NUM=c.num; CONTR_VW=c.vw; CONTR_FX=c.fx;
+  const perm=new Set(ALLOWED);
+  CONTR=CONTR.filter(r=>!r.unidade||perm.has(r.unidade));
+  /* MÊS QUE A PLANILHA TEM, VALE A PLANILHA (Renan, 05/09/2026); O FIXO DA
+     PRÉVIA É O DO MÊS ANTERIOR (05/09/2026); O PORTAL DA VW MANDA, DE FEVEREIRO
+     EM DIANTE (15/09/2026). A ordem e os porquês estão em CC.sobrepoeContrato. */
+  try{
+    const plan=await CC.lerPlanilhaContrato(sb,ALLOWED);
+    CC.sobrepoeContrato(CONTR,plan,CONTR_VW);
+  }catch(e){ console.warn('planilha do contrato indisponível, ficou o cálculo:',e.message); }
+  CONTR_OK=true;
+  /* UM FILTRO DE VIGÊNCIA SÓ (Renan, 04/09/2026): a lista do topo nasce em
+     AGO/26, que é quando a carta começou, mas o contrato tem vigência desde
+     fevereiro. Sem juntar as duas listas, metade do histórico do contrato
+     ficaria inalcançável — e um segundo seletor dentro da visão seria a mesma
+     pergunta feita duas vezes na mesma tela. */
+  const novas=[...new Set(CONTR.map(r=>r.vig_cobranca).filter(Boolean))];
+  const antes=VIG_OPTS.length;
+  VIG_OPTS=[...new Set(VIG_OPTS.concat(novas))].sort();
+  if(VIG_OPTS.length!==antes){ buildAnoFilter(); buildVigFilter(); }
+  buildContratoFilter();
+  renderAcomp(); renderPlacas(); renderConsol();
+  if(VW==='graficos') renderCharts(curRows());
+}
+// o recorte das duas visões novas é o do filtro do topo
+const contrDoFiltro=()=>CC.contrDoRecorte(CONTR,{units:curUnits(),vigs:curVigs(),projs:curProjs(),contratos:selContrato});
+/* O FILTRO DE CONTRATO SÓ EXISTE SE HOUVER NÚMERO (15/09/2026): enquanto o
+   scripts/contrato-numero.sql não for rodado, toda placa fica com contrato
+   nulo e o filtro seria um botão com uma opção só, chamada "—". Nesse caso ele
+   some do topo em vez de enganar. */
+const contratosOpts=()=>[...new Set(CONTR.map(r=>r.contrato||'—'))].sort((a,b)=>
+  a==='—'?1:b==='—'?-1:a.localeCompare(b,'pt-BR'));
+function buildContratoFilter(){
+  const wrap=$('ms-contrato'); if(!wrap) return;
+  const ops=contratosOpts();
+  const vale=CONTR_NUM && ops.some(o=>o!=='—');
+  wrap.style.display=vale?'':'none';
+  if(!vale){ selContrato.clear(); return; }
+  [...selContrato].forEach(v=>{ if(!ops.includes(v)) selContrato.delete(v); });
+  buildMs('ms-contrato', ()=>ops, v=>v, selContrato, ()=>{ renderPlacas(); renderConsol(); }, 'Todos');
+}
+
+/* TOGGLE VARIÁVEL / FIXO (Renan, 04/09/2026): abre a visão por tipo de
+   contrato, começando no variável — é nele que o km explica o custo. O fixo
+   paga o mesmo valor rode ou não rode, então misturar os dois na mesma soma
+   fazia o km parecer explicar um valor que não depende dele. */
+let PL_TIPO='variavel';
+function setPlTipo(t){ PL_TIPO=t; renderPlacas(); }
+function renderPlacas(){
+  $('pl-tipo').innerHTML=''
+    +`<button class="chip${PL_TIPO==='variavel'?' on':''}" onclick="setPlTipo('variavel')">Variável</button>`
+    +`<button class="chip${PL_TIPO==='fixo'?' on':''}" onclick="setPlTipo('fixo')">Fixo</button>`;
+  const fixo=PL_TIPO==='fixo';
+  const rows=contrDoFiltro().filter(r=>r.tipo===PL_TIPO);
+  const multiVig=curVigs().length>1, multiUni=curBases().length>1;
+  if(!CONTR_OK){
+    $('pl-kpis').innerHTML=''; set('pl-sub','Carregando o contrato…');
+    $('tbl-placas').innerHTML=`<tbody><tr><td><div class="vazio">Carregando…</div></td></tr></tbody>`;
+    return;
+  }
+  if(!rows.length){
+    $('pl-kpis').innerHTML='';
+    set('pl-sub',`Sem placa de contrato ${fixo?'fixo':'por km'} no recorte do filtro.`);
+    $('tbl-placas').innerHTML=`<tbody><tr><td><div class="vazio">Sem placa de contrato ${fixo?'fixo':'por km'} neste recorte.</div></td></tr></tbody>`;
+    return;
+  }
+  /* MÉDIA MENSAL DA PLACA: o custo dela dividido pelos meses em que houve
+     apuração, em TODA a base — não só no filtro. É a régua contra a qual o mês
+     escolhido se lê: rodou mais ou menos que de costume. */
+  const hist=new Map();
+  CONTR.filter(r=>r.tipo===PL_TIPO&&r.km_vig!=null).forEach(r=>{
+    const a=hist.get(r.placa)||{n:0,km:0,custo:0};
+    a.n++; a.km+=+r.km_vig||0; a.custo+=+r.custo_vig||0; hist.set(r.placa,a);
+  });
+  const previa=rows.some(r=>r.previa);
+  const km=rows.reduce((s,r)=>s+(+r.km_vig||0),0);
+  const tot=rows.reduce((s,r)=>s+(+r.custo_vig||0),0);
+  const nPl=new Set(rows.map(r=>r.placa)).size;
+  const semKm=rows.filter(r=>r.km_vig==null).length;
+  const vigsKm=[...new Set(rows.map(r=>r.vig_km))].sort();
+  // de onde veio o dinheiro: com a troca de fonte, dizer isso na tela é o que
+  // separa "a VW cobrou" de "alguém digitou na planilha"
+  const nVW=rows.filter(r=>r.origem==='portal VW').length;
+  set('pl-sub', (multiVig?`${curVigs().length} vigências`:`Vigência ${vigLabel(curVigs()[0])}`)
+    + (previa?' · PRÉVIA: o mês corrente ainda está sendo formado':'')
+    + (nVW?` · ${nVW} placa(s) com o valor da nota da VW`:'')
+    + ' · clique no cabeçalho para ordenar · botão direito → exportar Excel');
+  $('pl-kpis').innerHTML=
+    `<div class="kpi"><div class="kl">Km rodado</div><div class="kv">${fmt(km)}</div><div class="km">hodômetro do ERP</div></div>`+
+    `<div class="kpi"><div class="kl">Placas</div><div class="kv">${nPl}</div><div class="km">${semKm} sem km no mês</div></div>`+
+    `<div class="kpi"><div class="kl">Km médio</div><div class="kv">${fmt(nPl?km/nPl:0)}</div><div class="km">por placa no mês</div></div>`+
+    (fixo
+      ? `<div class="kpi"><div class="kl">Valor fixo médio</div><div class="kv">${fmt(nPl?tot/nPl:0)}</div><div class="km">por placa no mês</div></div>`
+      : `<div class="kpi"><div class="kl">R$/km médio</div><div class="kv">${km?(tot/km).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'}</div><div class="km">custo ÷ km</div></div>`)+
+    `<div class="kpi"><div class="kl">Custo</div><div class="kv">${fmt(tot)}</div><div class="km">${previa?'<b style="color:var(--ambar)">com prévia</b>':'vigência fechada'}</div></div>`;
+  // o nº do contrato fica ao lado da placa (Renan, 15/09/2026); a coluna some
+  // enquanto o banco não tiver o número, para não virar uma fileira de "—"
+  const temNum=CONTR_NUM && rows.some(r=>r.contrato);
+  /* OS DOIS HODÔMETROS (Renan, 15/09/2026): o do CONTRATO é a leitura com que a
+     VW fechou a nota; o do ABASTECIMENTO é a maior que o ERP viu no mês. É da
+     distância entre os dois que sai o controle — quando um anda e o outro não,
+     o veículo está rodando sem ser declarado (ou o contrário).
+     Os dois são ARRASTADOS na view: mês sem leitura fica com a última
+     conhecida, que é a regra do mês que vira ("quando vira o mês considera o
+     último do mês que passou"). Vazio no dia 1º não quer dizer "não rodou",
+     quer dizer "ainda não mediram". */
+  const temHodo=CONTR_VW && rows.some(r=>r.hodo_contrato!=null||r.hodo_abast!=null);
+  /* A FAIXA DO CONTRATO (Renan, 17/09/2026: "Deixe só a faixa, sem sinalizar
+     km. Se rodar mais que o usual foi de faixa 1 para 2 e vice versa").
+     SEM km de corte: a nota da VW diz em QUAL faixa o veículo está, não onde
+     ela começa — mostrar um limite exigiria derivá-lo, e seria um número que a
+     fonte não afirma. A placa que atravessa no mês vem como `1 → 2`, que são as
+     duas linhas da nota (uma por faixa, com preços diferentes) num rótulo só.
+     Contrato fixo não tem faixa, e a coluna some quando nenhuma placa do
+     recorte tem rótulo — para não virar uma fileira de "—". */
+  const temFaixa=CONTR_FX && !fixo && rows.some(r=>r.faixa_vw);
+  /* ▲ / ▼ AO LADO DA FAIXA (Renan, 17/09/2026: "se foi ▲ (verde) ou ▼
+     (vermelho) a troca de faixa"). A seta compara a faixa DESTE mês com a da
+     ÚLTIMA vez em que a VW cobrou a mesma placa — não com o mês de calendário
+     anterior: mês sem nota criaria uma seta do nada, e o mês em prévia faria
+     todo mundo "descer" no dia 1º.
+
+     A comparação sai daqui, do CONTR inteiro, e não de uma coluna nova no
+     banco: o painel já carrega TODAS as vigências, então a conta é local e não
+     precisa de SQL para o Renan rodar.
+
+     O QUE A COR SIGNIFICA: subiu de faixa = rodou mais que o usual, que é como
+     ele descreveu a leitura. NÃO é uma cor de custo — no H6764M o km da faixa
+     2 é 26% mais CARO e no V1673W é 29% mais BARATO, então "verde" aqui quer
+     dizer rodou mais, nunca "gastou menos". */
+  const fxNum=s=>{                       // '1' → 1 · '1 → 2' → 2 (a faixa mais alta do mês)
+    const ns=String(s||'').match(/\d+/g);
+    return ns && ns.length ? Math.max(...ns.map(Number)) : null;
+  };
+  const fxAnt=new Map();                 // placa|vigência → faixa da última cobrança anterior
+  if(temFaixa){
+    const porPlaca=new Map();
+    CONTR.filter(r=>r.faixa_vw).forEach(r=>{
+      if(!porPlaca.has(r.placa)) porPlaca.set(r.placa,[]);
+      porPlaca.get(r.placa).push(r);
+    });
+    porPlaca.forEach((lista,placa)=>{
+      lista.sort((a,b)=>String(a.vig_cobranca).localeCompare(String(b.vig_cobranca)));
+      lista.forEach((r,i)=>{ if(i) fxAnt.set(placa+'|'+r.vig_cobranca, fxNum(lista[i-1].faixa_vw)); });
+    });
+  }
+  const setaFx=r=>{
+    const ago=fxNum(r.faixa_vw), antes=fxAnt.get(r.placa+'|'+r.vig_cobranca);
+    if(ago==null || antes==null || ago===antes) return '';
+    const sobe=ago>antes;
+    return ` <b class="${sobe?'cg':'cr'}" title="${sobe?'Subiu':'Desceu'} de faixa ${antes} para ${ago}`
+      + ` desde a última cobrança desta placa">${sobe?'▲':'▼'}</b>`;
+  };
+  let h='<thead><tr>'
+    +(multiVig?'<th>Vigência</th>':'')+'<th>Placa</th>'
+    +(temNum?'<th>Contrato</th>':'')+'<th>Modelo</th>'
+    +(multiUni?'<th>Unidade</th>':'')+'<th>Projeto</th>'
+    +(fixo?'<th class="num">Valor fixo</th>':'<th class="num">R$/km</th>')
+    +(temFaixa?'<th>Faixa</th>':'')
+    +'<th class="num">Abast.</th><th>Últ. abast.</th>'
+    +(temHodo?'<th class="num">Últ. hodômetro</th><th class="num">Hodôm. abast.</th>':'')
+    +'<th class="num">Custo Médio</th><th class="num">Km do mês</th><th class="num">Custo</th></tr></thead><tbody>';
+  // ORDEM INICIAL PELO KM: o assunto da visão é quanto cada placa rodou
+  rows.slice().sort((a,b)=>(+b.km_vig||0)-(+a.km_vig||0)).forEach(r=>{
+    const hs=hist.get(r.placa);
+    h+='<tr>'+(multiVig?`<td>${esc(vigLabel(r.vig_cobranca))}</td>`:'')
+      +`<td class="conta">${esc(r.placa_origem||r.placa)}</td>`
+      +(temNum?`<td>${esc(r.contrato||'—')}</td>`:'')
+      +`<td>${esc(r.modelo||'—')}</td>`
+      +(multiUni?`<td>${esc(UNIT_BASE(r.unidade)||'—')}</td>`:'')
+      +`<td>${esc(r.projeto||'—')}</td>`
+      +(fixo
+        ? `<td class="num">${r.valor_fixo!=null?fmt(r.valor_fixo):D}</td>`
+        : `<td class="num">${r.taxa_km!=null?(+r.taxa_km).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):D}</td>`)
+      // o `esc` vale só para o valor: `D` é o <span> do travessão e, escapado,
+      // apareceria como markup no lugar do traço
+      +(temFaixa?`<td>${r.faixa_vw?esc(r.faixa_vw)+setaFx(r):D}</td>`:'')
+      +`<td class="num">${r.abastecimentos||D}</td><td>${esc(dataBR(r.ultimo_abast))}</td>`
+      +(temHodo?`<td class="num">${r.hodo_contrato==null?D:numBR(r.hodo_contrato)}</td>`
+               +`<td class="num">${r.hodo_abast==null?D:numBR(r.hodo_abast)}</td>`:'')
+      +`<td class="num">${hs&&hs.n?fmt(hs.custo/hs.n):D}</td>`
+      +`<td class="num forte">${r.km_vig==null?D:numBR(r.km_vig)}</td>`
+      +`<td class="num forte">${fmt(r.custo_vig)}</td></tr>`;
+  });
+  const vaz=n=>'<td></td>'.repeat(n);
+  // 9 colunas fixas (Placa, Modelo, Projeto, R$/km, Abast., Últ. abast.,
+  // Custo Médio, Km, Custo): o rodapé precisa de 6 células vazias entre o
+  // "Total" e os dois números, mais uma para cada coluna condicional — e os
+  // dois hodômetros entram juntos, por isso valem 2
+  h+=`</tbody><tfoot><tr class="total"><td class="conta">Total</td>`
+   +vaz(6+(multiVig?1:0)+(multiUni?1:0)+(temNum?1:0)+(temHodo?2:0)+(temFaixa?1:0))
+   +`<td class="num forte">${numBR(km)}</td><td class="num forte">${fmt(tot)}</td></tr></tfoot>`;
+  $('tbl-placas').innerHTML=h;
+}
+
+/* CONSOLIDADO CONTRATO (Renan, 04/09/2026): gráfico por unidade em cima, com
+   toggle de projeto, e embaixo a tabela do ANO INTEIRO.
+
+   OS DOZE MESES FICAM SEMPRE NA TABELA. Filtrar um mês no topo apaga os
+   números dos outros, mas não tira as colunas — assim a leitura do ano não
+   muda de forma a cada filtro, e dá para ver de imediato o que já foi
+   apurado e o que ainda não. */
+function renderConsol(){
+  const uSel=new Set(curUnits()), vSel=new Set(curVigs()), pSel=curProjs();
+  /* O ANO DA TABELA (bug real, 05/09/2026): com "todas" as vigências no
+     filtro, pegar o ano da mais recente caía em 2027 — a lista vai seis meses
+     à frente — e a tabela vinha com doze colunas vazias e um Total que somava
+     tudo. O ano é o do filtro de Ano quando há um só; senão, o mais recente que
+     TEM DADO dentro do filtro. */
+  const comDado=CONTR.filter(r=>vSel.has(r.vig_cobranca)).map(r=>r.vig_cobranca.slice(0,4));
+  const ano=(selAno.size===1?[...selAno][0]:null)
+        || comDado.sort().pop()
+        || String(new Date().getFullYear());
+  const meses=Array.from({length:12},(_,i)=>ano+'-'+String(i+1).padStart(2,'0'));
+  // o filtro de contrato do topo vale aqui também: as duas visões olham o
+  // mesmo contrato, e um filtro que agisse só numa delas mentiria na outra
+  const base=CONTR.filter(r=>uSel.has(r.unidade)
+    && (!pSel || !r.projeto || pSel.includes(String(r.projeto).toUpperCase()))
+    && (!selContrato.size || selContrato.has(r.contrato||'—')));
+  const noFiltro=r=>vSel.has(r.vig_cobranca);
+
+  if(!CONTR_OK){
+    $('tbl-consol').innerHTML=`<tbody><tr><td><div class="vazio">Carregando…</div></td></tr></tbody>`;
+    anoChart('ch-consol',[],[]); return;
+  }
+  if(!base.length){
+    $('tbl-consol').innerHTML=`<tbody><tr><td><div class="vazio">Sem consolidado para o recorte do filtro.</div></td></tr></tbody>`;
+    anoChart('ch-consol',[],[]); return;
+  }
+  /* UNIDADE SEM TIER (Renan, 05/09/2026): MCC T1 e MCC T2 somam em MCC, os
+     três de Cuiabá em CBA. O tier é o projeto (Empurrada = T1, Apoio = T1 WH),
+     e quem quiser esse recorte abre pelo filtro de Projeto. O filtro de
+     Unidade do topo segue por tier porque é ele que carrega o acesso. */
+  const linhas=new Map();
+  base.forEach(r=>{
+    const k=UNIT_BASE(r.unidade)||'—';
+    const a=linhas.get(k)||{mes:{},tot:0};
+    if(noFiltro(r) && r.vig_cobranca.slice(0,4)===ano){
+      a.mes[r.vig_cobranca]=(a.mes[r.vig_cobranca]||0)+(+r.custo_vig||0); a.tot+=+r.custo_vig||0; }
+    linhas.set(k,a);
+  });
+  const ord=[...linhas.entries()].sort((a,b)=>b[1].tot-a[1].tot);
+  const tMes={}; let totG=0;
+  ord.forEach(([,a])=>{ meses.forEach(m=>{ if(a.mes[m]) tMes[m]=(tMes[m]||0)+a.mes[m]; }); totG+=a.tot; });
+  // o gráfico mostra TODOS os meses do ano que têm valor (o filtro só decide o
+  // foco): a tabela responde ao filtro, o gráfico dá o ano inteiro de contexto
+  const tAno={};
+  base.forEach(r=>{ if(r.vig_cobranca.slice(0,4)===ano) tAno[r.vig_cobranca]=(tAno[r.vig_cobranca]||0)+(+r.custo_vig||0); });
+  anoChart('ch-consol', meses.map(m=>MESES[+m.slice(5)-1]), meses.map(m=>tAno[m]||0), meses.map(m=>vSel.has(m)));
+  set('co-gsub', `fixo + variável por vigência · ${ano}`);
+  let h='<thead><tr><th>Unidade</th>'
+    +meses.map(m=>`<th class="num">${MESES[+m.slice(5)-1]}</th>`).join('')
+    +'<th class="num">Total</th></tr></thead><tbody>';
+  ord.forEach(([k,a])=>{
+    h+=`<tr><td class="conta">${esc(k)}</td>`
+      +meses.map(m=>`<td class="num">${a.mes[m]?fmt(a.mes[m]):D}</td>`).join('')
+      +`<td class="num forte">${fmt(a.tot)}</td></tr>`;
+  });
+  /* MoM ABAIXO DO TOTAL (Renan, 05/09/2026): variação do total contra o mês
+     anterior. Custo é custo: subiu = vermelho, caiu = verde. Só existe onde os
+     dois meses têm valor — mês vazio de um lado não vira −100%. */
+  const mom=meses.map((m,i)=>{ const a=tMes[m], b=i?tMes[meses[i-1]]:null; return (a&&b)?(a/b-1)*100:null; });
+  h+=`</tbody><tfoot><tr class="total"><td class="conta">Total</td>`
+   +meses.map(m=>`<td class="num">${tMes[m]?fmt(tMes[m]):D}</td>`).join('')
+   +`<td class="num">${fmt(totG)}</td></tr>`
+   +`<tr class="total mom"><td class="conta">MoM</td>`
+   +mom.map(v=>`<td class="num ${v==null?'':(v>0?'cr':'cg')}">${v==null?D:(v>0?'+':'')+v.toFixed(1)+'%'}</td>`).join('')
+   +`<td></td></tr></tfoot>`;
+  $('tbl-consol').innerHTML=h;
+}
+
+/* ── navegação entre as visões ── */
+const TIT={resumo:'Resumo Gerencial',graficos:'Gráficos',lanc:'Lançamentos',ader:'Aderência ao Processo',placas:'Placas Contrato',consol:'Consolidado Contrato'};
+function setVw(v){
+  VW=v;
+  document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
+  document.querySelectorAll('.vw').forEach(s=>s.classList.toggle('on', s.id==='vw-'+v));
+  set('tit', TIT[v]||'');
+  // canvas só mede certo depois de visível
+  if(v==='graficos') setTimeout(()=>renderCharts(curRows()),30);
+  if(v==='consol') setTimeout(renderConsol,30);
+}
+document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.addEventListener('click',()=>setVw(b.dataset.vw)));
+
+/* ── lateral recolhida + dicas ── */
+const DICA=document.createElement('div'); DICA.className='dica'; document.body.appendChild(DICA);
+const escondeDica=()=>DICA.classList.remove('on');
+function rotuloItem(b){
+  const c=b.cloneNode(true); c.querySelectorAll('.n,svg').forEach(e=>e.remove());
+  return c.textContent.replace(/\s+/g,' ').trim() || b.getAttribute('title') || '';
+}
+document.querySelectorAll('.side .s-item, .side .s-sair').forEach(b=>{
+  b.addEventListener('mouseenter',()=>{
+    if(!document.querySelector('.side').classList.contains('mini')) return;
+    const t=rotuloItem(b); if(!t) return;
+    DICA.textContent=t;
+    const r=b.getBoundingClientRect();
+    DICA.style.top=Math.round(r.top+r.height/2)+'px';
+    DICA.style.left=Math.round(r.right+10)+'px';
+    DICA.classList.add('on');
+  });
+  b.addEventListener('mouseleave',escondeDica);
+  b.addEventListener('click',escondeDica);
+});
+function trocaMini(){
+  escondeDica();
+  const l=document.querySelector('.side').classList.toggle('mini');
+  localStorage.setItem('cc_mini', l?'1':'0');
+  const b=$('btMini'); if(b) b.title=l?'Expandir menu':'Recolher menu';
+  setTimeout(()=>{ if(VW==='graficos') renderCharts(curRows()); if(VW==='consol') renderConsol(); },260);
+}
+if(localStorage.getItem('cc_mini')==='1'){ document.querySelector('.side').classList.add('mini'); $('btMini').title='Expandir menu'; }
+
+/* ── tema (chave bi_theme, a mesma do hub) ── */
+const _SOL=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2M12 20.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1.5 12h2M20.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>`;
+const _LUA=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+function aplicaTema(t){
+  document.body.classList.toggle('claro', t==='light');
+  localStorage.setItem('bi_theme', t);
+  const b=$('btTema'); if(b) b.innerHTML = t==='light'?_LUA:_SOL;
+  if(ROWS.length!==undefined) renderCharts(curRows());
+  if(CONTR.length) renderConsol();
+}
+function trocaTema(){ aplicaTema(document.body.classList.contains('claro')?'dark':'light'); }
+aplicaTema(localStorage.getItem('bi_theme')||'dark');
+
+/* ── acesso ── */
+function showRestricted(msg){
+  $('cols').innerHTML=`<div class="restrito"><h2>Acesso restrito</h2><p>${esc(msg)}</p>`
+    +`<a class="chip" href="../">← Voltar ao hub</a></div>`;
+}
+const iniciais=s=>String(s||'').trim().split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'GM';
+async function init(){
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){ location.replace('../?volta='+encodeURIComponent(location.pathname+location.search)); return; }
+  SESSION=session;
+  let prof=null;
+  try{ const r=await sb.from('fca_profiles').select('is_admin,unidade').eq('user_id',session.user.id).maybeSingle(); prof=r.data; }catch(e){}
+  IS_ADMIN=(prof&&prof.is_admin)||session.user.email===ADMIN_EMAIL;
+  ALLOWED=IS_ADMIN?Object.keys(DEPARA):(prof&&prof.unidade?String(prof.unidade).toUpperCase().split(',').map(s=>s.trim()).filter(c=>DEPARA[c]):[]);
+  const nome=(session.user.user_metadata&&(session.user.user_metadata.nome||session.user.user_metadata.full_name))||session.user.email||'';
+  set('euNome', nome); set('euAv', iniciais(nome));
+  set('euSub', IS_ADMIN?'Coordenação':(BASES_PERM().join(' · ')||'Frota'));
+  if(!ALLOWED.length){ showRestricted('Seu usuário não tem unidade vinculada. Fale com o corporativo para liberar seu acesso à Carta de Custos.'); return; }
+  selUni.add(UNIT_BASE(ALLOWED[0]));
+  buildUniFilter(); buildVigFilter(); buildAnoFilter(); buildProjFilter();
+  buildMs('ms-pac', ()=>PACOTES, v=>v, selPac, render, 'Todos');   // opções fixas: já na abertura
+  // lançamentos e contrato carregam JUNTOS: o contrato não depende do DRE nem
+  // dos lançamentos, e esperar por eles só atrasava as visões novas
+  loadContratos();
+  await loadRows();
+}
+init();
+</script>
+<script src="../assets/mobile.js?v=202612050400"></script>
+<script src="../assets/modo-tv.js?v=202612161700"></script>
+<script src="../assets/ctrlk.js"></script>
+<script src="../assets/sortable-table.js?v=202612111230"></script>
+<script src="../assets/excel-export.js"></script>
+<script src="../assets/pdf-export.js"></script>
+<script>
+initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
+  title:'Carta de Custos · API', subtitle:()=>document.getElementById('titSub').textContent,
+  fileBase:'carta-custos',
+  main:()=>document.querySelector('.vw.on'),
+  views:()=>Object.keys(TIT).map(k=>({label:TIT[k], ativar:()=>setVw(k)})),
+  viewAtual:()=>VW, irPara:setVw,
+  isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
+</script>
+<script src="../assets/build-check.js?v=202612141030"></script>
+</body>
+</html>
