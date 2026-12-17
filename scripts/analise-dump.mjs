@@ -145,6 +145,13 @@ if (SO === 'plano') {
 // Km/L benchmark): o cadastro de caminhão do FT da unidade desde 2024 (Km/L da placa, benchmark, perda por
 // ano, fator região), o Resumo e o combustível do FT, o Km/L da aba e o automático, os abastecimentos do
 // ERP da unidade e o DRE Frota
+// DUMP_SO=carta: os lançamentos da Carta de Custos (2026), para comparar com as requisições de frota da API da TI
+// (Renan, 17/12/2026: "Agora vamos para a API Requisições")
+if (SO === 'carta') {
+  try { grava('tb-carta_custos', await tudo('carta_custos', 'id', '&vigencia=gte.2026-01')); } catch (e) { console.log(`carta_custos: falhou (${e.message})`); }
+  try { grava('tb-ginfo-ativos', await tudo('ginfo_snapshot', 'chave', '&chave=eq.ativos')); } catch (e) { console.log(`ativos: falhou (${e.message})`); }
+  process.exit(0);
+}
 if (SO === 'cgr') {
   const FT_CGR = ['Caminhao', 'CaminhaoAS', 'Van', 'Resumo', 'ResumoAS', 'ResumoVan', 'CombustivelRota', 'CombustivelListaAS'];
   const lay = await tudo('ft_layout', 'canal,tabela,vigencia', `&ano=gte.2024&tabela=in.(${FT_CGR.join(',')})`);
