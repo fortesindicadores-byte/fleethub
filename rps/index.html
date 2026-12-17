@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612171043">
+<meta name="build" content="202612171055">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -544,13 +544,26 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
 .cx.cx-p{width:min(460px,96vw);}.di-l{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px;max-height:46vh;overflow:auto;}.di-i{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:1px solid var(--card-brd);color:var(--txt2);font:inherit;font-size:12px;padding:9px 11px;cursor:pointer;}.di-i:hover{border-color:var(--laranja);}.di-i i{flex:none;width:8px;height:8px;}.di-i i.dt{background:var(--txt);transform:rotate(45deg) scale(.85);}.di-i b{color:var(--txt);font-weight:800;}.di-i span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.di-i em{font-style:normal;font-size:10.5px;color:var(--txt3);}.di-v{font-size:12px;color:var(--txt3);padding:10px 0;}.cx.cx-m{width:min(760px,96vw);}.cx.cx-g{width:min(1040px,96vw);max-height:94vh;overflow:auto;}
 .cx.cx-p textarea,.cx.cx-m textarea,.cx.cx-g textarea{min-height:0;}
 .cx-tor .to-g{display:grid;grid-template-columns:1fr 1.1fr;gap:0 22px;}.cx-tor textarea{height:96px;resize:vertical;}.cx-tor #toRg,.cx-tor #toAg{height:150px;}.cx-tor #toPa{height:104px;}.cx-tor .dr-l textarea{margin-top:5px;height:92px;}
-.pi-l{columns:3;column-gap:22px;}.pi-ic{font-size:10.5px;font-weight:800;color:var(--txt2);margin:8px 0 2px;break-after:avoid;}.pi-iv{padding-left:14px;}.pi-tp{display:inline-block;width:20px;font-size:9.5px;font-weight:800;opacity:.6;}.pi-c2{display:flex;align-items:center;gap:10px;break-inside:avoid;}.pi-c2>label:first-child{flex:1;min-width:0;}.cx label.pi-k{font-size:10.5px;font-weight:600;color:var(--txt3);padding:2px 0;}
-.cx label.pi-c{display:flex;align-items:center;gap:8px;margin:0;padding:5px 0;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--txt);cursor:pointer;}
-.cx label.pi-c input{width:15px;height:15px;flex:none;accent-color:var(--laranja);padding:0;}
-.pi-x{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) 70px 86px 132px 132px 74px 30px;gap:8px;margin-top:8px;align-items:center;}
-.pi-x :is(input,select){height:36px;box-sizing:border-box;margin:0!important;padding:0 10px;}
-.pi-d{background:transparent;border:1px solid var(--card-brd);color:var(--txt2);height:36px;font-size:16px;line-height:1;cursor:pointer;}
-@media(max-width:860px){ .cx-tor .to-g,.pi-l{grid-template-columns:1fr;} .pi-x{grid-template-columns:1fr 1fr;} }
+/* PERSONALIZAR INDICADORES NO PADRÃO DE TABELA (Renan, 17/12/2026: "Isso aqui está ridículo. Fora de padrão, uma bagunça absurda") */
+.cx.cx-pi{width:min(1000px,96vw);max-height:92vh;display:flex;flex-direction:column;}
+.pi-w{flex:1 1 auto;min-height:0;overflow:auto;border:1px solid var(--card-brd);margin-top:12px;}.pi-wx{flex:0 0 auto;max-height:26vh;margin-top:0;}.cx-pi{color-scheme:dark;}body.claro .cx-pi{color-scheme:light;}.cx-pi>.dr-lk{align-self:flex-start;}
+.pi-t{width:100%;border-collapse:collapse;font-size:12px;}
+.pi-t thead th{position:sticky;top:0;z-index:1;background:#2A2A2A;color:#F2EFE8;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:8px 12px;white-space:nowrap;}
+body.claro .pi-t thead th{background:#E1DFD9;color:#1C1B19;}
+.pi-t th.c,.pi-t td.c{text-align:center;width:84px;}.pi-t th.pi-tpc{width:44px;}
+.pi-t td{padding:6px 12px;border-bottom:1px solid var(--linha);color:var(--txt);vertical-align:middle;}
+.pi-t tr.g td{padding:12px 12px 5px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--txt2);border-bottom:1px solid var(--card-brd);}
+.pi-t tr.ic td{font-weight:700;}.pi-t tr.iv td.nm{padding-left:28px;font-weight:500;color:var(--txt2);}
+.pi-t td.tp{font-size:9.5px;font-weight:800;color:var(--txt3);}
+.pi-t input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:var(--laranja);cursor:pointer;vertical-align:middle;}
+.pi-t tr.off td.nm{opacity:.45;}
+.cx h5 span{text-transform:none;letter-spacing:0;font-weight:500;color:var(--txt3);margin-left:6px;}
+.pi-tx td{padding:5px 6px;}.pi-tx td:first-child{padding-left:12px;}
+.pi-tx :is(input,select){width:100%;height:32px;box-sizing:border-box;margin:0!important;padding:0 8px;border:0;border-bottom:1px solid var(--card-brd);border-radius:0;background:transparent;color:var(--txt);font:inherit;font-size:12px;}
+.pi-tx :is(input,select):focus{outline:none;border-bottom-color:var(--laranja);}
+.pi-tx .pi-m{width:64px;}.pi-tx .pi-n{min-width:170px;}.pi-tx .pi-p{min-width:180px;}.pi-tx .pi-u{min-width:96px;}.pi-tx .pi-s{min-width:84px;}.pi-tx .pi-a{min-width:140px;}.pi-tx td.c{width:64px;}.pi-tx td.vz{color:var(--txt3);font-style:italic;padding:12px;}
+.pi-d{background:transparent;border:0;color:var(--txt3);height:30px;width:28px;font-size:17px;line-height:1;cursor:pointer;}.pi-d:hover{color:var(--vermelho,#FF5252);}
+@media(max-width:860px){ .cx-tor .to-g{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
@@ -674,10 +687,11 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
   <div class="dr-msg" id="mnM"></div>
   <div class="cx-pe"><button class="bt esq" id="mnDel" onclick="excluiMan()">Apagar</button><button class="bt" onclick="fechaMan()">Cancelar</button><button class="bt pri" onclick="salvaMan()">Salvar</button></div>
 </div></div>
-<div class="cx-fundo" id="piF"><div class="cx cx-g">
+<div class="cx-fundo" id="piF"><div class="cx cx-g cx-pi">
   <h4>Personalizar indicadores</h4><div class="dr-sub">O que aparece no Gerot, no Resumo e nos KPIs da TOR desta unidade. O Score não muda.</div>
-  <h5>IVs do portal, por IC (item do book)</h5><div class="pi-l" id="piL"></div>
-  <h5>Indicadores da unidade (valor lançado à mão)</h5><div class="dic" style="margin:0 0 2px">Escolha o IC (item do book) em que o indicador entra como IV. "Crítico" marca o IV principal do IC.</div><div id="piX"></div>
+  <div class="pi-w"><table class="pi-t"><thead><tr><th class="pi-tpc">Tipo</th><th>Indicador</th><th class="c">No Gerot</th><th class="c">Crítico</th></tr></thead><tbody id="piL"></tbody></table></div>
+  <h5>Indicadores da unidade <span>valor lançado à mão no Gerot</span></h5>
+  <div class="pi-w pi-wx"><table class="pi-t pi-tx"><thead><tr><th>Indicador</th><th>Entra como</th><th>Meta</th><th>Unidade</th><th>Melhor quando</th><th>Na semana</th><th class="c">Crítico</th><th></th></tr></thead><tbody id="piX"></tbody></table></div>
   <button class="dr-lk" style="margin:8px 0 0" onclick="maisPiX()">+ Adicionar indicador</button>
   <div class="cx-pe"><button class="bt" onclick="fechaPers()">Cancelar</button><button class="bt pri" onclick="salvaPers()">Salvar</button></div>
 </div></div>
@@ -1517,14 +1531,15 @@ function excluiMan(){ if(confirm('Apagar o valor lançado à mão?')) gravaMan(n
 let _piX=[];
 function abrePers(){ const c=cfgInd(); _piX=JSON.parse(JSON.stringify(c.extras));
   $('piL').innerHTML=BOOK.concat([{ic:'',t:'Corporativo · fora dos blocos'}]).map(b=>{ const fs=IND.filter(x=>x.ic===b.ic); if(!fs.length) return ''; const ord=[]; fs.filter(x=>x.tp!=='IV').forEach(ic=>{ ord.push(ic); fs.filter(x=>x.pai===ic.k).forEach(f=>ord.push(f)); }); fs.forEach(x=>{ if(!ord.includes(x)) ord.push(x); });
-    return `<div class="pi-ic">${b.ic?b.ic+' · ':''}${esc(b.t)}</div>`+ord.map(x=>`<div class="pi-c2${x.tp==='IV'?' pi-iv':''}"><label class="pi-c"><input type="checkbox" class="pi-on" value="${x.k}"${c.off.includes(x.k)?'':' checked'}><span><b class="pi-tp">${x.tp}</b>${esc(x.t)}</span></label>${x.tp==='IV'?`<label class="pi-c pi-k" title="IV crítico: o principal deste IC (fica à vista com os IVs recolhidos)"><input type="checkbox" class="pi-cr" value="${x.k}"${c.crit.includes(x.k)?' checked':''}><span>crítico</span></label>`:''}</div>`).join(''); }).join(''); pintaPiX(); $('piF').classList.add('on'); }
-function pintaPiX(){ $('piX').innerHTML=_piX.length?_piX.map((e,i)=>`<div class="pi-x" data-i="${i}"><input class="pi-n" maxlength="40" placeholder="Nome do indicador" value="${esc(e.t||'')}"><select class="pi-p" title="IC = o resultado do item do book · IV = a causa, fica embaixo do IC">${(()=>{ const v=selPai(e.pai,_piX), ics=IND.filter(x=>x.tp==='IC').map(x=>({k:x.k,t:x.ic+' '+x.t})).concat(_piX.filter(o=>o!==e&&o.t&&ehIcX(o)).map(o=>({k:o.k,t:o.t})));
-      return `<option value="">IC · sem item do book</option><optgroup label="IC do item do book">${BOOK.map(b=>`<option value="ic:${b.ic}"${v==='ic:'+b.ic?' selected':''}>IC de ${b.ic} ${esc(b.t)}</option>`).join('')}</optgroup><optgroup label="IV de um IC (fica embaixo dele)">${ics.map(o=>`<option value="${esc(o.k)}"${v===o.k?' selected':''}>IV de ${esc(o.t)}</option>`).join('')}</optgroup>`; })()}</select><input class="pi-m" placeholder="Meta" inputmode="decimal" value="${e.meta==null||e.meta===''?'':String(e.meta).replace('.',',')}">
-    <select class="pi-u"><option value="pct"${e.un==='num'?'':' selected'}>%</option><option value="num"${e.un==='num'?' selected':''}>Número</option></select>
-    <select class="pi-s"><option value="0"${e.menor?'':' selected'}>Maior é melhor</option><option value="1"${e.menor?' selected':''}>Menor é melhor</option></select>
-    <select class="pi-a"><option value="0"${e.soma?'':' selected'}>Semana = média</option><option value="1"${e.soma?' selected':''}>Semana = soma</option></select>
-    <label class="pi-c pi-k" title="IV crítico do IC"><input type="checkbox" class="pi-xc"${e.crit?' checked':''}><span>crítico</span></label>
-    <button class="pi-d" onclick="tiraPiX(${i})" title="Excluir o indicador">×</button></div>`).join(''):'<div class="dic">Nenhum indicador da unidade. Use para o que o portal não lê: o valor é lançado à mão no Gerot, por dia ou por semana.</div>'; }
+    return `<tr class="g"><td colspan="4">${b.ic?b.ic+' · ':''}${esc(b.t)}</td></tr>`+ord.map(x=>{ const on=!c.off.includes(x.k), iv=x.tp==='IV';
+      return `<tr class="${iv?'iv':'ic'}${on?'':' off'}"><td class="tp">${x.tp}</td><td class="nm">${esc(x.t)}</td><td class="c"><input type="checkbox" class="pi-on" value="${x.k}"${on?' checked':''} onchange="this.closest('tr').classList.toggle('off',!this.checked)"></td><td class="c">${iv?`<input type="checkbox" class="pi-cr" value="${x.k}" title="IV crítico: o principal deste IC (fica à vista com os IVs recolhidos)"${c.crit.includes(x.k)?' checked':''}>`:''}</td></tr>`; }).join(''); }).join(''); pintaPiX(); $('piF').classList.add('on'); }
+function pintaPiX(){ $('piX').innerHTML=_piX.length?_piX.map((e,i)=>`<tr class="pi-x" data-i="${i}"><td><input class="pi-n" maxlength="40" placeholder="Nome do indicador" value="${esc(e.t||'')}"></td><td><select class="pi-p" title="IC = o resultado do item do book · IV = a causa, fica embaixo do IC">${(()=>{ const v=selPai(e.pai,_piX), ics=IND.filter(x=>x.tp==='IC').map(x=>({k:x.k,t:x.ic+' '+x.t})).concat(_piX.filter(o=>o!==e&&o.t&&ehIcX(o)).map(o=>({k:o.k,t:o.t})));
+      return `<option value="">IC · sem item do book</option><optgroup label="IC do item do book">${BOOK.map(b=>`<option value="ic:${b.ic}"${v==='ic:'+b.ic?' selected':''}>IC de ${b.ic} ${esc(b.t)}</option>`).join('')}</optgroup><optgroup label="IV de um IC (fica embaixo dele)">${ics.map(o=>`<option value="${esc(o.k)}"${v===o.k?' selected':''}>IV de ${esc(o.t)}</option>`).join('')}</optgroup>`; })()}</select></td><td><input class="pi-m" placeholder="Meta" inputmode="decimal" value="${e.meta==null||e.meta===''?'':String(e.meta).replace('.',',')}"></td>
+    <td><select class="pi-u"><option value="pct"${e.un==='num'?'':' selected'}>%</option><option value="num"${e.un==='num'?' selected':''}>Número</option></select></td>
+    <td><select class="pi-s"><option value="0"${e.menor?'':' selected'}>Maior</option><option value="1"${e.menor?' selected':''}>Menor</option></select></td>
+    <td><select class="pi-a"><option value="0"${e.soma?'':' selected'}>Média dos dias</option><option value="1"${e.soma?' selected':''}>Soma dos dias</option></select></td>
+    <td class="c"><input type="checkbox" class="pi-xc" title="IV crítico do IC"${e.crit?' checked':''}></td>
+    <td><button class="pi-d" onclick="tiraPiX(${i})" title="Excluir o indicador">×</button></td></tr>`).join(''):'<tr><td colspan="8" class="vz">Nenhum indicador da unidade. Use para o que o portal não lê: o valor é lançado à mão no Gerot, por dia ou por semana.</td></tr>'; }
 function lePiX(){ document.querySelectorAll('#piX .pi-x').forEach(el=>{ const e=_piX[+el.dataset.i]; if(!e) return; e.t=el.querySelector('.pi-n').value.trim(); e.pai=el.querySelector('.pi-p').value; e.meta=numBr(el.querySelector('.pi-m').value); e.un=el.querySelector('.pi-u').value; e.menor=el.querySelector('.pi-s').value==='1'; e.soma=el.querySelector('.pi-a').value==='1'; e.crit=el.querySelector('.pi-xc').checked; }); }
 function maisPiX(){ lePiX(); _piX.push({k:'x'+novoId(),t:'',pai:'',meta:null,un:'pct',menor:false,soma:false}); pintaPiX(); const ns=document.querySelectorAll('#piX .pi-n'); if(ns.length) ns[ns.length-1].focus(); }
 function tiraPiX(i){ lePiX(); _piX.splice(i,1); pintaPiX(); }
@@ -2388,6 +2403,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612171043"></script>
+<script src="../assets/build-check.js?v=202612171055"></script>
 </body>
 </html>
