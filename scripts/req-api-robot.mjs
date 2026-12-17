@@ -154,7 +154,7 @@ async function main() {
     const a = await busca(fil);
     if (!a) { falhou.push(FIL[fil]); continue; }
     ok.push(+fil); lidos += a.length;
-    if (process.env.REQ_DIAG) a.forEach(r => { const t = {}; const x = itemDe(r, t); bruto.push({ rc: r.num_req_pai, motivo: x ? 'entra' : Object.keys(t)[0], proj: r.nome_projeto || '', conta: r.nome_conta_financ || '' }); });
+    if (process.env.REQ_DIAG) a.forEach(r => { const t = {}; const x = itemDe(r, t); bruto.push({ rc: r.num_req_pai, motivo: x ? 'entra' : Object.keys(t)[0], proj: r.nome_projeto || '', conta: r.nome_conta_financ || '', r }); });
     const xs = a.map(r => itemDe(r, por)).filter(Boolean);
     log(`  ${FIL[fil]}: ${a.length} itens na API · ${xs.length} entram`);
     itens.push(...xs);
@@ -219,6 +219,12 @@ async function diag(H, DE, itens, bruto) {
   log(`diagnóstico: ${car.length} linhas manuais da Carta desde ${DE.slice(0, 7)}`);
   Object.entries(T).sort((a, b) => b[1].v - a[1].v).forEach(([m, o]) => log(`  ${m}: ${o.n} linhas · ${Math.round(o.v / tv * 100)}% do valor`));
   log('  detalhe das que a API tem e ficaram fora: ' + Object.entries(det).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${k} ${v}`).join(' | '));
+  // o que os itens SEM PROJETO que casam com a Carta trazem (só contagens)
+  const sp = bruto.filter(b => b.motivo === 'sem projeto' && car.some(c => N(c.rc) === N(b.rc)));
+  const cnt = f => sp.filter(b => f(b.r)).length, top = f => Object.entries(sp.reduce((a, b) => { const k = f(b.r) || '(vazio)'; a[k] = (a[k] || 0) + 1; return a; }, {})).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([k, v]) => k + ' ' + v).join(' · ');
+  log(`  sem projeto que casam com a Carta: ${sp.length} itens · com OC ${cnt(r => r.num_oc)} · com NF ${cnt(r => r.doc_receb_fisico)} · com conta ${cnt(r => r.nome_conta_financ)} · com centro de custo ${cnt(r => r.desc_centro_custo)} · com placa ${cnt(r => r.placa)} · com handle_projeto ${cnt(r => r.handle_projeto)}`);
+  log(`    status RC/item/OC: ${top(r => [r.status_req_pai, r.status_req, r.status_oc].join('/'))}`);
+  log(`    tipo de movimento: ${top(r => r.nome_tipo_mov)} · filial: ${top(r => FIL[r.handle_filial])}`);
   const naCarta = new Set(car.map(r => N(r.rc)).filter(Boolean)), so = itens.filter(x => x.nf && !naCarta.has(N(x.rc)));
   log(`  API com NF que não está na Carta: ${new Set(so.map(x => N(x.rc))).size} RCs · por conta ${Object.entries(so.reduce((a, x) => { a[x.conta] = (a[x.conta] || 0) + 1; return a; }, {})).map(([k, v]) => k + ' ' + v).join(' · ')}`);
 }
