@@ -102,10 +102,12 @@ log('login ok');
 
 // 504 do gateway da TI (o balancete às vezes passa de 60 s): tenta de novo até 3 vezes
 async function pede(caminho, nome) {
+  // até 5 tentativas no 502/503/504 (espera crescente); o 401 só renova o token e não gasta tentativa
+  let renov = 0;
   for (let t = 1; ; t++) {
     try { return await pede1(caminho, nome); }
-    catch (e) { if (/HTTP 401/.test(e.message) && t < 3) { log(`   ${nome}: token vencido · entrando de novo`); TOKEN = await entra(); continue; }
-      if (t >= 3 || !/HTTP 50[234]/.test(e.message)) throw e; log(`   ${nome}: ${e.message} · tentando de novo (${t + 1}/3)`); await new Promise(ok => setTimeout(ok, 20000 * t)); }
+    catch (e) { if (/HTTP 401/.test(e.message) && renov < 3) { renov++; t--; log(`   ${nome}: token vencido · entrando de novo`); TOKEN = await entra(); continue; }
+      if (t >= 5 || !/HTTP 50[234]/.test(e.message)) throw e; log(`   ${nome}: ${e.message} · tentando de novo (${t + 1}/5)`); await new Promise(ok => setTimeout(ok, 30000 * t)); }
   }
 }
 async function pede1(caminho, nome) {
