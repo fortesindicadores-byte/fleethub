@@ -483,6 +483,7 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   const alt = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), h = s && s.querySelector('table.rps-mx tr.h2'), sc = s && s.querySelector('table.rps-mx tr.score'); return h && sc ? { h: Math.round(h.getBoundingClientRect().height), sc: Math.round(sc.getBoundingClientRect().height) } : null; });
   t(alt && Math.abs(alt.sc - alt.h) <= 3, 'a linha Score tem a altura do cabeçalho', alt);
   if (process.env.SHOT_DIR) await pg.screenshot({ path: process.env.SHOT_DIR + '/rps-gerot-recolhido.png' });
+  if (process.env.FONTE) console.log('FONTE', JSON.stringify(await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); const td = s.querySelector('table.rps-mx tbody tr.ic td.n'), nm = s.querySelector('table.rps-mx tbody tr.ic td.ind .nome'), th = s.querySelector('table.rps-mx tr.h2 th'); const f = e => e ? getComputedStyle(e).fontSize : null; return { k: getComputedStyle(s).getPropertyValue('--k'), numero: f(td), nome: f(nm), cab: f(th), slideW: s.getBoundingClientRect().width, slideOffW: s.offsetWidth }; })));
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-recolhido.png') });
   // Apresentar editável: a própria prévia ocupa a tela e o clique no dia abre o detalhe
   await pg.evaluate(() => apresentar()); await pg.waitForTimeout(400);
