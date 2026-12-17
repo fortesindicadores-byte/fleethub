@@ -155,7 +155,7 @@ async function razao(ano, mes, fil, hConta) {
 const CONTA_CARTA = { 'Manutenção de Veículos e Equipamentos': 'Manutenção de Veículos e Equip.', 'Personalização e Padronização de Veículos': 'Personalização/Padronização' };
 const nfKey = v => String(v == null ? '' : v).replace(/\D/g, '').replace(/^0+/, '');
 const fKey = v => up(v || '').replace(/[^A-Z0-9]/g, '').slice(0, 12);
-let RCNF = null;
+let RCNF = null, FILIAIS = null;
 // números candidatos a NF de um lançamento do razão: o Número do Documento e o "Nº 12345" do complemento
 const nfsDe = o => { const c = new Set(); const a = nfKey(o['Número do Documento']); if (a) c.add(a);
   for (const m of String(o['Complemento'] || '').matchAll(/N[º°O.]?\s*:?\s*(\d{2,})/gi)) c.add(nfKey(m[1]));
@@ -254,7 +254,16 @@ for (const ym of lista) {
   const vig = vigDe(ano, mes);
   const ini = `${ym}-01`, fim = `${ym}-${String(new Date(ano, mes, 0).getDate()).padStart(2, '0')}`;
   try {
-    const bal = await pede(`/api/v1/benner/lancamentos-dre?ano=${ano}&mes=${mes}`, `balancete ${vig}`);
+    /* o balancete do mês inteiro às vezes passa dos 60 s do gateway da TI (jun/26 deu 504 em todas as tentativas):
+       aí pede filial por filial (handle_filial), que é bem mais leve */
+    let bal;
+    try { bal = await pede(`/api/v1/benner/lancamentos-dre?ano=${ano}&mes=${mes}`, `balancete ${vig}`); }
+    catch (e) { if (!/HTTP 50[234]/.test(e.message)) throw e;
+      log(`   balancete ${vig}: mês inteiro não passa · pedindo por filial`);
+      if (!FILIAIS) FILIAIS = (await pede('/api/v1/benner/filiais', 'filiais')).map(f => f.handle ?? f.handle_filial).filter(x => x != null);
+      bal = [];
+      for (const f of FILIAIS) bal.push(...await pede(`/api/v1/benner/lancamentos-dre?ano=${ano}&mes=${mes}&handle_filial=${f}`, `balancete ${vig} · filial ${f}`));
+    }
     const real = bal.filter(x => (!x.cenario || /realizado/i.test(x.cenario)) && CONTAS.has(String(x.handle_conta)) && x.handle_filial != null);
     const pares = new Map();   // filial|conta → soma do balancete
     for (const x of real) { const k = x.handle_filial + '|' + x.handle_conta; pares.set(k, (pares.get(k) || 0) + num(x.valor)); }
