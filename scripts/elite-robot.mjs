@@ -1673,7 +1673,7 @@ async function main() {
 
   const soInd = (process.env.ELITE_IND || '').split(',').map(s => s.trim()).filter(Boolean);
   const inds = soInd.length ? INDICADORES.filter(i => soInd.includes(i.chave)) : INDICADORES;
-  if (!inds.length) { console.error('ELITE_IND não casou com nenhum indicador'); process.exit(1); }
+  if (!inds.length && MODE !== 'dia') { console.error('ELITE_IND não casou com nenhum indicador'); process.exit(1); }
 
   const hoje = new Date();
   const mesAnterior = vigDe(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1));
