@@ -152,6 +152,14 @@ if (SO === 'carta') {
   try { grava('tb-ginfo-ativos', await tudo('ginfo_snapshot', 'chave', '&chave=eq.ativos')); } catch (e) { console.log(`ativos: falhou (${e.message})`); }
   process.exit(0);
 }
+if (SO === 'lavagem') {
+  // planilha de lavagem por unidade (Renan, 17/12/2026): razão (fornecedor), DRE (total), Carta e FT (lavagem paga)
+  for (const [t, o, f] of [['ca_manutencao', 'linha', ''], ['ca_dre_frota', 'vigencia,linha', ''],
+    ['carta_custos', 'id', '&vigencia=gte.2026-01&conta=ilike.*Lava*'], ['manut_api_linha', 'vigencia', '']]) {
+    try { grava('tb-' + t, await tudo(t, o, f)); } catch (e) { console.log(`${t}: falhou (${e.message})`); }
+  }
+  process.exit(0);
+}
 if (SO === 'cgr') {
   const FT_CGR = ['Caminhao', 'CaminhaoAS', 'Van', 'Resumo', 'ResumoAS', 'ResumoVan', 'CombustivelRota', 'CombustivelListaAS'];
   const lay = await tudo('ft_layout', 'canal,tabela,vigencia', `&ano=gte.2024&tabela=in.(${FT_CGR.join(',')})`);
