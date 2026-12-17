@@ -86,6 +86,9 @@ const FOTO = async () => {
   const piorPrimeiro = (a, f) => a.slice().sort((x, y) => (ORD[x._s] ?? 3) - (ORD[y._s] ?? 3) || (f ? (f(y) || 0) - (f(x) || 0) : 0));
   const BOT = {
     sv: c => piorPrimeiro(rows('stressV', c).filter(r => r.desc > 0).map(r => fx({ Placa: r.placa, Projeto: nn(r.proj), Viagens: nn(r.viagens), Desconto: r.desc, _o: r.desc }, dDe(r.ult), 'cr')), r => r._o),
+    /* IVs do Stress Test (Renan, 17/12/2026: "pode criar os IVs do Stress Test"): veículos ainda sem saída no mês e dias desde a última saída */
+    svs: c => piorPrimeiro(rows('stressV', c).filter(r => r.saida !== 'COM SAIDA').map(r => { const d = dDe(r.ult); return fx({ Placa: r.placa, Projeto: nn(r.proj), 'Última saída': r.ult ? dd(r.ult) : '—', _o: d === '' ? 9999 : d }, d, d === '' || d > 30 ? 'cr' : 'cy'); }), r => r._o),
+    svd: c => piorPrimeiro(rows('stressV', c).filter(r => r.ult).map(r => { const d = dDe(r.ult); return fx({ Placa: r.placa, Projeto: nn(r.proj), 'Última saída': dd(r.ult), _o: d }, d, d > 30 ? 'cr' : d > 20 ? 'cy' : 'cg'); }), r => r._o),
     se: c => rows('stressE', c).filter(r => r.contratada && (r.d1 > 0 || r.d2 > 0)).map(r => fx({ Placa: r.placa, '1ª quinzena': r.d1, '2ª quinzena': r.d2 }, '', 'cr')),
     cf: c => piorPrimeiro(rows('cifv', c).filter(r => r.ad != null && r.ad < 1).map(r => fx({ Placa: r.placa, Projeto: nn(r.proj), 'Situação Ginfo': nn(r.st) }, dDe(r.dcivf), 'cr'))),
     pv: c => piorPrimeiro(rows('prev', c).filter(r => r.ad != null && r.ad < 1 || (r.dias != null && r.dias <= 7)).map(r => fx({ Placa: r.placa, Projeto: nn(r.proj), Modelo: nn(r.modelo), 'Dias p/ próxima': nn(r.dias), _o: -(r.dias ?? 0) }, dDe(r.ult), r.ad != null && r.ad < 1 ? 'cr' : pz(r.dias))), r => r._o),
@@ -169,6 +172,10 @@ const FOTO = async () => {
     put('al', s.al, s.al == null ? 'mut' : s.al >= 80 ? 'cg' : 'cr', BOT.al);
     put('sv', s.sv, clsPctMeta(s.sv), BOT.sv);
     put('se', s.se, clsPctMeta(s.se), BOT.se);
+    { const rv = rows('stressV', c); if (rv.length) {
+        const sem = rv.filter(r => r.saida !== 'COM SAIDA').length; put('svs', sem, sem ? 'cr' : 'cg', BOT.svs);
+        const ds = rv.filter(r => r.ult).map(r => dDe(r.ult)).filter(d => d !== ''); const mx = ds.length ? Math.max(...ds) : null;
+        put('svd', mx, mx == null ? 'mut' : mx > 30 ? 'cr' : mx > 20 ? 'cy' : 'cg', BOT.svd); } }
     put('cf', s.cf, clsPctMeta(s.cf), BOT.cf);
     put('os', s.os, s.os == null ? 'mut' : s.os >= 90 ? 'cg' : s.os >= 70 ? 'cy' : 'cr', BOT.os);
     put('ck', s.ck, s.ck == null ? 'mut' : s.ck >= 100 ? 'cg' : 'cr', BOT.ck);

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612151500">
+<meta name="build" content="202612170950">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1740,7 +1740,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612141030"></script>
+<script src="../assets/build-check.js?v=202612170950"></script>
 <script>
 /* layout novo: o Score vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */
@@ -1750,7 +1750,9 @@ DeckCards.auto();
 </script>
 <style>
 @media(min-width:861px){
-  html.deck .el-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,5fr);gap:12px;flex:0 0 auto;height:calc(var(--dk-card-h)*1.6);}
+  html.deck .el-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,5fr);gap:12px;flex:0 0 auto;height:calc(var(--dk-card-h)*1.4);}
+  /* cards um pouco mais baixos e o gráfico com o resto da altura (Renan, 17/12/2026: "diminua um pouco a altura dos cards, e aumente a altura do gráfico") */
+  html.deck #vw-resumo .gcard{max-height:none;}
   html.deck .el-top>.dkc{grid-template-columns:1fr!important;height:100%;}
   html.deck .el-top>.dkc .c{height:100%;}
   html.deck .el-top>.dkc .v{font-size:44px;}
