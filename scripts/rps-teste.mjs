@@ -475,10 +475,11 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   // recolhido (o padrão): só os ICs à vista, com o "+N" dos IVs; clicar no IC abre os IVs dele; o link abre e recolhe todos
   await pg.evaluate(() => { IV_AB.clear(); monta(); }); await pronto();
   const rc = (await lerG())[0].ls;
-  t(rc.filter(l => l.tp === 'IV').length === 0 && rc.find(l => l.t === 'Aferições').pm === '+3' && rc.find(l => l.t === 'SLA de atendimento').pm === '+4' && rc.find(l => l.t === 'Preventivas').pm === '+2', 'recolhido: só os ICs, com o +N dos IVs escondidos', rc.map(l => l.tp + ' ' + l.t + l.pm));
+  t(rc.filter(l => l.tp === 'IV').length === 0 && rc.find(l => l.t === 'Aferições').pm === '+' && rc.find(l => l.t === 'SLA de atendimento').pm === '+' && rc.find(l => l.t === 'Preventivas').pm === '+', 'recolhido: só os ICs, com o +N dos IVs escondidos', rc.map(l => l.tp + ' ' + l.t + l.pm));
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
   const alt = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), h = s && s.querySelector('table.rps-mx tr.h2'), sc = s && s.querySelector('table.rps-mx tr.score'); return h && sc ? { h: Math.round(h.getBoundingClientRect().height), sc: Math.round(sc.getBoundingClientRect().height) } : null; });
   t(alt && Math.abs(alt.sc - alt.h) <= 3, 'a linha Score tem a altura do cabeçalho', alt);
+  if (process.env.SHOT_DIR) await pg.screenshot({ path: process.env.SHOT_DIR + '/rps-gerot-recolhido.png' });
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-recolhido.png') });
   // Apresentar editável: a própria prévia ocupa a tela e o clique no dia abre o detalhe
   await pg.evaluate(() => apresentar()); await pg.waitForTimeout(400);

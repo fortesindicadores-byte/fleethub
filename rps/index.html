@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612171026">
+<meta name="build" content="202612171039">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1194,7 +1194,7 @@ const ORD_COR={'#FF0000':0,'#E9A400':2,'#00B300':3};
 function sResumo(inst){
   const e=semDados(); if(e) return vazioSl('Resumo Gerencial',inst,e);
   const sc=valSem('score',VIG), ant=valSem('score',somaD(VIG,-7)), d=sc!=null&&ant!=null?sc-ant:null;
-  const its=INDS().filter(x=>!x.qtd&&!x.cons&&!x.num&&!x.menor&&x.meta!=null).map(x=>({x,v:valSem(x.k,VIG)})).filter(o=>o.v!=null);
+  const its=INDS().filter(x=>x.tp!=='IV'&&!x.qtd&&!x.cons&&!x.num&&!x.menor&&x.meta!=null).map(x=>({x,v:valSem(x.k,VIG)})).filter(o=>o.v!=null);
   const csm=cfgInd().off.includes('cons')?null:consAgg(semDias(VIG)), csC=csm?clDe('cons',csm.v,csm.m):'';
   const crit=its.filter(o=>o.x.cl(o.v)==='r').length+(csC==='r'?1:0);
   /* posição entre as unidades que a pessoa enxerga (score médio da semana) */
@@ -1308,7 +1308,7 @@ function sGerot(inst){
     const dyp=ry==null||!my?null:(ry/my-1)*100, fP=v=>v==null?'—':(v>0?'+':'')+nf(v,0)+'%';   // Δ % e Δ YTD % inteiros, em % (Renan, 30/11/2026); contagem (meta 0) segue em unidades
     const fM=v=>v==null?'—':(x.cons||x.dec)?nf(v,2):x.qtd?nf(v,0):x.num?nf(v,1):nf(v,1)+'%';   // Meta e Real com 1 casa (Renan, 30/11/2026)
     const dica=(tp==='IC'?'IC · item de controle: o resultado do item'+(x.ic&&ICT[x.ic]?' '+x.ic+' '+ICT[x.ic]:'')+(o.nIv?' · '+o.nIv+(o.nIv>1?' IVs':' IV')+' embaixo (clique para '+(o.ab?'recolher':'abrir')+')':''):(crit?'IV crítico':'IV · item de verificação')+(o.de?' de '+o.de:'')+': causa que a unidade acompanha')+(x.dica?' · '+x.dica:'');
-    return `<tr class="${tp==='IV'?'iv':'ic'}${crit?' crit':''}${o.orf?' orf':''}" data-ind="${esc(x.k)}"><td class="ind"${o.nIv?` data-ivs="${esc(x.k)}"`:''} title="${esc(dica)}"><i class="nm"${x.ic&&ICT[x.ic]?` data-book="${x.ic}" title="${esc(x.ic+' · '+ICT[x.ic]+': ver os requisitos do book do '+ver)}"`:''}>${x.ic||''}</i><i class="tp">${tp}</i><span class="nome">${esc(x.t)}</span>${crit?'<i class="ivc">crítico</i>':''}${o.nIv?`<i class="pm">${o.ab?'−':'+'+o.nIv}</i>`:''}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
+    return `<tr class="${tp==='IV'?'iv':'ic'}${crit?' crit':''}${o.orf?' orf':''}" data-ind="${esc(x.k)}"><td class="ind"${o.nIv?` data-ivs="${esc(x.k)}"`:''} title="${esc(dica)}"><i class="nm"${x.ic&&ICT[x.ic]?` data-book="${x.ic}" title="${esc(x.ic+' · '+ICT[x.ic]+': ver os requisitos do book do '+ver)}"`:''}>${x.ic||''}</i><i class="tp">${tp}</i><span class="nome">${esc(x.t)}</span>${crit?'<i class="ivc">crítico</i>':''}${o.nIv?`<i class="pm">${o.ab?'−':'+'}</i>`:''}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
       `<td class="n b ${cDp}"${dk} title="▲ ${esc(tDl)}">${fP(dp)}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))+(x.cons&&my!=null?' vs '+nf(my,2)+' rem.':'')+' · '+esc(yo.f)}">${x.qtd?fD(dy):fP(dyp)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
   /* SEM LINHA DE DIVISÃO (Renan, 16/12/2026: "Ficou muito bosta essas divisões. Mantenha apenas o número do lado"): a ordem é a do
      book e cada linha leva o número do item e a classificação IC ou IV. O IC fica sempre à vista; os IVs dele ficam embaixo,
@@ -1335,9 +1335,9 @@ function sGerot(inst){
   const total=grupos.reduce((t,g)=>t+g.length,0), pg=Math.max(1,Math.ceil((total+1)/GER_MAX)), alvo=Math.ceil(total/pg);
   const pags=[[]]; let c=0; grupos.forEach(g=>{ if(c&&c+g.length>alvo&&pags.length<pg){ pags.push([]); c=0; } const u=pags[pags.length-1]; g.forEach(x=>u.push(x)); c+=g.length; });
   return pags.map((ls,i)=>{ const ult=i===pags.length-1, nl=ls.length+(ult?1:0);
-    return sl({titulo:`Gerot · ${mesT}${pags.length>1?` · ${i+1} de ${pags.length}`:''}`,corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr" style="max-height:calc(${nl*GER_ALT+20}px*var(--k))">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${ls.map(l=>linha(l.x,l.o)).join('')}${ult?score:''}</tbody></table>${leg}</div>`},inst,i?null:'Gerot'); });
+    return sl({titulo:`Gerot · ${mesT}${pags.length>1?` · ${i+1} de ${pags.length}`:''}`,corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr" style="height:calc(${nl*GER_ALT+20}px*var(--k));max-height:100%">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${ls.map(l=>linha(l.x,l.o)).join('')}${ult?score:''}</tbody></table>${leg}</div>`},inst,i?null:'Gerot'); });
 }
-const GER_MAX=44, GER_ALT=27;   /* um slide só, mesmo com os IVs abertos (Renan, 16/12/2026: "Não precisa ser 3 slide. Apenas precisa ficar proporcional e caber") */
+const GER_MAX=44, GER_ALT=25;   /* um slide só, mesmo com os IVs abertos (Renan, 16/12/2026: "Não precisa ser 3 slide. Apenas precisa ficar proporcional e caber") */
 /* T1 = Empurrada, Insumos e armazém (VPO); T2 = CDDs e CDI (DPO) */
 const tierCod=c=>/T1|^PIR$/.test(c)?'T1':'T2';
 const verBook=()=>CODS.length&&CODS.every(c=>tierCod(c)==='T1')?'VPO':'DPO';
@@ -1578,7 +1578,7 @@ body:not(.final) table.rps-mx td.ind[data-ivs]{cursor:pointer}
 table.rps-mx tr.iv td.ind i.ivc{font-style:normal;font-weight:700;font-size:.82em;margin-left:calc(7px*var(--k));color:#F97316}
 body:not(.final) table.rps-mx td.ind i.nm[data-book]{cursor:pointer}body:not(.final) table.rps-mx td.ind i.nm[data-book]:hover{opacity:1;text-decoration:underline}
 /* a tabela ocupa a altura do card e as fileiras dividem a sobra (Renan, 29/11/2026: "pode aumentar um pouco a altura da tabela para distribuir melhor") */
-.rps-mxw table.rps-mx{flex:1 1 auto}table.rps-mx tr.h1,table.rps-mx tr.h2{height:1px}table.rps-mx tr.h2 th small.dt{font-weight:600}table.rps-mx tr.h2 th.dia:not(.sem){font-weight:500}table.rps-mx tr.h2 th.dia:not(.sem) small{font-weight:500}
+.rps-mxw table.rps-mx{flex:0 1 auto}.rps-mxw{justify-content:center}.rps-mxw .rps-leg{margin-top:0}/* centrada no slide, linhas mais baixas e uma linha vertical separando Meta · Real · Δ % · Δ YTD % (Renan, 17/12/2026) */table.rps-mx tr>:nth-child(2){border-left:1px solid rgba(15,23,42,.22)!important}table.rps-mx tr>:nth-child(5){border-right:1px solid rgba(15,23,42,.22)!important}body.escuro table.rps-mx tr>:nth-child(2){border-left-color:rgba(255,255,255,.22)!important}body.escuro table.rps-mx tr>:nth-child(5){border-right-color:rgba(255,255,255,.22)!important}table.rps-mx tr.h2>:nth-child(2),table.rps-mx tr.score>:nth-child(2){border-left-color:rgba(255,255,255,.28)!important}table.rps-mx tr.h2>:nth-child(5),table.rps-mx tr.score>:nth-child(5){border-right-color:rgba(255,255,255,.28)!important}table.rps-mx tr.h1,table.rps-mx tr.h2{height:1px}table.rps-mx tr.h2 th small.dt{font-weight:600}table.rps-mx tr.h2 th.dia:not(.sem){font-weight:500}table.rps-mx tr.h2 th.dia:not(.sem) small{font-weight:500}
 table.rps-mx{width:100%;border-collapse:collapse;font-size:calc(8.7px*var(--k));table-layout:auto}
 table.rps-mx th,table.rps-mx td{padding:calc(4px*var(--k)) calc(4px*var(--k));text-align:center;white-space:nowrap}
 table.rps-mx tr.h2 th{background:#15181D;box-shadow:1px 0 0 #15181D;color:#fff;font-weight:800;font-size:calc(8.2px*var(--k))}
@@ -2388,6 +2388,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612171026"></script>
+<script src="../assets/build-check.js?v=202612171039"></script>
 </body>
 </html>
