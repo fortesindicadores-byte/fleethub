@@ -164,6 +164,9 @@ async function main() {
   if (falhou.length) log(`::warning::filiais sem resposta: ${falhou.join(', ')}`);
   if (SECO || ARQ) { log('ensaio: nada gravado'); return; }
 
+  // sem a tabela no banco (SQL ainda não rodado): avisa e não falha o passo do DRE API Robot
+  const tem = await fetch(`${SB}/rest/v1/req_api_item?select=handle_req&limit=1`, { headers: H });
+  if (!tem.ok) { const t = await tem.text(); if (tem.status === 404 || /PGRST205|does not exist/.test(t)) { log('::warning::req_api_item não existe no banco: rodar scripts/req-api.sql'); return; } }
   const agora = new Date().toISOString(); itens.forEach(x => { x.carregado_em = agora; });
   let grav = 0;
   for (let i = 0; i < itens.length; i += 500) {

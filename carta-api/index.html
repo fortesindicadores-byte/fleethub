@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612151500">
+<meta name="build" content="202612171534">
 <title>Carta de Custos · API</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1340,7 +1340,7 @@ async function toggleAprv(el){
   tr.replaceWith(tmp.firstElementChild);
   renderAderencia(curRows());
 }
-let _loadSeq=0;
+let _loadSeq=0, API_ERR='';
 async function loadRows(){
   const units=curUnits(), vigs=curVigs();
   if(!sb||!units.length||!vigs.length){ marcarCarregando(false); return; }
@@ -1352,6 +1352,7 @@ async function loadRows(){
      simplesmente não existia na tela. (A leitura é CC.lerLancamentos.) */
   const {data,erro}=await lerApi(units,vigs);
   if(seq!==_loadSeq) return;
+  API_ERR=erro?(/req_api_item|PGRST205|does not exist/.test(erro.message||String(erro))?'sem a tabela req_api_item no banco (rodar o SQL da Carta · API)':'API sem resposta: '+(erro.message||erro)):'';
   if(erro){ console.error(erro); ROWS=[]; }
   else ROWS=data;
   await Promise.all([loadDRE(), loadComb()]);
@@ -1368,7 +1369,7 @@ function atualizaSub(){
   const uL=u.length===1?NOME_BASE(u[0]):u.length+' unidades';
   const vL=v.length===1?vigLabel(v[0]).toUpperCase():v.length+' vigências';
   const now=new Date();
-  set('titSub', `${uL} · ${vL} · API do Benner · atualizado ${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`);
+  set('titSub', `${uL} · ${vL} · API do Benner · atualizado ${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${API_ERR?' · '+API_ERR:''}`);
 }
 /* COMBUSTÍVEIS — realizado dos abastecimentos do ERP (Renan, 09/10/2026).
    As regras (só OS encerradas, só diesel e Arla, unidade pelo projeto da OS,
@@ -2249,6 +2250,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612141030"></script>
+<script src="../assets/build-check.js?v=202612171534"></script>
 </body>
 </html>
