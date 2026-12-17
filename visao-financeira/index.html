@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612152330">
+<meta name="build" content="202612171149">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Visão Financeira · DRE Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -575,7 +575,7 @@ html.deck .fct-kpis .kpi .km{margin-top:auto;}
     </button>
     <button class="s-item" data-vw="resumorps" style="display:none">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M10 3v18M10 12h11"/></svg>
-      Resumo Gerencial · RPQ
+      Resumo Gerencial · RPS
     </button>
     <button class="s-item" data-vw="av">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>
@@ -2674,7 +2674,7 @@ function renderFCT(){
 loadDraft(); loadCens(); renderCenBar();
 
 /* ── navegação entre as visões ── */
-const TIT={resumo:'Resumo Gerencial',nominal:'Análise Nominal',nominalg:'Análise Nominal · Gerot',resumorps:'Resumo Gerencial · RPQ',av:'Análise Horizontal e Vertical',
+const TIT={resumo:'Resumo Gerencial',nominal:'Análise Nominal',nominalg:'Análise Nominal · Gerot',resumorps:'Resumo Gerencial · RPS',av:'Análise Horizontal e Vertical',
   ponte:'Ponte do Custo',matriz:'Visão Matricial',remmeta:'Rem Meta × Rem DRE',
   ytg:'YTG + TGT · Bridge',cen1:'YTG + TGT · Cenário 1',cen2:'YTG + TGT · Cenário 2',
   fct1:'Forecast · Cenário 1 — Receita Fixa',fct2:'Forecast · Cenário 2 — Receita Tendência'};
@@ -2849,6 +2849,6 @@ function gerarApresentacao(){
   const rv=$('ref-brl-v'); if(rv) new MutationObserver(monta).observe(rv,{childList:true,characterData:true,subtree:true});   // o toggle vs REM / vs ORÇ troca os cards junto
 })();
 </script>
-<script src="../assets/build-check.js?v=202612141030"></script>
+<script src="../assets/build-check.js?v=202612171149"></script>
 </body>
 </html>

@@ -286,19 +286,19 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   await pg.fill('#drP', '2026-12-01');
   await pg.evaluate(() => geraAcao()); await pg.waitForTimeout(500);
   const ins = await pg.evaluate(() => window.__ins.slice(-1)[0]);
-  t(ins && ins.tab === 'plano_acao' && ins.r.origem === 'RPS' && ins.r.unidade === 'MCC T2' && ins.r.fato === 'Disponibilidade' && /^24\/11\/2026 · 91% \(meta 95%\) · RPQ de 22\/11\/2026$/.test(ins.r.fato_desvio) && ins.r.prazo === '2026-12-01' && ins.r.vigencia === 'nov/26', 'Gerar ação grava no Plano de Ação (origem RPS)', ins);
+  t(ins && ins.tab === 'plano_acao' && ins.r.origem === 'RPS' && ins.r.unidade === 'MCC T2' && ins.r.fato === 'Disponibilidade' && /^24\/11\/2026 · 91% \(meta 95%\) · RPS de 22\/11\/2026$/.test(ins.r.fato_desvio) && ins.r.prazo === '2026-12-01' && ins.r.vigencia === 'nov/26', 'Gerar ação grava no Plano de Ação (origem RPS)', ins);
   const ac = await slideTxt(pg, 'acoes');
   t(/Cobrar a oficina/.test(ac) && /24\/11/.test(ac) && /Disponibilidade/.test(ac), 'a ação entra no slide de Ações da semana', ac.slice(0, 300));
   t(await pg.evaluate(() => DECK[POS].item) === 'acoes', 'depois de gerar, a prévia vai para o slide de Ações');
 
   // follow-up S-1
   const fw = await slideTxt(pg, 'follow');
-  t(!/Calibrar a frota/.test(fw) && /Fechar as OS/.test(fw) && !/Outra unidade/.test(fw) && /Concluídas\s*1/.test(fw), 'Follow-up da última RPQ: só a ação em aberto na tabela (a concluída fica só na contagem)', fw.slice(0, 300));
-  t(/15\/11 a 21\/11/.test(fw) && /última RPQ/.test(fw), 'o follow-up diz de qual reunião são as ações (a última RPQ com ação)');
+  t(!/Calibrar a frota/.test(fw) && /Fechar as OS/.test(fw) && !/Outra unidade/.test(fw) && /Concluídas\s*1/.test(fw), 'Follow-up da última RPS: só a ação em aberto na tabela (a concluída fica só na contagem)', fw.slice(0, 300));
+  t(/15\/11 a 21\/11/.test(fw) && /última RPS/.test(fw), 'o follow-up diz de qual reunião são as ações (a última RPS com ação)');
   // follow-up da RPM: as ações do FCA do último mês tratado (out/26), num slide à parte
   const fr = await pg.evaluate(() => { const ss = DECK.filter(d => d.item === 'follow'); const d = document.createElement('div'); d.innerHTML = ss[1] ? ss[1].html : ''; return { n: ss.length, tx: d.textContent.replace(/\s+/g, ' '), linhas: [...d.querySelectorAll('tr[data-fca]')].map(r => r.dataset.fca), ac: [...d.querySelectorAll('tr[data-fca] td.rps-txt')].map(c => c.textContent) }; });
   if (SHOT) { await pg.evaluate(() => { POS = DECK.map(d => d.item).lastIndexOf('follow'); mostra(); }); await pg.waitForTimeout(500); await pg.screenshot({ path: path.join(SHOT, 'rps-follow-rpm.png') }); await pg.evaluate(() => { POS = DECK.findIndex(d => d.item === 'follow'); mostra(); }); await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(SHOT, 'rps-follow-rpq.png') }); }
-  t(fr.n === 2 && /ações da RPM · out\/26/.test(fr.tx), 'follow-up em dois slides: última RPQ e ações da RPM (out/26)', fr.tx.slice(0, 160));
+  t(fr.n === 2 && /ações da RPM · out\/26/.test(fr.tx), 'follow-up em dois slides: última RPS e ações da RPM (out/26)', fr.tx.slice(0, 160));
   t(JSON.stringify(fr.linhas) === JSON.stringify(['f1']), 'RPM: só as ações EM ABERTO da unidade no último mês tratado (sem a concluída, sem set/26, sem o mês da semana, sem fato sem ação, sem outra unidade)', fr.linhas);
   t(fr.ac[0] === 'Vistoriar as placas listadas' && /Ações da RPM\s*2\s*ações no total\s*Concluídas\s*150% das ações\s*Em aberto\s*150% das ações\s*Vencidas\s*1/.test(fr.tx), 'RPM: a ação sem o número, e as contagens (2 · 1 concluída · 1 em aberto · 1 vencida)', [fr.ac[0], fr.tx.slice(0, 200)]);
   t(!/Dono/.test(fr.tx) && /Fato\s*Ação\s*Prazo\s*Status/.test(fr.tx), 'follow-up enxuto: Fato · Ação · Prazo · Status, sem Dono', fr.tx.slice(0, 200));
@@ -312,10 +312,10 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   await pg.evaluate(() => fechaFca()); await pg.waitForTimeout(200);
   await pg.evaluate(() => { abrePa('a2'); }); await pg.waitForTimeout(300);
   const cp = await pg.evaluate(() => { const o = document.getElementById('kmodal-ov'), c = document.getElementById('km-causa').closest('.ac-bd>div'); return { vis: getComputedStyle(o).display !== 'none', so: o.classList.contains('so-acao'), causaVis: c ? getComputedStyle(c).display !== 'none' : null, acao: document.getElementById('km-acao').value }; });
-  t(cp.vis && cp.so && cp.causaVis === false && /Fechar as OS/.test(cp.acao), 'a ação da RPQ abre a mesma caixa, só com a ação (como no Plano de Ação)', cp);
+  t(cp.vis && cp.so && cp.causaVis === false && /Fechar as OS/.test(cp.acao), 'a ação da RPS abre a mesma caixa, só com a ação (como no Plano de Ação)', cp);
   await pg.evaluate(() => { document.getElementById('km-status').value = 'Em andamento'; return gravaFca(); }); await pg.waitForTimeout(300);
   const up2 = await pg.evaluate(() => window.__upd.filter(u => u.tab === 'plano_acao').pop());
-  t(up2 && up2.id === 'a2' && up2.p.status === 'Em andamento' && !('causa' in up2.p), 'na caixa, a ação da RPQ grava no plano_acao', up2);
+  t(up2 && up2.id === 'a2' && up2.p.status === 'Em andamento' && !('causa' in up2.p), 'na caixa, a ação da RPS grava no plano_acao', up2);
   await pg.evaluate(() => fechaFca()); await pg.waitForTimeout(200);
   // IVs da Disponibilidade, dos eventos do app e da foto de ativos (dia 24/11, MCC T1 + T2)
   const ev = await pg.evaluate(() => ({ p7: valDia('p7', '2026-11-24'), pvv: valDia('pvv', '2026-11-24'), agp: valDia('agp', '2026-11-24'), rei: valDia('rei', '2026-11-24'), tmp: valDia('tmp', '2026-11-24'), dpu: valDia('dpu', '2026-11-24'), dpw: valDia('dpw', '2026-11-24'),
@@ -423,7 +423,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   // trocar de semana
   await pg.evaluate(() => { VIG = '2026-11-15'; ABERTAS = new Set(); filtros(); monta(); }); await pg.waitForTimeout(300);
   const fw2 = await slideTxt(pg, 'follow');
-  t(/Nenhuma ação de RPQ anterior a esta semana/.test(fw2), 'semana 15/11: não há RPQ anterior com ação');
+  t(/Nenhuma ação de RPS anterior a esta semana/.test(fw2), 'semana 15/11: não há RPS anterior com ação');
   t(!errs.length, 'sem erro de JavaScript', errs);
   await ctx.close();
 }
