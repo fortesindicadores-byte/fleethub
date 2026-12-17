@@ -121,6 +121,7 @@ jobs:
         run: node scripts/elite-robot.mjs
         env:
           ELITE_MODE:               dia
+          ELITE_DIA_VOLTA:          '5'
           GINFO_USER:               ${{ secrets.GINFO_USER }}
           GINFO_PASS:               ${{ secrets.GINFO_PASS }}
           GINFO_URL:                ${{ secrets.GINFO_URL }}

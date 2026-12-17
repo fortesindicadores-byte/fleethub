@@ -89,6 +89,18 @@ const FOTO = async () => {
     /* IVs do Stress Test (Renan, 17/12/2026: "pode criar os IVs do Stress Test"): veículos ainda sem saída no mês e dias desde a última saída */
     svs: c => piorPrimeiro(rows('stressV', c).filter(r => r.saida !== 'COM SAIDA').map(r => { const d = dDe(r.ult); return fx({ Placa: r.placa, Projeto: nn(r.proj), 'Última saída': r.ult ? dd(r.ult) : '—', _o: d === '' ? 9999 : d }, d, d === '' || d > 30 ? 'cr' : 'cy'); }), r => r._o),
     svd: c => piorPrimeiro(rows('stressV', c).filter(r => r.ult).map(r => { const d = dDe(r.ult); return fx({ Placa: r.placa, Projeto: nn(r.proj), 'Última saída': dd(r.ult), _o: d }, d, d > 30 ? 'cr' : d > 20 ? 'cy' : 'cg'); }), r => r._o),
+    /* IVs de Preventivas, CIVF, Stress Test de empilhadeiras, Documentos e FCA (Renan, 17/12/2026: "Preventivas, CIVF, stress test
+       empilhadeira, Resíduos, Aderência ao FCA e consumo com certeza também têm IVs") */
+    pvn: c => piorPrimeiro(rows('prev', c).filter(r => r.ad != null && r.ad < 1).map(r => fx({ Placa: r.placa, Projeto: nn(r.proj), Modelo: nn(r.modelo), 'Dias p/ próxima': nn(r.dias), 'OS aberta': nn(r.os), _o: -(r.dias ?? 0) }, dDe(r.ult), 'cr')), r => r._o),
+    pv7: c => piorPrimeiro(rows('prev', c).filter(r => !(r.ad != null && r.ad < 1) && r.dias != null && r.dias >= 0 && r.dias <= 7).map(r => fx({ Placa: r.placa, Projeto: nn(r.proj), Modelo: nn(r.modelo), 'Dias p/ próxima': r.dias, 'OS aberta': nn(r.os), _o: -r.dias }, dDe(r.ult), 'cy')), r => r._o),
+    cfn: c => piorPrimeiro(rows('cifv', c).filter(r => /NAO REALIZ/.test(_n(r.st))).map(r => fx({ Placa: r.placa, Projeto: nn(r.proj), 'Situação Ginfo': nn(r.st) }, dDe(r.dcivf), 'cr'))),
+    cfl: c => piorPrimeiro(rows('cifv', c).filter(r => r.dl > 0).map(r => fx({ Placa: r.placa, Projeto: nn(r.proj), 'Situação Ginfo': nn(r.st), 'Desconto lavagem': r.dl, _o: r.dl }, dDe(r.dcivf), 'cr')), r => r._o),
+    cfm: c => piorPrimeiro(rows('cifv', c).filter(r => r.dm > 0).map(r => fx({ Placa: r.placa, Projeto: nn(r.proj), 'Situação Ginfo': nn(r.st), 'Desconto manutenção': r.dm, _o: r.dm }, dDe(r.dcivf), 'cr')), r => r._o),
+    se1: c => rows('stressE', c).filter(r => r.contratada && r.d1 > 0).map(r => fx({ Placa: r.placa, Desconto: r.d1 }, '', 'cr')),
+    se2: c => rows('stressE', c).filter(r => r.contratada && r.d2 > 0).map(r => fx({ Placa: r.placa, Desconto: r.d2 }, '', 'cr')),
+    dc7: c => piorPrimeiro((DATA.docs || []).filter(r => r.cod === c && r.dias != null && r.dias >= 0 && r.dias <= 7).map(r => fx({ Placa: r.placa, Documento: r.doc, Vence: dd(r.prox), 'Dias p/ vencer': r.dias, _o: -(r.dias) }, dDe(r.ult), 'cy')), r => r._o),
+    dcp: c => (DATA.docsPend || []).filter(r => r.cod === c).map(r => fx({ Placa: r.placa, 'Tipo veículo': nn(r.tipo), 'Documento não vinculado': nn(r.doc) }, '', 'cr')),
+    fcv: c => { try { return (FCAR || []).filter(r => r.cod === c && r.sprazo === 'Vencida').map(r => fx({ Origem: nn(r.origem), Vigência: nn(r.vig), Fato: nn(r.fato), Prazo: r.prazoD ? dd(r.prazoD) : '—', Situação: nn(r.status) }, '', 'cr')); } catch (e) { return []; } },
     se: c => rows('stressE', c).filter(r => r.contratada && (r.d1 > 0 || r.d2 > 0)).map(r => fx({ Placa: r.placa, '1ª quinzena': r.d1, '2ª quinzena': r.d2 }, '', 'cr')),
     cf: c => piorPrimeiro(rows('cifv', c).filter(r => r.ad != null && r.ad < 1).map(r => fx({ Placa: r.placa, Projeto: nn(r.proj), 'Situação Ginfo': nn(r.st) }, dDe(r.dcivf), 'cr'))),
     pv: c => piorPrimeiro(rows('prev', c).filter(r => r.ad != null && r.ad < 1 || (r.dias != null && r.dias <= 7)).map(r => fx({ Placa: r.placa, Projeto: nn(r.proj), Modelo: nn(r.modelo), 'Dias p/ próxima': nn(r.dias), _o: -(r.dias ?? 0) }, dDe(r.ult), r.ad != null && r.ad < 1 ? 'cr' : pz(r.dias))), r => r._o),
@@ -182,6 +194,14 @@ const FOTO = async () => {
     put('conf', conf, clsPctMeta(conf, 100, 90), BOT.conf);
     put('blz', blz, clsPctMeta(blz, 100, 90), BOT.blz);
     put('fca', fca, fca == null ? 'mut' : fca < 70 ? 'cr' : fca < 85 ? 'cy' : 'cg', null);
+    { const cnt = (k, cls) => { let b = []; try { b = BOT[k](c); } catch (e) {} return b; };
+      const pr = rows('prev', c); if (pr.length) { const a = cnt('pvn'), b = cnt('pv7'); put('pvn', a.length, a.length ? 'cr' : 'cg', BOT.pvn); put('pv7', b.length, b.length ? 'cy' : 'cg', BOT.pv7); }
+      const cv = rows('cifv', c); if (cv.length) { ['cfn', 'cfl', 'cfm'].forEach(k => { const n = cnt(k).length; put(k, n, n ? 'cr' : 'cg', BOT[k]); }); }
+      const se = rows('stressE', c).filter(r => r.contratada); if (se.length) { ['se1', 'se2'].forEach(k => { const n = cnt(k).length; put(k, n, n ? 'cr' : 'cg', BOT[k]); }); }
+      if (DATA.docs) { const n = cnt('dc7').length; put('dc7', n, n ? 'cy' : 'cg', BOT.dc7); }
+      if (DATA.docsPend) { const n = cnt('dcp').length; put('dcp', n, n ? 'cr' : 'cg', BOT.dcp); }
+      try { if (typeof FCAR !== 'undefined' && FCAR && typeof fcaMetrics === 'function') { const m = fcaMetrics(FCAR.filter(r => r.cod === c));
+        if (m.tt) { put('fcp', m.pPrazo, m.pPrazo >= 85 ? 'cg' : m.pPrazo >= 70 ? 'cy' : 'cr', BOT.fcv); put('fcc', m.pConcl, m.pConcl >= 85 ? 'cg' : m.pConcl >= 70 ? 'cy' : 'cr', null); } } } catch (e) {} }
     put('docs', dvenc, dvenc == null ? 'mut' : dvenc ? 'cr' : d7 ? 'cy' : 'cg', BOT.docs);
     const qE = qErro || qFt;
     ind.qg = { v: qE ? null : qb.length, cls: qE ? 'mut' : qb.length ? 'cr' : 'cg', n: qb.length, b: qb.slice(0, 40), erro: qE || undefined, regra: 'ativo' };

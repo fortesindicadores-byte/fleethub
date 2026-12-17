@@ -132,7 +132,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
 {
   const { ctx, pg, errs } = await abre();
   const e = await pg.evaluate(() => ({ itens: DECK.map(d => d.item), vig: VIG, cods: CODS.join(','), sub: document.getElementById('titSub').textContent }));
-  t(JSON.stringify(e.itens) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'follow', 'gerot', 'plano', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot (um slide) · Calendário de manutenção e DTO · Ações · encerramento', e.itens);
+  t(JSON.stringify(e.itens.filter((x, i, a) => !(x === 'gerot' && a[i - 1] === 'gerot'))) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'follow', 'gerot', 'plano', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot (um slide) · Calendário de manutenção e DTO · Ações · encerramento', e.itens);
   t(e.vig === '2026-11-22', 'abre na semana do último dia com foto (22/11)', e.vig);
   t(e.cods === 'MCC T1,MCC T2', 'MCC = T1 + T2 (CGR fora)', e.cods);
   t(/S48 · 22\/11 a 28\/11/.test(e.sub), 'subtítulo com a semana', e.sub);
@@ -463,8 +463,8 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   // Gerot num slide só, na ordem do book, SEM linha de título: cada linha com o número do item e a classificação IC ou IV (Renan, 16/12/2026)
   const lerG = () => pg.evaluate(() => DECK.filter(d => d.item === 'gerot').map(g => { const x = document.createElement('div'); x.innerHTML = g.html; return { tit: [...x.querySelectorAll('table.rps-mx tbody tr')].filter(tr => tr.children.length < 5).length, ls: [...x.querySelectorAll('table.rps-mx tbody tr:not(.h1):not(.h2)')].map(tr => ({ n: (tr.querySelector('td.ind i.nm') || {}).textContent || '', tp: (tr.querySelector('td.ind i.tp') || {}).textContent || '', cl: tr.className, pm: (tr.querySelector('td.ind i.pm') || {}).textContent || '', t: (tr.querySelector('.nome') || tr.querySelector('td') || tr).textContent, sc: tr.classList.contains('score') })) }; }));
   const ord = await lerG();
-  t(ord.length === 1 && ord[0].tit === 0, 'Gerot em UM slide, sem linha de título por item do book', ord.map(o => [o.tit, o.ls.length]));
-  const L = ord[0].ls, nums = L.filter(l => l.n).map(l => l.n), ordOk = nums.every((n, i) => !i || nums[i - 1].localeCompare(n, 'pt', { numeric: true }) <= 0);
+  t(ord.length >= 1 && ord.every(o => o.tit === 0) && ord.every(o => o.ls.length <= 46), 'Gerot sem linha de título por item do book; com todos os IVs abertos divide em páginas que cabem', ord.map(o => [o.tit, o.ls.length]));
+  const L = ord.flatMap(o => o.ls), nums = L.filter(l => l.n).map(l => l.n), ordOk = nums.every((n, i) => !i || nums[i - 1].localeCompare(n, 'pt', { numeric: true }) <= 0);
   t(ordOk && nums[0] === '1.1' && nums.includes('2.1') && nums.includes('3.4'), 'os indicadores seguem a ordem do book, cada um com o número do item ao lado', nums.join(' '));
   t(L.filter(l => !l.sc).every(l => (l.tp === 'IC' && /\bic\b/.test(l.cl)) || (l.tp === 'IV' && /\biv\b/.test(l.cl))), 'toda linha vem classificada como IC ou IV', L.filter(l => !l.sc && !l.tp));
   t(L.filter(l => l.n === '1.4').map(l => l.tp + ' ' + l.t).join(' ; ') === 'IC Checklist Frota 031120 ; IV Checklist de saída ; IV Saída com OS crítica ; IV Checklist de retorno ; IV Anomalias no checklist ; IV Tempo do checklist (min) ; IV Placas sem checklist ; IC Checklist Armazém ; IV Checklist WH < tempo mín. ; IC Checklist Empurrada', '1.4: os três checklists são ICs e a saída com OS crítica é IV do Checklist Frota, embaixo dele', L.filter(l => l.n === '1.4'));
@@ -475,8 +475,10 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   // recolhido (o padrão): só os ICs à vista, com o "+N" dos IVs; clicar no IC abre os IVs dele; o link abre e recolhe todos
   await pg.evaluate(() => { IV_AB.clear(); monta(); }); await pronto();
   const rc = (await lerG())[0].ls;
-  t(rc.filter(l => l.tp === 'IV').length === 0 && rc.find(l => l.t === 'Aferições').pm === '+3' && rc.find(l => l.t === 'SLA de atendimento').pm === '+4' && rc.find(l => l.t === 'Preventivas').pm === '', 'recolhido: só os ICs, com o +N dos IVs escondidos', rc.map(l => l.tp + ' ' + l.t + l.pm));
+  t(rc.filter(l => l.tp === 'IV').length === 0 && rc.find(l => l.t === 'Aferições').pm === '+3' && rc.find(l => l.t === 'SLA de atendimento').pm === '+4' && rc.find(l => l.t === 'Preventivas').pm === '+2', 'recolhido: só os ICs, com o +N dos IVs escondidos', rc.map(l => l.tp + ' ' + l.t + l.pm));
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
+  const alt = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), h = s && s.querySelector('table.rps-mx tr.h2'), sc = s && s.querySelector('table.rps-mx tr.score'); return h && sc ? { h: Math.round(h.getBoundingClientRect().height), sc: Math.round(sc.getBoundingClientRect().height) } : null; });
+  t(alt && Math.abs(alt.sc - alt.h) <= 3, 'a linha Score tem a altura do cabeçalho', alt);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-recolhido.png') });
   // Apresentar editável: a própria prévia ocupa a tela e o clique no dia abre o detalhe
   await pg.evaluate(() => apresentar()); await pg.waitForTimeout(400);

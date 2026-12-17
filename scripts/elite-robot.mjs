@@ -1378,8 +1378,12 @@ async function rodaDia(page) {
   const iso = d => `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
   const deIso = s => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d); };
   const brt = new Date(Date.now() - 3 * 3600e3), ontem = new Date(brt.getUTCFullYear(), brt.getUTCMonth(), brt.getUTCDate() - 1);
-  const de = /^\d{4}-\d{2}-\d{2}$/.test(process.env.ELITE_DIA_DE || '') ? deIso(process.env.ELITE_DIA_DE) : ontem;
-  const ate = /^\d{4}-\d{2}-\d{2}$/.test(process.env.ELITE_DIA_ATE || '') ? deIso(process.env.ELITE_DIA_ATE) : de;
+  /* ELITE_DIA_VOLTA = quantos dias reler até ontem (Renan, 17/12/2026: dias com checklist faltando no Gerot): o Ginfo recebe parte das
+     viagens e dos checklists com atraso, então a rodada diária relê os últimos dias e o que chegou depois entra sozinho */
+  const volta = Math.max(1, Math.min(10, +process.env.ELITE_DIA_VOLTA || 1)), ini = new Date(ontem); ini.setDate(ini.getDate() - (volta - 1));
+  const temDe = /^\d{4}-\d{2}-\d{2}$/.test(process.env.ELITE_DIA_DE || '');
+  const de = temDe ? deIso(process.env.ELITE_DIA_DE) : ini;
+  const ate = /^\d{4}-\d{2}-\d{2}$/.test(process.env.ELITE_DIA_ATE || '') ? deIso(process.env.ELITE_DIA_ATE) : temDe ? de : ontem;
   const dias = []; for (let d = new Date(de); d <= ate; d.setDate(d.getDate() + 1)) dias.push(new Date(d));
   const telas = ['checklist-t2', 'checklist-t1', 'checklist-wh'].map(k => INDICADORES.find(i => i.chave === k)).filter(Boolean);
   /* o RETORNO da 1.3 - ADERÊNCIA FROTA - 031120: a mesma tela com o filtro Tipo = Retorno (Renan, 16/12/2026: "Checklist pode ter saída,

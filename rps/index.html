@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612170950">
+<meta name="build" content="202612171026">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPQ de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 <script src="../assets/gerot-base.js?v=202611301600"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
-<script src="../assets/apres-slides.js?v=202612152230"></script>
+<script src="../assets/apres-slides.js?v=202612171200"></script>
 <script src="../assets/reuniao-salva.js?v=202612152330"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/fca-auto.js?v=202611260130"></script>
@@ -844,10 +844,14 @@ const IND=[
   {k:'se',  ic:'1.1',tp:'IC',t:'Stress Test Empilhadeiras',meta:100, cl:pm(99.95,95)},
   {k:'svs', ic:'1.1',tp:'IV',pai:'sv',t:'Veículos sem saída no mês', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'Stress Test Frota do Ginfo: veículos que ainda não saíram no mês (todo caminhão precisa rodar pelo menos 1 vez por mês)'},
   {k:'svd', ic:'1.1',tp:'IV',pai:'sv',t:'Dias sem saída (pior placa)', meta:30, num:1, menor:1, mtd:1, cl:v=>v>30?'r':v>20?'y':'g', dica:'Stress Test Frota do Ginfo: maior número de dias desde a última saída entre as placas da unidade. Acima de 30 dias a placa perde o mês'},
+  {k:'se1', ic:'1.1',tp:'IV',pai:'se',t:'Emp. com desconto 1ª qz', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'Stress Test Empilhadeira do Ginfo: empilhadeiras contratadas com desconto na 1ª quinzena do mês'},
+  {k:'se2', ic:'1.1',tp:'IV',pai:'se',t:'Emp. com desconto 2ª qz', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'Stress Test Empilhadeira do Ginfo: empilhadeiras contratadas com desconto na 2ª quinzena do mês'},
   {k:'tel', ic:'1.1',tp:'IV',pai:'sv',t:'Frota sem telemetria',     meta:0,   menor:1, mtd:1, cl:v=>v>0.05?'r':'g', dica:'2.1 - Indisp. Manut. Veículos do Ginfo: parcela da indisponibilidade do mês por falta de sinal de telemetria'},
   {k:'docs',ic:'1.2',tp:'IC',t:'Documentos vencidos',      meta:0,   qtd:1, cl:v=>v>0?'r':'g'},
   {k:'conf',ic:'1.3',tp:'IC',t:'Conformidade',             meta:100, cl:pm(99.95,90)},
   {k:'blz', ic:'1.3',tp:'IV',pai:'conf',t:'Blitz de Segurança',       meta:100, cl:pm(99.95,90)},
+  {k:'dc7', ic:'1.2',tp:'IV',pai:'docs',t:'Docs a vencer em 7 dias', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'y':'g', dica:'1.1 Documentos do Ginfo: documentos que vencem nos próximos 7 dias'},
+  {k:'dcp', ic:'1.2',tp:'IV',pai:'docs',t:'Pendentes de vínculo',  meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'1.1 Documentos do Ginfo: placas com documento ainda não vinculado'},
   {k:'cf',  ic:'1.3',tp:'IC',t:'CIVF',                     meta:100, cl:pm(99.95,95)},
   {k:'chf', ic:'1.4',tp:'IC',t:'Checklist Frota 031120',   meta:95,  tier:'T2', cl:pm(95,85), dica:'Aderência Frota - 031120 do Ginfo: aderência ao checklist no dia'},
   {k:'cha', ic:'1.4',tp:'IC',t:'Checklist Armazém',        meta:95,  cl:pm(95,85), dica:'Aderência Armazém do Ginfo (empilhadeira): aderência ao checklist no dia'},
@@ -863,6 +867,9 @@ const IND=[
   {k:'ckt', ic:'1.4',tp:'IV',pai:'chf',t:'Tempo do checklist (min)', meta:2, num:1, tier:'T2', cl:v=>v>=2?'g':'r', dica:'Aderência Frota - 031120 do Ginfo: tempo médio do checklist no dia, em minutos (ponderado pelas viagens). Checklist feito em menos de 2 minutos não foi feito direito'},
   {k:'ckp', ic:'1.4',tp:'IV',pai:'chf',t:'Placas sem checklist',     meta:0, qtd:1, soma:1, tier:'T2', cl:v=>v>0?'r':'g', dica:'Aderência Frota - 031120 do Ginfo: placas que saíram sem checklist no dia. A semana e o mês somam os dias'},
   {k:'ckm', ic:'1.4',tp:'IV',pai:'cha',t:'Checklist WH < tempo mín.', meta:0, qtd:1, soma:1, cl:v=>v>0?'r':'g', dica:'Aderência Armazém do Ginfo: checklists de empilhadeira realizados abaixo do tempo mínimo no dia. A semana e o mês somam os dias'},
+  {k:'cfn', ic:'1.3',tp:'IV',pai:'cf',t:'CIVF não realizados',    meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'CIVF do Ginfo: placas sem o CIVF do mês (fotos até o dia 20)'},
+  {k:'cfl', ic:'1.3',tp:'IV',pai:'cf',t:'CIVF · desc. lavagem', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'CIVF do Ginfo: placas com desconto de lavagem no mês'},
+  {k:'cfm', ic:'1.3',tp:'IV',pai:'cf',t:'CIVF · desc. manutenção', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'CIVF do Ginfo: placas com desconto de manutenção no mês'},
   {k:'res', ic:'1.5',tp:'IC',t:'Resíduos · pendências',    meta:0,   qtd:1, cl:v=>v>0?'r':'g', dica:'Resíduos do Ginfo: LO ou AF fora do OK, documentos de fornecedor vencidos e CDF pendente'},
   {k:'dp',  ic:'2.1',tp:'IC',t:'Disponibilidade',          meta:95,  cl:pm(95,93)},
   {k:'ig',  ic:'2.1',tp:'IV',pai:'dp',t:'Indisp. Ginfo',            menor:1, mq:1, mtd:1, cl:()=>'', dica:'2.1 - Indisp. Manut. Veículos do Ginfo: indisponibilidade total do mês (stress test, telemetria e manutenção). Meta: melhor que o 3º quartil das unidades'},
@@ -875,6 +882,12 @@ const IND=[
   {k:'agp', ic:'2.1',tp:'IV',pai:'dp',ev:1,t:'Aguardando peça',          meta:0, qtd:1, cl:v=>v>0?'r':'g', dica:'Veículos parados com o status do evento falando em peça (liga com o 2.3 Estoque de peças)'},
   {k:'rei', ic:'2.1',tp:'IV',pai:'dp',ev:1,t:'Reincidência 30 dias',  meta:0, qtd:1, cl:v=>v>0?'r':'g', dica:'Placas que pararam 2 vezes ou mais nos últimos 30 dias'},
   {k:'tmp', ic:'2.1',tp:'IV',pai:'dp',ev:1,t:'Dias parado (média)', num:1, menor:1, mq:1, cl:()=>'', dica:'Média de dias parados dos veículos indisponíveis no dia. Meta: melhor que o 3º quartil das unidades'},
+  {k:'rla', ic:'1.5',tp:'IV',pai:'res',t:'LO / AF fora do OK',     meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'1.4 Resíduos do Ginfo: Licença de Operação e Autorização de Funcionamento fora do OK'},
+  {k:'rdv', ic:'1.5',tp:'IV',pai:'res',t:'Docs fornecedor vencidos', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'1.4 Resíduos do Ginfo: documentos vencidos dos fornecedores de descarte'},
+  {k:'rcd', ic:'1.5',tp:'IV',pai:'res',t:'CDF pendente',           meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'1.4 Resíduos do Ginfo: certificados de destinação final pendentes'},
+  {k:'r12', ic:'1.5',tp:'IV',pai:'res',t:'Docs a vencer 120 dias', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'y':'g', dica:'1.4 Resíduos do Ginfo: documentos que vencem nos próximos 120 dias'},
+  {k:'pvn', ic:'2.2',tp:'IV',pai:'pv',t:'Preventivas vencidas',   meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'2.2 Preventivas do Ginfo: placas com a preventiva vencida'},
+  {k:'pv7', ic:'2.2',tp:'IV',pai:'pv',t:'Prev. a vencer em 7 dias', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'y':'g', dica:'2.2 Preventivas do Ginfo: placas com a preventiva vencendo nos próximos 7 dias'},
   {k:'pv',  ic:'2.2',tp:'IC',t:'Preventivas',              meta:100, cl:pm(99.95,95)},
   {k:'sla', ic:'2.4',tp:'IC',t:'SLA de atendimento',       meta:75,  mtd:1, cl:pm(75,65), dica:'Ordem de Serviço do Ginfo, no mês: OS atendidas dentro do SLA'},
   {k:'os',  ic:'2.4',tp:'IV',pai:'sla',t:'OS no prazo',              meta:90,  cl:pm(90,70)},
@@ -883,8 +896,12 @@ const IND=[
   /* quebra grande é manutenção corretiva: IV do 2.4 (Renan, 16/12/2026: "Quebras grandes deve ser IV de alguma coisa, talvez
      disponibilidade ou algum bloco de corretiva") */
   /* a Aderência ao FCA fica no 3.1 Reuniões Semanais (Renan, 16/12/2026: "FCA mantenha ali. Reuniões semanais") */
+  {k:'fcp', ic:'3.1',tp:'IV',pai:'fca',t:'FCA · ações no prazo',   meta:85, mtd:1, cl:pm(85,70), dica:'Tabela fca: ações da unidade que não estão vencidas, em %'},
+  {k:'fcc', ic:'3.1',tp:'IV',pai:'fca',t:'FCA · ações concluídas', meta:85, mtd:1, cl:pm(85,70), dica:'Tabela fca: ações da unidade concluídas, em %'},
   {k:'fca', ic:'3.1',tp:'IC',t:'Aderência ao FCA',         meta:85,  cl:pm(85,70)},
   {k:'qg',  ic:'2.4',tp:'IV',pai:'sla',t:'Quebras Grandes',          meta:0,   qtd:1, cl:v=>v>0?'r':'g', custo:1, dica:'Lançamentos da Carta de Custos acima de 10% do valor do ativo no Freightech (valor de compra da placa)'},
+  {k:'cpr', ic:'3.3',tp:'IV',pai:'cons',t:'Preço R$/L',            cs:1, dec:2, menor:1, cl:()=>'', dica:'Preço pago no diesel (valor ÷ litros dos abastecimentos do ERP) contra o R$/L remunerado da placa no mês'},
+  {k:'clx', ic:'3.3',tp:'IV',pai:'cons',t:'Litros acima do rem.', cs:1, qtd:1, meta:0, menor:1, cl:v=>v>0?'r':'g', dica:'Litros abastecidos menos os litros que o Km/L remunerado previa para o km rodado (positivo = gastou a mais). A semana e o mês somam'},
   {k:'cons',ic:'3.3',tp:'IC',t:'Consumo Km/L',             cons:1, custo:1, cl:()=>'', dica:'Km/L dos abastecimentos de diesel do ERP (km pelo hodômetro entre um abastecimento e o anterior da placa) contra o Km/L remunerado do projeto no mês'},
   {k:'af',  ic:'3.4',tp:'IC',t:'Aferições',                meta:95,  cl:pm(95,85)},
   {k:'mm',  ic:'3.4',tp:'IV',pai:'af',t:'Milimetragem',             meta:90,  cl:pm(90,75)},
@@ -932,7 +949,8 @@ function paiDe(p,lista){ p=p==='ch'?'chf':(p||''); if(!p) return {tp:'IC',ic:'',
   if(BOOK.some(b=>b.ic===p)){ const c=IND.find(i=>i.ic===p&&i.tp==='IC'); return c?{tp:'IV',ic:p,pai:c.k}:{tp:'IC',ic:p,pai:''}; }
   return {tp:'IC',ic:'',pai:''}; }
 const selPai=(p,lista)=>{ const r=paiDe(p,lista); return r.tp==='IV'?r.pai:(r.ic?'ic:'+r.ic:''); };
-const INDS=()=>{ const c=cfgInd(); return IND.filter(x=>!c.off.includes(x.k)).concat(c.extras.map(extraInd)); };
+/* IV do portal some junto com o IC dele quando a unidade esconde o IC em Personalizar */
+const INDS=()=>{ const c=cfgInd(); return IND.filter(x=>!c.off.includes(x.k)&&!(x.tp==='IV'&&x.pai&&c.off.includes(x.pai))).concat(c.extras.map(extraInd)); };
 /* valor lançado à mão: no dia, ou na semana inteira quando a unidade só tem o número da semana */
 const manDia=(k,dia)=>{ const m=RD['manual|'+dia.slice(0,7)], o=m&&m[k]&&m[k][dia]; return o&&o.v!=null?o:null; };
 const manSem=(k,w)=>{ const m=RD['manual|'+w.slice(0,7)], o=m&&m[k]&&m[k]['w:'+w]; return o&&o.v!=null?o:null; };
@@ -945,7 +963,7 @@ const DIAS_COM=()=>[...new Set(GDL.filter(r=>CODS.includes(r.unidade)).map(r=>r.
 /* valor do indicador num dia (as unidades do recorte juntas: média; quantidades: soma) */
 /* valDiaL = o que foi LIDO (foto diária, ERP, Carta); valDia = o lido ou, sem leitura, o valor lançado à mão */
 function valDiaL(k,dia){
-  if(k==='cons'){ const a=consAgg([dia]); return a?a.v:null; }
+  if(ehCs(k)){ const a=aggOf(k,[dia]); return a?a.v:null; }
   if((indDe(k)||{}).ev) return evVal(k,dia);
   { const xa=indDe(k); if(xa&&xa.alias) return valDiaL(xa.alias,dia); }
   /* quebra conta no dia do LANÇAMENTO, pela lista mais recente do mês: vale também nos dias sem foto do Gestão à Vista
@@ -965,7 +983,7 @@ function fonteDe(k,dia){ const rs=GD.filter(r=>r.dia===dia&&CODS.includes(r.unid
 const RT_TIT={mes:'valor mensal do Frota de Elite (dia anterior à 1ª foto)',retro:'reconstruído do histórico (dia anterior à 1ª foto)'};
 const rtAttr=(k,c,v)=>{ const f=c.d&&v!=null?fonteDe(k,c.d):''; return f?{cl:' rt',tit:RT_TIT[f]}:{cl:'',tit:''}; };
 function ultimaFoto(dia){ const mes=dia.slice(0,7); const ds=[...new Set(GD.filter(r=>r.dia.slice(0,7)===mes&&CODS.includes(r.unidade)).map(r=>r.dia))].sort(); const u=ds[ds.length-1]; return u?GD.filter(r=>r.dia===u&&CODS.includes(r.unidade)):[]; }
-function valSem(k,w){ if(k==='cons'){ const a=consAgg(semDias(w)); return a?a.v:null; }
+function valSem(k,w){ if(ehCs(k)){ const a=aggOf(k,semDias(w)); return a?a.v:null; }
   const ds=[0,1,2,3,4,5,6].map(i=>somaD(w,i)); const v=ds.map(d=>valDia(k,d)).filter(v=>v!=null); if(!v.length){ const m=manSem(k,w); return m?+m.v:null; }
   return juntaV(k,v); }
 /* ── Δ YTD: o acumulado DE VERDADE, ponderado, de janeiro até a semana (Renan, 30/11/2026: "no Ginfo tem acumulado… quero o
@@ -975,7 +993,7 @@ function valSem(k,w){ if(k==='cons'){ const a=consAgg(semDias(w)); return a?a.v:
    acumula os dias da foto, e a dica diz desde quando. ── */
 let YTD={}, YTD_ERR='', YTD_OK=false;
 function ytdDias(){ const fim=somaD(VIG,6), ini=fim.slice(0,4)+'-01-01', ds=[]; for(let d=ini;d<=fim;d=somaD(d,1)) ds.push(d); return ds; }
-function valPer(k,ds){ if(k==='cons'){ const a=consAgg(ds); return a?a.v:null; }
+function valPer(k,ds){ if(ehCs(k)){ const a=aggOf(k,ds); return a?a.v:null; }
   const v=ds.map(d=>valDia(k,d)).filter(v=>v!=null);
   if(!v.length){ const vs=[...new Set(ds.map(domDe))].map(w=>manSem(k,w)).filter(Boolean).map(o=>+o.v); return vs.length?juntaV(k,vs):null; }   // só o número da semana, lançado à mão
   return juntaV(k,v); }
@@ -991,7 +1009,7 @@ function ytdDe(k){
   if(YTD[k]) return YTD[k];
   if(k==='score'){ const vs=SCORE_K.map(x=>ytdDe(x)).filter(o=>o&&o.v!=null); if(!vs.length) return null; return {v:vs.reduce((a,o)=>a+o.v,0)/vs.length,m:90,f:'média dos indicadores do Score no acumulado do ano'}; }
   const v=valYtd(k); if(v==null) return null;
-  const m=k==='cons'?(()=>{ const a=consAgg(ytdDias()); return a?a.m:null; })():null;
+  const m=ehCs(k)?(()=>{ const a=aggOf(k,ytdDias()); return a?a.m:null; })():null;
   return {v,m,f:'foto diária do Gestão à Vista desde '+FOTO_INI}; }
 async function leYtd(){
   YTD={}; YTD_ERR=''; YTD_OK=false;
@@ -1029,12 +1047,12 @@ async function leYtd(){
   }catch(e){ console.warn('YTD consumo',e); }
   YTD_OK=true;
 }
-const fmtV=(k,v)=>v==null?'—':(k==='cons'?nf(v,2):k==='score'?nf(v,1):(x=>x.qtd?nf(v,0):x.num?nf(v,Number.isInteger(+v)?0:1):Math.round(v)+'%')(indDe(k)||{}));
-const clDe=(k,v,m)=>v==null?'':k==='cons'?(m?(v/m>=1?'g':v/m>=0.95?'y':'r'):''):k==='score'?clScore(v):(x=>x.mq?(m==null?'':((x.menor?v<=m:v>=m)?'g':'r')):x.cl(v))(indDe(k)||{cl:()=>''});
+const fmtV=(k,v)=>v==null?'—':(k==='cons'||(indDe(k)||{}).dec?nf(v,(indDe(k)||{}).dec||2):k==='score'?nf(v,1):(x=>x.qtd?nf(v,0):x.num?nf(v,Number.isInteger(+v)?0:1):Math.round(v)+'%')(indDe(k)||{}));
+const clDe=(k,v,m)=>v==null?'':k==='cons'?(m?(v/m>=1?'g':v/m>=0.95?'y':'r'):''):k==='score'?clScore(v):(x=>x.cs&&m!=null?((x.menor?v<=m:v>=m)?'g':'r'):x.mq?(m==null?'':((x.menor?v<=m:v>=m)?'g':'r')):x.cl(v))(indDe(k)||{cl:()=>''});
 /* meta gravada na foto (MTTR, MTBF, Indisp. Ginfo): a do último dia do recorte que tem foto */
 const metaFoto=(k,ds)=>{ for(let i=ds.length-1;i>=0;i--){ const ms=GD.filter(r=>r.dia===ds[i]&&CODS.includes(r.unidade)).map(r=>r.dados&&r.dados.ind&&r.dados.ind[k]&&r.dados.ind[k].m).filter(m=>m!=null); if(ms.length) return ms.reduce((a,b)=>a+b,0)/ms.length; } return null; };
 /* meta e cor num dia ou numa semana (o consumo tem a meta do próprio recorte: o Km/L remunerado dos projetos que abasteceram) */
-const metaDe=(k,dia,w)=>{ if((indDe(k)||{}).ev&&(indDe(k)||{}).mq) return evMeta(k,dia?[dia]:semDias(w)); if((indDe(k)||{}).mq) return metaFoto(k,dia?[dia]:semDias(w)); if(k!=='cons') return null; const a=consAgg(dia?[dia]:semDias(w)); return a?a.m:null; };
+const metaDe=(k,dia,w)=>{ if((indDe(k)||{}).ev&&(indDe(k)||{}).mq) return evMeta(k,dia?[dia]:semDias(w)); if((indDe(k)||{}).mq) return metaFoto(k,dia?[dia]:semDias(w)); if(!ehCs(k)) return null; const a=aggOf(k,dia?[dia]:semDias(w)); return a?a.m:null; };
 const clDia=(k,dia)=>clDe(k,valDia(k,dia),metaDe(k,dia));
 const metaTxt=(k,dia,w)=>{ if(k==='score') return '90'; if(k==='cons'){ const m=metaDe(k,dia,w); return m==null?'—':nf(m,2); } if((indDe(k)||{}).mq){ const m=metaDe(k,dia,w); return m==null?'—':fmtV(k,m); } return fmtMeta(indDe(k)); };
 
@@ -1054,6 +1072,11 @@ function codDoProj(p){ const m=projKey(p).match(/^(.+?) - ([A-Z]{3})$/); if(!m) 
   if(b==='CBA') return /EMPURRADA|INSUMOS/.test(t)?'CBA T1':/APOIO|ARMAZ/.test(t)?'CBA T1 WH':'CBA T2';
   if(b==='MCC') return /EMPURRADA|INSUMOS/.test(t)?'MCC T1':'MCC T2';
   return b; }
+/* IVs do Consumo (preço R$/L e litros acima do remunerado), pelos mesmos abastecimentos do ERP */
+function csAgg(k,dias,cods){ let km=0,lit=0,prev=0,val=0,lv=0,rv=0,lr=0; dias.forEach(d=>{ const m=CONS[d]; if(!m) return; (cods||CODS).forEach(c=>{ const o=m[c]; if(o){ km+=o.km; lit+=o.lit; prev+=o.prev; val+=o.val||0; lv+=o.lv||0; rv+=o.rv||0; lr+=o.lr||0; } }); });
+  if(!(lit>0)) return null; if(k==='cpr') return lv>0?{v:val/lv,m:lr>0?rv/lr:null}:null; if(k==='clx') return {v:lit-prev,m:0}; return null; }
+const ehCs=k=>k==='cons'||!!(indDe(k)||{}).cs;
+const aggOf=(k,ds,cods)=>k==='cons'?consAgg(ds,cods):csAgg(k,ds,cods);
 function consAgg(dias,cods){ let km=0,lit=0,prev=0; dias.forEach(d=>{ const m=CONS[d]; if(!m) return; (cods||CODS).forEach(c=>{ const o=m[c]; if(o){ km+=o.km; lit+=o.lit; prev+=o.prev; } }); });
   return lit>0&&prev>0?{v:km/lit,m:km/prev,km,lit}:null; }
 /* ── IVs da Disponibilidade pelos eventos do app (indisponibilidade) e pela foto de ativos (disp_snapshot) ── */
@@ -1104,12 +1127,15 @@ async function leCons(){
     let tab='sh_consumo_km_litro';
     try{ const {data:c}=await sb.from('consumo_auto_base').select('tabela,linhas,erro,resumo').eq('slug','consumo_km_litro').maybeSingle();
       if(c&&!c.erro&&c.linhas>0){ tab=c.tabela||'ca_consumo_km_litro'; CONS_ATE=(c.resumo&&c.resumo.dados_ate)||''; } }catch(e){}
+    let KSEL='vigencia_orig,projeto,placa,km_l_rem_medio,rs_l_rem';
+    try{ const t=await sb.from(tab).select(KSEL).limit(1); if(t.error) KSEL='vigencia_orig,projeto,placa,km_l_rem_medio'; }catch(e){ KSEL='vigencia_orig,projeto,placa,km_l_rem_medio'; }
     const [ab,kml]=await Promise.all([
       pagina(()=>sb.from('erp_abastecimentos').select('ordem_servico,data,placa,projeto_os,hodometro,km_rodado,litros,valor,tipo_combustivel').gte('data',ini).or(suf.map(x=>`projeto_os.ilike.*- ${x}*`).join(',')).order('data').order('ordem_servico')),
-      pagina(()=>sb.from(tab).select('vigencia_orig,projeto,placa,km_l_rem_medio').gte('vigencia_orig',ini.slice(0,7)+'-01').or(suf.map(x=>`projeto.ilike.*- ${x}*`).join(',')).order('linha'))]);
-    const pl={}, pj={};
+      pagina(()=>sb.from(tab).select(KSEL).gte('vigencia_orig',ini.slice(0,7)+'-01').or(suf.map(x=>`projeto.ilike.*- ${x}*`).join(',')).order('linha'))]);
+    const pl={}, pj={}, pjR={};
     kml.forEach(r=>{ const ym=String(r.vigencia_orig||'').slice(0,7), rem=+r.km_l_rem_medio, k=_pk(r.placa);
-      if(k) pl[k+'|'+ym]={proj:r.projeto,rem:rem>0?rem:null};
+      const rsl=+r.rs_l_rem; if(k) pl[k+'|'+ym]={proj:r.projeto,rem:rem>0?rem:null,rsl:rsl>0?rsl:null};
+      if(rsl>0){ const q=projKey(r.projeto)+'|'+ym; (pjR[q]=pjR[q]||[]).push(rsl); }
       if(rem>0){ const q=projKey(r.projeto)+'|'+ym; (pj[q]=pj[q]||[]).push(rem); } });
     /* ANHANGUERA (Renan, 29/11/2026): o Km/L remunerado da Seara não está na aba Km/L da Ambev; vem da Base Remunerado
        da Seara (KmPorLitro por placa e mês, a mesma da Árvore da Seara), e a placa sem linha fica com a média do mês */
@@ -1142,7 +1168,8 @@ async function leCons(){
         if(!cod||!CODS.includes(cod)) return;
         const rem=(p&&p.rem)||remPj(projKey(proj)+'|'+ym); if(!rem) return;
         const o=((CONS[dia]=CONS[dia]||{})[cod]=CONS[dia][cod]||{km:0,lit:0,prev:0,pl:{}});
-        o.km+=km; o.lit+=lit; o.prev+=km/rem;
+        o.km+=km; o.lit+=lit; o.prev+=km/rem; if(val>0){ o.val=(o.val||0)+val; o.lv=(o.lv||0)+lit; }
+        { const ar=pjR[projKey(proj)+'|'+ym], rs=(p&&p.rsl)||(ar&&ar.length?ar.reduce((s,x)=>s+x,0)/ar.length:null); if(rs){ o.rv=(o.rv||0)+lit*rs; o.lr=(o.lr||0)+lit; } }
         const q=o.pl[r.placa]=o.pl[r.placa]||{km:0,lit:0,prev:0,val:0}; q.km+=km; q.lit+=lit; q.prev+=km/rem; q.val+=val; });
     });
   }catch(e){ CONS_ERR=(e&&e.message)||String(e); } }
@@ -1272,14 +1299,14 @@ function sGerot(inst){
     const tit=js.length?'Justificado: '+js.map(j=>(CODS.length>1?j.unidade+' · ':'')+j.obs).join(' | '):mo?'Lançado à mão'+(mo.por?' por '+mo.por:'')+(mo.obs?': '+mo.obs:''):mao?'Inclui valor lançado à mão':rt.tit?rt.tit:(pode&&v==null?'Sem leitura: clique para lançar o valor à mão':'');
     return `<td class="v ${cl?'c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}${mao?' mn':''}${pode&&v==null?' vz':''}"${tit?` title="${esc(tit)}"`:''}${at}>${v==null?'':fmtV(k,v)+(mao?'*':'')}</td>`; };
   /* Δ zero = bateu a meta = verde (Renan, 27/11/2026: "preventiva, CIVF, saída com OS crítica e conformidade, 0 pp é verde") */
-  const linha=(x,o)=>{ o=o||{}; const tp=o.tp||'IC', crit=tp==='IV'&&CRIT.has(x.k), r=valMes(x.k,mes), mt=x.cons?(()=>{ const a=consAgg(mesDias(mes)); return a?a.m:null; })():x.mq?(x.ev?evMeta(x.k,mesDias(mes)):metaFoto(x.k,mesDias(mes))):x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, men=x.qtd||x.menor, ruim=men?dl>0:dl<0, tol=x.cons?0.005:0.05;
+  const linha=(x,o)=>{ o=o||{}; const tp=o.tp||'IC', crit=tp==='IV'&&CRIT.has(x.k), r=valMes(x.k,mes), mt=(x.cons||x.cs)?(()=>{ const a=aggOf(x.k,mesDias(mes)); return a?a.m:null; })():x.mq?(x.ev?evMeta(x.k,mesDias(mes)):metaFoto(x.k,mesDias(mes))):x.meta, dl=r==null||mt==null?null:r-mt, dp=r==null||!mt?null:(r/mt-1)*100, men=x.qtd||x.menor, ruim=men?dl>0:dl<0, tol=x.cons?0.005:0.05;
     const cDl=dl==null?'':Math.abs(dl)<tol||!ruim?'cg':'cr', cDp=dp==null?'':Math.abs(dp)<0.05||!ruim?'cg':'cr';
     const dk=r!=null&&!x.man?` data-k="${x.k}" data-w="${VIG}"`:'';
-    const fD=d=>d==null?'—':x.cons?(d>0?'+':'')+nf(d,2):x.qtd?(d>0?'+':'')+nf(d,0):x.num?(d>0?'+':'')+nf(d,1):(d>0?'+':'')+nf(d,1)+' pp';
+    const fD=d=>d==null?'—':(x.cons||x.dec)?(d>0?'+':'')+nf(d,2):x.qtd?(d>0?'+':'')+nf(d,0):x.num?(d>0?'+':'')+nf(d,1):(d>0?'+':'')+nf(d,1)+' pp';
     const tDl=fD(dl);
-    const yo=ytdDe(x.k), ry=yo?yo.v:null, my=x.cons?(yo?yo.m:null):x.meta, dy=ry==null||my==null?null:ry-my, ry2=men?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
+    const yo=ytdDe(x.k), ry=yo?yo.v:null, my=(x.cons||x.cs)?(yo?yo.m:null):x.meta, dy=ry==null||my==null?null:ry-my, ry2=men?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
     const dyp=ry==null||!my?null:(ry/my-1)*100, fP=v=>v==null?'—':(v>0?'+':'')+nf(v,0)+'%';   // Δ % e Δ YTD % inteiros, em % (Renan, 30/11/2026); contagem (meta 0) segue em unidades
-    const fM=v=>v==null?'—':x.cons?nf(v,2):x.qtd?nf(v,0):x.num?nf(v,1):nf(v,1)+'%';   // Meta e Real com 1 casa (Renan, 30/11/2026)
+    const fM=v=>v==null?'—':(x.cons||x.dec)?nf(v,2):x.qtd?nf(v,0):x.num?nf(v,1):nf(v,1)+'%';   // Meta e Real com 1 casa (Renan, 30/11/2026)
     const dica=(tp==='IC'?'IC · item de controle: o resultado do item'+(x.ic&&ICT[x.ic]?' '+x.ic+' '+ICT[x.ic]:'')+(o.nIv?' · '+o.nIv+(o.nIv>1?' IVs':' IV')+' embaixo (clique para '+(o.ab?'recolher':'abrir')+')':''):(crit?'IV crítico':'IV · item de verificação')+(o.de?' de '+o.de:'')+': causa que a unidade acompanha')+(x.dica?' · '+x.dica:'');
     return `<tr class="${tp==='IV'?'iv':'ic'}${crit?' crit':''}${o.orf?' orf':''}" data-ind="${esc(x.k)}"><td class="ind"${o.nIv?` data-ivs="${esc(x.k)}"`:''} title="${esc(dica)}"><i class="nm"${x.ic&&ICT[x.ic]?` data-book="${x.ic}" title="${esc(x.ic+' · '+ICT[x.ic]+': ver os requisitos do book do '+ver)}"`:''}>${x.ic||''}</i><i class="tp">${tp}</i><span class="nome">${esc(x.t)}</span>${crit?'<i class="ivc">crítico</i>':''}${o.nIv?`<i class="pm">${o.ab?'−':'+'+o.nIv}</i>`:''}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
       `<td class="n b ${cDp}"${dk} title="▲ ${esc(tDl)}">${fP(dp)}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))+(x.cons&&my!=null?' vs '+nf(my,2)+' rem.':'')+' · '+esc(yo.f)}">${x.qtd?fD(dy):fP(dyp)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
@@ -1606,6 +1633,8 @@ table.rps-mx{--fh:var(--fio,1px)}
 table.rps-mx tbody tr:not(.score) td{box-shadow:inset 0 calc(-1*var(--fh)) 0 rgba(15,23,42,.10)}body.escuro table.rps-mx tbody tr:not(.score) td{box-shadow:inset 0 calc(-1*var(--fh)) 0 rgba(255,255,255,.07)}
 html.h2c table.rps-mx tbody tr:not(.score) td{box-shadow:none;border-bottom:1px solid rgba(15,23,42,.10)}html.h2c body.escuro table.rps-mx tbody tr:not(.score) td{border-bottom-color:rgba(255,255,255,.07)}
 table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A;color:#F2EFE8!important;font-weight:700}table.rps-mx tr.score,table.rps-mx tr.h2{background:#2A2A2A}table.rps-mx tr.score td.ind{font-weight:800}
+/* a linha Score com a altura do cabeçalho (Renan, 17/12/2026: "Linha do score ainda muito alta. mantenha igual a altura do cabeçalho") */
+table.rps-mx tr.score{height:1px}table.rps-mx tr.score td{padding-top:calc(3px*var(--k))!important;padding-bottom:calc(3px*var(--k))!important;line-height:1.12!important;font-size:calc(7.6px*var(--k))!important}
 body.escuro table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A}
 /* no tema claro o cabeçalho e o Score ficam com o MESMO fundo do tema escuro (Renan, 16/12/2026: "visão clara, cabeçalho e totalizador mantenha a mesma cor de fundo da visão escura") */
 table.rps-mx tr.score td.n.cg,table.rps-mx tr.score td.v.cg{color:#3BB33B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.n.cr,table.rps-mx tr.score td.v.cr{color:#FF5252!important}
@@ -1682,18 +1711,18 @@ function fotoDe(cod,dia){ return GD.find(r=>r.dia===dia&&r.unidade===cod); }
    mostra as semanas, não os dias (Renan, 29/11/2026: "quando clica na semana, deve ter todas semanas, não dias") */
 function abreDrill(k,dia,w){ { const xa=indDe(k); if(xa&&xa.alias) k=xa.alias; }
   const SEM=!dia&&!!w;
-  if(SEM){ const ds=semDias(w).filter(d=>valDiaL(k,d)!=null); dia=ds[ds.length-1]; if(!dia&&!(k==='cons'&&valSem(k,w)!=null)) return; if(!dia) dia=semDias(w).filter(d=>CONS[d]).pop(); if(!dia) return; }
+  if(SEM){ const ds=semDias(w).filter(d=>valDiaL(k,d)!=null); dia=ds[ds.length-1]; if(!dia&&!(ehCs(k)&&valSem(k,w)!=null)) return; if(!dia) dia=semDias(w).filter(d=>CONS[d]).pop(); if(!dia) return; }
   const x=k==='score'?{k:'score',t:'Score',meta:90,cl:clScore}:indDe(k); if(!x) return;
   const v=SEM?valSem(k,w):valDia(k,dia), cl=SEM?clDe(k,v,metaDe(k,null,w)):clDia(k,dia);
   _dr={k,dia,x,w:SEM?w:null};
   set('drT',x.t+' · '+(SEM?'S'+semN(w)+' · '+ddmm(w)+' a '+ddmm(somaD(w,6)):DIAS_SEM[dDe(dia).getDay()]+' '+ddmmaa(dia))); set('drS',UNI()+(x.dica?' · '+x.dica:''));
   /* por unidade do recorte (MCC = T1 e T2) */
-  const us=k==='cons'?CODS.filter(c=>CONS[dia]&&CONS[dia][c]):x.ev?CODS.filter(c=>evUni(k,c,dia)):CODS.filter(c=>fotoDe(c,dia));
-  const vuD=(c,dia)=>{ if(k==='cons'){ const a=consAgg([dia],[c]); return a?a.v:null; } if(x.ev){ const o=evUni(k,c,dia); return o?o.v:null; } const f=fotoDe(c,dia); if(!f||!f.dados) return null; if(k==='score') return f.dados.score; if(k==='qg'){ const u=ultimaFoto(dia).find(r=>r.unidade===c), q=u&&u.dados.ind&&u.dados.ind.qg; return q?(q.b||[]).filter(b=>b.dia===dia).length:null; } const i=f.dados.ind&&f.dados.ind[k]; return i?i.v:null; };
+  const us=ehCs(k)?CODS.filter(c=>CONS[dia]&&CONS[dia][c]):x.ev?CODS.filter(c=>evUni(k,c,dia)):CODS.filter(c=>fotoDe(c,dia));
+  const vuD=(c,dia)=>{ if(ehCs(k)){ const a=aggOf(k,[dia],[c]); return a?a.v:null; } if(x.ev){ const o=evUni(k,c,dia); return o?o.v:null; } const f=fotoDe(c,dia); if(!f||!f.dados) return null; if(k==='score') return f.dados.score; if(k==='qg'){ const u=ultimaFoto(dia).find(r=>r.unidade===c), q=u&&u.dados.ind&&u.dados.ind.qg; return q?(q.b||[]).filter(b=>b.dia===dia).length:null; } const i=f.dados.ind&&f.dados.ind[k]; return i?i.v:null; };
   /* na semana: a média dos dias (quantidades: o último dia; quebras: a soma), como a coluna da semana */
-  const vu=c=>{ if(!SEM) return vuD(c,dia); if(k==='cons'){ const a=consAgg(semDias(w),[c]); return a?a.v:null; }
+  const vu=c=>{ if(!SEM) return vuD(c,dia); if(ehCs(k)){ const a=aggOf(k,semDias(w),[c]); return a?a.v:null; }
     const vs=semDias(w).map(d=>vuD(c,d)).filter(v=>v!=null); if(!vs.length) return null; if(k==='qg') return vs.reduce((a,b)=>a+b,0); if(x.qtd) return vs[vs.length-1]; return vs.reduce((a,b)=>a+b,0)/vs.length; };
-  const usAll=SEM?[...new Set(semDias(w).flatMap(d=>k==='cons'?CODS.filter(c=>CONS[d]&&CONS[d][c]):x.ev?CODS.filter(c=>evUni(k,c,d)):CODS.filter(c=>fotoDe(c,d))))]:null;
+  const usAll=SEM?[...new Set(semDias(w).flatMap(d=>ehCs(k)?CODS.filter(c=>CONS[d]&&CONS[d][c]):x.ev?CODS.filter(c=>evUni(k,c,d)):CODS.filter(c=>fotoDe(c,d))))]:null;
   /* CARDS NO LUGAR DO GRÁFICO (Renan, 15/12/2026: "melhor cards e bottom (tabela)… mais cards, mais bonitos, no nosso padrão.
      Isso pra todo indicador"): o dia a dia já está na linha do Gerot; a caixa mostra o tamanho do desvio e deixa a altura para a tabela.
      Real · Meta · Semana · Acumulado do mês · Dias fora da meta · Para bater a meta · Média da rede · uma por unidade do recorte. */
@@ -1707,18 +1736,18 @@ function abreDrill(k,dia,w){ { const xa=indDe(k); if(xa&&xa.alias) k=xa.alias; }
      do outro. Meta pode estar dentro do Real. E Real do Dia? Não é acumulado? O mais importante é o Bottom" · "Isso pra todos os indicadores").
      Só checklist, consumo, quebras, disponibilidade e Score são resultado DO DIA (têm Semana e Mês ao lado); os outros são a posição
      acumulada na data (o Ginfo e o Prolog entregam assim): um card Real com a meta e a variação contra a semana anterior. */
-  const DIARIO=new Set(['ch','chf','chs','cha','che','chr','cko','ckt','ckp','ckm','cons','qg','dp','score']).has(k)||!!x.man||k==='dpu'||k==='dpw';
+  const DIARIO=new Set(['ch','chf','chs','cha','che','chr','cko','ckt','ckp','ckm','cons','cpr','clx','qg','dp','score']).has(k)||!!x.man||k==='dpu'||k==='dpw';
   const em2=h=>h?h.replace('<em>','<em class="e2">'):'';
   const mTx=SEM?metaTxt(k,null,w):metaTxt(k,dia), wAnt=somaD(W,-7), vW=SEM?v:valSem(k,W), vWa=valSem(k,wAnt);
   /* EM CIMA SÓ O REAL E A MÉDIA DA REDE (Renan, 16/12/2026: "Lá em cima, apenas Real e média geral de delta. Muito poluído, muita informação"):
      o Real com a meta e o Δ contra a meta; a média da rede com o Δ contra a rede. Saíram semana, acumulado, para bater a meta e as unidades. */
   const cards=[kp(SEM?'Real da semana':DIARIO?'Real do dia':'Real em '+ddmm(dia),fmtV(k,v),{cl,sub:mTx&&mTx!=='—'?'Meta '+mTx:'',del:dl(v,SEM?mNum(null,w):mNum(dia),'vs meta')})];
-  if(k!=='cons') cards.push(kp('Média da rede','—',{id:'drRede'}));
+  if(!ehCs(k)) cards.push(kp('Média da rede','—',{id:'drRede'}));
   $('drK').innerHTML=cards.join(''); _dr.v=v; _dr.dl=dl; _dr.men=men;
   const uAc=us.length?us.slice().sort((a,b)=>{ const va=vu(a), vb=vu(b); return x.qtd?(vb||0)-(va||0):(va??1e9)-(vb??1e9); })[0]:CODS[0];
   /* bottom: a lista do próprio Gestão à Vista naquele dia (quebras: as do dia do lançamento) */
   let bot=[], tit='';
-  if(k==='cons'){ tit='';
+  if(ehCs(k)){ tit='';
     /* só Rem · Real · Δ · Δ% · Impacto, com a cor só nas células de variação, e ACUMULADO no mês até o dia clicado:
        no dia 26 as piores placas do dia 1 ao 26 (Renan, 29/11/2026). Impacto = litros a mais que o remunerado previa × R$/L pago (positivo = contra nós) */
     const dAc=SEM?semDias(w).filter(d=>CONS[d]):Object.keys(CONS).filter(d=>d.slice(0,7)===dia.slice(0,7)&&d<=dia), usA=CODS.filter(c=>dAc.some(d=>CONS[d][c])), ac={}; dAc.forEach(d=>usA.forEach(c=>{ const u=CONS[d][c]; if(!u) return;
@@ -1735,7 +1764,7 @@ function abreDrill(k,dia,w){ { const xa=indDe(k); if(xa&&xa.alias) k=xa.alias; }
   else { tit=SEM?'Bottom do último dia · '+DIAS_SEM[dDe(dia).getDay()]+' '+ddmm(dia):'Bottom do dia'; us.forEach(c=>{ const i=fotoDe(c,dia).dados.ind[k]; (i&&i.b||[]).forEach(b=>{ const o=Object.assign({},b); if(us.length>1) o.Unidade=c; bot.push(o); }); });
     const n=us.reduce((s,c)=>{ const i=fotoDe(c,dia).dados.ind[k]; return s+(i?i.n||0:0); },0); if(n>bot.length) tit+=` · ${bot.length} de ${n}`;
     bot=bot.map(o=>reincide(o,k,dia,us)); }
-  if(k!=='cons'&&k!=='score'&&!x.ev) bot=ordBot(k,bot);
+  if(!ehCs(k)&&k!=='score'&&!x.ev) bot=ordBot(k,bot);
   _drBot=bot;
   /* tabela limpa (Renan, 16/12/2026: "Dias na primeira coluna? Dias da última sem dados?"): a placa primeiro, o status no fim,
      coluna toda vazia ou com traço fora, e sem a reincidência das últimas 4 semanas */
@@ -2359,6 +2388,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612050400"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612170950"></script>
+<script src="../assets/build-check.js?v=202612171026"></script>
 </body>
 </html>

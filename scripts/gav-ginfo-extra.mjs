@@ -41,7 +41,13 @@ export function montaExtras({ resFilial = [], resCdf = [], indFilial = [], indPl
     if (o.cdf) b.push({ Item: 'CDF pendente', 'Situação': 'Pendente', Quantidade: o.cdf, Status: 'Vencida', _s: 'cr' });
     const v = b.reduce((s, x) => s + x.Quantidade, 0);
     if (o.v120) b.push({ Item: 'Documentos vencendo em até 120 dias', 'Situação': 'A vencer', Quantidade: o.v120, Status: 'Atenção', _s: 'cy' });
-    U(c).res = { v, cls: v > 0 ? 'cr' : 'cg', n: b.length, nf: v, b }; });
+    U(c).res = { v, cls: v > 0 ? 'cr' : 'cg', n: b.length, nf: v, b };
+    /* IVs dos Resíduos (Renan, 17/12/2026): licenças, documentos de fornecedor, CDF e o que vence em 120 dias */
+    const q = (k, val, cls, filtro) => { U(c)[k] = { v: val, cls, n: 0, b: b.filter(filtro) }; };
+    q('rla', (ruim(o.lo) ? 1 : 0) + (ruim(o.af) ? 1 : 0), ruim(o.lo) || ruim(o.af) ? 'cr' : 'cg', x => /LO|AF/.test(x.Item));
+    q('rdv', o.venc || 0, o.venc ? 'cr' : 'cg', x => /vencidos/.test(x.Item));
+    q('rcd', o.cdf || 0, o.cdf ? 'cr' : 'cg', x => /CDF/.test(x.Item));
+    q('r12', o.v120 || 0, o.v120 ? 'cy' : 'cg', x => /120/.test(x.Item)); });
   /* ── Indisp. Ginfo e telemetria ── */
   const IG = {};
   indFilial.forEach(r => { const c = codDaFilial(r[kOf(r, 'Filial')], ''); if (!c) return;
