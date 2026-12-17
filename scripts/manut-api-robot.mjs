@@ -171,11 +171,11 @@ async function paraCarta(ym, vig, todas, ini, fim) {
     const cc = up(o['Centro de Custo'] || '').replace(/[\s-]/g, ''), placa = PLACA.test(cc) ? cc : null;
     const em = dia(o['Data de Emissão']), inc = dia(o['Data de Inclusão']), base = em || inc || ini;
     const doc = o['Documento Contábil'] != null ? String(o['Documento Contábil']).trim() : '';
-    const hist = String(o['Complemento'] || '').trim(), baixa = conta === 'Pneus Novos' && !o['Fornecedor'];
+    const hist = String(o['Complemento'] || '').trim(), baixa = !o['Fornecedor'] && (conta === 'Pneus Novos' || /CONSUMO|ESTOQUE/i.test(hist));   // consumo de estoque (via OS ou requisição)
     const chave = [vig, doc, cc, hist, num(o['Valor'])].join('|'), n = (vistos.get(chave) || 0) + 1; vistos.set(chave, n);
     linhas.push({ id: hash(chave + '|' + n), vigencia: ym, unidade: u.unidade, projeto: u.projeto, projeto_nv3: o['Projeto'] || null, conta,
       fornecedor: o['Fornecedor'] ? String(o['Fornecedor']).trim() : null, placa, placa_m: placa ? merc(placa) : null, centro_custo: o['Centro de Custo'] || null,
-      documento: doc || null, num_documento: o['Número do Documento'] != null ? String(o['Número do Documento']).trim() : null,
+      documento: doc || null, num_documento: (() => { const m = hist.match(/N[º°O.]?\s*:?\s*(\d{2,})/i) || hist.match(/\bNF\D{0,4}(\d{2,})/i); return m ? nfKey(m[1]) : (o['Número do Documento'] != null ? String(o['Número do Documento']).trim() : null); })(),   // o número da nota está no complemento
       data: base < ini ? ini : base > fim ? fim : base, valor: r2(-num(o['Valor'])),   // no razão a despesa é negativa (como na planilha); na Carta, custo positivo
       historico: hist || null, tipo: baixa ? 'baixa' : 'nota', grupo_sug: grupoSug(conta, '', hist, ''), carregado_em: new Date().toISOString(),
       rc: (() => { for (const n of nfsDe(o)) { const r = RCNF.get(n + '|' + fKey(o['Fornecedor'])) || RCNF.get(n + '|*'); if (r) return r; } return null; })() });
