@@ -142,6 +142,11 @@ const CONTA_CARTA = { 'Manutenção de Veículos e Equipamentos': 'Manutenção 
 const nfKey = v => String(v == null ? '' : v).replace(/\D/g, '').replace(/^0+/, '');
 const fKey = v => up(v || '').replace(/[^A-Z0-9]/g, '').slice(0, 12);
 let RCNF = null;
+// números candidatos a NF de um lançamento do razão: o Número do Documento e o "Nº 12345" do complemento
+const nfsDe = o => { const c = new Set(); const a = nfKey(o['Número do Documento']); if (a) c.add(a);
+  for (const m of String(o['Complemento'] || '').matchAll(/N[º°O.]?\s*:?\s*(\d{2,})/gi)) c.add(nfKey(m[1]));
+  for (const m of String(o['Complemento'] || '').matchAll(/\bNF\D{0,4}(\d{2,})/gi)) c.add(nfKey(m[1]));
+  return [...c].filter(Boolean); };
 // as linhas do razão das contas sem RC → req_api_razao (o mês inteiro é substituído)
 async function paraCarta(ym, vig, todas, ini, fim) {
   const { unidadeDe, merc, grupoSug } = await import('./req-api-robot.mjs');
@@ -166,8 +171,14 @@ async function paraCarta(ym, vig, todas, ini, fim) {
       documento: doc || null, num_documento: o['Número do Documento'] != null ? String(o['Número do Documento']).trim() : null,
       data: base < ini ? ini : base > fim ? fim : base, valor: r2(-num(o['Valor'])),   // no razão a despesa é negativa (como na planilha); na Carta, custo positivo
       historico: hist || null, tipo: baixa ? 'baixa' : 'nota', grupo_sug: grupoSug(conta, '', hist, ''), carregado_em: new Date().toISOString(),
-      rc: (() => { const n = nfKey(o['Número do Documento']); if (!n) return null; return RCNF.get(n + '|' + fKey(o['Fornecedor'])) || RCNF.get(n + '|*') || null; })() });
+      rc: (() => { for (const n of nfsDe(o)) { const r = RCNF.get(n + '|' + fKey(o['Fornecedor'])) || RCNF.get(n + '|*'); if (r) return r; } return null; })() });
   }
+  // forma dos campos (só máscaras: dígito vira #)
+  const mask = v => String(v == null ? '' : v).trim().replace(/[0-9]/g, '#').slice(0, 16) || '(vazio)';
+  const topo = arr => { const m = {}; arr.forEach(x => { m[x] = (m[x] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + v).join(' · '); };
+  log('   Número do Documento: ' + topo(todas.map(o => mask(o['Número do Documento']))));
+  log('   Complemento (início): ' + topo(todas.map(o => String(o['Complemento'] || '').replace(/[0-9]+/g, '#').replace(/[A-Z][A-Z .&/-]{12,}/g, 'TEXTO').slice(0, 40))));
+  log('   NF das RCs na API: ' + topo([...RCNF.keys()].filter(k => k.endsWith('|*')).map(k => mask(k.slice(0, -2)))));
   const est = {}; linhas.forEach(l => { const e = est[l.conta] = est[l.conta] || { n: 0, rc: 0, v: 0, vrc: 0 }; e.n++; e.v += Math.abs(l.valor); if (l.rc) { e.rc++; e.vrc += Math.abs(l.valor); } });
   log('   veio de RC (nota casada com a API): ' + Object.entries(est).map(([c, e]) => `${c} ${e.rc} de ${e.n} linhas (${e.v ? Math.round(e.vrc / e.v * 100) : 0}% do valor)`).join(' · '));
   const porC = {}; linhas.forEach(l => { porC[l.conta] = (porC[l.conta] || 0) + 1; });
