@@ -18,7 +18,8 @@ const KEY = process.env.GEM_SUPABASE_SERVICE_KEY || '';
    as contas que não passam pela RC (Pneus Novos 173, Recapagens 174, Lavação 181) saem do razão para req_api_razao,
    que a Carta · API lê no lugar das requisições dessas contas. Não mexe em manut_api_linha. */
 const CARTA = process.env.MANUT_DESTINO === 'carta';
-const GER_SO = CARTA && !process.env.MANUT_GER ? ['173', '174', '181'] : (process.env.MANUT_GER || '').split(',').map(s => s.trim()).filter(Boolean);
+// carta: todas as contas da Carta menos o contrato do fabricante (178, que a Carta trata pela fatura/prévia)
+const GER_SO = CARTA && !process.env.MANUT_GER ? ['173', '174', '176', '177', '180', '181', '183'] : (process.env.MANUT_GER || '').split(',').map(s => s.trim()).filter(Boolean);
 const MODO = GER_SO.length && !CARTA ? 'ensaio' : (process.env.MODO || 'ensaio').toLowerCase();
 const DESDE = process.env.DESDE || (CARTA ? '2026-01' : '2026-10');
 const FN = process.env.RAZAO_FN || 'smart-function';
@@ -136,14 +137,25 @@ async function razao(ano, mes, fil, hConta) {
   throw new Error(`razão filial ${fil} conta ${hConta}: ${ult}`);
 }
 
+// nome da conta gerencial (DRE) → nome da conta na Carta
+const CONTA_CARTA = { 'Manutenção de Veículos e Equipamentos': 'Manutenção de Veículos e Equip.', 'Personalização e Padronização de Veículos': 'Personalização/Padronização' };
+const nfKey = v => String(v == null ? '' : v).replace(/\D/g, '').replace(/^0+/, '');
+const fKey = v => up(v || '').replace(/[^A-Z0-9]/g, '').slice(0, 12);
+let RCNF = null;
 // as linhas do razão das contas sem RC → req_api_razao (o mês inteiro é substituído)
 async function paraCarta(ym, vig, todas, ini, fim) {
   const { unidadeDe, merc, grupoSug } = await import('./req-api-robot.mjs');
+  /* O QUE NÃO VEIO DE RC (Renan, 17/12/2026: "Ferramentas, etc, também pode fazer isso. O que não vier de RC..."): o lançamento
+     do razão cuja nota (Número do Documento) e fornecedor batem com um item de RC da API fica marcado com a RC (rc) e a
+     Carta · API não o mostra, porque a requisição já está lá; o resto é compra sem RC (OC direta, baixa de estoque). */
+  if (!RCNF) { RCNF = new Map(); try { for (const x of await tudo('req_api_item', 'rc,nf,fornecedor,unidade', '&nf=not.is.null', 'handle_req')) {
+    const n = nfKey(x.nf); if (!n) continue; RCNF.set(n + '|' + fKey(x.fornecedor), x.rc); if (!RCNF.has(n + '|*')) RCNF.set(n + '|*', x.rc); } } catch (e) { log('   req_api_item não lida: ' + e.message); }
+    log(`   notas de RC na API: ${RCNF.size}`); }
   const hash = t => { let h1 = 0x811c9dc5, h2 = 0; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = (Math.imul(h2, 31) + c) >>> 0; } return -((h2 % 2097152) * 4294967296 + h1) || -1; };
   const PLACA = /^[A-Z]{3}\d[A-Z0-9]\d{2}$/, vistos = new Map(), linhas = [];
   for (const o of todas) {
     const u = unidadeDe(o['Projeto']); if (!u) continue;
-    const conta = CONTA_GER[o._e] === 'Lavação de Veículos' ? 'Lavação de Veículos' : CONTA_GER[o._e] === 'Pneus Novos' ? 'Pneus Novos' : 'Recapagens e Outros Serviços';
+    const conta = CONTA_CARTA[CONTA_GER[o._e]] || CONTA_GER[o._e];
     const cc = up(o['Centro de Custo'] || '').replace(/[\s-]/g, ''), placa = PLACA.test(cc) ? cc : null;
     const em = dia(o['Data de Emissão']), inc = dia(o['Data de Inclusão']), base = em || inc || ini;
     const doc = o['Documento Contábil'] != null ? String(o['Documento Contábil']).trim() : '';
@@ -153,8 +165,11 @@ async function paraCarta(ym, vig, todas, ini, fim) {
       fornecedor: o['Fornecedor'] ? String(o['Fornecedor']).trim() : null, placa, placa_m: placa ? merc(placa) : null, centro_custo: o['Centro de Custo'] || null,
       documento: doc || null, num_documento: o['Número do Documento'] != null ? String(o['Número do Documento']).trim() : null,
       data: base < ini ? ini : base > fim ? fim : base, valor: r2(-num(o['Valor'])),   // no razão a despesa é negativa (como na planilha); na Carta, custo positivo
-      historico: hist || null, tipo: baixa ? 'baixa' : 'nota', grupo_sug: grupoSug(conta, '', hist, ''), carregado_em: new Date().toISOString() });
+      historico: hist || null, tipo: baixa ? 'baixa' : 'nota', grupo_sug: grupoSug(conta, '', hist, ''), carregado_em: new Date().toISOString(),
+      rc: (() => { const n = nfKey(o['Número do Documento']); if (!n) return null; return RCNF.get(n + '|' + fKey(o['Fornecedor'])) || RCNF.get(n + '|*') || null; })() });
   }
+  const est = {}; linhas.forEach(l => { const e = est[l.conta] = est[l.conta] || { n: 0, rc: 0, v: 0, vrc: 0 }; e.n++; e.v += Math.abs(l.valor); if (l.rc) { e.rc++; e.vrc += Math.abs(l.valor); } });
+  log('   veio de RC (nota casada com a API): ' + Object.entries(est).map(([c, e]) => `${c} ${e.rc} de ${e.n} linhas (${e.v ? Math.round(e.vrc / e.v * 100) : 0}% do valor)`).join(' · '));
   const porC = {}; linhas.forEach(l => { porC[l.conta] = (porC[l.conta] || 0) + 1; });
   log(`   carta: ${linhas.length} linhas nas unidades do portal · ${Object.entries(porC).map(([k, v]) => k + ' ' + v).join(' · ')} · baixa de estoque ${linhas.filter(l => l.tipo === 'baixa').length} · com placa ${linhas.filter(l => l.placa).length} · com nº do documento ${linhas.filter(l => l.num_documento).length}`);
   if (MODO !== 'gravar') return;

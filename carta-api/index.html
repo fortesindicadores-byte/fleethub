@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612171618">
+<meta name="build" content="202612171625">
 <title>Carta de Custos · API</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -423,8 +423,10 @@ html.deck #vw-consol .gcard{background:transparent;border:0;padding:12px 0 0;}
 
 /* linha clicável (abre a caixa do lançamento) */
 table.dre tr.clicavel{cursor:pointer;}
-table.dre tr.pend td{background:rgba(244,161,0,.06);}
-table.dre tr.pend td:first-child{box-shadow:inset 3px 0 0 var(--ambar);}
+/* Carta · API: sem faixa nem fundo nas pendentes (Renan, 17/12/2026: "tire esse risco do lado e pintando as linhas"); o Status diz */
+#tbl-lanc .stx{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;}
+#tbl-lanc .stx i{width:8px;height:8px;border-radius:50%;display:inline-block;}
+#tbl-lanc .stx i.g{background:var(--verde);} #tbl-lanc .stx i.a{background:var(--ambar);} #tbl-lanc .stx i.r{background:var(--vermelho);}
 /* A TABELA DE LANÇAMENTOS CABE NA TELA, SEM ROLAGEM LATERAL (regra do padrão;
    Renan cobrou de novo em 05/09/2026). A casca põe todo td em uma linha só, e
    com 13 colunas Fornecedor e Conta sozinhas empurravam OK/OC/NF para fora da
@@ -1223,7 +1225,8 @@ function apiRow(it){
     pacote:CC.pacoteDaConta(it.conta)||'',data:it.data_nf||it.data_rc||'',projeto:it.projeto||'',
     equipamento:String(it.placa||'').toUpperCase(),fornecedor:String(it.fornecedor||'').toUpperCase(),
     rc:it.rc||'',oc:it.oc||'',nf:it.nf||'',conta:it.conta||'',grupo:it.grupo_sug||'',grupoSug:it.grupo_sug||'',
-    descricao:desc,descricaoOrig:desc,valor,valorTotal:valor,aprovado:!!it.rc&&it.status_rc!=='Cadastrada',
+    descricao:desc,descricaoOrig:desc,valor,valorTotal:valor,aprovado:it.rc?it.status_rc!=='Cadastrada':!!it.oc,   // OC sem RC: a etapa da RC não existe (N/A)
+    
     aprovado_oc:!!it.oc&&!/^(Cadastrada|Cancelada)$/.test(it.status_oc||''),dataRc:it.data_rc||'',dataNf:it.data_nf||'',
     statusOc:it.status_oc||''};
 }
@@ -1237,10 +1240,10 @@ function comAjuste(r){
   return [{...base,valor:+(r.valorTotal-soma).toFixed(2)},
     ...rat.map((x,i)=>({...base,id:r.id+'#'+(i+1),equipamento:String(x.placa).toUpperCase(),valor:+x.valor,rateio:true}))];
 }
-/* CONTAS SEM RC (Renan, 17/12/2026: "Lavação e Recapagens acho que vem direto como OC e Pneus Novos é baixa de estoque"):
-   Pneus Novos, Recapagens e Lavação saem do razão contábil (req_api_razao, robô do razão com MANUT_DESTINO=carta),
-   uma linha por placa. No mês que o razão tem, as requisições dessas contas saem (seria custo em dobro). */
-const CONTAS_RAZAO=['Pneus Novos','Recapagens e Outros Serviços','Lavação de Veículos'];
+/* O QUE NÃO VEIO DE RC (Renan, 17/12/2026: "Lavação e Recapagens acho que vem direto como OC e Pneus Novos é baixa de
+   estoque" → "Ferramentas, etc, também pode fazer isso. O que não vier de RC..."): o razão contábil de todas as contas da
+   Carta (menos o contrato do fabricante) vem em req_api_razao, uma linha por placa; o lançamento cuja nota casou com uma
+   RC da API traz a RC (rc) e não aparece aqui, porque a requisição já está; o resto é compra sem RC (OC direta, baixa de estoque). */
 function razaoRow(z){
   const v=+z.valor||0, baixa=z.tipo==='baixa';
   const desc=String(z.historico||'').replace(/^Valor Ref\.\s*-\s*/i,'').trim()||(baixa?'Baixa de estoque':'');
@@ -1257,9 +1260,7 @@ async function lerApi(units,vigs){
       CC.pgAll(sb,'req_api_razao','*',[['id']],q=>q.in('unidade',units).in('vigencia',vigs)).catch(()=>[])
     ]);
     AJ={}; ajs.forEach(a=>{AJ[String(a.handle_req)]=a;});
-    const vRaz=new Set(raz.map(z=>z.vigencia));
-    const api=its.filter(it=>!(vRaz.has(it.vigencia)&&CONTAS_RAZAO.includes(it.conta))).map(apiRow);
-    return {data:api.concat(raz.map(razaoRow)).flatMap(comAjuste),erro:null};
+    return {data:its.map(apiRow).concat(raz.filter(z=>!z.rc).map(razaoRow)).flatMap(comAjuste),erro:null};
   }catch(e){ return {data:[],erro:e}; }
 }
 const ajBase=id=>String(id||'').split('#')[0];
@@ -1335,6 +1336,8 @@ function aprvHTML(r, etapa){
   const on=!!r[E.campo], saved=!!r.id;
   const temDoc=String(r[E.doc]||'').trim();
   const liberada = etapa==='rc' ? true : !!r.aprovado;
+  /* Carta · API: sem o documento (ou N/A) a coluna fica vazia; o farol diz só se o Benner já aprovou */
+  if(!temDoc) return '';
   if(!saved) return `<span class="aprv dis" data-et="${etapa}" title="Preencha a RC para habilitar a aprovação"></span>`;
   if(!liberada || !temDoc){
     const pq = etapa==='rc' ? 'Preencha a RC para habilitar a aprovação'
@@ -1445,6 +1448,15 @@ const counts=CC.counts;   // NF preenchida e valor > 0
 const contaRC=r=>!!(r&&r.rc&&String(r.rc).trim())&&r.valor>0;
 /* RC, OC e NF (Renan, 17/12/2026): só o número; sem número, farol vermelho; conta que não passa pela RC (OC sem RC,
    Lavação, Recapagens, baixa de estoque de pneus) fica N/A. Saíram as colunas OK. */
+/* STATUS (Renan, 17/12/2026): Concluído = todas as etapas (RC e OC aprovadas ou N/A, e a NF); Não iniciado = RC só
+   solicitada, ainda sem aprovação e sem OC; Em andamento = o resto. */
+function statusDe(r){
+  const rcOk=r.naRC||(!r.rc&&!!r.oc)||(!!r.rc&&!!r.aprovado), ocOk=r.naOC||(!!r.oc&&!!r.aprovado_oc), nfOk=r.naNF||!!String(r.nf||'').trim();
+  if(rcOk&&ocOk&&nfOk) return 'Concluído';
+  if(r.rc&&!r.aprovado&&!r.oc&&!nfOk) return 'Não iniciado';
+  return 'Em andamento';
+}
+function statusHTML(r){ const st=statusDe(r), c=st==='Concluído'?'g':st==='Não iniciado'?'r':'a'; return `<span class="stx"><i class="${c}"></i>${st}</span>`; }
 function docCel(v,na){ return v&&String(v).trim()?esc(v):na?'<span class="na">N/A</span>':'<span class="sem-doc" title="Ainda sem número"></span>'; }
 function lancRowBox(r){
   const pend=!counts(r);
@@ -1463,8 +1475,11 @@ function lancRowBox(r){
     <td>${esc(r.grupo||'—')}</td>
     <td class="wrap desc">${esc(r.descricao||'—')}</td>
     <td>${docCel(r.rc,r.naRC||(!r.rc&&!!r.oc))}</td>
+    <td class="num">${aprvHTML(r,'rc')}</td>
     <td>${docCel(r.oc,r.naOC)}</td>
+    <td class="num">${aprvHTML(r,'oc')}</td>
     <td>${docCel(r.naNF?'':r.nf,r.naNF)}</td>
+    <td class="st">${statusHTML(r)}</td>
   </tr>`;
 }
 function abrirLanc(id){ return abrirAjuste(id); }
@@ -1719,17 +1734,17 @@ function renderLanc(rows){
   if(q) rows=rows.filter(r=>[r.rc,r.oc,r.nf].some(v=>normDoc(v).includes(q)));
   const single=singleCtx();
   const multiUni=curBases().length>1;
-  const th=`<thead><tr><th>Data</th>${multiUni?'<th>Unidade</th>':''}<th>Projeto</th><th>Equipamento</th><th>Fornecedor</th><th>Conta</th><th class="num">Valor</th><th>Grupo</th><th>Descrição</th><th>RC</th><th>OC</th><th>NF</th></tr></thead><tbody>`;
+  const th=`<thead><tr><th>Data</th>${multiUni?'<th>Unidade</th>':''}<th>Projeto</th><th>Equipamento</th><th>Fornecedor</th><th>Conta</th><th class="num">Valor</th><th>Grupo</th><th>Descrição</th><th>RC</th><th class="num" title="Aprovação da RC no Benner">OK</th><th>OC</th><th class="num" title="Aprovação da OC no Benner">OK</th><th>NF</th><th>Status</th></tr></thead><tbody>`;
   let h=th;
   set('lanc-sub', (q?rows.length+' de '+tudo:rows.length)+' lançamento(s) · '
     + (single ? 'clique na linha para ajustar grupo, descrição e rateio'
               : 'visão agregada (várias unidades/meses) · a caixa mostra a unidade e a vigência de cada lançamento')
     + ' · botão direito → exportar Excel');
-  if(!rows.length) h+=`<tr><td colspan="${multiUni?12:11}"><div class="vazio">${q?'Nenhum lançamento com RC, OC ou NF “'+esc(($('lanc-busca')||{}).value.trim())+'”.':(single?'Nenhum custo lançado neste mês.':'Nenhum custo lançado no filtro atual.')+' A API ainda não trouxe requisição.'}</div></td></tr>`;
+  if(!rows.length) h+=`<tr><td colspan="${multiUni?15:14}"><div class="vazio">${q?'Nenhum lançamento com RC, OC ou NF “'+esc(($('lanc-busca')||{}).value.trim())+'”.':(single?'Nenhum custo lançado neste mês.':'Nenhum custo lançado no filtro atual.')+' A API ainda não trouxe requisição.'}</div></td></tr>`;
   h+=rows.map(lancRowBox).join('');
   const tot=rows.reduce((s,r)=>s+(+r.valor||0),0);
   h+=`</tbody><tfoot><tr class="total"><td class="conta">Total</td>${'<td></td>'.repeat(multiUni?5:4)}`
-   + `<td class="num" id="lanc-total">${fmt(tot)}</td>${'<td></td>'.repeat(5)}</tr></tfoot>`;
+   + `<td class="num" id="lanc-total">${fmt(tot)}</td>${'<td></td>'.repeat(8)}</tr></tfoot>`;
   $('tbl-lanc').innerHTML=h;
 }
 
@@ -2272,6 +2287,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612171618"></script>
+<script src="../assets/build-check.js?v=202612171625"></script>
 </body>
 </html>

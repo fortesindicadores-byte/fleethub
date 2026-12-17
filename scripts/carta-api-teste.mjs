@@ -16,12 +16,14 @@ const ITENS=[
   I(2,{valor_oc:250,conta:'Recapagens e Outros Serviços',grupo_sug:'Recapagens',produto:'RECAPAGEM'}),
   I(3,{valor_oc:null,valor_req:400,oc:null,status_oc:null,nf:null,data_nf:null,vigencia:'2026-10',data_rc:'2026-10-05'}),   // sem OC nem NF
   I(4,{valor_oc:600,grupo_sug:'Diversos'}),
-  I(5,{valor_oc:999,conta:'Lavação de Veículos',grupo_sug:'Lavação',rc:'9005'}),   // sai: o razão tem a lavação do mês
-  I(6,{valor_oc:80,rc:null,oc:'4600'})   // OC sem RC
+  I(5,{valor_oc:999,conta:'Lavação de Veículos',grupo_sug:'Lavação',rc:'9005'}),   // lavação que veio de RC: fica
+  I(6,{valor_oc:80,rc:null,oc:'4600'}),   // OC sem RC
+  I(7,{valor_oc:null,valor_req:50,status_rc:'Cadastrada',oc:null,status_oc:null,nf:null,data_nf:null,produto:'FILTRO',data_rc:'2026-10-08'})   // RC só solicitada
 ];
 const RAZ=[
   {id:-11,vigencia:'2026-10',unidade:'MCC T1',projeto:'EMPURRADA',conta:'Pneus Novos',placa:'ABC1D23',documento:'MAT000000123',num_documento:null,data:'2026-10-10',valor:2000,historico:'Valor Ref. - CONSUMO',tipo:'baixa',grupo_sug:'Pneus Novos'},
-  {id:-12,vigencia:'2026-10',unidade:'MCC T1',projeto:'EMPURRADA',conta:'Lavação de Veículos',fornecedor:'Lava Teste',placa:'ABC1D23',documento:'CPA-00001',num_documento:'5551',data:'2026-10-12',valor:150,historico:'Valor Ref. - NF 5551',tipo:'nota',grupo_sug:'Lavação'}];
+  {id:-12,vigencia:'2026-10',unidade:'MCC T1',projeto:'EMPURRADA',conta:'Lavação de Veículos',fornecedor:'Lava Teste',placa:'ABC1D23',documento:'CPA-00001',num_documento:'5551',data:'2026-10-12',valor:150,historico:'Valor Ref. - NF 5551',tipo:'nota',grupo_sug:'Lavação'},
+  {id:-13,vigencia:'2026-10',unidade:'MCC T1',projeto:'EMPURRADA',conta:'Manutenção de Veículos e Equip.',fornecedor:'Oficina Teste',placa:'ABC1D23',documento:'CPA-00002',num_documento:'701',data:'2026-10-03',valor:1000,historico:'Valor Ref. - NF 701',tipo:'nota',grupo_sug:'Motor',rc:'9001'}];   // a nota da RC 9001: não aparece
 const init=`(()=>{const T={req_api_item:${JSON.stringify(ITENS)},req_api_ajuste:[],req_api_razao:${JSON.stringify(RAZ)}}; window.__up=[]; window.__del=[];
  const q=(t)=>{const o={_t:t,select(){return o},in(){return o},eq(){return o},order(){return o},range(){return o},gte(){return o},lt(){return o},lte(){return o},neq(){return o},limit(){return o},
    upsert(p){window.__up.push([t,p]);if(t==='req_api_ajuste'){T.req_api_ajuste=T.req_api_ajuste.filter(a=>a.handle_req!==p.handle_req);T.req_api_ajuste.push(Object.assign({updated_nome:'TESTE',updated_at:new Date().toISOString()},p));}return Promise.resolve({error:null})},
@@ -54,19 +56,26 @@ const linhas=pg=>pg.evaluate(()=>{setVw('lanc');return [...document.querySelecto
   const sub=await pg.evaluate(()=>$('titSub').textContent);
   t(/API do Benner/.test(sub),'subtítulo diz API do Benner → '+sub);
   t(await pg.evaluate(()=>!document.getElementById('add-lanc-btn')||$('add-lanc-btn').offsetParent===null),'sem "+ lançar custo"');
-  let L=await linhas(pg); t(L.length===3,'3 itens de RC na tabela (recapagem e lavação de RC saem: o razão tem o mês) → '+L.length);
+  let L=await linhas(pg); t(L.length===5,'5 itens de RC na tabela (os de RC ficam, de qualquer conta) → '+L.length);
   const r1=await pg.evaluate(()=>ROWS.find(r=>r.id==='1')); t(r1&&r1.valor===1000&&r1.nf==='701'&&r1.oc==='4501'&&r1.fornecedor==='OFICINA TESTE','valor da OC, NF e fornecedor → '+JSON.stringify(r1&&{v:r1.valor,nf:r1.nf}));
   const r3=await pg.evaluate(()=>ROWS.find(r=>r.id==='3')); t(r3&&r3.valor===400&&!r3.nf,'sem OC: valor da RC, sem NF → '+(r3&&r3.valor));
   const real=await pg.evaluate(()=>curRows().filter(r=>CC.counts?CC.counts(r):!!r.nf).reduce((s,r)=>s+r.valor,0));
-  t(Math.abs(real-(1000+600+80+2000+150))<0.01,'Real = com NF (1000+600+80 da OC sem RC) + razão (pneus 2000 + lavação 150) → '+real);
+  t(Math.abs(real-(1000+250+600+999+80+2000+150))<0.01,'Real = RCs com NF + razão sem RC (pneus 2000 + lavação 150); a nota da RC 9001 no razão não duplica → '+real);
   const hd=await pg.evaluate(()=>[...document.querySelectorAll('#tbl-lanc thead th')].map(x=>x.textContent).join('|'));
-  t(hd==='Data|Projeto|Equipamento|Fornecedor|Conta|Valor|Grupo|Descrição|RC|OC|NF','colunas: Valor depois de Conta, sem OK → '+hd);
-  const cel=await pg.evaluate(()=>{const tr=id=>document.querySelector('#tbl-lanc tr[data-id="'+id+'"]');const c=(id,i)=>{const t=tr(id);if(!t)return'?';const td=t.children[8+i];return td.querySelector('.sem-doc')?'farol':td.textContent.trim();};
+  t(hd==='Data|Projeto|Equipamento|Fornecedor|Conta|Valor|Grupo|Descrição|RC|OK|OC|OK|NF|Status','colunas: Valor depois de Conta, faróis OK e Status no fim → '+hd);
+  const cel=await pg.evaluate(()=>{const tr=id=>document.querySelector('#tbl-lanc tr[data-id="'+id+'"]');const c=(id,i)=>{const t=tr(id);if(!t)return'?';const td=t.children[8+i*2];return td.querySelector('.sem-doc')?'farol':td.textContent.trim();};
     return {rc3:c('3',0),oc3:c('3',1),nf3:c('3',2),rc6:c('6',0),rc11:c('-11',0),oc11:c('-11',1),nf11:c('-11',2),nf12:c('-12',2),lav5:!!tr('5')};});
   t(cel.rc3==='9003'&&cel.oc3==='farol'&&cel.nf3==='farol','sem OC e sem NF: farol vermelho → '+JSON.stringify(cel));
   t(cel.rc6==='N/A','OC sem RC: RC = N/A');
   t(cel.rc11==='N/A'&&cel.oc11==='N/A'&&cel.nf11==='N/A','pneus por baixa de estoque: N/A nas três');
-  t(cel.nf12==='5551'&&!cel.lav5,'lavação do razão com o nº da nota; a requisição de lavação do mês sai');
+  t(cel.nf12==='5551'&&cel.lav5,'lavação do razão com o nº da nota; a lavação que veio de RC continua');
+  t(await pg.evaluate(()=>!ROWS.some(r=>r.id==='-13')),'lançamento do razão que casou com RC não aparece');
+  const st=await pg.evaluate(()=>Object.fromEntries(['1','3','6','7','-11','-12'].map(id=>{const tr=document.querySelector('#tbl-lanc tr[data-id="'+id+'"]');return [id,tr?tr.lastElementChild.textContent.trim():'?'];})));
+  t(st['1']==='Concluído'&&st['3']==='Em andamento'&&st['6']==='Concluído'&&st['7']==='Não iniciado'&&st['-11']==='Concluído'&&st['-12']==='Concluído','Status: Concluído · Em andamento · Não iniciado → '+JSON.stringify(st));
+  const ok3=await pg.evaluate(()=>{const tr=document.querySelector('#tbl-lanc tr[data-id="3"]');return [tr.children[9].innerHTML.includes('aprv'),tr.children[11].innerHTML.trim()];});
+  t(ok3[0]&&ok3[1]==='','farol da RC aparece; sem OC a coluna OK da OC fica vazia → '+JSON.stringify(ok3));
+  t(await pg.evaluate(()=>{const tr=document.querySelector('#tbl-lanc tr[data-id="6"]');return /aprv ro on/.test(tr.children[11].innerHTML);}),'OC sem RC: farol da OC verde (não espera RC)');
+  t(await pg.evaluate(()=>{const td=document.querySelector('#tbl-lanc tr.pend td');return !td||getComputedStyle(td).boxShadow==='none';}),'sem a faixa laranja nas pendentes');
   const tot=await pg.evaluate(()=>$('lanc-total').textContent); t(/4\.?880|4,88/.test(tot)||tot.length>0,'total no pé → '+tot);
   const pz=await pg.evaluate(()=>ROWS.filter(r=>r.razao).map(r=>r.pacote).join('|')); t(pz==='Pneus|Manutenção','pneus do razão no pacote Pneus, lavação em Manutenção → '+pz);
   // ajuste: troca o grupo e rateia 300 para outra placa
