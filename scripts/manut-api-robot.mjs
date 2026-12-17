@@ -89,18 +89,23 @@ if (MODO === 'gravar' && !MESES.length && !CARTA) {
 if (!lista.length) { log('nenhum mês a carregar (antes de ' + DESDE + ')'); process.exit(0); }
 
 // ── API ───────────────────────────────────────────────────────────────────────
-const lg = await rpc('dre_api', { p_metodo: 'POST', p_caminho: '/api/v1/auth/login', p_cabecalhos: {},
-  p_corpo: '{"username":"{{USER}}","password":"{{PASS}}"}', p_tipo: 'application/json' }, 300000);
-if (!lg || lg.status !== 200) { log(`login: HTTP ${lg && lg.status}`); process.exit(1); }
-const TOKEN = JSON.parse(lg.corpo).access_token;
-if (!TOKEN) { log('login sem access_token'); process.exit(1); }
+// o token da TI vence em ~45 min: numa carga longa (o ano da Carta) o pede() entra de novo no 401
+async function entra() {
+  const lg = await rpc('dre_api', { p_metodo: 'POST', p_caminho: '/api/v1/auth/login', p_cabecalhos: {},
+    p_corpo: '{"username":"{{USER}}","password":"{{PASS}}"}', p_tipo: 'application/json' }, 300000);
+  if (!lg || lg.status !== 200) throw new Error(`login: HTTP ${lg && lg.status}`);
+  const t = JSON.parse(lg.corpo).access_token; if (!t) throw new Error('login sem access_token'); return t;
+}
+let TOKEN;
+try { TOKEN = await entra(); } catch (e) { log(e.message); process.exit(1); }
 log('login ok');
 
 // 504 do gateway da TI (o balancete às vezes passa de 60 s): tenta de novo até 3 vezes
 async function pede(caminho, nome) {
   for (let t = 1; ; t++) {
     try { return await pede1(caminho, nome); }
-    catch (e) { if (t >= 3 || !/HTTP 50[234]/.test(e.message)) throw e; log(`   ${nome}: ${e.message} · tentando de novo (${t + 1}/3)`); await new Promise(ok => setTimeout(ok, 20000 * t)); }
+    catch (e) { if (/HTTP 401/.test(e.message) && t < 3) { log(`   ${nome}: token vencido · entrando de novo`); TOKEN = await entra(); continue; }
+      if (t >= 3 || !/HTTP 50[234]/.test(e.message)) throw e; log(`   ${nome}: ${e.message} · tentando de novo (${t + 1}/3)`); await new Promise(ok => setTimeout(ok, 20000 * t)); }
   }
 }
 async function pede1(caminho, nome) {
