@@ -19,6 +19,10 @@ on:
         description: 'primeiro mês aceito (AAAA-MM)'
         required: false
         default: '2026-10'
+      ger:
+        description: 'só medir outras contas gerenciais (ex.: 173,174,181); nunca grava'
+        required: false
+        default: ''
 
 concurrency:
   group: manut-api-robot
@@ -44,6 +48,7 @@ jobs:
           MODO: ${{ github.event.inputs.modo }}
           MESES: ${{ github.event.inputs.meses }}
           DESDE: ${{ github.event.inputs.desde }}
+          MANUT_GER: ${{ github.event.inputs.ger }}
         run: |
           echo "modo=$MODO meses=${MESES:-padrão} desde=$DESDE"
           node scripts/manut-api-robot.mjs

@@ -13,7 +13,9 @@ import { FROTA, NOME, up, vigDe } from './dre-api-mapa.mjs';
 
 const SB = 'https://lozwipoeacpvplgkrxkq.supabase.co';
 const KEY = process.env.GEM_SUPABASE_SERVICE_KEY || '';
-const MODO = (process.env.MODO || 'ensaio').toLowerCase();
+// MANUT_GER=173,174,181: só lê outras contas gerenciais (Pneus Novos, Recapagens, Lavação) e mede a forma; nunca grava
+const GER_SO = (process.env.MANUT_GER || '').split(',').map(s => s.trim()).filter(Boolean);
+const MODO = GER_SO.length ? 'ensaio' : (process.env.MODO || 'ensaio').toLowerCase();
 const DESDE = process.env.DESDE || '2026-10';
 const FN = process.env.RAZAO_FN || 'smart-function';
 const log = (...a) => console.log(...a);
@@ -21,7 +23,7 @@ if (!KEY) { log('sem GEM_SUPABASE_SERVICE_KEY'); process.exit(1); }
 const H = { apikey: KEY, authorization: 'Bearer ' + KEY, 'content-type': 'application/json' };
 
 // contas gerenciais do painel Manutenção (as mesmas da planilha)
-const GER = new Set(['176', '177', '178', '180', '181', '183']);
+const GER = new Set(GER_SO.length ? GER_SO : ['176', '177', '178', '180', '181', '183']);
 const CONTA_GER = {};   // estrutura contábil → nome da conta gerencial
 for (const [e, cod] of Object.entries(FROTA)) if (GER.has(cod)) CONTA_GER[e] = NOME[cod];
 
@@ -129,6 +131,26 @@ async function razao(ano, mes, fil, hConta) {
   throw new Error(`razão filial ${fil} conta ${hConta}: ${ult}`);
 }
 
+// MANUT_GER: como cada conta aparece no razão (só contagens) e quanto das notas tem RC na API (req_api_item)
+async function forma(ym, todas, linhas) {
+  if (todas[0]) log('   colunas do razão: ' + Object.keys(todas[0]).filter(k => !k.startsWith('_')).join(' · '));
+  let nfs = new Set();
+  try { const r = await tudo('req_api_item', 'nf,conta', `&vigencia=eq.${ym}`, 'handle_req'); nfs = new Set(r.map(x => String(x.nf || '').replace(/\D/g, '').replace(/^0+/, '')).filter(Boolean)); } catch (e) { log('   req_api_item não lida: ' + e.message); }
+  const PLACA = /^[A-Z]{3}-?\d[A-Z0-9]\d{2}$/;
+  const grp = {}; for (const l of linhas) (grp[l.conta_gerencial] = grp[l.conta_gerencial] || []).push(l);
+  for (const [c, ls] of Object.entries(grp)) {
+    const n = ls.length, cnt = f => ls.filter(f).length;
+    const docs = new Set(ls.map(l => String(l.documento || '').replace(/\D/g, '').replace(/^0+/, '')).filter(Boolean));
+    const naApi = [...docs].filter(d => nfs.has(d)).length;
+    const pal = {}; ls.forEach(l => { const h = up(l.historico); for (const w of ['BAIXA', 'REQUISICAO', 'ESTOQUE', 'TRANSFERENCIA', 'NF', 'NOTA', 'ORDEM', 'OC', 'DEVOLUCAO', 'ESTORNO', 'RATEIO', 'PROVISAO', 'CONSUMO', 'APLICACAO', 'SAIDA']) if (new RegExp('\\b' + w + '\\b').test(h)) pal[w] = (pal[w] || 0) + 1; });
+    const forn = {}; ls.forEach(l => { const k = l.fornecedor ? 'com fornecedor' : 'sem fornecedor'; forn[k] = (forn[k] || 0) + 1; });
+    log(`   ${c}: ${n} linhas · ${forn['com fornecedor'] || 0} com fornecedor · ${cnt(l => l.documento)} com documento (${docs.size} distintos, ${naApi} são NF de RC na API) · CC com cara de placa ${cnt(l => PLACA.test(up(l.desc_cc || '').replace(/\s/g, '')))} · CC outro ${cnt(l => l.desc_cc && !PLACA.test(up(l.desc_cc).replace(/\s/g, '')))} · crédito ${cnt(l => l.natureza === 'C')}`);
+    log(`     palavras no histórico: ${Object.entries(pal).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(' · ') || 'nenhuma'}`);
+    const tipos = {}; ls.forEach(l => { const k = String(l.documento || '').replace(/[0-9]/g, '#').slice(0, 12) || '(vazio)'; tipos[k] = (tipos[k] || 0) + 1; });
+    log(`     formato do documento: ${Object.entries(tipos).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + v).join(' · ')}`);
+  }
+}
+
 // ── o que vem do banco: contas, projetos do portal, a planilha (para conferir) ───
 const pc = await pede('/api/v1/benner/plano-contas', 'plano de contas');
 const CONTAS = new Map();   // handle → {e, n}
@@ -185,6 +207,7 @@ for (const ym of lista) {
         realizado: r2(num(o['Valor'])), data_emissao: em, data_inclusao: inc,
       });
     }
+    if (GER_SO.length) await forma(ym, todas, linhas);
     const porConta = {}; for (const l of linhas) porConta[l.conta_gerencial] = (porConta[l.conta_gerencial] || 0) + 1;
     const filiais = new Set(fila.map(k => k.split('|')[0])).size;
     log(`${vig}: ${fila.length} pares filial × conta em ${filiais} filiais · ${todas.length} lançamentos · razão × balancete ${iguais} de ${pares.size} pares iguais · ${linhas.length} linhas nos projetos do portal · com placa/CC ${linhas.filter(l => l.desc_cc).length} · com fornecedor ${linhas.filter(l => l.fornecedor).length}`);
