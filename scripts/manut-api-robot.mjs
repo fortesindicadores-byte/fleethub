@@ -96,7 +96,14 @@ const TOKEN = JSON.parse(lg.corpo).access_token;
 if (!TOKEN) { log('login sem access_token'); process.exit(1); }
 log('login ok');
 
+// 504 do gateway da TI (o balancete às vezes passa de 60 s): tenta de novo até 3 vezes
 async function pede(caminho, nome) {
+  for (let t = 1; ; t++) {
+    try { return await pede1(caminho, nome); }
+    catch (e) { if (t >= 3 || !/HTTP 50[234]/.test(e.message)) throw e; log(`   ${nome}: ${e.message} · tentando de novo (${t + 1}/3)`); await new Promise(ok => setTimeout(ok, 20000 * t)); }
+  }
+}
+async function pede1(caminho, nome) {
   const t0 = Date.now();
   const id = await rpc('dre_api_pede', { p_caminho: caminho, p_token: TOKEN, p_timeout_ms: 600000 });
   while (Date.now() - t0 < 660000) {
