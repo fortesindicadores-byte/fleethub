@@ -111,3 +111,39 @@ grant select on public.req_api_item, public.req_api_carga to authenticated;
 grant select, insert, update, delete on public.req_api_ajuste to authenticated;
 grant all on public.req_api_item, public.req_api_ajuste, public.req_api_carga to service_role;
 grant usage, select on sequence public.req_api_carga_id_seq to service_role;
+
+-- ── 2ª parte (Renan, 17/12/2026) ──────────────────────────────────────────────
+-- A unidade edita também a DESCRIÇÃO ("eles editam Grupo e Descrição").
+alter table public.req_api_ajuste add column if not exists descricao text;
+
+-- req_api_razao: as contas que não passam pela RC ("Lavação e Recapagens acho que vem direto
+-- como OC e Pneus Novos é baixa de estoque"), lidas do razão contábil da API (download-razao-dre)
+-- pelo scripts/manut-api-robot.mjs com MANUT_DESTINO=carta. Uma linha por lançamento, por placa.
+-- O id é negativo (hash do lançamento) para não bater com o handle_req e servir de chave do ajuste.
+create table if not exists public.req_api_razao (
+  id            bigint primary key,
+  vigencia      text not null,                 -- AAAA-MM do razão
+  unidade       text not null,
+  projeto       text,
+  projeto_nv3   text,
+  conta         text,                          -- Pneus Novos · Recapagens e Outros Serviços · Lavação de Veículos
+  fornecedor    text,
+  placa         text,
+  placa_m       text,
+  centro_custo  text,
+  documento     text,                          -- documento contábil (CPA-…, MAT-…)
+  num_documento text,                          -- número da nota
+  data          date,
+  valor         numeric,                       -- custo positivo (crédito negativo)
+  historico     text,
+  tipo          text,                          -- nota · baixa (baixa de estoque, sem NF)
+  grupo_sug     text,
+  carregado_em  timestamptz not null default now()
+);
+create index if not exists req_api_razao_uv on public.req_api_razao (unidade, vigencia);
+alter table public.req_api_razao enable row level security;
+drop policy if exists req_api_razao_sel on public.req_api_razao;
+create policy req_api_razao_sel on public.req_api_razao for select to authenticated
+  using (public.fca_is_admin() or public.fca_has_unit(unidade));
+grant select on public.req_api_razao to authenticated;
+grant all on public.req_api_razao to service_role;

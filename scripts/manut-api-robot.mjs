@@ -14,9 +14,13 @@ import { FROTA, NOME, up, vigDe } from './dre-api-mapa.mjs';
 const SB = 'https://lozwipoeacpvplgkrxkq.supabase.co';
 const KEY = process.env.GEM_SUPABASE_SERVICE_KEY || '';
 // MANUT_GER=173,174,181: só lê outras contas gerenciais (Pneus Novos, Recapagens, Lavação) e mede a forma; nunca grava
-const GER_SO = (process.env.MANUT_GER || '').split(',').map(s => s.trim()).filter(Boolean);
-const MODO = GER_SO.length ? 'ensaio' : (process.env.MODO || 'ensaio').toLowerCase();
-const DESDE = process.env.DESDE || '2026-10';
+/* MANUT_DESTINO=carta (Renan, 17/12/2026: "Lavação e Recapagens acho que vem direto como OC e Pneus Novos é baixa de estoque"):
+   as contas que não passam pela RC (Pneus Novos 173, Recapagens 174, Lavação 181) saem do razão para req_api_razao,
+   que a Carta · API lê no lugar das requisições dessas contas. Não mexe em manut_api_linha. */
+const CARTA = process.env.MANUT_DESTINO === 'carta';
+const GER_SO = CARTA && !process.env.MANUT_GER ? ['173', '174', '181'] : (process.env.MANUT_GER || '').split(',').map(s => s.trim()).filter(Boolean);
+const MODO = GER_SO.length && !CARTA ? 'ensaio' : (process.env.MODO || 'ensaio').toLowerCase();
+const DESDE = process.env.DESDE || (CARTA ? '2026-01' : '2026-10');
 const FN = process.env.RAZAO_FN || 'smart-function';
 const log = (...a) => console.log(...a);
 if (!KEY) { log('sem GEM_SUPABASE_SERVICE_KEY'); process.exit(1); }
@@ -68,11 +72,12 @@ async function apaga(tabela, filtro) {
 
 // as tabelas existem? (antes do SQL rodar, o robô só avisa: não derruba a rodada do DRE)
 if (MODO === 'gravar') {
-  const t = await fetch(`${SB}/rest/v1/manut_api_carga?select=vigencia&limit=1`, { headers: H });
+  const t = await fetch(`${SB}/rest/v1/${CARTA ? 'req_api_razao' : 'manut_api_carga'}?select=vigencia&limit=1`, { headers: H });
+  if (!t.ok && CARTA) { log(`::warning::req_api_razao não existe no banco (HTTP ${t.status}): rodar scripts/req-api.sql. Nada gravado.`); process.exit(0); }
   if (!t.ok) { log(`::warning::manut_api_carga não existe no banco (HTTP ${t.status}): rodar scripts/manut-api.sql. Nada gravado.`); process.exit(0); }
 }
 // sem MESES, o mês de DESDE em diante que ainda não tem carga boa entra junto (a 1ª rodada traz o histórico)
-if (MODO === 'gravar' && !MESES.length) {
+if (MODO === 'gravar' && !MESES.length && !CARTA) {
   const r = await fetch(`${SB}/rest/v1/manut_api_carga?select=vigencia,linhas,erro`, { headers: H });
   const ok = new Set((r.ok ? await r.json() : []).filter(c => !c.erro && c.linhas > 0).map(c => c.vigencia.slice(3) + '-' + c.vigencia.slice(0, 2)));
   const fim = mesesPadrao()[1]; const falta = [];
@@ -129,6 +134,33 @@ async function razao(ano, mes, fil, hConta) {
     await new Promise(ok => setTimeout(ok, 3000 * t));
   }
   throw new Error(`razão filial ${fil} conta ${hConta}: ${ult}`);
+}
+
+// as linhas do razão das contas sem RC → req_api_razao (o mês inteiro é substituído)
+async function paraCarta(ym, vig, todas, ini, fim) {
+  const { unidadeDe, merc, grupoSug } = await import('./req-api-robot.mjs');
+  const hash = t => { let h1 = 0x811c9dc5, h2 = 0; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = (Math.imul(h2, 31) + c) >>> 0; } return -((h2 % 2097152) * 4294967296 + h1) || -1; };
+  const PLACA = /^[A-Z]{3}\d[A-Z0-9]\d{2}$/, vistos = new Map(), linhas = [];
+  for (const o of todas) {
+    const u = unidadeDe(o['Projeto']); if (!u) continue;
+    const conta = CONTA_GER[o._e] === 'Lavação de Veículos' ? 'Lavação de Veículos' : CONTA_GER[o._e] === 'Pneus Novos' ? 'Pneus Novos' : 'Recapagens e Outros Serviços';
+    const cc = up(o['Centro de Custo'] || '').replace(/[\s-]/g, ''), placa = PLACA.test(cc) ? cc : null;
+    const em = dia(o['Data de Emissão']), inc = dia(o['Data de Inclusão']), base = em || inc || ini;
+    const doc = o['Documento Contábil'] != null ? String(o['Documento Contábil']).trim() : '';
+    const hist = String(o['Complemento'] || '').trim(), baixa = conta === 'Pneus Novos' && !o['Fornecedor'];
+    const chave = [vig, doc, cc, hist, num(o['Valor'])].join('|'), n = (vistos.get(chave) || 0) + 1; vistos.set(chave, n);
+    linhas.push({ id: hash(chave + '|' + n), vigencia: ym, unidade: u.unidade, projeto: u.projeto, projeto_nv3: o['Projeto'] || null, conta,
+      fornecedor: o['Fornecedor'] ? String(o['Fornecedor']).trim() : null, placa, placa_m: placa ? merc(placa) : null, centro_custo: o['Centro de Custo'] || null,
+      documento: doc || null, num_documento: o['Número do Documento'] != null ? String(o['Número do Documento']).trim() : null,
+      data: base < ini ? ini : base > fim ? fim : base, valor: r2(-num(o['Valor'])),   // no razão a despesa é negativa (como na planilha); na Carta, custo positivo
+      historico: hist || null, tipo: baixa ? 'baixa' : 'nota', grupo_sug: grupoSug(conta, '', hist, ''), carregado_em: new Date().toISOString() });
+  }
+  const porC = {}; linhas.forEach(l => { porC[l.conta] = (porC[l.conta] || 0) + 1; });
+  log(`   carta: ${linhas.length} linhas nas unidades do portal · ${Object.entries(porC).map(([k, v]) => k + ' ' + v).join(' · ')} · baixa de estoque ${linhas.filter(l => l.tipo === 'baixa').length} · com placa ${linhas.filter(l => l.placa).length} · com nº do documento ${linhas.filter(l => l.num_documento).length}`);
+  if (MODO !== 'gravar') return;
+  await apaga('req_api_razao', `vigencia=eq.${ym}`);
+  await grava('req_api_razao', linhas);
+  log('   gravado em req_api_razao');
 }
 
 // MANUT_GER: como cada conta aparece no razão (só contagens) e quanto das notas tem RC na API (req_api_item)
@@ -207,7 +239,8 @@ for (const ym of lista) {
         realizado: r2(num(o['Valor'])), data_emissao: em, data_inclusao: inc,
       });
     }
-    if (GER_SO.length) await forma(ym, todas, linhas);
+    if (GER_SO.length && !CARTA) await forma(ym, todas, linhas);
+    if (CARTA) { await paraCarta(ym, vig, todas, ini, fim); continue; }
     const porConta = {}; for (const l of linhas) porConta[l.conta_gerencial] = (porConta[l.conta_gerencial] || 0) + 1;
     const filiais = new Set(fila.map(k => k.split('|')[0])).size;
     log(`${vig}: ${fila.length} pares filial × conta em ${filiais} filiais · ${todas.length} lançamentos · razão × balancete ${iguais} de ${pares.size} pares iguais · ${linhas.length} linhas nos projetos do portal · com placa/CC ${linhas.filter(l => l.desc_cc).length} · com fornecedor ${linhas.filter(l => l.fornecedor).length}`);
@@ -240,7 +273,7 @@ for (const ym of lista) {
   }
 }
 
-if (MODO === 'gravar') {
+if (MODO === 'gravar' && !CARTA) {
   const r = await rpc('manut_api_monta', {}, 300000);
   log('base montada: ' + JSON.stringify(r));
 }

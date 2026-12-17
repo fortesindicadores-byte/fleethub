@@ -61,6 +61,14 @@ jobs:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
           MODO: ${{ github.event_name == 'schedule' && 'gravar' || github.event.inputs.modo }}
         run: node scripts/req-api-robot.mjs
+      # Carta · API: Pneus Novos (baixa de estoque), Recapagens e Lavação não passam pela RC; saem do razão
+      - name: Pneus, recapagens e lavação pelo razão (Carta · API)
+        if: always()
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          MODO: ${{ github.event_name == 'schedule' && 'gravar' || github.event.inputs.modo }}
+          MANUT_DESTINO: carta
+        run: node scripts/manut-api-robot.mjs
       - name: Avisar por e-mail se falhar
         if: failure() && github.event_name == 'schedule'
         env:

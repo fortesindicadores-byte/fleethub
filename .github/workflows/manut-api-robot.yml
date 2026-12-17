@@ -23,6 +23,10 @@ on:
         description: 'só medir outras contas gerenciais (ex.: 173,174,181); nunca grava'
         required: false
         default: ''
+      destino:
+        description: 'carta = grava Pneus Novos, Recapagens e Lavação em req_api_razao (Carta · API)'
+        required: false
+        default: ''
 
 concurrency:
   group: manut-api-robot
@@ -49,6 +53,7 @@ jobs:
           MESES: ${{ github.event.inputs.meses }}
           DESDE: ${{ github.event.inputs.desde }}
           MANUT_GER: ${{ github.event.inputs.ger }}
+          MANUT_DESTINO: ${{ github.event.inputs.destino }}
         run: |
           echo "modo=$MODO meses=${MESES:-padrão} desde=$DESDE"
           node scripts/manut-api-robot.mjs
