@@ -187,6 +187,16 @@ async function paraCarta(ym, vig, todas, ini, fim) {
   log('   Complemento (início): ' + topo(todas.map(o => String(o['Complemento'] || '').replace(/[0-9]+/g, '#').replace(/[A-Z][A-Z .&/-]{12,}/g, 'TEXTO').slice(0, 40))));
   log('   NF das RCs na API: ' + topo([...RCNF.keys()].filter(k => k.endsWith('|*')).map(k => mask(k.slice(0, -2)))));
   const est = {}; linhas.forEach(l => { const e = est[l.conta] = est[l.conta] || { n: 0, rc: 0, v: 0, vrc: 0 }; e.n++; e.v += Math.abs(l.valor); if (l.rc) { e.rc++; e.vrc += Math.abs(l.valor); } });
+  // o outro lado: RCs com NF neste mês cuja nota NÃO está no razão (compra para estoque? outro mês?) — se for grande, a Carta dobraria
+  try { const its = await tudo('req_api_item', 'rc,nf,fornecedor,valor_oc,valor_req,conta', `&vigencia=eq.${ym}&nf=not.is.null`, 'handle_req');
+    const noRaz = new Set(); todas.forEach(o => nfsDe(o).forEach(n => { noRaz.add(n + '|' + fKey(o['Fornecedor'])); noRaz.add(n + '|*'); }));
+    let vt = 0, vf = 0, nf = 0; const porC = {};
+    its.forEach(x => { const v = Math.abs(+(x.valor_oc ?? x.valor_req) || 0), n = nfKey(x.nf); vt += v; if (!noRaz.has(n + '|' + fKey(x.fornecedor)) && !noRaz.has(n + '|*')) { vf += v; nf++; porC[x.conta] = (porC[x.conta] || 0) + 1; } });
+    const vRaz = linhas.reduce((t, l) => t + Math.abs(l.valor), 0), vSem = linhas.filter(l => !l.rc).reduce((t, l) => t + Math.abs(l.valor), 0);
+    const cons = linhas.filter(l => /CONSUMO/i.test(l.historico || '')), vCons = cons.reduce((t, l) => t + Math.abs(l.valor), 0);
+    log(`   RCs com NF no mês: ${its.length} itens · ${nf} com a nota fora do razão (${vt ? Math.round(vf / vt * 100) : 0}% do valor das RCs) · por conta ${Object.entries(porC).map(([k, v]) => k + ' ' + v).join(' · ')}`);
+    log(`   razão do mês = 100% · sem RC ${vRaz ? Math.round(vSem / vRaz * 100) : 0}% · consumo de estoque ${cons.length} linhas (${vRaz ? Math.round(vCons / vRaz * 100) : 0}%) · RCs fora do razão equivalem a ${vRaz ? Math.round(vf / vRaz * 100) : 0}% do razão`);
+  } catch (e) { log('   conferência RC × razão: ' + e.message); }
   log('   veio de RC (nota casada com a API): ' + Object.entries(est).map(([c, e]) => `${c} ${e.rc} de ${e.n} linhas (${e.v ? Math.round(e.vrc / e.v * 100) : 0}% do valor)`).join(' · '));
   const porC = {}; linhas.forEach(l => { porC[l.conta] = (porC[l.conta] || 0) + 1; });
   log(`   carta: ${linhas.length} linhas nas unidades do portal · ${Object.entries(porC).map(([k, v]) => k + ' ' + v).join(' · ')} · baixa de estoque ${linhas.filter(l => l.tipo === 'baixa').length} · com placa ${linhas.filter(l => l.placa).length} · com nº do documento ${linhas.filter(l => l.num_documento).length}`);
