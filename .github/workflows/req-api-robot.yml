@@ -13,7 +13,7 @@ on:
       meses:
         description: 'quantos meses de RC para trás (1 a 12)'
         required: false
-        default: '5'
+        default: '12'
       diag:
         description: 'diagnóstico: por que RCs da Carta não entram (1 = sim)'
         required: false

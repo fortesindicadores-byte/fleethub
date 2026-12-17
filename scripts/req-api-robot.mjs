@@ -3,7 +3,7 @@
 //
 // Lê GET /api/v1/benner/requisicoes-frota (a API só responde do Brasil: vai pela ponte do
 // banco, dre_api_pede/dre_api_resposta, como o DRE e a Manutenção) para cada filial, com as
-// RCs incluídas nos últimos REQ_MESES meses, e grava em req_api_item um item por RC:
+// RCs incluídas nos últimos REQ_MESES meses (padrão 12: a NF de uma RC entra meses depois), e grava em req_api_item um item por RC:
 //   · fora: item ou RC cancelados, projeto vazio ou de fora da operação (CVD, CRP, Terceiros)
 //     e conta financeira que não é do pacote de Manutenção nem de Pneus (a mesma régua do DRE);
 //   · a unidade e o tier saem do projeto ('ROTA - CBA' → CBA T2; 'EMPURRADA - MCC' → MCC T1);
@@ -18,7 +18,7 @@ import fs from 'node:fs';
 
 const SB = 'https://lozwipoeacpvplgkrxkq.supabase.co';
 const KEY = process.env.GEM_SUPABASE_SERVICE_KEY || '';
-const MESES = Math.max(1, Math.min(12, +process.env.REQ_MESES || 5));
+const MESES = Math.max(1, Math.min(12, +process.env.REQ_MESES || 12));
 const SECO = (process.env.MODO || 'ensaio') !== 'gravar';   // ensaio (padrão) só lê
 const ARQ = process.env.REQ_ARQUIVOS || '';
 const log = (...a) => console.log(...a);
