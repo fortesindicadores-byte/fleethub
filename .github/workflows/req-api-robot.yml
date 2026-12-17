@@ -14,6 +14,10 @@ on:
         description: 'quantos meses de RC para trás (1 a 12)'
         required: false
         default: '5'
+      diag:
+        description: 'diagnóstico: por que RCs da Carta não entram (1 = sim)'
+        required: false
+        default: ''
 
 concurrency:
   group: req-api-robot
@@ -36,4 +40,5 @@ jobs:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
           MODO: ${{ github.event.inputs.modo }}
           REQ_MESES: ${{ github.event.inputs.meses }}
+          REQ_DIAG: ${{ github.event.inputs.diag }}
         run: node scripts/req-api-robot.mjs

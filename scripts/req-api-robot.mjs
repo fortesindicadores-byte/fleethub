@@ -46,10 +46,12 @@ const CONTA = {
 };
 export const contaDe = c => CONTA[NK(c).replace(/^CUSTO - /, '')] || null;
 
+const BASES = new Set(['ANG', 'BLC', 'CBA', 'CGR', 'FLP', 'GNA', 'GRL', 'MCC', 'NFR', 'PIR', 'PLT', 'RON']);
 // 'ROTA - CBA' → { projeto:'ROTA', unidade:'CBA T2' }; fora da operação → null
 export function unidadeDe(nv3) {
   const m = NK(nv3).replace(/\s*\(INATIVO\)$/, '').match(/^(.+?) - ([A-Z]{3})$/); if (!m) return null;
   let pj = m[1].replace(/^ROTA \(VAN\)$/, 'VAN'), b = m[2] === 'GOI' ? 'GNA' : m[2];
+  if (!BASES.has(b)) return null;   // só as unidades do portal (CVD = carros parados para venda, CRP = rateios)
   if (/^(PARADOS|RATEIOS|TERCEIROS|ADMINISTRATIVO|MOBILIZACAO|CORPORATIVO)/.test(pj)) return null;
   pj = pj.replace('SERVICO', 'SERVIÇO').replace('DISTRIBUICAO', 'DISTRIBUIÇÃO');
   let u = b;
@@ -147,11 +149,12 @@ async function main() {
     return null;
   }
 
-  const ok = [], falhou = [], por = {}; let lidos = 0, itens = [];
+  const ok = [], falhou = [], por = {}; let lidos = 0, itens = []; const bruto = [];
   for (const fil of Object.keys(FIL)) {
     const a = await busca(fil);
     if (!a) { falhou.push(FIL[fil]); continue; }
     ok.push(+fil); lidos += a.length;
+    if (process.env.REQ_DIAG) a.forEach(r => { const t = {}; const x = itemDe(r, t); bruto.push({ rc: r.num_req_pai, motivo: x ? 'entra' : Object.keys(t)[0], proj: r.nome_projeto || '', conta: r.nome_conta_financ || '' }); });
     const xs = a.map(r => itemDe(r, por)).filter(Boolean);
     log(`  ${FIL[fil]}: ${a.length} itens na API · ${xs.length} entram`);
     itens.push(...xs);
@@ -162,6 +165,7 @@ async function main() {
   log(`com NF: ${itens.filter(x => x.nf).length} · sem NF: ${itens.filter(x => !x.nf).length} · sem placa: ${itens.filter(x => !x.placa).length}`);
   log('por unidade e mês: ' + Object.keys(porU).sort().map(k => `${k} ${porU[k]}`).join(' · '));
   if (falhou.length) log(`::warning::filiais sem resposta: ${falhou.join(', ')}`);
+  if (process.env.REQ_DIAG && KEY) await diag(H, DE, itens, bruto);
   if (SECO || ARQ) { log('ensaio: nada gravado'); return; }
 
   // sem a tabela no banco (SQL ainda não rodado): avisa e não falha o passo do DRE API Robot
@@ -190,5 +194,32 @@ async function main() {
   }
   await fetch(`${SB}/rest/v1/req_api_carga`, { method: 'POST', headers: H, body: JSON.stringify({ de: DE, ate: ATE, filiais: ok.length, itens: itens.length, gravados: grav, erro: falhou.length ? 'sem resposta: ' + falhou.join(', ') : null }) });
   log(`gravados ${grav} · saíram ${apagados} (canceladas ou fora da régua desde a última rodada)`);
+}
+// REQ_DIAG=1: por que as RCs lançadas na Carta não entram (só contagens e % do valor no log)
+async function diag(H, DE, itens, bruto) {
+  const N = x => String(x == null ? '' : x).replace(/\D/g, '').replace(/^0+/, '');
+  const car = [];
+  for (let off = 0; ; off += 1000) {
+    const r = await fetch(`${SB}/rest/v1/carta_custos?select=unidade,vigencia,rc,valor,origem,conta,projeto&origem=is.null&vigencia=gte.${DE.slice(0, 7)}&order=id&offset=${off}&limit=1000`, { headers: H });
+    const p = r.ok ? await r.json() : []; car.push(...p); if (p.length < 1000) break;
+  }
+  const entra = new Set(itens.map(x => N(x.rc))), por = new Map();
+  bruto.forEach(b => { const k = N(b.rc); if (!k) return; const a = por.get(k) || []; a.push(b); por.set(k, a); });
+  const T = {}, det = {}; let tv = 0;
+  for (const r of car) {
+    const k = N(r.rc), v = +r.valor || 0; tv += v;
+    let m;
+    if (!k) m = 'Carta sem número de RC (N/A)';
+    else if (entra.has(k)) m = 'entra';
+    else if (!por.has(k)) m = 'RC não veio da API (fora da janela ou outra filial)';
+    else { const ms = [...new Set(por.get(k).map(b => b.motivo))]; m = 'na API, mas ' + ms.join(' + ');
+      por.get(k).forEach(b => { if (b.motivo !== 'entra') { const d = b.motivo + ' · ' + (b.motivo === 'conta fora do pacote' ? b.conta : b.proj); det[d] = (det[d] || 0) + 1; } }); }
+    T[m] = T[m] || { n: 0, v: 0 }; T[m].n++; T[m].v += v;
+  }
+  log(`diagnóstico: ${car.length} linhas manuais da Carta desde ${DE.slice(0, 7)}`);
+  Object.entries(T).sort((a, b) => b[1].v - a[1].v).forEach(([m, o]) => log(`  ${m}: ${o.n} linhas · ${Math.round(o.v / tv * 100)}% do valor`));
+  log('  detalhe das que a API tem e ficaram fora: ' + Object.entries(det).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${k} ${v}`).join(' | '));
+  const naCarta = new Set(car.map(r => N(r.rc)).filter(Boolean)), so = itens.filter(x => x.nf && !naCarta.has(N(x.rc)));
+  log(`  API com NF que não está na Carta: ${new Set(so.map(x => N(x.rc))).size} RCs · por conta ${Object.entries(so.reduce((a, x) => { a[x.conta] = (a[x.conta] || 0) + 1; return a; }, {})).map(([k, v]) => k + ' ' + v).join(' · ')}`);
 }
 if (process.argv[1] && /req-api-robot\.mjs$/.test(process.argv[1])) await main();
