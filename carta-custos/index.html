@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612180903">
+<meta name="build" content="202612181114">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -541,6 +541,7 @@ body.claro input[type=date]{color-scheme:light;}
 @media(min-width:861px){
   .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
 }
+#vw-graficos .gcard{display:flex;flex-direction:column;min-height:0}#vw-graficos .gtab{flex:1 1 0;min-height:0;overflow:auto}#vw-graficos .gtab td.conta{max-width:260px;overflow:hidden;text-overflow:ellipsis}#vw-graficos .gtab tr.total td{position:sticky;bottom:0}
 </style>
 <link rel="stylesheet" href="../assets/deck.css?v=202612181045">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
@@ -706,9 +707,9 @@ body.claro input[type=date]{color-scheme:light;}
       <!-- ══ 1b · GRÁFICOS ══ -->
       <section class="vw" id="vw-graficos">
         <div class="gr3">
-          <div class="card gcard"><div class="gtit">Custo por Grupo</div><div class="gsub">no mês · top 15</div><div class="gcv"><canvas id="ch-grupo"></canvas></div></div>
-          <div class="card gcard"><div class="gtit">Custo por Placa</div><div class="gsub">top 15 equipamentos</div><div class="gcv"><canvas id="ch-placa"></canvas></div></div>
-          <div class="card gcard"><div class="gtit">Custo por Fornecedor</div><div class="gsub">top 15 fornecedores</div><div class="gcv"><canvas id="ch-forn"></canvas></div></div>
+          <div class="card gcard"><div class="gtit">Custo por Grupo</div><div class="gsub">do maior para o menor · qtde de lançamentos e % do total</div><div class="twrap gtab" id="tb-grupo"></div></div>
+          <div class="card gcard"><div class="gtit">Custo por Placa</div><div class="gsub">do maior para o menor · qtde de lançamentos e % do total</div><div class="twrap gtab" id="tb-placa"></div></div>
+          <div class="card gcard"><div class="gtit">Custo por Fornecedor</div><div class="gsub">do maior para o menor · qtde de lançamentos e % do total</div><div class="twrap gtab" id="tb-forn"></div></div>
         </div>
       </section>
 
@@ -1611,9 +1612,20 @@ function barChart(id,pairs,max){
 }
 function renderCharts(rows){
   const cr=rows.filter(counts).concat(contratoPreviaComoLanc().filter(passaExtras), curComb());
-  barChart('ch-grupo',aggBy(cr,'grupo'));
-  barChart('ch-placa',aggBy(cr,'equipamento').filter(p=>p[0]!=='—'));
-  barChart('ch-forn',aggBy(cr,'fornecedor').filter(p=>p[0]!=='—'));
+  /* tabelas no padrão do portal no lugar das barras (Renan, 18/12/2026: "não ficaria mais bonito com nossas tabelas padrão? Com quantidade e % do total?") */
+  tabGrp('tb-grupo',cr,'grupo','Grupo',false);
+  tabGrp('tb-placa',cr,'equipamento','Placa',true);
+  tabGrp('tb-forn',cr,'fornecedor','Fornecedor',true);
+}
+function tabGrp(id,rows,key,rot,semVazio){
+  const el=$(id); if(!el) return;
+  const m=new Map(); rows.forEach(r=>{ const k=r[key]||'—'; if(semVazio&&k==='—') return; const o=m.get(k)||{v:0,n:0}; o.v+=r.valor||0; o.n++; m.set(k,o); });
+  const ls=[...m.entries()].sort((a,b)=>b[1].v-a[1].v), tv=ls.reduce((t,x)=>t+x[1].v,0), tn=ls.reduce((t,x)=>t+x[1].n,0);
+  const pc=v=>tv?(v/tv*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
+  if(!ls.length){ el.innerHTML='<div style="padding:18px;color:var(--txt3);font-size:12px">Sem lançamentos no recorte.</div>'; return; }
+  el.innerHTML=`<table class="dre"><thead><tr><th>${rot}</th><th class="num">Qtde</th><th class="num">Valor</th><th class="num">% do total</th></tr></thead><tbody>`
+    +ls.map(([k,o])=>`<tr><td class="conta" title="${esc(k)}">${esc(k)}</td><td class="num">${o.n.toLocaleString('pt-BR')}</td><td class="num">${fmt(o.v)}</td><td class="num">${pc(o.v)}</td></tr>`).join('')
+    +`<tr class="total"><td class="conta">Total</td><td class="num">${tn.toLocaleString('pt-BR')}</td><td class="num">${fmt(tv)}</td><td class="num">100,0%</td></tr></tbody></table>`;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -2106,6 +2118,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612180903"></script>
+<script src="../assets/build-check.js?v=202612181114"></script>
 </body>
 </html>

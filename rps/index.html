@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612181107">
+<meta name="build" content="202612181114">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -577,6 +577,8 @@ html.painel-gerot .palco{padding-top:0!important}html.painel-gerot .tela-q,html.
 html.painel-gerot #telaQ{box-shadow:none!important;border:0!important;background:transparent!important}
 html.painel-gerot .top{display:flex!important}
 html.painel-gerot .top .filtros{display:flex!important;margin-left:auto}
+html.painel-gerot .top #btTema{margin-left:10px;margin-top:0}
+html.painel-gerot #seq .sq-n,html.painel-gerot #seq .sq-p,html.painel-gerot #seq .sq-b{display:none!important}
 </style>
 </head>
 <body>
@@ -637,6 +639,14 @@ html.painel-gerot .top .filtros{display:flex!important;margin-left:auto}
         <div class="ms-wrap" id="un-uni"><button class="ms-btn" onclick="abreUn2('un-uni')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
           <span class="un-r">Unidade</span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" placeholder="Buscar…" autocomplete="off" data-lpignore="true" data-1p-ignore></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="un-proj" style="display:none"><button class="ms-btn" onclick="abreUn2('un-proj')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+          <span class="un-r">Projeto</span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" placeholder="Buscar…" autocomplete="off" data-lpignore="true" data-1p-ignore></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="un-bloco" style="display:none"><button class="ms-btn" onclick="abreUn2('un-bloco')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          <span class="un-r">Bloco</span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" placeholder="Buscar…" autocomplete="off" data-lpignore="true" data-1p-ignore></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="un-mes"><button class="ms-btn" onclick="abreUn2('un-mes')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -771,7 +781,8 @@ const ADMIN_EMAIL='fortesindicadores@gmail.com';
 /* PAINEL GEROT (Renan, 18/12/2026: "crie um painel Gerot dentro do cluster processos, apenas com o gerot tabelão do lado do menu… Só eu vendo"): ?painel=gerot = só o Gerot, um slide com todos os blocos, sem capa nem sumário; só o dono do portal */
 const PAINEL=(()=>{ try{ return new URLSearchParams(location.search).get('painel')==='gerot'; }catch(e){ return false; } })();
 if(PAINEL){ document.documentElement.classList.add('painel-gerot'); document.title='Gerot · Fleet Hub'; const e=document.getElementById('sTopNome'); if(e) e.textContent='Gerot';
-  const tp=document.querySelector('.top'), fl=document.getElementById('filtros'); if(tp){ tp.hidden=false; const t=document.getElementById('tit'); if(t) t.textContent='Gerot'; if(fl){ fl.style.display=''; tp.appendChild(fl); } } }
+  const sec=document.querySelector('.side .s-sec'); if(sec&&sec.firstChild) sec.firstChild.textContent='Visões ';
+  const tp=document.querySelector('.top'), fl=document.getElementById('filtros'); if(tp){ tp.hidden=false; const t=document.getElementById('tit'); if(t) t.textContent='Gerot'; if(fl){ fl.style.display=''; tp.appendChild(fl); } const bt=document.getElementById('btTema'); if(bt) tp.appendChild(bt); } }
 const NOMEB={'BLC':'CDD Camboriú','CBA':'Cuiabá','CGR':'CDD Rio de Janeiro','FLP':'CDD Florianópolis','GRL':'CDD Guarulhos','MCC':'Macacu','NFR':'CDD Nova Friburgo','PIR':'Piraí','PLT':'CDD Pelotas','RON':'CDD Rondonópolis','GNA':'Goiânia','ANG':'Anhanguera'};
 const NOME={'BLC':'CDD Camboriú','CBA T1':'Cuiabá Empurrada','CBA T1 WH':'Cuiabá Armazém','CBA T2':'CDD Cuiabá','CGR':'CDD Rio de Janeiro','FLP':'CDD Florianópolis','GRL':'CDD Guarulhos','MCC T1':'Macacu Empurrada','MCC T2':'CDI Macacu','NFR':'CDD Nova Friburgo','PIR':'Piraí Empurrada','PLT':'CDD Pelotas','RON':'CDD Rondonópolis','GNA':'Goiânia','ANG':'Anhanguera'};
 /* nome da unidade no Frota de Elite (MACACU unido) e o pedaço do nome no Termômetro */
@@ -797,7 +808,9 @@ const FAIXA_ELITE=[[95,'#00B300'],[85,'#E9A400'],[-1e9,'#FF0000']], FAIXA_SC=[[9
 let sb=null, ADMIN=false, MINHAS=[], SIGS=[], COD='', SEL='', CODS=[], VIG='', BANCO_OK=null, PERFIS=[];
 /* Cuiabá em duas apresentações (Renan, 25/11/2026): CBA T1 (Empurrada e Apoio) e CBA T2 (CDD); o resto pela sigla */
 const opcDe=c=>String(c).startsWith('CBA ')?(c==='CBA T2'?'CBA T2':'CBA T1'):BASE(c);
-const escolhe=v=>{ SEL=v; COD=BASE(v); CODS=MINHAS.filter(c=>opcDe(c)===SEL); };
+let P_SEL='', B_SEL='';   /* painel Gerot: Projeto e Bloco (Renan, 18/12/2026: "Unidade, Projeto, Bloco e Mês") */
+const escolhe=v=>{ SEL=v; COD=BASE(v); CODS=MINHAS.filter(c=>opcDe(c)===SEL); if(PAINEL&&P_SEL&&CODS.includes(P_SEL)) CODS=[P_SEL]; };
+const projNome=c=>/T1 WH/.test(c)?'Armazém':/T1|^PIR$/.test(c)?'Empurrada':'Distribuição (Rota, AS e Van)';
 const BASE=c=>CartaCalc.UNIT_BASE(c);
 let FR=null, LIN=[], MESES=[], PROJS=[], FCA=[], FCA_ANT=[], FCA_ERR='', DRE_ERR='';
 let MOD=null, DECK=[], POS=0, SEQ=[];
@@ -1367,7 +1380,7 @@ function sGerot(inst){
      1 · Conformidade; 2 · Confiabilidade, Gestão e Autonomia (com os indicadores da unidade sem item e o Score). Os IVs começam abertos. */
   /* TRÊS SLIDES (Renan, 18/12/2026: "se precisa faça 3 slides… apenas Gerot 1, Gerot 2 e Gerot 3"): 1 · Conformidade; 2 · Confiabilidade; 3 · Gestão e Autonomia, os indicadores da unidade sem item e o Score */
   /* as linhas DIVIDIDAS POR IGUAL entre os três (Renan, 18/12/2026: "o problema é a distribuição dos dados"): cada slide com perto de um terço das linhas, sem partir um item do book */
-  const grupos=BOOK.map(o=>dosIc(o.ic)).concat([dosIc('')]).filter(g=>g.length);
+  const grupos=BOOK.filter(o=>!(PAINEL&&B_SEL)||String(o.ic).charAt(0)===B_SEL).map(o=>dosIc(o.ic)).concat(PAINEL&&B_SEL?[]:[dosIc('')]).filter(g=>g.length);
   /* três partes contíguas com o menor "maior slide" possível (o último leva a linha Score) */
   const tam=grupos.map(g=>g.length), soma=(a,b)=>tam.slice(a,b).reduce((t,x)=>t+x,0), G=tam.length;
   let melhor=null;
@@ -2400,9 +2413,20 @@ function montaUn(id,ops,val,rot,fn){ const w=$(id); w.querySelector('.un-r').tex
   w.querySelector('.ms-list').onchange=e=>{ const el=e.target.closest('input[data-v]'); if(!el) return; fechaUn(); fn(el.dataset.v); }; }
 function filtros(){
   $('un-uni').style.display=SIGS.length>1?'':'none';
-  montaUn('un-uni',SIGS.map(c=>({v:c,t:c})),SEL,SEL,v=>{ if(v===SEL){ filtros(); return; } escolhe(v); try{ localStorage.setItem('rps_uni',v); }catch(e){} VIG=''; POS=0; carregar(); });
+  montaUn('un-uni',SIGS.map(c=>({v:c,t:c})),SEL,SEL,v=>{ if(v===SEL){ filtros(); return; } P_SEL=''; escolhe(v); try{ localStorage.setItem('rps_uni',v); }catch(e){} VIG=''; POS=0; carregar(); });
   montaUn('un-mes',MESES.map(v=>({v,t:semLb(v)})),VIG,VIG?semLb(VIG):'Semana',v=>{ if(v===VIG){ filtros(); return; } VIG=v; ABERTAS=new Set(); VIG_FECHADA=false; filtros(); monta(); leYtd().then(()=>monta()).catch(()=>{}); });
   $('un-mes').style.display=MESES.length?'':'none';
+  if(PAINEL){
+    const mL=m=>FS.MES[+m.slice(5,7)-1].slice(0,3).toLowerCase()+'/'+m.slice(2,4), porM={}; MESES.forEach(w=>{ const m=mesDe(w); if(!porM[m]||w>porM[m]) porM[m]=w; });
+    const ms=Object.keys(porM).sort().reverse(), mAt=VIG?mesDe(VIG):'';
+    montaUn('un-mes',ms.map(m=>({v:porM[m],t:mL(m)})),VIG&&porM[mAt]===VIG?VIG:porM[mAt],mAt?mL(mAt):'Mês',v=>{ if(v===VIG){ filtros(); return; } VIG=v; ABERTAS=new Set(); VIG_FECHADA=false; filtros(); monta(); leYtd().then(()=>monta()).catch(()=>{}); });
+    const todos=MINHAS.filter(c=>opcDe(c)===SEL);
+    $('un-proj').style.display=todos.length>1?'':'none';
+    montaUn('un-proj',[{v:'',t:'Todos os projetos'}].concat(todos.map(c=>({v:c,t:projNome(c)}))),P_SEL,P_SEL?projNome(P_SEL):'Projeto',v=>{ if(v===P_SEL){ filtros(); return; } P_SEL=v; escolhe(SEL); POS=0; carregar(); });
+    $('un-bloco').style.display='';
+    const BL=[['','Todos os blocos'],['1','1 · Conformidade'],['2','2 · Confiabilidade'],['3','3 · Gestão'],['4','4 · Autonomia']];
+    montaUn('un-bloco',BL.map(([v,t])=>({v,t})),B_SEL,B_SEL?BL.find(b=>b[0]===B_SEL)[1]:'Bloco',v=>{ B_SEL=v; filtros(); monta(); });
+  }
 }
 
 /* ── leitura ── */
@@ -2470,6 +2494,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612181107"></script>
+<script src="../assets/build-check.js?v=202612181114"></script>
 </body>
 </html>

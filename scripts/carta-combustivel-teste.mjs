@@ -104,8 +104,8 @@ const R2=x=>Math.round(x*100)/100;
   t(lanc===2,'Lançamentos continua só com os lançados à mão ('+lanc+')');
   await pg.evaluate(()=>setVw('graficos')); await pg.waitForTimeout(200);
   t(await pg.evaluate(()=>document.querySelector('#vw-graficos').classList.contains('on')&&!document.querySelector('#vw-resumo .gr3')),'gráficos ficam na visão Gráficos, fora do Resumo');
-  const placas=await pg.evaluate(()=>charts['ch-placa']?charts['ch-placa'].data.labels:[]);
-  t(placas.includes('JBD7A17'),'gráfico por placa inclui o combustível → '+placas.slice(0,5).join(', '));
+  const placas=await pg.evaluate(()=>[...document.querySelectorAll('#tb-placa tbody td.conta')].map(x=>x.textContent));
+  t(placas.includes('JBD7A17'),'tabela por placa inclui o combustível → '+placas.slice(0,5).join(', '));
   await pg.close();
 }
 // 2 · só PIR: DRE de Combustíveis e Arla aparece no bloco
