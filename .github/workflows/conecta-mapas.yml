@@ -1,0 +1,54 @@
+name: Conecta Mapas
+
+# Mapas da frota própria (2art) pela API da TI: GET /api/v1/conecta/mapas-frota-propria,
+# pela ponte do banco (a API só responde do Brasil). Modo sonda: conta os mapas por filial
+# e compara com o 2artd importado (remun_mapa). CPF e matrícula nunca vão ao log nem ao banco.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'sonda'
+        required: false
+        default: 'sonda'
+      mes:
+        description: 'mês AAAA-MM'
+        required: false
+        default: '2026-10'
+      cod:
+        description: 'códigos Promax separados por vírgula (vazio = todas)'
+        required: false
+        default: ''
+      dias:
+        description: 'dias por pedido'
+        required: false
+        default: '8'
+      filiais:
+        description: 'listar as filiais com código Promax (1 = sim)'
+        required: false
+        default: ''
+
+concurrency:
+  group: conecta-mapas
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  carga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Mapas pela API
+        env:
+          GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
+          MODO: ${{ github.event.inputs.modo }}
+          CONECTA_MES: ${{ github.event.inputs.mes }}
+          CONECTA_COD: ${{ github.event.inputs.cod }}
+          CONECTA_DIAS: ${{ github.event.inputs.dias }}
+          CONECTA_FILIAIS: ${{ github.event.inputs.filiais }}
+        run: node scripts/conecta-mapas.mjs
