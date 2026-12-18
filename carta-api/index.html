@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612180931">
+<meta name="build" content="202612181031">
 <title>Carta de Custos · API</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2271,6 +2271,8 @@ async function init(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){ location.replace('../?volta='+encodeURIComponent(location.pathname+location.search)); return; }
   SESSION=session;
+  /* só o dono do portal enquanto valida (Renan, 18/12/2026: "apenas eu vendo por enquanto") */
+  if(String(session.user.email||'').toLowerCase()!==ADMIN_EMAIL){ showRestricted('A Carta de Custos · API está em validação e, por enquanto, só o dono do portal vê.'); return; }
   let prof=null;
   try{ const r=await sb.from('fca_profiles').select('is_admin,unidade').eq('user_id',session.user.id).maybeSingle(); prof=r.data; }catch(e){}
   IS_ADMIN=(prof&&prof.is_admin)||session.user.email===ADMIN_EMAIL;
@@ -2304,6 +2306,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612180931"></script>
+<script src="../assets/build-check.js?v=202612181031"></script>
 </body>
 </html>

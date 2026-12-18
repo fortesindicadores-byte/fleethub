@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612181028">
+<meta name="build" content="202612181031">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -569,6 +569,8 @@ body.claro .pi-t thead th{background:#E1DFD9;color:#1C1B19;}
 .pi-tx .pi-m{width:64px;}.pi-tx .pi-n{min-width:170px;}.pi-tx .pi-p{min-width:180px;}.pi-tx .pi-u{min-width:96px;}.pi-tx .pi-s{min-width:84px;}.pi-tx .pi-a{min-width:140px;}.pi-tx td.c{width:64px;}.pi-tx td.vz{color:var(--txt3);font-style:italic;padding:12px;}
 .pi-d{background:transparent;border:0;color:var(--txt3);height:30px;width:28px;font-size:17px;line-height:1;cursor:pointer;}.pi-d:hover{color:var(--vermelho,#FF5252);}
 @media(max-width:860px){ .cx-tor .to-g{grid-template-columns:1fr;} }
+/* painel Gerot: só a tabela ao lado do menu, sem capa, sumário, navegação nem as ações da reunião */
+html.painel-gerot .s-rec,html.painel-gerot #btPdf2,html.painel-gerot #btPpt2,html.painel-gerot #btSalvar,html.painel-gerot .s-item[onclick="apresentar()"],html.painel-gerot .s-item[onclick="restaurar()"],html.painel-gerot .s-volta a[href="../reunioes/"],html.painel-gerot .palco-pe .nav,html.painel-gerot #cont{display:none!important}
 </style>
 </head>
 <body>
@@ -577,7 +579,7 @@ body.claro .pi-t thead th{background:#E1DFD9;color:#1C1B19;}
   <aside class="side">
     <div class="s-top">
       <img class="fh-gira" src="../assets/img/fleethub/fleet-hub-simbolo.svg" alt="">
-      <b>RPS de Frota</b>
+      <b id="sTopNome">RPS de Frota</b>
       <button class="s-mini" id="btMini" onclick="trocaMini()" title="Recolher menu">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
       </button>
@@ -760,6 +762,9 @@ body.claro .pi-t thead th{background:#E1DFD9;color:#1C1B19;}
 const SUPABASE_URL='https://lozwipoeacpvplgkrxkq.supabase.co';
 const SUPABASE_KEY='sb_publishable_ggKEEebc5zjgQDVsF92Upw_6uoLmKe9';
 const ADMIN_EMAIL='fortesindicadores@gmail.com';
+/* PAINEL GEROT (Renan, 18/12/2026: "crie um painel Gerot dentro do cluster processos, apenas com o gerot tabelão do lado do menu… Só eu vendo"): ?painel=gerot = só o Gerot, um slide com todos os blocos, sem capa nem sumário; só o dono do portal */
+const PAINEL=(()=>{ try{ return new URLSearchParams(location.search).get('painel')==='gerot'; }catch(e){ return false; } })();
+if(PAINEL){ document.documentElement.classList.add('painel-gerot'); document.title='Gerot · Fleet Hub'; const e=document.getElementById('sTopNome'); if(e) e.textContent='Gerot'; }
 const NOMEB={'BLC':'CDD Camboriú','CBA':'Cuiabá','CGR':'CDD Rio de Janeiro','FLP':'CDD Florianópolis','GRL':'CDD Guarulhos','MCC':'Macacu','NFR':'CDD Nova Friburgo','PIR':'Piraí','PLT':'CDD Pelotas','RON':'CDD Rondonópolis','GNA':'Goiânia','ANG':'Anhanguera'};
 const NOME={'BLC':'CDD Camboriú','CBA T1':'Cuiabá Empurrada','CBA T1 WH':'Cuiabá Armazém','CBA T2':'CDD Cuiabá','CGR':'CDD Rio de Janeiro','FLP':'CDD Florianópolis','GRL':'CDD Guarulhos','MCC T1':'Macacu Empurrada','MCC T2':'CDI Macacu','NFR':'CDD Nova Friburgo','PIR':'Piraí Empurrada','PLT':'CDD Pelotas','RON':'CDD Rondonópolis','GNA':'Goiânia','ANG':'Anhanguera'};
 /* nome da unidade no Frota de Elite (MACACU unido) e o pedaço do nome no Termômetro */
@@ -1660,7 +1665,7 @@ table.rps-mx tbody tr:not(.score) td{box-shadow:inset 0 calc(-1*var(--fh)) 0 rgb
 html.h2c table.rps-mx tbody tr:not(.score) td{box-shadow:none;border-bottom:1px solid rgba(15,23,42,.10)}html.h2c body.escuro table.rps-mx tbody tr:not(.score) td{border-bottom-color:rgba(255,255,255,.07)}
 table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A;color:#F2EFE8!important;font-weight:700}table.rps-mx tr.score,table.rps-mx tr.h2{background:#2A2A2A}table.rps-mx tr.score td.ind{font-weight:800}
 /* a linha Score com a altura do cabeçalho (Renan, 17/12/2026: "Linha do score ainda muito alta. mantenha igual a altura do cabeçalho") */
-/* o Score não cresce quando a semana abre (Renan, 18/12/2026: "Linha do score, não aumente"): a altura fica nas linhas dos indicadores e a tabela não estica */table.rps-mx{height:auto!important}table.rps-mx tbody tr:not(.h1),table.rps-mx tr.h2{height:calc(25px*var(--k))}/* cabeçalho nunca mais baixo que uma linha; cresce só se o texto pedir *//* Score com a altura fixa de uma linha de indicador; o cabeçalho segue o texto e cresce quando a semana abre (Renan, 18/12/2026: "o cabeçalho pode ajustar tamanho. A linha score que não") */table.rps-mx tr.score td{padding-top:calc(3px*var(--k))!important;padding-bottom:calc(3px*var(--k))!important;line-height:1.12!important}
+/* o Score não cresce quando a semana abre (Renan, 18/12/2026: "Linha do score, não aumente"): a altura fica nas linhas dos indicadores e a tabela não estica */table.rps-mx{height:auto!important}table.rps-mx tbody tr:not(.h1),table.rps-mx tr.h2{height:calc(23px*var(--k))}/* cabeçalho nunca mais baixo que uma linha; cresce só se o texto pedir *//* Score com a altura fixa de uma linha de indicador; o cabeçalho segue o texto e cresce quando a semana abre (Renan, 18/12/2026: "o cabeçalho pode ajustar tamanho. A linha score que não") */table.rps-mx tr.score td{padding-top:calc(3px*var(--k))!important;padding-bottom:calc(3px*var(--k))!important;line-height:1.12!important}
 body.escuro table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A}
 /* no tema claro o cabeçalho e o Score ficam com o MESMO fundo do tema escuro (Renan, 16/12/2026: "visão clara, cabeçalho e totalizador mantenha a mesma cor de fundo da visão escura") */
 table.rps-mx tr.score td.n.cg,table.rps-mx tr.score td.v.cg{color:#3BB33B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.n.cr,table.rps-mx tr.score td.v.cr{color:#FF5252!important}
@@ -2015,6 +2020,7 @@ function monta(){
   DECK=[{item:'capa',html:AS.capa({titulo:MOD.titulo,uni:UNI()+' · '+COD,vig:VIG||''})},{item:'sumario',html:AS.sumario({itens:sumIt,vig:VIG||''})}].concat(cont);
   DECK.push({item:'fim',html:AS.fim({uni:UNI()+' · '+COD,vig:VIG||''})});
   SEQ=[{id:'capa',t:'Capa',s:'Fixo no começo',fixo:1,pg:null},{id:'sumario',t:'Sumário',s:'Fixo depois da capa',fixo:1,pg:null}].concat(meio,[{id:'fim',t:'Encerramento',s:'Fixo no fim',fixo:1,pg:null}]);
+  if(PAINEL){ DECK=cont.filter(c=>baseId(c.item)==='gerot'); if(!DECK.length) DECK=[{item:'gerot',html:AS.vazio?sl({titulo:'Gerot',corpo:AS.vazio('Carregando…')},'gerot').html:''}]; SEQ=meio.filter(it=>baseId(it.id)==='gerot'); _foco=null; POS=0; }
   /* item com mais de um slide (os três do Gerot): volta ao MESMO slide dentro do item, não ao primeiro */
   const atual=atual0, i0=_foco?DECK.findIndex(d=>d.item===_foco):-1, nIt=i0>=0?DECK.filter(d=>d.item===_foco).length:0, i=i0>=0&&_foco===atual0?i0+Math.max(0,Math.min(off0,nIt-1)):i0; _foco=null;
   POS=i>=0?i:Math.min(POS,DECK.length-1); if(i<0&&atual){ const j=DECK.findIndex(d=>d.item===atual); if(j>=0&&DECK[POS].item!==atual) POS=j; }
@@ -2381,6 +2387,7 @@ async function initApp(){
   sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const {data:{session}}=await sb.auth.getSession();
   if(!session){ location.replace('../?volta='+encodeURIComponent(location.pathname+location.search)); return; }
+  if(PAINEL&&String(session.user.email||'').toLowerCase()!==ADMIN_EMAIL){ gate('Acesso restrito','O painel Gerot está em teste e, por enquanto, só o dono do portal vê.'); return; }
   let prof=null; try{ const r=await sb.from('fca_profiles').select('nome,unidade,is_admin').eq('user_id',session.user.id).maybeSingle(); prof=r.data; }catch(e){}
   ADMIN=!!(prof&&prof.is_admin)||String(session.user.email||'').toLowerCase()===ADMIN_EMAIL;
   MINHAS=ADMIN?Object.keys(NOME):String((prof&&prof.unidade)||'').toUpperCase().split(',').map(s=>s.trim()).filter(c=>NOME[c]);
@@ -2423,6 +2430,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612181028"></script>
+<script src="../assets/build-check.js?v=202612181031"></script>
 </body>
 </html>

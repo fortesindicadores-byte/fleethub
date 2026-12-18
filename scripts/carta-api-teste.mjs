@@ -1,5 +1,7 @@
 import { chromium } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path';
+/* a Carta · API está só com o dono do portal enquanto valida: o e-mail sai da própria página */
+const DONO=(fs.readFileSync(new URL('../carta-api/index.html', import.meta.url),'utf8').match(/const ADMIN_EMAIL='([^']+)'/)||[])[1]||'';
 // Carta de Custos · API (Renan, 17/12/2026: "Agora vamos para a API Requisições"). Os lançamentos
 // vêm de req_api_item (robô da API do Benner); a unidade só troca o grupo e rateia entre placas
 // (req_api_ajuste). Banco dublado. CHART_JS e DATALABELS obrigatórios; SHOT_DIR salva prints.
@@ -31,7 +33,7 @@ const init=`(()=>{const T={req_api_item:${JSON.stringify(ITENS)},req_api_ajuste:
    maybeSingle(){return Promise.resolve({data:t==='fca_profiles'?{is_admin:true,unidade:''}:null,error:null})},single(){return o.maybeSingle()},
    then(res,rej){ if(window.__semTabela&&t==='req_api_item') return Promise.resolve({data:null,error:{message:'PGRST205 relation req_api_item does not exist'}}).then(res,rej);
      return Promise.resolve({data:T[t]||[],error:null,count:0}).then(res,rej)}};return o;};
- window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'u',email:'x@y.z',user_metadata:{nome:'Teste'}}}}}),onAuthStateChange(){}},from:q})};
+ window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'u',email:'${DONO}',user_metadata:{nome:'Teste'}}}}}),onAuthStateChange(){}},from:q})};
  window.confirm=()=>true; window.alert=m=>{(window.__al=window.__al||[]).push(m)};
 })();`;
 let ok=0,fail=0;const t=(c,m)=>{c?ok++:fail++;console.log((c?'ok  ':'FALHA ')+m);};

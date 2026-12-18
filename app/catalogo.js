@@ -1,5 +1,5 @@
 // GERADO por scripts/app-catalogo.mjs a partir do CLUSTERS do hub — não editar à mão.
-// 66 painéis em 9 grupos. Regerar quando o hub mudar.
+// 67 painéis em 9 grupos. Regerar quando o hub mudar.
 window.GEM_CATALOGO = {
  "ordem": [
   "Administração",
@@ -369,8 +369,8 @@ window.GEM_CATALOGO = {
    "desc": "A Carta montada sozinha pelas requisições do Benner (RC, OC e NF pela API da TI); a unidade só ajusta grupo e rateio.",
    "href": "carta-api/",
    "cluster": "Financeiro",
-   "adm": true,
-   "dono": false,
+   "adm": false,
+   "dono": true,
    "modo": "web",
    "rdz": "",
    "vig": "ms-vig",
@@ -866,6 +866,20 @@ window.GEM_CATALOGO = {
    "vig": "ms-vig",
    "gav": false,
    "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/><line x1=\"8\" y1=\"13\" x2=\"16\" y2=\"13\"/><line x1=\"8\" y1=\"17\" x2=\"16\" y2=\"17\"/></svg>"
+  },
+  {
+   "id": "rps-painel-gerot",
+   "nome": "Gerot",
+   "desc": "O Gerot da reunião semanal em tabela: ICs e IVs do book DPO/VPO, dia a dia e por semana, ao lado do menu.",
+   "href": "rps/?painel=gerot",
+   "cluster": "Processos",
+   "adm": false,
+   "dono": true,
+   "modo": "web",
+   "rdz": "",
+   "vig": "ms-vig",
+   "gav": false,
+   "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18M3 15h18M9 3v18\"/></svg>"
   },
   {
    "id": "plano-acao",
