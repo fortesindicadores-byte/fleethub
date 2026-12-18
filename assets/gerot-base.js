@@ -153,6 +153,7 @@
     ]);
     if(mes.error) throw mes.error;
     if(ano.error) throw ano.error;
+    try{ const r=await sb.from('elite_isencao').select('indicador,id,de,ate'); ISENC=(!r.error&&Array.isArray(r.data))?r.data:[]; }catch(e){ ISENC=[]; }
     E={mes:{},ano:{}};
     const put=(esc,r)=>{ const m=String(r.vigencia).match(/(\d{2})\/(\d{4})/); if(!m) return;
       const vig=m[2]+'-'+m[1];
@@ -245,11 +246,26 @@
     {id:'EMP2026', unidade:'CDD PELOTAS',       de:'2026-01', ate:'2026-05'},
   ];
   const semEspaco = s => NK(s).replace(/[\s.\-]/g,'');
+  // ISENÇÕES GRAVADAS NO BANCO (Renan, 18/12/2026, pleito de Pelotas: placas que saíram da unidade no
+  // xadrez da Ambev e não puderam fazer o CIVF). Tabela elite_isencao: indicador (civf · stress-test-frota ·
+  // stress-test-empilhadeira) × placa/chassi × vigência de/até; conta SEM desconto, como as de cima. A placa
+  // não vai para o repositório (é público), por isso mora no banco. Sem a tabela, nada muda.
+  let ISENC=[];
+  const merc = s => { const x=semEspaco(s).toUpperCase(); return /^[A-Z]{3}\d{4}$/.test(x) ? x.slice(0,4)+'ABCDEFGHIJ'[+x[4]]+x.slice(5) : x; };
+  function isentoBanco(ind){
+    return (row, kId, vig) => {
+      if(!kId||!vig||!ISENC.length) return false;
+      const id=merc(row[kId]); if(!id) return false;
+      return ISENC.some(x=>x.indicador===ind && merc(x.id)===id && vig>=x.de && vig<=(x.ate||'9999-99'));
+    };
+  }
   function stEmpIsento(row, kId, vig){
     if(!kId||!vig) return false;
     const id=semEspaco(row[kId]); if(!id) return false;
-    return ST_EMP_ISENTOS.some(x=>semEspaco(x.id)===id && vig>=x.de && vig<=x.ate);
+    return ST_EMP_ISENTOS.some(x=>semEspaco(x.id)===id && vig>=x.de && vig<=x.ate) || isentoBanco('stress-test-empilhadeira')(row,kId,vig);
   }
+  const ST_VEIC_OPTS = {fil:['Filial Freightech','Filial'], projCol:['Projeto'], desc:['Desconto'], idCol:['Placa Freightech','Placa'], isencao:isentoBanco('stress-test-frota')};
+  const CIVF_OPTS    = {fil:['Filial Freightech'], projCol:['Projeto'], desc:['Desconto Total'], idCol:['Veículo','Placa'], isencao:isentoBanco('civf')};
 
   const ST_EMP_OPTS = {fil:['Filial GINFO','Filial FT x GINFO','Filial FT'], desc:['Desc. Total'],
                        idCol:['Placa Ginfo','Chassis'], isencao:stEmpIsento};
@@ -359,9 +375,9 @@
         return t2.concat(t1.filter(x=>!seen.has(x.unit)));
       }
       case 'pneus':   return pctDe(pneusCont(vig, src['pneus']?.[vig]));
-      case 'stVeic':  return pctDe(contagem10(src['stress-test-frota']?.[vig]||[], {fil:['Filial Freightech','Filial'], projCol:['Projeto'], desc:['Desconto']}));
+      case 'stVeic':  return pctDe(contagem10(src['stress-test-frota']?.[vig]||[], ST_VEIC_OPTS, vig));
       case 'stEmp':   return pctDe(contagem10(src['stress-test-empilhadeira']?.[vig]||[], ST_EMP_OPTS, vig));
-      case 'civf':    return pctDe(contagem10(src['civf']?.[vig]||[], {fil:['Filial Freightech'], projCol:['Projeto'], desc:['Desconto Total']}));
+      case 'civf':    return pctDe(contagem10(src['civf']?.[vig]||[], CIVF_OPTS, vig));
     }
     return [];
   }
@@ -469,9 +485,9 @@
           const cont = f==='pneus'
             ? pneusCont(vig, E.mes['pneus']?.[vig])
             : contagem10(E.mes[{stVeic:'stress-test-frota',stEmp:'stress-test-empilhadeira',civf:'civf'}[f]]?.[vig]||[],
-                f==='stVeic'?{fil:['Filial Freightech','Filial'],projCol:['Projeto'],desc:['Desconto']}:
+                f==='stVeic'?ST_VEIC_OPTS:
                 f==='stEmp' ?ST_EMP_OPTS:
-                             {fil:['Filial Freightech'],projCol:['Projeto'],desc:['Desconto Total']}, vig);
+                             CIVF_OPTS, vig);
           Object.entries(cont).forEach(([u,o])=>{ const t=g[u]=g[u]||{ok:0,n:0}; t.ok+=o.ok; t.n+=o.n; });
         });
         pctDe(g).forEach(v=>out.push(recChave(f,ind.label,v.unit,fim,v.real)));
