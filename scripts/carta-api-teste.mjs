@@ -84,6 +84,10 @@ const linhas=pg=>pg.evaluate(()=>{setVw('lanc');return [...document.querySelecto
   // ajuste: troca o grupo e rateia 300 para outra placa
   await pg.evaluate(()=>abrirAjuste('4'));
   t(await pg.evaluate(()=>$('mbgA').classList.contains('open')),'clicar na linha abre a caixa de ajuste');
+  await pg.waitForTimeout(500);
+  const cx=await pg.evaluate(()=>{const b=document.querySelector('#mbgA .mbox'),s=getComputedStyle(b),sel=getComputedStyle($('aj-grupo'));return [b.classList.contains('dk-mdl'),s.borderTopLeftRadius,sel.borderTopLeftRadius];});
+  t(cx[0]&&cx[1]==='0px'&&cx[2]==='0px','caixa no padrão do layout novo (quadrada, campos quadrados) → '+JSON.stringify(cx));
+  if(process.env.SHOT_DIR) await pg.screenshot({path:process.env.SHOT_DIR+'/carta-api-caixa.png'});
   const ops=await pg.evaluate(()=>[...$('aj-grupo').options].map(o=>o.value)); t(ops.includes('Diversos')&&ops.includes('Freios'),'grupos da conta na lista → '+ops.length);
   await pg.evaluate(()=>{ $('aj-grupo').value='Freios'; $('aj-desc').value='JUNTA DO CABEÇOTE'; ajLinha('XYZ9A88',300); });
   const resto=await pg.evaluate(()=>document.querySelector('#aj-rat .resto').textContent); t(/300,00/.test(resto),'resto da placa original 300 → '+resto);

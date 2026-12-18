@@ -75,7 +75,7 @@
     box.__dkObs.takeRecords();
   }
   var _ag;
-  var SEL='[class*="ov"],[class*="mdl"],[class*="modal"],[class*="overlay"],[class*="fundo"],[class*="cx"],[class*="backdrop"],[id*="ov"],[id*="mdl"],[id*="modal"],[style*="fixed"]';
+  var SEL='[class*="mbg"],[id*="mbg"],:has(>[role="dialog"]),:has(>[aria-modal="true"]),[class*="ov"],[class*="mdl"],[class*="modal"],[class*="overlay"],[class*="fundo"],[class*="cx"],[class*="backdrop"],[id*="ov"],[id*="mdl"],[id*="modal"],[style*="fixed"]';
   function varre(){
     if(!liga()) return;
     var cand=d.querySelectorAll(SEL);

@@ -282,7 +282,7 @@
   /* ── 7c) caixas que abrem por cima da tela no desenho do deck (Renan, 04/12/2026): assets/caixa-deck.js ── */
   function carregaCaixa(){
     if(window.__caixaDeck||!_eu) return;
-    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'caixa-deck.js?v=202612050200'); (d.head||d.documentElement).appendChild(s);
+    var s=d.createElement('script'); s.src=_eu.replace(/mobile\.js.*$/,'caixa-deck.js?v=202612180900'); (d.head||d.documentElement).appendChild(s);
   }
   /* ── 8) filtros do topo SEMPRE numa linha, ao lado do título (Renan, 02/12/2026: "quando olho no notebook os
      filtros descem pra baixo. Isso não pode acontecer em nenhum painel. Deve se adaptar aos tamanhos… Nunca").
@@ -345,6 +345,7 @@
       var tw=tit.closest('.tit-wrap')||tit;
       top.classList.add('tc'); top.classList.remove('tc1','tc2','tc3','tc4','tcs');
       grupo.forEach(function(g){ g.style.zoom=''; }); tw.style.zoom=''; tw.style.minWidth='';
+      if(tit.dataset.tcFs!=null){ tit.style.removeProperty('font-size'); if(tit.dataset.tcFs) tit.style.setProperty('font-size',tit.dataset.tcFs); delete tit.dataset.tcFs; }
       var larg=function(e){ var r=d.createRange(); r.selectNodeContents(e); return Math.ceil(r.getBoundingClientRect().width/(parseFloat(tw.style.zoom)||1))+2; };
       var cabe=function(){
         var tr=top.getBoundingClientRect(), cs=getComputedStyle(top), lim=tr.right-parseFloat(cs.paddingRight)+1;
@@ -361,6 +362,11 @@
       outros.forEach(function(e){ if(e.dataset.tcMt!=null){ e.style.marginTop=e.dataset.tcMt; delete e.dataset.tcMt; } });
       (function(){
         if(cabe()) return;
+        /* 0º o título por cima dos filtros diminui a letra, até 5 px; se ainda não couber, segue a regra abaixo
+           (Renan, 18/12/2026: "Quando o título sobrepor filtros, diminua até 5px. Se mesmo assim não couber, mantenha a regra atual") */
+        var fs0=parseFloat(getComputedStyle(tit).fontSize)||0;
+        if(fs0>12){ tit.dataset.tcFs=tit.style.fontSize||'';
+          for(var px=1;px<=5;px++){ tit.style.setProperty('font-size',(fs0-px)+'px','important'); if(cabe()) return; } }
         /* 1º o subtítulo corta com reticências (o título fica inteiro); depois só menos espaço entre os filtros; depois o
            título um pouco menor. O filtro só perde o ícone e a letra no fim, em tela estreita (Renan, 18/12/2026, FCA com
            os filtros miúdos: "Cara, existe a porra de um padrão… Visão financeira é nosso padrão máximo") */

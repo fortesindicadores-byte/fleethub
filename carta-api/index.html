@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612180830">
+<meta name="build" content="202612180903">
 <title>Carta de Custos · API</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -404,6 +404,7 @@ html.deck #vw-consol .gcard{background:transparent;border:0;padding:12px 0 0;}
    porque nos outros painéis ele é só um título. Com botões dentro, precisa
    de respiro dos dois lados. */
 #vw-placas .thead-row{margin-bottom:10px;padding-top:2px;}
+#vw-lanc .thead-row .tacts{margin-left:auto;}   /* só a tabela, sem o título "Custos lançados" (Renan, 18/12/2026: "Deixe apenas a tabela") */
 
 /* fileira de ações dentro do cabeçalho da tabela */
 .tacts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -490,9 +491,9 @@ table.dre td.forte{font-weight:800;color:var(--txt);}
 .mf{display:flex;flex-direction:column;gap:5px;min-width:0;}
 .mf-wide{width:100%;}
 .mf span{font-size:9.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.7px;}
-.mf input,.mf select{background:var(--side);border:1px solid var(--card-brd);border-radius:7px;color:var(--txt);
+.mf input,.mf select,.mf textarea{background:var(--side);border:1px solid var(--card-brd);border-radius:7px;color:var(--txt);
   font-family:inherit;font-size:12.5px;padding:8px 10px;width:100%;}
-.mf input:focus,.mf select:focus{outline:none;border-color:var(--laranja);}
+.mf input:focus,.mf select:focus,.mf textarea:focus{outline:none;border-color:var(--laranja);}
 .mf input:disabled{opacity:.45;cursor:not-allowed;}
 .mf select option{background:var(--pop);color:var(--txt);}
 /* lista de sugestões do Grupo (substitui o datalist, cuja altura não se controla) */
@@ -723,7 +724,7 @@ body.claro input[type=date]{color-scheme:light;}
       <section class="vw" id="vw-lanc">
         <div class="card tsec">
           <div class="thead-row">
-            <div><div class="ttit">Custos lançados</div><div class="tsub" id="lanc-sub">—</div></div>
+            <div style="display:none"><div class="ttit">Custos lançados</div><div class="tsub" id="lanc-sub">—</div></div>
             <div class="tacts"><label class="busca-doc" title="Busca o número na RC, na OC e na NF"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="search" id="lanc-busca" name="carta-busca-doc" data-lpignore="true" data-1p-ignore placeholder="Buscar RC, OC ou NF" autocomplete="off" oninput="buscaLanc()"></label></div>
           </div>
           <div class="twrap"><table class="dre" id="tbl-lanc"></table></div>
@@ -2283,7 +2284,7 @@ async function init(){
 }
 init();
 </script>
-<script src="../assets/mobile.js?v=202612180830"></script>
+<script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
@@ -2298,6 +2299,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612180830"></script>
+<script src="../assets/build-check.js?v=202612180903"></script>
 </body>
 </html>
