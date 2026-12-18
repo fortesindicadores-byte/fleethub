@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612181045">
+<meta name="build" content="202612181053">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -571,6 +571,11 @@ body.claro .pi-t thead th{background:#E1DFD9;color:#1C1B19;}
 @media(max-width:860px){ .cx-tor .to-g{grid-template-columns:1fr;} }
 /* painel Gerot: só a tabela ao lado do menu, sem capa, sumário, navegação nem as ações da reunião */
 html.painel-gerot .s-rec,html.painel-gerot #btPdf2,html.painel-gerot #btPpt2,html.painel-gerot #btSalvar,html.painel-gerot .s-item[onclick="apresentar()"],html.painel-gerot .s-item[onclick="restaurar()"],html.painel-gerot .s-volta a[href="../reunioes/"],html.painel-gerot .palco-pe .nav,html.painel-gerot #cont{display:none!important}
+html.painel-gerot .palco-pe,html.painel-gerot .palco-top{display:none!important}
+html.painel-gerot .tela{overflow:hidden;align-items:stretch}
+html.painel-gerot #telaQ{box-shadow:none!important;border:0!important;background:transparent!important}
+html.painel-gerot .top{display:flex!important}
+html.painel-gerot .top .filtros{display:flex!important;margin-left:auto}
 </style>
 </head>
 <body>
@@ -764,7 +769,8 @@ const SUPABASE_KEY='sb_publishable_ggKEEebc5zjgQDVsF92Upw_6uoLmKe9';
 const ADMIN_EMAIL='fortesindicadores@gmail.com';
 /* PAINEL GEROT (Renan, 18/12/2026: "crie um painel Gerot dentro do cluster processos, apenas com o gerot tabelão do lado do menu… Só eu vendo"): ?painel=gerot = só o Gerot, um slide com todos os blocos, sem capa nem sumário; só o dono do portal */
 const PAINEL=(()=>{ try{ return new URLSearchParams(location.search).get('painel')==='gerot'; }catch(e){ return false; } })();
-if(PAINEL){ document.documentElement.classList.add('painel-gerot'); document.title='Gerot · Fleet Hub'; const e=document.getElementById('sTopNome'); if(e) e.textContent='Gerot'; }
+if(PAINEL){ document.documentElement.classList.add('painel-gerot'); document.title='Gerot · Fleet Hub'; const e=document.getElementById('sTopNome'); if(e) e.textContent='Gerot';
+  const tp=document.querySelector('.top'), fl=document.getElementById('filtros'); if(tp){ tp.hidden=false; const t=document.getElementById('tit'); if(t) t.textContent='Gerot'; if(fl){ fl.style.display=''; tp.appendChild(fl); } } }
 const NOMEB={'BLC':'CDD Camboriú','CBA':'Cuiabá','CGR':'CDD Rio de Janeiro','FLP':'CDD Florianópolis','GRL':'CDD Guarulhos','MCC':'Macacu','NFR':'CDD Nova Friburgo','PIR':'Piraí','PLT':'CDD Pelotas','RON':'CDD Rondonópolis','GNA':'Goiânia','ANG':'Anhanguera'};
 const NOME={'BLC':'CDD Camboriú','CBA T1':'Cuiabá Empurrada','CBA T1 WH':'Cuiabá Armazém','CBA T2':'CDD Cuiabá','CGR':'CDD Rio de Janeiro','FLP':'CDD Florianópolis','GRL':'CDD Guarulhos','MCC T1':'Macacu Empurrada','MCC T2':'CDI Macacu','NFR':'CDD Nova Friburgo','PIR':'Piraí Empurrada','PLT':'CDD Pelotas','RON':'CDD Rondonópolis','GNA':'Goiânia','ANG':'Anhanguera'};
 /* nome da unidade no Frota de Elite (MACACU unido) e o pedaço do nome no Termômetro */
@@ -1359,8 +1365,15 @@ function sGerot(inst){
   /* DOIS SLIDES (Renan, 18/12/2026: "dividir em 2 slides… o bloco 1 em um e os blocos 2 e 3 em outro… poderia começar já aberto"):
      1 · Conformidade; 2 · Confiabilidade, Gestão e Autonomia (com os indicadores da unidade sem item e o Score). Os IVs começam abertos. */
   /* TRÊS SLIDES (Renan, 18/12/2026: "se precisa faça 3 slides… apenas Gerot 1, Gerot 2 e Gerot 3"): 1 · Conformidade; 2 · Confiabilidade; 3 · Gestão e Autonomia, os indicadores da unidade sem item e o Score */
-  const pags=[[],[],[]]; BOOK.forEach(o=>{ const b=String(o.ic).charAt(0); dosIc(o.ic).forEach(x=>pags[b==='1'?0:b==='2'?1:2].push(x)); }); dosIc('').forEach(x=>pags[2].push(x));
-  for(let i=pags.length-1;i>=0;i--) if(!pags[i].length&&pags.length>1) pags.splice(i,1);
+  /* as linhas DIVIDIDAS POR IGUAL entre os três (Renan, 18/12/2026: "o problema é a distribuição dos dados"): cada slide com perto de um terço das linhas, sem partir um item do book */
+  const grupos=BOOK.map(o=>dosIc(o.ic)).concat([dosIc('')]).filter(g=>g.length);
+  /* três partes contíguas com o menor "maior slide" possível (o último leva a linha Score) */
+  const tam=grupos.map(g=>g.length), soma=(a,b)=>tam.slice(a,b).reduce((t,x)=>t+x,0), G=tam.length;
+  let melhor=null;
+  for(let a=1;a<=G;a++) for(let b=a;b<=G;b++){ const ps=[soma(0,a),soma(a,b),soma(b,G)+1].filter((x,k)=>k===0||x>(k===2?1:0)); const mx=Math.max(...ps); if(!melhor||mx<melhor.mx||(mx===melhor.mx&&ps.length>melhor.n)) melhor={mx,a,b,n:ps.length}; }
+  const pags=[grupos.slice(0,melhor.a),grupos.slice(melhor.a,melhor.b),grupos.slice(melhor.b)].map(p=>[].concat(...p)).filter((p,k,arr)=>p.length||k===arr.length-1);
+  if(pags.length>1&&!pags[pags.length-1].length) pags.pop();
+  if(PAINEL&&pags.length>1){ const um=[].concat(...pags); pags.length=0; pags.push(um); }
   return pags.map((ls,i)=>{ const ult=i===pags.length-1, nl=ls.length+(ult?1:0);
     return sl({titulo:`Gerot · ${mesT}${pags.length>1?` · ${i+1} de ${pags.length}`:''}`,corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr${cols.length>20?' mdias':''}" style="height:calc(${nl*GER_ALT+20}px*var(--k));max-height:100%">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${ls.map(l=>linha(l.x,l.o)).join('')}${ult?score:''}</tbody></table>${leg}</div>`},inst,i?null:'Gerot'); }).map((o,i,a)=>{ if(a.length>1) o.lat='Gerot '+(i+1); return o; });
 }
@@ -1563,6 +1576,14 @@ async function salvaPers(){ lePiX(); const off=[...document.querySelectorAll('#p
 ['toF','pmF','dtF','mnF','piF'].forEach(i=>$(i).addEventListener('mousedown',e=>{ if(e.target===$(i)) ({toF:fechaTor,pmF:fechaPm,dtF:fechaDto,mnF:fechaMan,piF:fechaPers})[i](); }));
 
 const FAZ={tor:sTor,resumo:sResumo,follow:sFollow,gerot:sGerot,plano:sPlano,acoes:sAcoes};
+/* painel Gerot: só a tabela, sem a moldura do slide (Renan, 18/12/2026: "Só a tabela, você coloca a porra de um slide?") */
+const PAINEL_CSS=`html{height:100%!important;overflow:auto!important;background:transparent!important}body{width:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;background:transparent!important;margin:0!important;padding:0 2px 16px 0!important}
+table.rps-mx tr.h2 th{position:sticky;top:0;z-index:3}
+.slide{width:auto!important;height:auto!important;min-height:0!important;position:static!important;transform:none!important;box-shadow:none!important;border:0!important;background:transparent!important;--k:1.12!important;overflow:visible!important}
+.slide::before,.slide::after{display:none!important}.slide .cab,.slide .rod,.slide .pe,.slide .pag{display:none!important}
+.slide .miolo{position:static!important;padding:0!important;height:auto!important;inset:auto!important}
+.rps-mxw{overflow:visible!important;height:auto!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+table.rps-mx{height:auto!important;max-height:none!important}`;
 const RPS_CSS=`
 /* as linhas do Resumo como na RPM (Renan, 01/12/2026: "linhas aqui também ajuste, que nem ajustou na reunião mensal"): o cinza claro --linha, 1 px; o Gerot segue com a régua própria */
 html:root,html body,html body.escuro{--fil:var(--linha)} .miolo:has(.hero){--fio:1px}
@@ -1666,7 +1687,7 @@ table.rps-mx tbody tr:not(.score) td{box-shadow:inset 0 calc(-1*var(--fh)) 0 rgb
 html.h2c table.rps-mx tbody tr:not(.score) td{box-shadow:none;border-bottom:1px solid rgba(15,23,42,.10)}html.h2c body.escuro table.rps-mx tbody tr:not(.score) td{border-bottom-color:rgba(255,255,255,.07)}
 table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A;color:#F2EFE8!important;font-weight:700}table.rps-mx tr.score,table.rps-mx tr.h2{background:#2A2A2A}table.rps-mx tr.score td.ind{font-weight:800}
 /* a linha Score com a altura do cabeçalho (Renan, 17/12/2026: "Linha do score ainda muito alta. mantenha igual a altura do cabeçalho") */
-/* o Score não cresce quando a semana abre (Renan, 18/12/2026: "Linha do score, não aumente"): a altura fica nas linhas dos indicadores e a tabela não estica */table.rps-mx{height:auto!important}table.rps-mx tbody tr:not(.h1),table.rps-mx tr.h2{height:calc(17px*var(--k))}table.rps-mx tbody tr:not(.h2):not(.score) td{padding-top:calc(2.5px*var(--k));padding-bottom:calc(2.5px*var(--k));line-height:1.15}/* linhas mais justas para a letra ficar em 11 px com os IVs abertos (Renan, 18/12/2026: "Ficou pequeno") *//* cabeçalho nunca mais baixo que uma linha; cresce só se o texto pedir *//* Score com a altura fixa de uma linha de indicador; o cabeçalho segue o texto e cresce quando a semana abre (Renan, 18/12/2026: "o cabeçalho pode ajustar tamanho. A linha score que não") */table.rps-mx tr.score td{padding-top:calc(3px*var(--k))!important;padding-bottom:calc(3px*var(--k))!important;line-height:1.12!important}
+/* o Score não cresce quando a semana abre (Renan, 18/12/2026: "Linha do score, não aumente"): a altura fica nas linhas dos indicadores e a tabela não estica */table.rps-mx{height:auto!important}table.rps-mx tbody tr:not(.h1),table.rps-mx tr.h2{height:calc(24px*var(--k))}table.rps-mx tbody tr:not(.h2):not(.score) td{padding-top:calc(2.5px*var(--k));padding-bottom:calc(2.5px*var(--k));line-height:1.15}/* linhas mais justas para a letra ficar em 11 px com os IVs abertos (Renan, 18/12/2026: "Ficou pequeno") *//* cabeçalho nunca mais baixo que uma linha; cresce só se o texto pedir *//* Score com a altura fixa de uma linha de indicador; o cabeçalho segue o texto e cresce quando a semana abre (Renan, 18/12/2026: "o cabeçalho pode ajustar tamanho. A linha score que não") */table.rps-mx tr.score td{padding-top:calc(3px*var(--k))!important;padding-bottom:calc(3px*var(--k))!important;line-height:1.12!important}
 body.escuro table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A}
 /* no tema claro o cabeçalho e o Score ficam com o MESMO fundo do tema escuro (Renan, 16/12/2026: "visão clara, cabeçalho e totalizador mantenha a mesma cor de fundo da visão escura") */
 table.rps-mx tr.score td.n.cg,table.rps-mx tr.score td.v.cg{color:#3BB33B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.n.cr,table.rps-mx tr.score td.v.cr{color:#FF5252!important}
@@ -2026,11 +2047,11 @@ function monta(){
   const atual=atual0, i0=_foco?DECK.findIndex(d=>d.item===_foco):-1, nIt=i0>=0?DECK.filter(d=>d.item===_foco).length:0, i=i0>=0&&_foco===atual0?i0+Math.max(0,Math.min(off0,nIt-1)):i0; _foco=null;
   POS=i>=0?i:Math.min(POS,DECK.length-1); if(i<0&&atual){ const j=DECK.findIndex(d=>d.item===atual); if(j>=0&&DECK[POS].item!==atual) POS=j; }
   desenhaSeq(); desenhaPrev(); avisos();
-  set('titSub',`${UNI()}${VIG?' · '+semLb(VIG):''} · ${DECK.length} slides`);
+  set('titSub',`${UNI()}${VIG?' · '+semLb(VIG):''}${PAINEL?'':` · ${DECK.length} slides`}`);
 }
 let _foco=null;
 const ESTILO=(()=>{ try{ const e=new URLSearchParams(location.search).get('estilo'); return e==='limpo'||e==='echarts'||e==='deck'?e:e==='original'?'':'branco'; }catch(e){ return 'branco'; } })();   /* 02/12/2026: os slides voltam ao branco, sem card atrás (Renan: "Nas apresentações não era pra mexer e colocar cards no fundo · As reuniões mantinha"); o deck fica em ?estilo=deck */   /* visão final = branco (Renan, 26/11/2026); a de cards fica em ?estilo=original */
-const docAtual=final=>AS.doc({estilo:ESTILO==='branco'?'limpo branco':ESTILO,base:new URL('../assets/',location.href).href,titulo:`${MOD.titulo} · ${UNI()}`,slides:DECK.map(d=>d.html),final,escuro:!document.body.classList.contains('claro'),css:RPS_CSS});
+const docAtual=final=>AS.doc({estilo:ESTILO==='branco'?'limpo branco':ESTILO,base:new URL('../assets/',location.href).href,titulo:`${MOD.titulo} · ${UNI()}`,slides:DECK.map(d=>d.html),final,escuro:!document.body.classList.contains('claro'),css:RPS_CSS+(PAINEL?PAINEL_CSS:'')});
 const OLHO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const OLHO_X='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a20.3 20.3 0 0 1 5.1-5.9M9.9 5.2A10.4 10.4 0 0 1 12 5c7 0 11 7 11 7a20.6 20.6 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
 const LAPIS='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
@@ -2170,7 +2191,7 @@ function mostra(){
   set('cont',`${POS+1} de ${DECK.length}`); barraFiltro(); cabFiltros();
 }
 function vai(d){ const n=Math.max(0,Math.min(DECK.length-1,POS+d)); if(n===POS) return; POS=n; mostra(); desenhaSeq(); const el=document.querySelector('.sq.on'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'}); }
-function ajusta(){ const t=$('tela'), q=$('telaQ'); const w=Math.floor(Math.max(120,Math.min(t.clientWidth,t.clientHeight*16/9))); q.style.width=w+'px'; const ww=q.offsetWidth||w; q.style.height=Math.floor(ww*9/16)+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); }); }
+function ajusta(){ const t=$('tela'), q=$('telaQ'); if(PAINEL){ q.style.width=t.clientWidth+'px'; q.style.height=t.clientHeight+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform='none'; f.style.width='100%'; f.style.height='100%'; fio(f,1); }); return; } const w=Math.floor(Math.max(120,Math.min(t.clientWidth,t.clientHeight*16/9))); q.style.width=w+'px'; const ww=q.offsetWidth||w; q.style.height=Math.floor(ww*9/16)+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); }); }
 if(window.ResizeObserver) new ResizeObserver(ajusta).observe($('tela')); window.addEventListener('resize',ajusta);
 
 /* ── filtro do slide: Projeto (multi, no padrão do portal), só nos blocos que abrem por projeto ── */
@@ -2431,6 +2452,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612181045"></script>
+<script src="../assets/build-check.js?v=202612181053"></script>
 </body>
 </html>
