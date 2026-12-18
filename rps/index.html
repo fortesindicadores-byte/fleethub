@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612181055">
+<meta name="build" content="202612181107">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -573,6 +573,7 @@ body.claro .pi-t thead th{background:#E1DFD9;color:#1C1B19;}
 html.painel-gerot .s-rec,html.painel-gerot #btPdf2,html.painel-gerot #btPpt2,html.painel-gerot #btSalvar,html.painel-gerot .s-item[onclick="apresentar()"],html.painel-gerot .s-item[onclick="restaurar()"],html.painel-gerot .s-volta a[href="../reunioes/"],html.painel-gerot .palco-pe .nav,html.painel-gerot #cont{display:none!important}
 html.painel-gerot .palco-pe,html.painel-gerot .palco-top{display:none!important}
 html.painel-gerot .tela{overflow:hidden;align-items:stretch}
+html.painel-gerot .palco{padding-top:0!important}html.painel-gerot .tela-q,html.painel-gerot #prev{border-radius:0!important}
 html.painel-gerot #telaQ{box-shadow:none!important;border:0!important;background:transparent!important}
 html.painel-gerot .top{display:flex!important}
 html.painel-gerot .top .filtros{display:flex!important;margin-left:auto}
@@ -1583,7 +1584,24 @@ table.rps-mx tr.h2 th{position:sticky;top:0;z-index:3}
 .slide::before,.slide::after{display:none!important}.slide .cab,.slide .rod,.slide .pe,.slide .pag{display:none!important}
 .slide .miolo{position:static!important;padding:0!important;height:auto!important;inset:auto!important}
 .rps-mxw{overflow:visible!important;height:auto!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
-table.rps-mx{height:auto!important;max-height:none!important}`;
+table.rps-mx{height:auto!important;max-height:none!important}
+/* a tabela no padrão da Visão Financeira (Renan, 18/12/2026: "Cadê a porra do nosso padrão de tabela? Porque a fonte está ficando pequena?"):
+   letra 12 px sempre, cabeçalho e Score no tom de cabeçalho do tema (claro #E1DFD9 · escuro #2A2A2A), sem canto arredondado, filete entre as linhas */
+table.rps-mx,table.rps-mx *{border-radius:0!important}
+table.rps-mx th,table.rps-mx td,table.rps-mx.mdias th,table.rps-mx.mdias td,table.rps-mx tr.score td,table.rps-mx.mdias tr.score td{font-size:12px!important}
+table.rps-mx td.ind i.nm,table.rps-mx td.ind i.tp,table.rps-mx td.ind .nome{font-size:1em!important}
+table.rps-mx tr.h2 th,table.rps-mx.mdias tr.h2 th{font-size:10.5px!important;font-weight:700!important;letter-spacing:.5px;background:#E1DFD9!important;box-shadow:1px 0 0 #E1DFD9!important;color:#1C1B19!important;padding-top:9px!important;padding-bottom:9px!important}
+table.rps-mx tr.h2 th small{font-size:10px!important;color:inherit!important}
+table.rps-mx tr.score td{background:#E1DFD9!important;box-shadow:1px 0 0 #E1DFD9!important;color:#1C1B19!important;font-weight:800!important}
+body.escuro table.rps-mx tr.h2 th{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A!important;color:#F2EFE8!important}
+body.escuro table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A!important;color:#F2EFE8!important}
+table.rps-mx tbody tr:not(.h1),table.rps-mx tr.h2{height:auto!important}
+table.rps-mx tbody tr:not(.h2):not(.score) td{padding-top:8px!important;padding-bottom:8px!important}
+table.rps-mx tr.score td{padding-top:8px!important;padding-bottom:8px!important}
+.rps-leg{font-size:11px!important;margin-top:8px!important}
+table.rps-mx{table-layout:auto!important;width:100%!important}table.rps-mx col{width:auto!important}
+table.rps-mx td.ind,table.rps-mx td.ind .nome{overflow:visible!important;text-overflow:clip!important;max-width:none!important;white-space:nowrap!important}
+table.rps-mx th.dia,table.rps-mx td.v{padding-left:6px!important;padding-right:6px!important;min-width:0!important;width:auto!important}`;
 const RPS_CSS=`
 /* as linhas do Resumo como na RPM (Renan, 01/12/2026: "linhas aqui também ajuste, que nem ajustou na reunião mensal"): o cinza claro --linha, 1 px; o Gerot segue com a régua própria */
 html:root,html body,html body.escuro{--fil:var(--linha)} .miolo:has(.hero){--fio:1px}
@@ -2452,6 +2470,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612181055"></script>
+<script src="../assets/build-check.js?v=202612181107"></script>
 </body>
 </html>
