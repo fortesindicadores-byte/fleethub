@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612180903">
+<meta name="build" content="202612180931">
 <title>Carta de Custos · API</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -549,6 +549,11 @@ body.claro input[type=date]{color-scheme:light;}
 @media(min-width:861px){
   .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
 }
+/* caixa no padrão do layout novo direto no CSS, sem depender do caixa-deck.js (Renan, 18/12/2026: "Que merda é essa card porra") */
+.mbox{border-radius:0!important;box-shadow:none!important;}
+.mbox input,.mbox select,.mbox textarea,.mbox button:not(.mx){border-radius:0!important;}
+.mbox .mf textarea{font-family:inherit!important;font-size:12.5px!important;background:var(--side)!important;color:var(--txt)!important;border:1px solid var(--card-brd)!important;}
+.mbox .mf input:focus,.mbox .mf select:focus,.mbox .mf textarea:focus{outline:none;border-color:var(--laranja)!important;}
 </style>
 <link rel="stylesheet" href="../assets/deck.css?v=202612180830">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
@@ -2299,6 +2304,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612180903"></script>
+<script src="../assets/build-check.js?v=202612180931"></script>
 </body>
 </html>
