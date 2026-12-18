@@ -19,6 +19,18 @@ on:
         description: 'só o razão: filial:conta separados por vírgula'
         required: false
         default: ''
+      rotas:
+        description: "só estas rotas (caminho;caminho, com {ANO} {MES} {DE} {ATE}); 'lista' = só a lista de rotas"
+        required: false
+        default: ''
+      de:
+        description: 'data inicial (AAAA-MM-DD) para {DE}'
+        required: false
+        default: ''
+      ate:
+        description: 'data final (AAAA-MM-DD) para {ATE}'
+        required: false
+        default: ''
       publicar:
         description: 'publicar o que veio, cifrado, no branch tmp-dre-api'
         required: false
@@ -55,6 +67,9 @@ jobs:
           ANO: ${{ github.event.inputs.ano }}
           MES: ${{ github.event.inputs.mes }}
           RAZAO: ${{ github.event.inputs.razao }}
+          ROTAS: ${{ github.event.inputs.rotas }}
+          DE: ${{ github.event.inputs.de }}
+          ATE: ${{ github.event.inputs.ate }}
           OUT: /tmp/dre-api
         run: node scripts/dre-api.mjs
       - name: Cifrar e publicar

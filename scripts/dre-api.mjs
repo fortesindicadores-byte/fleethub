@@ -47,6 +47,7 @@ for (const p of paths) for (const [m, op] of Object.entries(spec.paths[p])) {
   log(`${m.toUpperCase()} ${p} · ${(op.tags || []).join(',')} · params ${ps.join(' ') || '-'}${body ? ' · body ' + body : ''}`);
 }
 
+if (process.env.ROTAS === 'lista') { log('só a lista de rotas'); process.exit(0); }
 // 2) login
 let H = null;
 const rotaTok = Object.values(sec).map(s => s.flows?.password?.tokenUrl).find(Boolean);
@@ -104,6 +105,21 @@ async function longo(caminho, nome) {
   } catch (e) { log('  não é JSON'); return null; }
 }
 if (!TOKEN) { log('sem token: parei'); process.exit(1); }
+// ROTAS=caminho;caminho → só essas rotas ({ANO}, {MES}, {MM}, {DE}, {ATE} trocados); o log leva só a forma (colunas, contagens)
+if (process.env.ROTAS) {
+  const de = process.env.DE || `${ANO}-${MM}-01`, ate = process.env.ATE || `${ANO}-${MM}-05`;
+  for (const c0 of process.env.ROTAS.split(';').map(x => x.trim()).filter(Boolean)) {
+    const c = c0.replace(/\{ANO\}/g, ANO).replace(/\{MES\}/g, MES).replace(/\{MM\}/g, MM).replace(/\{DE\}/g, de).replace(/\{ATE\}/g, ate);
+    const nome = c.replace(/^\/api\/v1\//, '').replace(/\?.*/, '').replace(/[^\w]+/g, '-');
+    const arr = await longo(c, nome);
+    if (arr && arr.length) {
+      const cols = Object.keys(arr[0]);
+      for (const k of cols) { const vs = arr.map(x => x[k]); const nn = vs.filter(v => v != null && v !== '').length, dist = new Set(vs.map(v => typeof v === 'object' ? JSON.stringify(v) : v)).size;
+        log(`    ${k}: ${typeof arr[0][k]} · preenchido ${nn}/${arr.length} · distintos ${dist}`); }
+    }
+  }
+  process.exit(0);
+}
 // RAZAO=filial:conta,… → o razão (Excel) pela Edge Function dre-razao (o banco só guarda texto)
 if (process.env.RAZAO) {
   const FN = process.env.RAZAO_FN || 'smart-function';
