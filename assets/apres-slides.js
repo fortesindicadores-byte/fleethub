@@ -709,8 +709,7 @@
         ls2.forEach(function (l) { l.style.height = '0px'; l.style.minHeight = '0'; l.style.maxHeight = 'none'; l.style.flex = '0 0 auto'; });
         var k = parseFloat(getComputedStyle(s).getPropertyValue('--k')) || 1, h = (ls.clientHeight - 6) / ls2.length, fs = Math.max(8.5, Math.min(10.5 * k, h * .5 - 2));
         ls2.forEach(function (l) { l.style.height = h + 'px'; l.style.fontSize = fs + 'px'; }); });
-      /* Gerot da RPS: a linha Score com a altura do cabeçalho (Renan, 17/12/2026) */
-      s.querySelectorAll('table.rps-mx').forEach(function (t) { var h = t.querySelector('tr.h2'), sc = t.querySelector('tr.score'); if (h && sc) { sc.style.height = ''; var hh = h.getBoundingClientRect().height; if (hh > 0) sc.style.height = hh + 'px'; } });
+      /* Gerot da RPS: a linha Score tem a altura fixa de uma linha de indicador (CSS da página); não acompanha mais o cabeçalho (Renan, 18/12/2026: "o cabeçalho pode ajustar tamanho. A linha score que não") */
       separa(s); s.style.display = d0; }
     /* versão limpa (sem card): uma linha fina no meio de todo vão entre dois blocos vizinhos (card, gráfico, tabela, caixa); árvore, lista e FCA ficam com o desenho deles */
     function separa(s) { [].forEach.call(s.querySelectorAll('.sep-l'), function (x) { x.remove(); });
