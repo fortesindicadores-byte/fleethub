@@ -21,6 +21,31 @@ export const PROMAX = { 926: 'BLC', 455: 'CBA', 50: 'FLP', 764: 'GRL', 85: 'NFR'
 // campos de classificação (podem ir ao log com os valores); o resto só a forma
 const CATEG = ['entrega', 'cargaatual', 'frota', 'classificacao_roadshow'];
 const SENS = /cpf|matric/i;
+const MODO = (process.env.MODO || 'sonda').toLowerCase();
+const TIPO = { ROTERIZ: 'prim', EXTRA: 'prim', MKT: 'mkt', RECOLHA: 'mkt', RECARGA: 'rec', NOTURNA: 'not' };
+export const merc = p => { const x = String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z]{3}\d{4}$/.test(x) ? x.slice(0, 4) + 'ABCDEFGHIJ'[+x[4]] + x.slice(5) : x; };
+// '2026-10-03T07:12:00', '2026-10-03 07:12', '03/10/2026 07:12' → '2026-10-03 07:12:00' (hora local, sem fuso)
+export function dataHora(v) {
+  const s = String(v == null ? '' : v).trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/))) return `${m[1]}-${m[2]}-${m[3]} ${m[4] || '00'}:${m[5] || '00'}:${m[6] || '00'}`;
+  if ((m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/))) return `${m[3]}-${m[2]}-${m[1]} ${m[4] || '00'}:${m[5] || '00'}:${m[6] || '00'}`;
+  return null;
+}
+const num = v => { if (v == null || v === '') return null; const n = typeof v === 'number' ? v : +String(v).replace(/\./g, (x, i, t) => /,/.test(t) ? '' : x).replace(',', '.'); return isFinite(n) ? n : null; };
+// uma linha da API → a linha da conecta_mapa (sem CPF nem matrícula)
+export function mapaDe(x, uni) {
+  const dh = dataHora(x.data); if (!dh || x.mapa == null || x.mapa === '') return null;
+  const dia = dh.slice(0, 10), d = +dia.slice(8, 10), carga = NK(x.cargaatual) || null, tipo = TIPO[carga] || 'outro';
+  const sai = dataHora(x.hrsai), ent = dataHora(x.hrentr);
+  return { unidade: uni, mapa: String(x.mapa).trim(), dia, vigencia: dia.slice(0, 7), quinzena: d > 15 ? 2 : 1,
+    entrega: NK(x.entrega) || null, carga, tipo, frota: NK(x.frota) || null, classificacao: NK(x.classificacao_roadshow) || null,
+    placa: x.placa ? merc(x.placa) : null, placa_origem: x.placa ? String(x.placa).trim() : null,
+    entregas: num(x.entregas), cx_carreg: num(x.cxcarreg), cx_entreg: num(x.cxentreg), ocupacao: num(x.ocupacao),
+    hl_carreg: num(x.qthlcarregados), hl_entreg: num(x.qthlentregues), peso_kg: num(x.pesocargakg),
+    km_previsto: num(x.kmprevistoroad), valor_faturado: num(x.valorfaturado), hr_sai: sai, hr_entr: ent,
+    virado: tipo !== 'not' && !!sai && !!ent && ent.slice(0, 10) > sai.slice(0, 10) };
+}
+const forma = v => String(v == null ? '' : v).replace(/\d/g, '9').replace(/[A-Za-z]/g, 'a').slice(0, 30);
 
 async function main() {
   if (!KEY) { log('sem GEM_SUPABASE_SERVICE_KEY'); process.exit(1); }
@@ -72,9 +97,20 @@ async function main() {
     }
   }
 
-  const mes = process.env.CONECTA_MES || '2026-11';
+  // meses: CONECTA_MES (um), senão o mês corrente e o anterior (em Brasília)
+  const hoje = new Date(Date.now() - 3 * 3600e3), mm = d => d.toISOString().slice(0, 7);
+  const MESES = process.env.CONECTA_MES ? process.env.CONECTA_MES.split(',').map(s => s.trim()) : [mm(new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() - 1, 1))), mm(hoje)];
+  const GRAVA = MODO === 'gravar';
+  if (GRAVA) {
+    const t = await fetch(`${SB}/rest/v1/conecta_mapa?select=mapa&limit=1`, { headers: H });
+    if (!t.ok) { const tx = await t.text(); log(/PGRST205|does not exist/.test(tx) || t.status === 404 ? '::warning::conecta_mapa não existe no banco: rodar scripts/conecta-mapa.sql' : 'conecta_mapa: HTTP ' + t.status); return; }
+  }
+  log(`modo ${GRAVA ? 'gravar' : 'sonda'} · meses ${MESES.join(', ')}`);
+  let falhas = 0;
+  for (const mes of MESES) await rodaMes(mes, GRAVA);
+  async function rodaMes(mes, GRAVA) {
   const [A, M] = mes.split('-').map(Number), fim = new Date(Date.UTC(A, M, 0)).getUTCDate();
-  const passo = Math.max(1, +process.env.CONECTA_DIAS || 8);
+  const passo = Math.max(1, +process.env.CONECTA_DIAS || 31);
   const cods = (process.env.CONECTA_COD || Object.keys(PROMAX).join(',')).split(',').map(s => s.trim()).filter(Boolean);
   log(`mês ${mes} · filiais ${cods.join(',')} · pedidos de ${passo} dias`);
 
@@ -98,9 +134,29 @@ async function main() {
       if (r.erro) { erro = `${de}..${ate}: ${r.erro}${r.corpo ? ' · ' + r.corpo : ''}`; break; }
       todos.push(...r.a); seg += r.seg; bytes += r.bytes;
     }
-    if (erro) { log(`${uni} (${cod}): ERRO ${erro}`); continue; }
+    if (erro) { log(`${uni} (${cod}): ERRO ${erro}`); falhas++; continue; }
     const mapas = new Set(todos.map(x => x.mapa)).size;
     log(`${uni} (${cod}): ${todos.length} linhas · ${mapas} mapas distintos · ${Math.round(bytes / 1024)} KB · ${seg} s`);
+    if (GRAVA) {
+      const linhas = [], fora = {}; todos.forEach(x => { const r = mapaDe(x, uni); if (r) linhas.push(r); else conta(fora, 'sem data ou mapa'); });
+      const um = new Map(); linhas.forEach(r => um.set(r.mapa, r)); const lin = [...um.values()].filter(r => r.vigencia === mes);
+      if (!lin.length && !todos.length) { log('  nada no mês: não mexi no banco'); }
+      else {
+        const sem = { sai: lin.filter(r => !r.hr_sai).length, data: todos.length - linhas.length };
+        if (sem.data) log(`  ::warning::${sem.data} linhas sem data ou mapa (forma da data: ${[...new Set(todos.slice(0, 50).map(x => forma(x.data)))].join(' | ')})`);
+        if (sem.sai) log(`  ${sem.sai} mapas sem a hora de saída lida (forma: ${[...new Set(todos.slice(0, 50).map(x => forma(x.hrsai)))].join(' | ')})`);
+        const del = await fetch(`${SB}/rest/v1/conecta_mapa?unidade=eq.${uni}&vigencia=eq.${mes}`, { method: 'DELETE', headers: H });
+        let ok = del.ok, grav = 0, err = del.ok ? null : 'apagar HTTP ' + del.status;
+        const agora = new Date().toISOString(); lin.forEach(r => { r.carregado_em = agora; });
+        for (let i = 0; ok && i < lin.length; i += 500) {
+          const r = await fetch(`${SB}/rest/v1/conecta_mapa?on_conflict=unidade,mapa`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(lin.slice(i, i + 500)) });
+          if (!r.ok) { ok = false; err = `gravar HTTP ${r.status} ${(await r.text()).slice(0, 160)}`; } else grav += Math.min(500, lin.length - i);
+        }
+        await fetch(`${SB}/rest/v1/conecta_mapa_carga`, { method: 'POST', headers: H, body: JSON.stringify({ vigencia: mes, unidade: uni, mapas: grav, erro: err }) });
+        log(ok ? `  gravados ${grav} mapas` : `  ::error::${uni} ${mes}: ${err}`);
+        if (!ok) falhas++;
+      }
+    }
     if (!todos.length) continue;
     if (cod === cods[0]) log('  colunas: ' + Object.keys(todos[0]).map(k => SENS.test(k) ? k + '(sensível)' : k).join(', '));
     for (const c of CATEG) { const o = {}; todos.forEach(x => conta(o, NK(x[c]) || '(vazio)')); log(`  ${c}: ` + Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ')); }
@@ -115,5 +171,7 @@ async function main() {
     const b = r2[uni];
     if (b) log(`  2artd: ${b.n} mapas · tipo ${Object.entries(b.tipo).map(([k, v]) => `${k} ${v}`).join(' · ')} · projeto ${Object.entries(b.proj).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
   }
+  }
+  if (falhas) { log(`::warning::${falhas} filial(is) com falha`); if (GRAVA) process.exitCode = 1; }
 }
 main().catch(e => { log('::error::' + (e && e.message || e)); process.exit(1); });

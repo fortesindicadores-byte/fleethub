@@ -2,18 +2,21 @@ name: Conecta Mapas
 
 # Mapas da frota própria (2art) pela API da TI: GET /api/v1/conecta/mapas-frota-propria,
 # pela ponte do banco (a API só responde do Brasil). Modo sonda: conta os mapas por filial
-# e compara com o 2artd importado (remun_mapa). CPF e matrícula nunca vão ao log nem ao banco.
+# e compara com o 2artd importado (remun_mapa); modo gravar: grava em conecta_mapa
+# (o mês corrente e o anterior, todo dia às 07:15 BRT). CPF e matrícula nunca vão ao log nem ao banco.
 on:
+  schedule:
+    - cron: '15 10 * * *'
   workflow_dispatch:
     inputs:
       modo:
-        description: 'sonda'
+        description: 'sonda ou gravar'
         required: false
         default: 'sonda'
       mes:
-        description: 'mês AAAA-MM'
+        description: 'meses AAAA-MM separados por vírgula (vazio = o anterior e o corrente)'
         required: false
-        default: '2026-10'
+        default: ''
       cod:
         description: 'códigos Promax separados por vírgula (vazio = todas)'
         required: false
@@ -21,7 +24,7 @@ on:
       dias:
         description: 'dias por pedido'
         required: false
-        default: '8'
+        default: '31'
       spec:
         description: 'mostrar a documentação das rotas do Conecta (1 = sim)'
         required: false
@@ -50,7 +53,7 @@ jobs:
       - name: Mapas pela API
         env:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
-          MODO: ${{ github.event.inputs.modo }}
+          MODO: ${{ github.event_name == 'schedule' && 'gravar' || github.event.inputs.modo }}
           CONECTA_MES: ${{ github.event.inputs.mes }}
           CONECTA_COD: ${{ github.event.inputs.cod }}
           CONECTA_DIAS: ${{ github.event.inputs.dias }}
