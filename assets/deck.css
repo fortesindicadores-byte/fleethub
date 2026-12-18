@@ -236,3 +236,7 @@ html.deck .dkc .adv-kpi.k-vermelho>.kv::after{background:var(--band-red);}
 /* Tabela na mesma grade dos gráficos (onde tudo tem card): card atrás e o mesmo respiro lateral dos gráficos
    (Renan, 05/12/2026, Pressão dos Pneus: "Muito colado, parece que tá comendo a lateral. E nesse caso onde tudo tem card, coloque card atrás da tabela") */
 html.deck :is(.g-row,.gr2,.gr3,.orc-grid,.adh-tables,.saude-chart-row,.mx-grid2) > :is(.card.tsec,.tbl-section){background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;padding-left:16px!important;padding-right:16px!important;}
+/* CARDS NO PADRÃO DA VISÃO FINANCEIRA EM TODO PAINEL (Renan, 18/12/2026: "Esse é o padrão da distribuição nos cards?" → "é óbvio que aplique a todos"):
+   título no alto do card, número logo abaixo e a linha pequena presa no pé; nada de conteúdo centrado numa faixa no meio */
+html.deck .kpi,html.deck .kpi-card{display:flex;flex-direction:column;justify-content:flex-start!important;}
+html.deck .kpi-card>.card-meta:last-child,html.deck .kpi>.km:last-child,html.deck .kpi>.kdel:last-child,html.deck .kpi>.kmeta:last-child,html.deck .kpi>.card-meta:last-child{margin-top:auto!important;}
