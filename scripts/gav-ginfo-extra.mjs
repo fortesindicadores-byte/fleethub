@@ -78,9 +78,10 @@ export function montaExtras({ resFilial = [], resCdf = [], indFilial = [], indPl
   return out;
 }
 /* a leitura: as quatro tabelas do robô do Ginfo e o mês do Elite (vig = MM/AAAA) */
-export async function leExtras({ SB, KEY, vig, dia }) {
+export async function leExtras({ SB, KEY, vig, dia, hist }) {
   const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
-  const g = async ch => { try { const r = await fetch(`${SB}/rest/v1/ginfo_snapshot?chave=eq.${ch}&select=data`, { headers: H }); const j = r.ok ? await r.json() : []; return Array.isArray(j[0] && j[0].data) ? j[0].data : []; } catch (e) { return []; } };
+  /* hist = refazer um dia passado: a exportação daquele dia, guardada em ginfo_hist */
+  const g = async ch => { try { const r = await fetch(hist && dia ? `${SB}/rest/v1/ginfo_hist?chave=eq.${ch}&dia=eq.${dia}&select=data` : `${SB}/rest/v1/ginfo_snapshot?chave=eq.${ch}&select=data`, { headers: H }); const j = r.ok ? await r.json() : []; return Array.isArray(j[0] && j[0].data) ? j[0].data : []; } catch (e) { return []; } };
   const e = async ind => { try { const r = await fetch(`${SB}/rest/v1/elite_snapshot?indicador=eq.${ind}&vigencia=eq.${encodeURIComponent(vig)}&escopo=eq.mes&select=data`, { headers: H }); const j = r.ok ? await r.json() : []; return Array.isArray(j[0] && j[0].data) ? j[0].data : []; } catch (x) { return []; } };
   const [resFilial, resCdf, indFilial, indPlacas, disp, sla] = await Promise.all([g('residuos-filial'), g('residuos-cdf-filial'), g('indisp-manut-filial'), g('indisp-manut-placas'), e('disponibilidade'), e('sla-manutencao')]);
   let dispDia = [];

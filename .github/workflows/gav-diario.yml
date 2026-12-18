@@ -7,6 +7,16 @@ on:
       dia:
         description: "Dia da foto (AAAA-MM-DD); vazio = antes do meio-dia, ontem; depois, hoje"
         default: ""
+      ate:
+        description: "Refazer até este dia (AAAA-MM-DD), um dia por vez a partir de 'dia'"
+        default: ""
+      hist:
+        description: "Ler a exportação do Ginfo de cada dia (ginfo_hist) no lugar da de hoje"
+        type: boolean
+        default: false
+      so:
+        description: "Só estes indicadores, só onde o dia ainda não tem valor (ex.: svs,svd,cfn)"
+        default: ""
       seco:
         description: "Só imprimir, sem gravar"
         type: boolean
@@ -16,7 +26,7 @@ permissions:
 jobs:
   foto:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,8 +38,20 @@ jobs:
           npm i --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
       - name: Foto do dia
-        run: node scripts/gav-diario.mjs
+        run: |
+          if [ -n "$ATE" ] && [ -n "$DE" ]; then
+            d="$DE"
+            while [ "$(date -d "$d" +%s)" -le "$(date -d "$ATE" +%s)" ]; do
+              echo "::group::$d"; GAV_DIA="$d" node scripts/gav-diario.mjs || echo "::warning::$d falhou"; echo "::endgroup::"
+              d=$(date -d "$d + 1 day" +%F)
+            done
+          else
+            GAV_DIA="$DE" node scripts/gav-diario.mjs
+          fi
         env:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
           GAV_SECO: ${{ github.event.inputs.seco == 'true' && '1' || '' }}
-          GAV_DIA: ${{ github.event.inputs.dia }}
+          GAV_HIST: ${{ github.event.inputs.hist == 'true' && '1' || '' }}
+          GAV_SO: ${{ github.event.inputs.so }}
+          DE: ${{ github.event.inputs.dia }}
+          ATE: ${{ github.event.inputs.ate }}

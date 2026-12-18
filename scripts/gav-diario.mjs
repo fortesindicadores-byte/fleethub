@@ -21,6 +21,11 @@ const KEY = process.env.GEM_SUPABASE_SERVICE_KEY;
 if (!KEY) { console.error('sem GEM_SUPABASE_SERVICE_KEY'); process.exit(1); }
 const SB = 'https://lozwipoeacpvplgkrxkq.supabase.co';
 const SECO = process.env.GAV_SECO === '1';
+/* REFAZER UM DIA PASSADO (Renan, 18/12/2026: "Tem muito indicador sem dados ainda, resolva isso"): com GAV_HIST=1 e GAV_DIA,
+   o Gestão à Vista lê a exportação do Ginfo DAQUELE dia (ginfo_hist) no lugar da foto de hoje; com GAV_SO (chaves separadas
+   por vírgula) só esses indicadores entram, e só onde a foto do dia ainda não tem valor: nada já gravado é sobrescrito. */
+const HIST = process.env.GAV_HIST === '1' && /^\d{4}-\d{2}-\d{2}$/.test(process.env.GAV_DIA || '');
+const SO = (process.env.GAV_SO || '').split(',').map(x => x.trim()).filter(Boolean);
 const RAIZ = path.resolve(new URL('..', import.meta.url).pathname);
 const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const srv = createServer((req, res) => { const f = path.join(RAIZ, decodeURIComponent(req.url.split('?')[0]));
@@ -39,6 +44,11 @@ await ctx.route(SB + '/**', async r => {
   if (/\/auth\/v1\//.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ id: 'robo', email: 'fortesindicadores@gmail.com' }) });
   const rq = r.request();
   if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS, body: '' });
+  if (HIST && /\/rest\/v1\/ginfo_snapshot/.test(u)) {
+    const nu = u.replace('/rest/v1/ginfo_snapshot', '/rest/v1/ginfo_hist') + (u.includes('?') ? '&' : '?') + 'dia=eq.' + process.env.GAV_DIA;
+    const resp = await fetch(nu, { headers: { apikey: KEY, authorization: 'Bearer ' + KEY, accept: rq.headers()['accept'] || 'application/json' } });
+    return r.fulfill({ status: resp.status, headers: { ...CORS, 'content-type': resp.headers.get('content-type') || 'application/json' }, body: Buffer.from(await resp.arrayBuffer()) });
+  }
   if (rq.method() !== 'GET' && rq.method() !== 'HEAD' && !/\/rpc\//.test(u)) return r.fulfill({ status: 403, headers: CORS, body: '{"message":"robô: só leitura"}' });
   const hin = rq.headers(), h = { apikey: KEY, authorization: 'Bearer ' + KEY };
   ['accept', 'prefer', 'range', 'range-unit', 'content-type', 'accept-profile', 'content-profile'].forEach(k => { if (hin[k]) h[k] = hin[k]; });
@@ -252,11 +262,20 @@ try {
 // INDICADORES NOVOS DO GINFO (Renan, 16/12/2026): Resíduos, Indisp. Ginfo, telemetria, MTTR, MTBF e SLA de atendimento
 try {
   const { leExtras, montaExtras } = await import('./gav-ginfo-extra.mjs');
-  const ex = montaExtras(await leExtras({ SB, KEY, vig: dia.slice(5, 7) + '/' + dia.slice(0, 4), dia }), 25);
+  const ex = montaExtras(await leExtras({ SB, KEY, vig: dia.slice(5, 7) + '/' + dia.slice(0, 4), dia, hist: HIST }), 25);
   let q = 0; Object.entries(ex).forEach(([c, ind]) => { if (!foto[c]) foto[c] = { score: null, ind: {} }; Object.assign(foto[c].ind, ind); q += Object.keys(ind).length; });
   console.log(`indicadores novos do Ginfo: ${q} em ${Object.keys(ex).length} unidade(s)`);
 } catch (e) { console.log('indicadores novos do Ginfo: não lidos', e.message); }
-const linhas = Object.entries(foto).map(([unidade, dados]) => ({ dia, unidade, dados, updated_at: new Date().toISOString() }));
+let linhas = Object.entries(foto).map(([unidade, dados]) => ({ dia, unidade, dados, updated_at: new Date().toISOString() }));
+if (SO.length) {   // só os indicadores pedidos, só onde o dia ainda não tem valor; o resto da linha gravada fica como está
+  const rx = await fetch(`${SB}/rest/v1/gav_diario?dia=eq.${dia}&select=unidade,dados`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+  const ant = Object.fromEntries((rx.ok ? await rx.json() : []).map(x => [x.unidade, x.dados || {}]));
+  let n = 0;
+  linhas = linhas.map(l => { const d = JSON.parse(JSON.stringify(ant[l.unidade] || { score: null, ind: {} })); d.ind = d.ind || {};
+    SO.forEach(k => { const nv = l.dados.ind && l.dados.ind[k]; if (nv && nv.v != null && (!d.ind[k] || d.ind[k].v == null)) { d.ind[k] = nv; n++; } });
+    return { ...l, dados: d }; });
+  console.log(`só ${SO.join(',')}: ${n} valor(es) novo(s) em ${dia}${HIST ? ' (exportação do Ginfo do dia)' : ''}`);
+}
 for (const l of linhas) {
   // o log do Actions é público: só quais indicadores vieram com valor, nunca o valor
   const i = l.dados.ind, com = Object.keys(i).filter(k => i[k].v != null), sem = Object.keys(i).filter(k => i[k].v == null);
