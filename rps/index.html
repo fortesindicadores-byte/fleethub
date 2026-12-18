@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612180940">
+<meta name="build" content="202612180947">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1658,7 +1658,7 @@ table.rps-mx tbody tr:not(.score) td{box-shadow:inset 0 calc(-1*var(--fh)) 0 rgb
 html.h2c table.rps-mx tbody tr:not(.score) td{box-shadow:none;border-bottom:1px solid rgba(15,23,42,.10)}html.h2c body.escuro table.rps-mx tbody tr:not(.score) td{border-bottom-color:rgba(255,255,255,.07)}
 table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A;color:#F2EFE8!important;font-weight:700}table.rps-mx tr.score,table.rps-mx tr.h2{background:#2A2A2A}table.rps-mx tr.score td.ind{font-weight:800}
 /* a linha Score com a altura do cabeçalho (Renan, 17/12/2026: "Linha do score ainda muito alta. mantenha igual a altura do cabeçalho") */
-/* o Score não cresce quando a semana abre (Renan, 18/12/2026: "Linha do score, não aumente"): a altura fica nas linhas dos indicadores e a tabela não estica */table.rps-mx{height:auto!important}table.rps-mx tbody tr:not(.score):not(.h1):not(.h2){height:calc(25px*var(--k))}table.rps-mx tr.score{height:1px}table.rps-mx tr.score td{padding-top:calc(3px*var(--k))!important;padding-bottom:calc(3px*var(--k))!important;line-height:1.12!important}
+/* o Score não cresce quando a semana abre (Renan, 18/12/2026: "Linha do score, não aumente"): a altura fica nas linhas dos indicadores e a tabela não estica */table.rps-mx{height:auto!important}table.rps-mx tbody tr:not(.h1),table.rps-mx tr.h2{height:calc(25px*var(--k))}/* cabeçalho e Score com a altura de uma linha de indicador; o Score não muda quando a semana abre (Renan, 18/12/2026) */table.rps-mx tr.score td{padding-top:calc(3px*var(--k))!important;padding-bottom:calc(3px*var(--k))!important;line-height:1.12!important}
 body.escuro table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A}
 /* no tema claro o cabeçalho e o Score ficam com o MESMO fundo do tema escuro (Renan, 16/12/2026: "visão clara, cabeçalho e totalizador mantenha a mesma cor de fundo da visão escura") */
 table.rps-mx tr.score td.n.cg,table.rps-mx tr.score td.v.cg{color:#3BB33B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.n.cr,table.rps-mx tr.score td.v.cr{color:#FF5252!important}
@@ -2421,6 +2421,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612180940"></script>
+<script src="../assets/build-check.js?v=202612180947"></script>
 </body>
 </html>
