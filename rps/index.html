@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612181017">
+<meta name="build" content="202612181028">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1294,7 +1294,7 @@ function sAcoes(inst){
 }
 
 /* ── 3 · Gerot: a matriz dia a dia ── */
-let ABERTAS=new Set(), VIG_FECHADA=false, IV_AB=new Set(), _ICS_IV=[];
+let ABERTAS=new Set(), VIG_FECHADA=false, IV_AB=new Set(), _ICS_IV=[], _IV_INI=false;
 function sGerot(inst){
   const e=GD_ERR||Object.keys(CONS).length?(GD_ERR?semDados():''):semDados(); if(e) return vazioSl('Gerot',inst,e);
   const mes=mesDe(VIG), mesLb=FS.MES[+mes.slice(5,7)-1].slice(0,3).toLowerCase()+'/'+mes.slice(2,4);
@@ -1339,6 +1339,7 @@ function sGerot(inst){
   const V=INS.filter(x=>(!x.tier||temT(x.tier))&&temEv(x)), porK={}; V.forEach(x=>{ porK[x.k]=x; });
   const temPai=x=>!!(x.pai&&porK[x.pai]&&porK[x.pai].tp!=='IV');
   _ICS_IV=V.filter(c=>c.tp!=='IV'&&V.some(f=>f.tp==='IV'&&f.pai===c.k)).map(c=>c.k);
+  if(!_IV_INI){ _IV_INI=true; _ICS_IV.forEach(k=>IV_AB.add(k)); }
   const dosIc=ic=>{ const ls=[]; V.filter(x=>(x.ic||'')===ic&&x.tp!=='IV').forEach(c=>{ const fs=V.filter(f=>f.tp==='IV'&&f.pai===c.k), ab=IV_AB.has(c.k);
       ls.push({x:c,o:{tp:'IC',nIv:fs.length,ab}}); fs.forEach(f=>{ if(ab||CRIT.has(f.k)) ls.push({x:f,o:{tp:'IV',de:c.t}}); }); });
     V.filter(x=>(x.ic||'')===ic&&x.tp==='IV'&&!temPai(x)).forEach(f=>ls.push({x:f,o:{tp:'IV',orf:1}})); return ls; };
@@ -1350,9 +1351,10 @@ function sGerot(inst){
   const leg=`<div class="rps-leg"><span class="li" title="Clique no dia para o detalhe e a ação · na semana para abrir os dias · no IC para abrir os IVs · no número para ver o book · célula vazia: clique para lançar à mão (*)">Clique no dia, na semana, no IC ou no número${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}${GD.some(r=>r.dados&&r.dados.retro)?' · pontilhado = reconstruído':''} · * = à mão</span><span class="rps-lks so-ed">${_ICS_IV.length?`<span class="li rps-lk" data-ivall="1">${IV_AB.size?'Recolher os IVs':'Abrir os IVs'}</span>`:''}<span class="li rps-lk" data-pers="1">Personalizar indicadores</span></span></div>`;
   /* UM SLIDE (Renan, 16/12/2026: "Não precisa ser 3 slide. Apenas precisa ficar proporcional e caber"): só divide quando passa de
      GER_MAX linhas, em páginas equilibradas, sem partir um item do book. A linha não estica além de GER_ALT (a altura "ridícula"). */
-  const grupos=BOOK.map(o=>dosIc(o.ic)).concat([dosIc('')]).filter(g=>g.length);
-  const total=grupos.reduce((t,g)=>t+g.length,0), pg=Math.max(1,Math.ceil((total+1)/GER_MAX)), alvo=Math.ceil(total/pg);
-  const pags=[[]]; let c=0; grupos.forEach(g=>{ if(c&&c+g.length>alvo&&pags.length<pg){ pags.push([]); c=0; } const u=pags[pags.length-1]; g.forEach(x=>u.push(x)); c+=g.length; });
+  /* DOIS SLIDES (Renan, 18/12/2026: "dividir em 2 slides… o bloco 1 em um e os blocos 2 e 3 em outro… poderia começar já aberto"):
+     1 · Conformidade; 2 · Confiabilidade, Gestão e Autonomia (com os indicadores da unidade sem item e o Score). Os IVs começam abertos. */
+  const pags=[[],[]]; BOOK.forEach(o=>{ dosIc(o.ic).forEach(x=>pags[String(o.ic).startsWith('1.')?0:1].push(x)); }); dosIc('').forEach(x=>pags[1].push(x));
+  if(!pags[0].length) pags.shift(); else if(!pags[1].length) pags.pop();
   return pags.map((ls,i)=>{ const ult=i===pags.length-1, nl=ls.length+(ult?1:0);
     return sl({titulo:`Gerot · ${mesT}${pags.length>1?` · ${i+1} de ${pags.length}`:''}`,corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr${cols.length>20?' mdias':''}" style="height:calc(${nl*GER_ALT+20}px*var(--k));max-height:100%">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${ls.map(l=>linha(l.x,l.o)).join('')}${ult?score:''}</tbody></table>${leg}</div>`},inst,i?null:'Gerot'); });
 }
@@ -2421,6 +2423,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612181017"></script>
+<script src="../assets/build-check.js?v=202612181028"></script>
 </body>
 </html>

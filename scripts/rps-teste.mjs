@@ -477,10 +477,10 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   t(L.some(l => l.t === 'Aderência ao FCA' && l.n === '3.1' && l.tp === 'IC'), 'Aderência ao FCA no 3.1 Reuniões Semanais, como IC', L.filter(l => /FCA/.test(l.t)));
   // recolhido (o padrão): só os ICs à vista, com o "+N" dos IVs; clicar no IC abre os IVs dele; o link abre e recolhe todos
   await pg.evaluate(() => { IV_AB.clear(); monta(); }); await pronto();
-  const rc = (await lerG())[0].ls;
+  const rc = (await lerG()).flatMap(g => g.ls);
   t(rc.filter(l => l.tp === 'IV').length === 0 && rc.find(l => l.t === 'Aferições').pm === '+' && rc.find(l => l.t === 'SLA de atendimento').pm === '+' && rc.find(l => l.t === 'Preventivas').pm === '+', 'recolhido: só os ICs, com o +N dos IVs escondidos', rc.map(l => l.tp + ' ' + l.t + l.pm));
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
-  const alt = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), h = s && s.querySelector('table.rps-mx tbody tr.ic'), sc = s && s.querySelector('table.rps-mx tr.score'); return h && sc ? { h: Math.round(h.getBoundingClientRect().height), sc: Math.round(sc.getBoundingClientRect().height) } : null; });
+  const alt = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.querySelector('table.rps-mx tr.score')), h = s && s.querySelector('table.rps-mx tbody tr.ic'), sc = s && s.querySelector('table.rps-mx tr.score'); return h && sc ? { h: Math.round(h.getBoundingClientRect().height), sc: Math.round(sc.getBoundingClientRect().height) } : null; });
   t(alt && Math.abs(alt.sc - alt.h) <= 3, 'a linha Score tem a altura de uma linha de indicador', alt);
   if (process.env.SHOT_DIR) await pg.screenshot({ path: process.env.SHOT_DIR + '/rps-gerot-recolhido.png' });
   if (process.env.FONTE) console.log('FONTE', JSON.stringify(await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); const td = s.querySelector('table.rps-mx tbody tr.ic td.n'), nm = s.querySelector('table.rps-mx tbody tr.ic td.ind .nome'), th = s.querySelector('table.rps-mx tr.h2 th'); const f = e => e ? getComputedStyle(e).fontSize : null; return { k: getComputedStyle(s).getPropertyValue('--k'), numero: f(td), nome: f(nm), cab: f(th), slideW: s.getBoundingClientRect().width, slideOffW: s.offsetWidth }; })));
@@ -495,11 +495,11 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   await pg.evaluate(() => { fechaDr(); sairApr(); }); await pg.waitForTimeout(200);
   t(await pg.evaluate(() => !document.body.classList.contains('apr')), 'Apresentar: sair volta à tela normal');
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; d.querySelector('table.rps-mx td.ind[data-ivs="af"] .nome').click(); }); await pronto();
-  const ab1 = (await lerG())[0].ls, pos1 = await pg.evaluate(() => DECK[POS].item);
+  const ab1 = (await lerG()).flatMap(g => g.ls), pos1 = await pg.evaluate(() => DECK[POS].item);
   t(ab1.filter(l => l.tp === 'IV' && l.n === '3.4').length === 3 && ab1.find(l => l.t === 'Aferições').pm === '−' && ab1.filter(l => l.tp === 'IV' && l.n === '2.4').length === 0 && pos1 === 'gerot', 'clicar no IC abre só os IVs dele e a prévia fica no Gerot', ab1.filter(l => l.tp === 'IV').map(l => l.t));
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); s.querySelector('[data-ivall]').click(); }); await pronto();
   await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); s.querySelector('[data-ivall]').click(); }); await pronto();
-  const ab2 = (await lerG())[0].ls, lk = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); return s.querySelector('[data-ivall]').textContent; });
+  const ab2 = (await lerG()).flatMap(g => g.ls), lk = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'); return s.querySelector('[data-ivall]').textContent; });
   t(ab2.filter(l => l.tp === 'IV').length >= 10 && lk === 'Recolher os IVs', 'o link abre todos os IVs (e vira Recolher os IVs)', [ab2.filter(l => l.tp === 'IV').length, lk]);
   // indicador da unidade num item do book, marcado como crítico
   await pg.evaluate(() => { abrePers(); maisPiX(); const xs = document.querySelectorAll('#piX .pi-x'), x = xs[xs.length - 1]; x.querySelector('.pi-n').value = 'Checklist < 2min'; x.querySelector('.pi-p').value = 'chf'; x.querySelector('.pi-m').value = '5'; x.querySelector('.pi-s').value = '1'; x.querySelector('.pi-xc').checked = true; return salvaPers(); }); await pronto();
