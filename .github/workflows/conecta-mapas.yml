@@ -22,6 +22,10 @@ on:
         description: 'dias por pedido'
         required: false
         default: '8'
+      spec:
+        description: 'mostrar a documentação das rotas do Conecta (1 = sim)'
+        required: false
+        default: ''
       filiais:
         description: 'listar as filiais com código Promax (1 = sim)'
         required: false
@@ -51,4 +55,5 @@ jobs:
           CONECTA_COD: ${{ github.event.inputs.cod }}
           CONECTA_DIAS: ${{ github.event.inputs.dias }}
           CONECTA_FILIAIS: ${{ github.event.inputs.filiais }}
+          CONECTA_SPEC: ${{ github.event.inputs.spec }}
         run: node scripts/conecta-mapas.mjs

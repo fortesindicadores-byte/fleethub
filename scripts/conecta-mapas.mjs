@@ -26,18 +26,37 @@ async function main() {
   if (!KEY) { log('sem GEM_SUPABASE_SERVICE_KEY'); process.exit(1); }
   const H = { apikey: KEY, authorization: 'Bearer ' + KEY, 'content-type': 'application/json' };
   const rpc = async (fn, args) => { const r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H, body: JSON.stringify(args), signal: AbortSignal.timeout(300000) }); const t = await r.text(); if (!r.ok) throw new Error(`${fn} HTTP ${r.status}: ${t.slice(0, 200)}`); return t ? JSON.parse(t) : null; };
-  const lg = await rpc('dre_api', { p_metodo: 'POST', p_caminho: '/api/v1/auth/login', p_cabecalhos: {}, p_corpo: '{"username":"{{USER}}","password":"{{PASS}}"}', p_tipo: 'application/json' });
-  let TOKEN = null; try { const j = JSON.parse(lg.corpo); TOKEN = j.access_token || j.token; } catch {}
-  log(`login: HTTP ${lg && lg.status} · ${TOKEN ? 'token ok' : 'SEM TOKEN'}`); if (!TOKEN) process.exit(1);
+  // o token vence em ~20 min: novo login a cada 15 min e no 401
+  let TOKEN = null, TOK_EM = 0;
+  async function login() {
+    const lg = await rpc('dre_api', { p_metodo: 'POST', p_caminho: '/api/v1/auth/login', p_cabecalhos: {}, p_corpo: '{"username":"{{USER}}","password":"{{PASS}}"}', p_tipo: 'application/json' });
+    TOKEN = null; try { const j = JSON.parse(lg.corpo); TOKEN = j.access_token || j.token; } catch {}
+    TOK_EM = Date.now(); log(`login: HTTP ${lg && lg.status} · ${TOKEN ? 'token ok' : 'SEM TOKEN'}`); if (!TOKEN) process.exit(1);
+  }
+  await login();
+  // a documentação das rotas do Conecta (parâmetros e descrição; não tem dado)
+  if (process.env.CONECTA_SPEC) {
+    const d = await rpc('dre_api', { p_metodo: 'GET', p_caminho: '/openapi.json', p_cabecalhos: {}, p_corpo: null, p_tipo: null });
+    try {
+      const spec = JSON.parse(d.corpo);
+      for (const [p, ops] of Object.entries(spec.paths || {})) if (/conecta|promax|mapa|frota|filia/i.test(p)) for (const [m, op] of Object.entries(ops)) {
+        log(`${m.toUpperCase()} ${p} · ${op.summary || ''}`);
+        if (op.description) log('  ' + op.description.replace(/\s+/g, ' ').slice(0, 600));
+        (op.parameters || []).forEach(x => log(`  param ${x.name}${x.required ? '*' : ''} (${x.schema?.type || x.schema?.anyOf?.map(a => a.type).join('|') || ''}) ${x.description || ''}`));
+      }
+    } catch (e) { log('documentação: ' + e.message); }
+  }
 
   async function pede(caminho) {
     for (let t = 1; t <= 3; t++) {
+      if (Date.now() - TOK_EM > 15 * 60000) await login();
       const t0 = Date.now();
       const id = await rpc('dre_api_pede', { p_caminho: caminho, p_token: TOKEN, p_timeout_ms: 600000 });
       let r = null; while (Date.now() - t0 < 660000) { await new Promise(o => setTimeout(o, 3000)); r = await rpc('dre_api_resposta', { p_id: id }); if (r) break; }
       const seg = Math.round((Date.now() - t0) / 1000);
       if (r && r.status === 200) { try { const j = JSON.parse(r.corpo); return { a: Array.isArray(j) ? j : (j.items || j.data || []), seg, bytes: r.corpo.length }; } catch { return { erro: 'não é JSON', seg }; } }
       log(`    tentativa ${t}: ${r ? 'HTTP ' + r.status + (r.timed_out ? ' tempo esgotado' : '') : 'sem resposta'} em ${seg} s`);
+      if (r && r.status === 401) { await login(); continue; }
       if (r && r.status && r.status < 500 && r.status !== 429) return { erro: 'HTTP ' + r.status, seg, corpo: (r.corpo || '').slice(0, 160).replace(/\d{11}/g, '***') };
     }
     return { erro: 'sem resposta' };
@@ -75,7 +94,7 @@ async function main() {
     const todos = []; let seg = 0, bytes = 0, erro = null;
     for (let d = 1; d <= fim; d += passo) {
       const de = `${mes}-${String(d).padStart(2, '0')}`, ate = `${mes}-${String(Math.min(fim, d + passo - 1)).padStart(2, '0')}`;
-      const r = await pede(`/api/v1/conecta/mapas-frota-propria?data_inicial=${de}&data_final=${ate}&cod_promax_filial=${cod}`);
+      const r = await pede(`/api/v1/conecta/mapas-frota-propria?data_inicial=${de}&data_final=${ate}` + (cod === '-' ? '' : `&cod_promax_filial=${cod}`));
       if (r.erro) { erro = `${de}..${ate}: ${r.erro}${r.corpo ? ' · ' + r.corpo : ''}`; break; }
       todos.push(...r.a); seg += r.seg; bytes += r.bytes;
     }
