@@ -288,16 +288,52 @@
      filtros descem pra baixo. Isso não pode acontecer em nenhum painel. Deve se adaptar aos tamanhos… Nunca").
      Acima de 860 px o .top não quebra linha; se não couber, aperta os botões em degraus (tc1: sem ícone e menos
      espaço; tc2: letra 11 px) e, por fim, reduz os filtros (zoom) e o título até caber. ── */
+  /* FILTRO NO DESENHO DA VISÃO FINANCEIRA EM TODO PAINEL (Renan, 18/12/2026: "Valide todos filtros de todos os painéis se
+     estão na porra do padrão… Visão financeira é nosso padrão máximo"): ícone de 13 px na frente, nome 12,5 px / 500 na
+     cor secundária, sem fundo, sem borda, sem setinha, 4 px entre os filtros. Botão sem ícone ganha o do mesmo assunto. */
+  var _fpCss=false, FP_SVG='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+  var FP_ICO=[[/^(ano|vig|m[eê]s|data|semestre|quinzena|semana|per[ií]odo|dia)/i,'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/>'],
+    [/^(unidade|filial|geo|estado|regional|base|site)/i,'<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M10 21v-6h4v6"/>'],
+    [/^(projeto|canal|opera|tier|origem|segmento)/i,'<path d="M4 6h16M6 12h12M9 18h6"/>'],
+    [/^(status|situa|prazo|ativo|etapa|faixa)/i,'<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'],
+    [/^(respons|usu[aá]rio|motorista|pessoa|dono|gestor|perfil)/i,'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'],
+    [/^(placa|equip|ve[ií]c|modelo|marca|tipo|frota|chassi)/i,'<rect x="1" y="5" width="14" height="11" rx="1"/><path d="M15 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>'],
+    [/^(conta|pacote|grupo|indicador|categoria|kpi|fato|causa|a[cç][aã]o|assunto|contrato|fornecedor|posto|sistema|combust|rc|oc|nf)/i,'<path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>']];
+  var FP_FUNIL='<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>';
+  function filtroPadrao(){
+    if(window.innerWidth<=860) return;
+    if(!_fpCss){ _fpCss=true; var st=d.createElement('style'); st.id='filtro-padrao-css';
+      st.textContent='@media(min-width:861px){.top .filtros{gap:4px!important}'+
+        '.top .ms-btn{display:flex!important;align-items:center!important;gap:7px!important;background:transparent!important;border:0!important;border-radius:7px!important;'+
+        'padding:6px 10px!important;color:var(--txt2)!important;font-family:inherit!important;font-size:12.5px!important;font-weight:500!important;text-transform:none!important;'+
+        'letter-spacing:normal!important;white-space:nowrap!important;height:auto!important;min-height:0!important;min-width:0!important;box-shadow:none!important;line-height:normal!important}'+
+        '.top .ms-btn:hover,.top .ms-wrap.ativo .ms-btn{background:var(--hover)!important;color:var(--txt)!important}'+
+        '.top .ms-btn>svg:first-child{display:inline-block;width:13px;height:13px;flex:0 0 13px}.top .ms-btn>svg:not(:first-child){display:none!important}'+
+        '.top .ms-btn .ms-lbl{font-weight:500!important;color:inherit!important;font-size:inherit!important;text-transform:none!important;letter-spacing:normal!important}'+
+        '.top .hfilter>label{display:none!important}}';
+      (d.head||d.documentElement).appendChild(st); }
+    d.querySelectorAll('.top .ms-btn').forEach(function(b){
+      var fc=b.firstElementChild; if(fc&&fc.tagName.toLowerCase()==='svg') return;
+      var nome=(b.textContent||'').replace(/\s+/g,' ').trim(), ico=FP_FUNIL;
+      for(var i=0;i<FP_ICO.length;i++){ if(FP_ICO[i][0].test(nome)){ ico=FP_ICO[i][1]; break; } }
+      b.insertAdjacentHTML('afterbegin',FP_SVG+ico+'</svg>');
+    });
+  }
   var _tcCss=false, _tcAgenda=0, _tcMexendo=false;
   function topoCabe(){
     if(window.innerWidth<=860) return;
+    try{ filtroPadrao(); }catch(e){}
     if(!_tcCss){ _tcCss=true; var st=d.createElement('style'); st.id='topo-cabe-css';
       st.textContent='@media(min-width:861px){.top.tc{flex-wrap:nowrap!important;row-gap:0!important}'+
         '.top.tc .filtros{flex-wrap:nowrap!important;flex:0 0 auto!important;margin-left:auto!important;min-width:0;row-gap:0!important}.top.tc .tit-wrap,.top.tc>h1{flex:0 0 auto!important;min-width:0}'+
         '.top.tc .ms-wrap,.top.tc .hfilter,.top.tc>button,.top.tc .acoes{flex-shrink:0}'+
-        '.top.tc1 .ms-btn{padding-left:7px!important;padding-right:7px!important;gap:5px!important}.top.tc1 .ms-btn>svg:first-child{display:none!important}'+
+        /* o aperto mantém o desenho da Visão Financeira (ícone + nome, 12,5 px): primeiro só menos espaço (tc1, tc2);
+           tirar o ícone (tc3) e a letra menor (tc4) só em tela estreita, quando nada mais cabe (Renan, 18/12/2026) */
+        '.top.tc1 .ms-btn{padding-left:7px!important;padding-right:7px!important;gap:5px!important}.top.tc1 .filtros{gap:2px!important}'+
+        '.top.tc2 .ms-btn{padding-left:5px!important;padding-right:5px!important;gap:4px!important}.top.tc2 .filtros{gap:0!important}'+
+        '.top.tc3 .ms-btn>svg:first-child{display:none!important}'+
         '.top.tcs .tit-wrap{flex:0 1 auto!important}.top.tcs .tit-wrap>:not(h1):not(h2){overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}'+
-        '.top.tc2 .ms-btn{font-size:11px!important;letter-spacing:0!important;padding-left:5px!important;padding-right:5px!important}.top.tc2 .filtros{gap:0!important}}';
+        '.top.tc4 .ms-btn{font-size:11.5px!important;letter-spacing:0!important}}';
       (d.head||d.documentElement).appendChild(st); }
     _tcMexendo=true;
     try{ encaixa(); }catch(e){}
@@ -307,7 +343,7 @@
       var fil=top.querySelector('.filtros'), grupo=fil?[fil]:[].slice.call(top.querySelectorAll(':scope>.hfilter,:scope>.ms-wrap'));
       if(!grupo.length) return;
       var tw=tit.closest('.tit-wrap')||tit;
-      top.classList.add('tc'); top.classList.remove('tc1','tc2','tcs');
+      top.classList.add('tc'); top.classList.remove('tc1','tc2','tc3','tc4','tcs');
       grupo.forEach(function(g){ g.style.zoom=''; }); tw.style.zoom=''; tw.style.minWidth='';
       var larg=function(e){ var r=d.createRange(); r.selectNodeContents(e); return Math.ceil(r.getBoundingClientRect().width/(parseFloat(tw.style.zoom)||1))+2; };
       var cabe=function(){
@@ -325,13 +361,17 @@
       outros.forEach(function(e){ if(e.dataset.tcMt!=null){ e.style.marginTop=e.dataset.tcMt; delete e.dataset.tcMt; } });
       (function(){
         if(cabe()) return;
+        /* 1º o subtítulo corta com reticências (o título fica inteiro); depois só menos espaço entre os filtros; depois o
+           título um pouco menor. O filtro só perde o ícone e a letra no fim, em tela estreita (Renan, 18/12/2026, FCA com
+           os filtros miúdos: "Cara, existe a porra de um padrão… Visão financeira é nosso padrão máximo") */
+        top.classList.add('tcs'); tw.style.minWidth=larg(tit)+'px'; tw.title=(tw.textContent||'').replace(/\s+/g,' ').trim(); if(cabe()) return;
         top.classList.add('tc1'); if(cabe()) return;
         top.classList.add('tc2'); if(cabe()) return;
-        for(var z=.95;z>=.8;z-=.05){ grupo.forEach(function(g){ g.style.zoom=z.toFixed(2); }); if(cabe()) return; }
-        /* subtítulo comprido corta com reticências antes de o filtro ficar miúdo; o título fica inteiro */
-        top.classList.add('tcs'); tw.style.minWidth=larg(tit)+'px'; tw.title=(tw.textContent||'').replace(/\s+/g,' ').trim(); if(cabe()) return;
-        for(var z1=.75;z1>=.7;z1-=.05){ grupo.forEach(function(g){ g.style.zoom=z1.toFixed(2); }); if(cabe()) return; }
-        for(var t=.95;t>=.6;t-=.05){ tw.style.zoom=t.toFixed(2); tw.style.minWidth=larg(tit)+'px'; if(cabe()) return; }
+        for(var t=.95;t>=.8;t-=.05){ tw.style.zoom=t.toFixed(2); tw.style.minWidth=larg(tit)+'px'; if(cabe()) return; }
+        top.classList.add('tc3'); if(cabe()) return;
+        top.classList.add('tc4'); if(cabe()) return;
+        for(var z=.95;z>=.7;z-=.05){ grupo.forEach(function(g){ g.style.zoom=z.toFixed(2); }); if(cabe()) return; }
+        for(var t2=.75;t2>=.6;t2-=.05){ tw.style.zoom=t2.toFixed(2); tw.style.minWidth=larg(tit)+'px'; if(cabe()) return; }
         for(var z2=.65;z2>=.5;z2-=.05){ grupo.forEach(function(g){ g.style.zoom=z2.toFixed(2); }); if(cabe()) return; }
       })();
       /* o que fica ao lado dos filtros (tema, ações) no mesmo centro deles (Renan, 02/12/2026: "Quando tiver filtros, alinhado aos filtros") */

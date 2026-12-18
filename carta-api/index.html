@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612171625">
+<meta name="build" content="202612180830">
 <title>Carta de Custos · API</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -424,9 +424,12 @@ html.deck #vw-consol .gcard{background:transparent;border:0;padding:12px 0 0;}
 /* linha clicável (abre a caixa do lançamento) */
 table.dre tr.clicavel{cursor:pointer;}
 /* Carta · API: sem faixa nem fundo nas pendentes (Renan, 17/12/2026: "tire esse risco do lado e pintando as linhas"); o Status diz */
-#tbl-lanc .stx{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;}
-#tbl-lanc .stx i{width:8px;height:8px;border-radius:50%;display:inline-block;}
-#tbl-lanc .stx i.g{background:var(--verde);} #tbl-lanc .stx i.a{background:var(--ambar);} #tbl-lanc .stx i.r{background:var(--vermelho);}
+#tbl-lanc .stx{white-space:nowrap;font-weight:700;}
+#tbl-lanc .stx.g{color:var(--verde);} #tbl-lanc .stx.a{color:var(--ambar);} #tbl-lanc .stx.r{color:var(--vermelho);}
+#tbl-lanc th.fd,#tbl-lanc td.fd{text-align:center;}
+#tbl-lanc .fdoc{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;cursor:help;}
+#tbl-lanc .fdoc.g{background:var(--verde);} #tbl-lanc .fdoc.a{background:var(--ambar);} #tbl-lanc .fdoc.r{background:var(--vermelho);}
+#tbl-lanc .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 /* A TABELA DE LANÇAMENTOS CABE NA TELA, SEM ROLAGEM LATERAL (regra do padrão;
    Renan cobrou de novo em 05/09/2026). A casca põe todo td em uma linha só, e
    com 13 colunas Fornecedor e Conta sozinhas empurravam OK/OC/NF para fora da
@@ -546,7 +549,7 @@ body.claro input[type=date]{color-scheme:light;}
   .kpi .kv{font-size:clamp(18px,min(2.632vh,1.303vw),25px);}
 }
 </style>
-<link rel="stylesheet" href="../assets/deck.css?v=202612141000">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612180830">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202612151500"></script>
 <script src="../assets/carta-calc.js?v=202610132000"></script>
@@ -1456,8 +1459,18 @@ function statusDe(r){
   if(r.rc&&!r.aprovado&&!r.oc&&!nfOk) return 'Não iniciado';
   return 'Em andamento';
 }
-function statusHTML(r){ const st=statusDe(r), c=st==='Concluído'?'g':st==='Não iniciado'?'r':'a'; return `<span class="stx"><i class="${c}"></i>${st}</span>`; }
-function docCel(v,na){ return v&&String(v).trim()?esc(v):na?'<span class="na">N/A</span>':'<span class="sem-doc" title="Ainda sem número"></span>'; }
+/* Status na cor da letra, como no FCA (Renan, 18/12/2026: "O Status entendo que possa ser igual o FCA, pintando a fonte") */
+function statusHTML(r){ const st=statusDe(r), c=st==='Concluído'?'g':st==='Não iniciado'?'r':'a'; return `<span class="stx ${c}">${st}</span>`; }
+/* RC, OC e NF só com o farol; o número aparece no mouse (Renan, 18/12/2026: "RC, OC e NF apenas Farol. Você passa o
+   mouse por cima e aparece o número"). Verde = número e aprovado (a NF basta ter número) · âmbar = número, aguardando a
+   aprovação no Benner · vermelho = sem número · N/A quando a etapa não existe. O número fica escondido na célula, para a
+   busca, a ordenação e o Excel. */
+function farolDoc(tipo,v,na,aprov){
+  v=String(v||'').trim();
+  if(!v) return na?'<span class="na">N/A</span>':`<span class="fdoc r" title="${tipo} sem número"></span>`;
+  const ok=tipo==='NF'||aprov, c=ok?'g':'a', dica=`${tipo} ${v}`+(tipo==='NF'?'':ok?' · aprovada':' · aguardando aprovação');
+  return `<span class="fdoc ${c}" title="${esc(dica)}"></span><span class="vh">${esc(v)}</span>`;
+}
 function lancRowBox(r){
   const pend=!counts(r);
   /* UNIDADE É COLUNA, NÃO PÍLULA (Renan, 05/09/2026): a pílula laranja com
@@ -1474,11 +1487,9 @@ function lancRowBox(r){
     <td class="num">${r.valor?fmtValorBR(r.valor):'—'}</td>
     <td>${esc(r.grupo||'—')}</td>
     <td class="wrap desc">${esc(r.descricao||'—')}</td>
-    <td>${docCel(r.rc,r.naRC||(!r.rc&&!!r.oc))}</td>
-    <td class="num">${aprvHTML(r,'rc')}</td>
-    <td>${docCel(r.oc,r.naOC)}</td>
-    <td class="num">${aprvHTML(r,'oc')}</td>
-    <td>${docCel(r.naNF?'':r.nf,r.naNF)}</td>
+    <td class="fd">${farolDoc('RC',r.rc,r.naRC||(!r.rc&&!!r.oc),!!r.aprovado)}</td>
+    <td class="fd">${farolDoc('OC',r.oc,r.naOC,!!r.aprovado_oc)}</td>
+    <td class="fd">${farolDoc('NF',r.naNF?'':r.nf,r.naNF,true)}</td>
     <td class="st">${statusHTML(r)}</td>
   </tr>`;
 }
@@ -1734,17 +1745,17 @@ function renderLanc(rows){
   if(q) rows=rows.filter(r=>[r.rc,r.oc,r.nf].some(v=>normDoc(v).includes(q)));
   const single=singleCtx();
   const multiUni=curBases().length>1;
-  const th=`<thead><tr><th>Data</th>${multiUni?'<th>Unidade</th>':''}<th>Projeto</th><th>Equipamento</th><th>Fornecedor</th><th>Conta</th><th class="num">Valor</th><th>Grupo</th><th>Descrição</th><th>RC</th><th class="num" title="Aprovação da RC no Benner">OK</th><th>OC</th><th class="num" title="Aprovação da OC no Benner">OK</th><th>NF</th><th>Status</th></tr></thead><tbody>`;
+  const th=`<thead><tr><th>Data</th>${multiUni?'<th>Unidade</th>':''}<th>Projeto</th><th>Equipamento</th><th>Fornecedor</th><th>Conta</th><th class="num">Valor</th><th>Grupo</th><th>Descrição</th><th class="fd" title="Verde: aprovada · âmbar: aguardando aprovação · vermelho: sem número. Passe o mouse para ver o número">RC</th><th class="fd" title="Verde: aprovada · âmbar: aguardando aprovação · vermelho: sem número">OC</th><th class="fd" title="Verde: lançada · vermelho: sem número">NF</th><th>Status</th></tr></thead><tbody>`;
   let h=th;
   set('lanc-sub', (q?rows.length+' de '+tudo:rows.length)+' lançamento(s) · '
     + (single ? 'clique na linha para ajustar grupo, descrição e rateio'
               : 'visão agregada (várias unidades/meses) · a caixa mostra a unidade e a vigência de cada lançamento')
     + ' · botão direito → exportar Excel');
-  if(!rows.length) h+=`<tr><td colspan="${multiUni?15:14}"><div class="vazio">${q?'Nenhum lançamento com RC, OC ou NF “'+esc(($('lanc-busca')||{}).value.trim())+'”.':(single?'Nenhum custo lançado neste mês.':'Nenhum custo lançado no filtro atual.')+' A API ainda não trouxe requisição.'}</div></td></tr>`;
+  if(!rows.length) h+=`<tr><td colspan="${multiUni?13:12}"><div class="vazio">${q?'Nenhum lançamento com RC, OC ou NF “'+esc(($('lanc-busca')||{}).value.trim())+'”.':(single?'Nenhum custo lançado neste mês.':'Nenhum custo lançado no filtro atual.')+' A API ainda não trouxe requisição.'}</div></td></tr>`;
   h+=rows.map(lancRowBox).join('');
   const tot=rows.reduce((s,r)=>s+(+r.valor||0),0);
   h+=`</tbody><tfoot><tr class="total"><td class="conta">Total</td>${'<td></td>'.repeat(multiUni?5:4)}`
-   + `<td class="num" id="lanc-total">${fmt(tot)}</td>${'<td></td>'.repeat(8)}</tr></tfoot>`;
+   + `<td class="num" id="lanc-total">${fmt(tot)}</td>${'<td></td>'.repeat(6)}</tr></tfoot>`;
   $('tbl-lanc').innerHTML=h;
 }
 
@@ -2272,7 +2283,7 @@ async function init(){
 }
 init();
 </script>
-<script src="../assets/mobile.js?v=202612050400"></script>
+<script src="../assets/mobile.js?v=202612180830"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
@@ -2287,6 +2298,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612171625"></script>
+<script src="../assets/build-check.js?v=202612180830"></script>
 </body>
 </html>

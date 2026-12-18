@@ -189,7 +189,7 @@ html.deck :is(.tbl-section,.card.tsec):not(:is(.g-row,.gr2,.gr3,.orc-grid,.adh-t
    título, como nos outros painéis (Renan, 03/12/2026: "Porque filtros à esquerda? Porque não na mesma altura do título?") */
 @media(min-width:861px){
   html.deck .top:not(:has(>.filtros))>.tit-wrap+.hfilter,html.deck .top:not(:has(>.filtros))>.tit-wrap+.menu-wrap{margin-left:auto;}
-  html.deck .top:not(:has(>.filtros)):is(:has(>.hfilter),:has(>.menu-wrap))>:not(.tit-wrap):not(h1){align-self:flex-start;margin-top:6px;}
+  html.deck .top:not(:has(>.filtros)):is(:has(>.hfilter),:has(>.menu-wrap))>:not(.tit-wrap):not(h1){align-self:flex-start;margin-top:14px;}   /* mesma altura da fileira da Visão Financeira (Renan, 18/12/2026) */
   html.deck .top:not(:has(>.filtros)):is(:has(>.hfilter),:has(>.menu-wrap))>.tool.ico{height:27px;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;}
 }
 /* cards do Kanban no padrão do deck: quadrados, translúcidos, filete de 1 px, sem sombra (Renan, 03/12/2026: "Cadê padrão dos cards?") */
