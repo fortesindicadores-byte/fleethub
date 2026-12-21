@@ -25,7 +25,9 @@ const GD = [];
 dias.forEach(d => { [['MCC T1', 98, 95], ['MCC T2', 96, 91], ['CGR', 80, 70]].forEach(([u, b, s]) => GD.push({ dia: d, unidade: u, dados: { score: s + (d === '2026-11-24' ? -4 : 0), ind: ind(b, d) } })); });
 /* a unidade TEM empilhadeira: uma foto antiga (out/26) com leitura de Stress Test Empilhadeiras e Checklist Armazém. Sem leitura nenhuma nas fotos,
    as linhas de empilhadeira não aparecem no Gerot (Renan, 21/12/2026, Macacu de verdade: "Ainda sem dados?"); o CGR do dublê fica sem */
-GD.push({ dia: '2026-10-20', unidade: 'MCC T2', dados: { score: 90, ind: { se: { v: 100, n: 0, b: [] }, se1: { v: 0 }, se2: { v: 0 }, cha: { v: 96 }, ckm: { v: 0 } } } });
+/* o Gerot só mostra o indicador que a unidade tem leitura em alguma foto: a foto antiga traz uma leitura de cada indicador do portal */
+{ const i = {}; 'sv se svs svd se1 se2 tel docs conf cfs cfq cft blz dc7 dcp cf chf cha chr cko ckt ckp ckm cfn cfl cfm res ck dp ig rla rdv rcd r12 pvn pv7 pv sla os mttr mtbf fcp fcc fca af mm ca al qg'.split(' ').forEach(k => { i[k] = { v: /^(se1|se2|svs|dc7|dcp|cko|ckp|ckm|cfn|cfl|cfm|res|rla|rdv|rcd|r12|pvn|pv7|docs|qg)$/.test(k) ? 0 : /^(pv|sv|conf|cf|ck|blz)$/.test(k) ? 100 : 96 }; });
+  GD.push({ dia: '2026-10-20', unidade: 'MCC T2', dados: { score: 90, ind: i } }); GD.push({ dia: '2026-10-20', unidade: 'MCC T1', dados: { score: 90, ind: { che: { v: 96 } } } }); }
 /* hoje: a foto do dia que ainda não acabou não aparece */
 const HOJE = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
 ['MCC T1', 'MCC T2'].forEach(u => GD.push({ dia: HOJE, unidade: u, dados: { score: 10, ind: ind(10, HOJE) } }));

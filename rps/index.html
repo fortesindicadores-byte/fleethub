@@ -925,11 +925,11 @@ const BOOK=[
 const BLOCO_T={1:'Conformidade',2:'Confiabilidade da Frota',3:'Gestão de Frotas e Autonomia'};
 const IND=[
   {k:'sv',  ic:'1.1',tp:'IC',t:'Stress Test Veículos',     meta:100, cl:pm(99.95,95)},
-  {k:'se',  ic:'1.1',tp:'IC',wh:1,t:'Stress Test Empilhadeiras',meta:100, cl:pm(99.95,95)},
+  {k:'se',  ic:'1.1',tp:'IC',t:'Stress Test Empilhadeiras',meta:100, cl:pm(99.95,95)},
   {k:'svs', ic:'1.1',tp:'IV',pai:'sv',t:'Veículos sem saída no mês', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'Stress Test Frota do Ginfo: veículos que ainda não saíram no mês (todo caminhão precisa rodar pelo menos 1 vez por mês)'},
   {k:'svd', ic:'1.1',tp:'IV',pai:'sv',t:'Dias sem saída (pior placa)', meta:30, num:1, menor:1, mtd:1, cl:v=>v>30?'r':v>20?'y':'g', dica:'Stress Test Frota do Ginfo: maior número de dias desde a última saída entre as placas da unidade. Acima de 30 dias a placa perde o mês'},
-  {k:'se1', ic:'1.1',tp:'IV',wh:1,pai:'se',t:'Emp. com desconto 1ª qz', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'Stress Test Empilhadeira do Ginfo: empilhadeiras contratadas com desconto na 1ª quinzena do mês'},
-  {k:'se2', ic:'1.1',tp:'IV',wh:1,pai:'se',t:'Emp. com desconto 2ª qz', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'Stress Test Empilhadeira do Ginfo: empilhadeiras contratadas com desconto na 2ª quinzena do mês'},
+  {k:'se1', ic:'1.1',tp:'IV',pai:'se',t:'Emp. com desconto 1ª qz', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'Stress Test Empilhadeira do Ginfo: empilhadeiras contratadas com desconto na 1ª quinzena do mês'},
+  {k:'se2', ic:'1.1',tp:'IV',pai:'se',t:'Emp. com desconto 2ª qz', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'Stress Test Empilhadeira do Ginfo: empilhadeiras contratadas com desconto na 2ª quinzena do mês'},
   {k:'tel', ic:'1.1',tp:'IV',pai:'sv',t:'Frota sem telemetria',     meta:0,   menor:1, mtd:1, cl:v=>v>0.05?'r':'g', dica:'2.1 - Indisp. Manut. Veículos do Ginfo: parcela da indisponibilidade do mês por falta de sinal de telemetria'},
   {k:'docs',ic:'1.2',tp:'IC',t:'Documentos vencidos',      meta:0,   qtd:1, cl:v=>v>0?'r':'g'},
   /* Conformidade (Renan, 21/12/2026): o IC é a ADERÊNCIA à realização dos checks; os IVs são a conformidade de fato dos itens
@@ -943,7 +943,7 @@ const IND=[
   {k:'dcp', ic:'1.2',tp:'IV',pai:'docs',t:'Pendentes de vínculo',  meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'1.1 Documentos do Ginfo: placas com documento ainda não vinculado'},
   {k:'cf',  ic:'1.3',tp:'IC',t:'CIVF',                     meta:100, cl:pm(99.95,95)},
   {k:'chf', ic:'1.4',tp:'IC',t:'Checklist Frota 031120',   meta:95,  tier:'T2', cl:pm(95,85), dica:'Aderência Frota - 031120 do Ginfo: aderência ao checklist no dia'},
-  {k:'cha', ic:'1.4',tp:'IC',wh:1,t:'Checklist Armazém',        meta:95,  cl:pm(95,85), dica:'Aderência Armazém do Ginfo (empilhadeira): aderência ao checklist no dia'},
+  {k:'cha', ic:'1.4',tp:'IC',t:'Checklist Armazém',        meta:95,  cl:pm(95,85), dica:'Aderência Armazém do Ginfo (empilhadeira): aderência ao checklist no dia'},
   {k:'che', ic:'1.4',tp:'IC',t:'Checklist Empurrada',      meta:95,  tier:'T1', cl:pm(95,85), dica:'Aderência Empurrada do Ginfo (saída): aderência ao checklist no dia'},
   {k:'chs', ic:'1.4',tp:'IV',pai:'chf',alias:'chf',t:'Checklist de saída',  meta:95,  tier:'T2', cl:pm(95,85), dica:'Aderência Frota - 031120 do Ginfo com o filtro Tipo = Saída (a mesma régua do Frota de Elite)'},
   {k:'ck',  ic:'1.4',tp:'IV',pai:'chf',t:'Saída com OS crítica',     meta:100, cl:v=>v>=100?'g':'r'},
@@ -955,7 +955,7 @@ const IND=[
   /* tempo médio do checklist, placas sem checklist e o checklist feito rápido demais no Armazém (Renan, 16/12/2026: "continue buscando") */
   {k:'ckt', ic:'1.4',tp:'IV',pai:'chf',t:'Tempo do checklist (min)', meta:2, num:1, tier:'T2', cl:v=>v>=2?'g':'r', dica:'Aderência Frota - 031120 do Ginfo: tempo médio do checklist no dia, em minutos (ponderado pelas viagens). Checklist feito em menos de 2 minutos não foi feito direito'},
   {k:'ckp', ic:'1.4',tp:'IV',pai:'chf',t:'Placas sem checklist',     meta:0, qtd:1, soma:1, tier:'T2', cl:v=>v>0?'r':'g', dica:'Aderência Frota - 031120 do Ginfo: placas que saíram sem checklist no dia. A semana e o mês somam os dias'},
-  {k:'ckm', ic:'1.4',tp:'IV',wh:1,pai:'cha',t:'Checklist WH < tempo mín.', meta:0, qtd:1, soma:1, cl:v=>v>0?'r':'g', dica:'Aderência Armazém do Ginfo: checklists de empilhadeira realizados abaixo do tempo mínimo no dia. A semana e o mês somam os dias'},
+  {k:'ckm', ic:'1.4',tp:'IV',pai:'cha',t:'Checklist WH < tempo mín.', meta:0, qtd:1, soma:1, cl:v=>v>0?'r':'g', dica:'Aderência Armazém do Ginfo: checklists de empilhadeira realizados abaixo do tempo mínimo no dia. A semana e o mês somam os dias'},
   {k:'cfn', ic:'1.3',tp:'IV',pai:'cf',t:'CIVF não realizados',    meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'CIVF do Ginfo: placas sem o CIVF do mês (fotos até o dia 20)'},
   {k:'cfl', ic:'1.3',tp:'IV',pai:'cf',t:'CIVF · desc. lavagem', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'CIVF do Ginfo: placas com desconto de lavagem no mês'},
   {k:'cfm', ic:'1.3',tp:'IV',pai:'cf',t:'CIVF · desc. manutenção', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'CIVF do Ginfo: placas com desconto de manutenção no mês'},
@@ -1039,6 +1039,11 @@ function paiDe(p,lista){ p=p==='ch'?'chf':(p||''); if(!p) return {tp:'IC',ic:'',
   return {tp:'IC',ic:'',pai:''}; }
 const selPai=(p,lista)=>{ const r=paiDe(p,lista); return r.tp==='IV'?r.pai:(r.ic?'ic:'+r.ic:''); };
 /* IV do portal some junto com o IC dele quando a unidade esconde o IC em Personalizar */
+/* O GEROT SÓ MOSTRA O QUE A UNIDADE TEM (Renan, 21/12/2026: "Se a unidade não tem empilhadeira, ou não é empurrada, etc. Nem deve aparecer no gerot").
+   Indicador do portal só vira linha quando é do tier da unidade e ela tem alguma leitura dele: nas fotos diárias carregadas (120 dias) ou valor no mês
+   ou nas semanas da tela (consumo do ERP, paradas do app, valor à mão). Indicador criado pela unidade (man) aparece sempre. */
+const leuFoto=x=>{ const k=x.alias||x.k; return GD.some(r=>CODS.includes(r.unidade)&&r.dados&&r.dados.ind&&r.dados.ind[k]&&r.dados.ind[k].v!=null); };
+const indsUni=(mes,ws)=>{ mes=mes||mesDe(VIG); ws=ws||[VIG]; return INDS().filter(x=>(!x.tier||CODS.some(c=>tierCod(c)===x.tier))&&(x.man||leuFoto(x)||valMes(x.k,mes)!=null||ws.some(w=>valSem(x.k,w)!=null))); };
 const INDS=()=>{ const c=cfgInd(); return IND.filter(x=>!c.off.includes(x.k)&&!(x.tp==='IV'&&x.pai&&c.off.includes(x.pai))).concat(c.extras.map(extraInd)); };
 /* valor lançado à mão: no dia, ou na semana inteira quando a unidade só tem o número da semana */
 const manDia=(k,dia)=>{ const m=RD['manual|'+dia.slice(0,7)], o=m&&m[k]&&m[k][dia]; return o&&o.v!=null?o:null; };
@@ -1403,13 +1408,9 @@ function sGerot(inst){
      book e cada linha leva o número do item e a classificação IC ou IV. O IC fica sempre à vista; os IVs dele ficam embaixo,
      recolhidos (clicar no IC abre e recolhe); o IV crítico fica à vista. IV sem IC na tela (IC escondido, de outro tier, ou item
      que ainda não tem IC) aparece sempre. Clicar no número abre os requisitos do book (DPO no T2, VPO no T1). */
-  const INS=INDS(), CRIT=new Set(cfgInd().crit), temT=t=>CODS.some(c=>tierCod(c)===t);
-  /* IV que a unidade não tem (ex.: Disponibilidade WH num CDD sem empilhadeira no app) não vira linha vazia */
-  const temEv=x=>!x.ev||ws.some(w=>valSem(x.k,w)!=null)||valMes(x.k,mes)!=null;
-  /* indicador de empilhadeira (Stress Test Empilhadeiras, Checklist Armazém e os IVs deles) só vira linha na unidade que tem empilhadeira no Ginfo:
-     sem nenhuma leitura nas fotos da unidade e sem valor no mês, a linha não aparece (Renan, 21/12/2026, Macacu: "Ainda sem dados?"; Macacu, Rio, Piraí e o CDD de Cuiabá não têm) */
-  const temWh=x=>!x.wh||GD.some(r=>CODS.includes(r.unidade)&&r.dados&&r.dados.ind&&r.dados.ind[x.k]&&r.dados.ind[x.k].v!=null)||valMes(x.k,mes)!=null||ws.some(w=>valSem(x.k,w)!=null);
-  const V=INS.filter(x=>(!x.tier||temT(x.tier))&&temEv(x)&&temWh(x)), porK={}; V.forEach(x=>{ porK[x.k]=x; });
+  const CRIT=new Set(cfgInd().crit);
+  /* só entra o que a unidade TEM (indsUni): sem empilhadeira, sem Empurrada ou sem leitura nenhuma, a linha não aparece */
+  const V=indsUni(mes,ws), porK={}; V.forEach(x=>{ porK[x.k]=x; });
   const temPai=x=>!!(x.pai&&porK[x.pai]&&porK[x.pai].tp!=='IV');
   _ICS_IV=V.filter(c=>c.tp!=='IV'&&V.some(f=>f.tp==='IV'&&f.pai===c.k)).map(c=>c.k);
   if(!_IV_INI){ _IV_INI=true; _ICS_IV.forEach(k=>IV_AB.add(k)); }
@@ -1451,7 +1452,7 @@ async function abreBook(ic){ const o=BOOK.find(b=>b.ic===ic); if(!o) return; con
   catch(e){ $('abB').innerHTML=`<div class="dr-vz">${/dpo_book|schema cache|does not exist/i.test((e&&e.message)||'')?'O book ainda não está no banco (tabela dpo_book).':'Não deu para ler o book: '+esc((e&&e.message)||e)}</div>`; return; }
   const NIV=['Mandatório','Básico','Intermediário','Sustentável','Top Performance'], guia={}; _BOOK.filter(r=>r.versao==='VPO').forEach(r=>{ guia[r.cod]=r.guia; });
   const rs=_BOOK.filter(r=>r.versao===ver&&r.item===ic).sort((a,b)=>a.cod.localeCompare(b.cod,'pt',{numeric:true}));
-  const ivs=INDS().filter(x=>x.ic===ic).map(x=>`<b>${x.tp}</b> ${esc(x.t)} ${fmtV(x.k,valSem(x.k,VIG))}`).join(' · ');
+  const ivs=indsUni().filter(x=>x.ic===ic).map(x=>`<b>${x.tp}</b> ${esc(x.t)} ${fmtV(x.k,valSem(x.k,VIG))}`).join(' · ');
   $('abB').innerHTML=(ivs?`<div class="dr-q" style="margin-bottom:10px">Indicadores deste item na semana: ${ivs}</div>`:'')+(rs.length?`<table class="dr-t"><thead><tr><th>Cód.</th><th>Nível</th><th>Requisito</th><th>Como evidenciar</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.cod)}</td><td>${r.nivel} · ${NIV[r.nivel]||''}</td><td class="tx">${esc(r.requisito)}</td><td class="tx">${esc(r.guia||guia[r.cod]||'—')}</td></tr>`).join('')}</tbody></table>`:'<div class="dr-vz">Sem requisitos deste item no book.</div>'); }
 function sRecado(t){ const ls=String(t.texto||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
   return {html:AS.conteudo({titulo:t.titulo||'Recado do gestor',uni:UNI(),per:PER(),corpo:`<div class="card" style="height:100%;padding:28px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px">${ls.map(l=>`<div style="display:flex;gap:14px;align-items:baseline"><span style="flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#F97316;transform:translateY(-3px)"></span><p style="font-size:calc(17px*var(--k));line-height:1.5">${esc(l)}</p></div>`).join('')||'<p>Escreva o recado.</p>'}</div>`}),sum:t.titulo||'Recado do gestor'}; }
@@ -1491,7 +1492,7 @@ function sTor(inst){
       <div>${torH('Entradas (input)')}<div class="tor-x">${torLi(T.input)}</div></div>
       <div>${torH('Saídas (output)')}<div class="tor-x">${torLi(T.output)}</div></div></div>
     <div class="tor-k">${torH('Regras básicas')}<div class="tor-x c3">${torLi(T.regras)}</div></div>
-    <div class="tor-k">${torH('KPIs')}<div class="tor-chips">${INDS().filter(x=>x.tp==='IV').map(x=>`<span>${esc(x.t)}</span>`).join('')}</div></div>
+    <div class="tor-k">${torH('KPIs')}<div class="tor-chips">${indsUni().filter(x=>x.tp==='IV').map(x=>`<span>${esc(x.t)}</span>`).join('')}</div></div>
   ${ed}</div>`;
   const pct=marc?Math.round(pres/marc*100):null;
   const top=`<div class="rps-kp">${kpC('Participantes',ps.length,'na TOR')}${kpC('Presentes',pres,marc?'de '+marc+(marc>1?' marcados':' marcado'):'chamada não feita')}${kpC('Ausentes',aus,jus?jus+(jus>1?' justificados':' justificado'):'',marc?(aus?'cr':'cg'):'')}${kpC('Presença',pct==null?'—':pct+'%',marc?'dos marcados':'')}</div>`;
@@ -1609,7 +1610,7 @@ async function sugerePm(){ const fim=somaD(VIG,6), ds=[...new Set(GD.filter(r=>C
 let _dto=null;
 function abreDto(id,dia){ const r=id?dtosDe().find(x=>x.id===id)||null:null; _dto=r; dlNomes();
   set('dtT',r?'DTO':'Novo DTO'); set('dtS',UNI()+' · check do padrão do indicador ofensor');
-  const ns=INDS().map(x=>x.t), at=r?r.ind||'':'';
+  const ns=indsUni().map(x=>x.t), at=r?r.ind||'':'';
   $('dtIn').innerHTML='<option value="">Selecione</option>'+ns.concat(at&&!ns.includes(at)?[at]:[]).map(n=>`<option${n===at?' selected':''}>${esc(n)}</option>`).join('')+`<option value="__o"${r&&!at&&r.tema?' selected':''}>Outro</option>`;
   $('dtDa').value=r?r.data||'':(dia||''); $('dtHo').value=r?r.hora||'':''; $('dtTe').value=r?r.tema||'':''; $('dtLo').value=r?r.local||'':''; $('dtRe').value=r?r.resp||'':''; $('dtOb').value=r?r.obs||'':'';
   $('dtSt').value=r?dtoSt(r):'Planejado'; $('dtDel').style.display=r?'':'none'; set('dtM',''); $('dtF').classList.add('on'); }
