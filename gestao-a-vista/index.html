@@ -1709,6 +1709,9 @@ function pinta(id){
 // projeto); o que vem depois (títulos de bloco, tabelas, pílulas) fica no card.
 function soltaHero(id){
   const el=$('body-'+id), hx=$('hero-'+id); if(!el||!hx) return;
+  /* dois desenhos da mesma visão terminando juntos (a carga dos pneus redesenha): o 2º chamava isto de novo com o miolo já sem
+     os blocos e APAGAVA os cards que o 1º tinha montado. Se o miolo é o mesmo de quando os cards subiram, não há o que refazer */
+  if(el.__solto&&el.__solto===el.firstElementChild&&hx.children.length) return;
   hx.innerHTML='';
   const isHero=n=>!!n&&/(^|\s)(hero|mini-hero|custos-hero|hero-deltas)(\s|$)/.test(n.className||'');
   // o renderCustos embrulha TUDO no wrapT (<div overflow-x> sem classe) — se o
@@ -1724,6 +1727,7 @@ function soltaHero(id){
   if(window.DeckCards) DeckCards.fileira(hx);
   try{ peCards(id,hx,temMain); }catch(e){ console.warn('pé dos cards',id,e); }   /* layout novo: número e deltas em cards (Renan, 01/12/2026: "sem cards fora") */
   hx.style.display=hx.children.length?'':'none';
+  el.__solto=el.firstElementChild||null;
 }
 // aperta as tabelas da visão até caberem (sem rolagem lateral)
 function ajusteTabelas(el){
