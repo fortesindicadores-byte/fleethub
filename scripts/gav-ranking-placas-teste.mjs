@@ -139,6 +139,8 @@ for(const [w,h] of [[1366,768],[1600,900],[1920,1080]]){
   await pg.evaluate(()=>{ DATA.cifv.forEach((r,i)=>{ if(i%2){r.ad=0;r.dm=300+i;r.dl=i%3?200:0;r.dt=r.dm+r.dl;r.st=i%4===1?'Rejeitado':'Não Realizado';} }); });
   await larg(pg,'cifv');
   const k=await pg.evaluate(()=>{const o={};document.querySelectorAll('#hero-cifv .hero-delta').forEach(d=>{const s=d.querySelector('span');if(s)o[s.textContent]=d.querySelector('b').textContent;});
+    /* layout novo: cada contador é um card (título .t, valor .v) */
+    document.querySelectorAll('#hero-cifv .dkc .c').forEach(c=>{const s=c.querySelector('.t'),v=c.querySelector('.v');if(s&&v)o[s.textContent.trim()]=v.textContent.trim();});
     const q=DATA.cifv; return {o,nao:q.filter(r=>r.st==='Não Realizado').length,rej:q.filter(r=>r.st==='Rejeitado').length,dm:brl(q.reduce((a,r)=>a+(r.dm||0),0)),dl:brl(q.reduce((a,r)=>a+(r.dl||0),0)),dt:brl(q.reduce((a,r)=>a+(r.dt||0),0))};});
   t(k.o['Não realizadas']==String(k.nao)&&k.o['Rejeitadas']==String(k.rej)&&k.o['Desconto Manutenção']===k.dm&&k.o['Desconto Lavagem']===k.dl&&k.o['Desconto Total']===k.dt,
     'CIFV: contadores '+JSON.stringify(k.o));
@@ -166,7 +168,8 @@ for(const [w,h] of [[1366,768],[1600,900],[1920,1080]]){
   await larg(pg,'stressv');
   const le=()=>pg.evaluate(()=>({disp:getComputedStyle(document.getElementById('ms-saida')).display,
     opts:[...document.querySelectorAll('#ms-saida .ms-opt input[data-v]')].map(i=>i.dataset.v),
-    sai:[...document.querySelectorAll('#body-stressv table tbody tr')].map(tr=>tr.children[2]?tr.children[2].textContent.trim():''),
+    sai:(()=>{ const i=[...document.querySelectorAll('#body-stressv table thead th')].findIndex(h=>h.textContent.trim()==='Saída');   /* a coluna pelo cabeçalho: Unidade e Placa são duas colunas */
+      return [...document.querySelectorAll('#body-stressv table tbody tr')].map(tr=>tr.children[i]?tr.children[i].textContent.trim():''); })(),
     hero:(document.querySelector('.dkc .v,#hero-stressv .hval,#body-stressv .hero-value')||{}).textContent||'',
     tot:DATA.stressV.length,sem:DATA.stressV.filter(r=>r.saida!=='COM SAIDA').length}));
   const a0=await le();

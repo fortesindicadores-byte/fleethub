@@ -100,12 +100,13 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 1. **Nenhum número solto fora de card.** Hero vira card.
 2. Anatomia fixa: título em cima, valor logo abaixo, linha pequena presa no pé, variação (▲▼) embaixo.
 3. Número grande na cor do texto, com o **farol (bolinha) ao lado**. A cor não vai na letra. Só a seta é pintada.
-4. Fileira de cards com todos do mesmo tamanho. Altura da fileira no deck `clamp(150px,19.5vh,200px)`; card não estica para tapar buraco.
+4. Fileira de cards com todos do mesmo tamanho (colunas iguais, o principal não é mais largo). Altura da fileira no deck `clamp(150px,19.5vh,200px)`; card não estica para tapar buraco. Com mais de 8 cards, o principal ocupa a altura de duas linhas e os outros ficam ao lado em duas linhas, todos da mesma largura.
 5. O que fica embaixo de uma fileira de cards usa as MESMAS colunas dos cards (bordas batendo, vão de 12 px).
 6. Cards do Resumo Gerencial: dois com os componentes do número principal + Melhor e Pior unidade vs remunerado.
 7. Sem card dentro de tabela e sem card dentro de card.
 8. Nome longo corta com reticências e fica inteiro na dica.
-9. Conteúdo do card sempre alinhado à esquerda, nunca centralizado. Card de indicador mensal traz no pé a variação: `MoM` (último mês contra o anterior) e `Evol.` (último mês contra o primeiro do recorte), em %, só a seta pintada.
+9. Conteúdo do card sempre alinhado à esquerda, nunca centralizado. Card de indicador traz no pé a variação: `MoM` (último mês contra o anterior) e `Evol.` (último mês contra o primeiro do recorte), em %, só a seta pintada. Esse é o padrão de cards de todo Resumo Gerencial. Em painel que é foto do dia (Gestão à Vista): MoM = hoje contra o fechamento do mês anterior, Evol. = hoje contra o fechamento do primeiro mês do ano com foto; a meta vai na dica do card.
+10. O mesmo valor não aparece duas vezes no card (ex.: o % ao lado do número e de novo embaixo).
 
 ## 8. Tabelas
 
@@ -117,7 +118,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 6. Linha Total no tom do cabeçalho, somando toda coluna numérica.
 7. Título que repete o nome da visão fica escondido. Texto explicativo vai EMBAIXO da tabela, nunca em cima. Em cima só os botões de troca, à direita.
 8. Pílula e etiqueta dentro de tabela viram texto (cor só na letra) ou farol redondo com texto preto.
-9. Unidade e Projeto são sempre duas colunas. Papel, situação e observação são coluna, nunca etiqueta colada no nome.
+9. Unidade e Projeto são sempre duas colunas, e Unidade e Placa também (nunca `Unidade · Placa` numa célula). Papel, situação e observação são coluna, nunca etiqueta colada no nome. Tabela agrupada (unidade com vários pacotes): o nome do grupo vai só na 1ª linha, em coluna própria, sem `rowspan`.
 10. Linhas na altura padrão; não esticar linha para ocupar altura.
 11. Ranking e bottom sempre do pior para o melhor.
 12. Diferença se escreve **Δ** (Δ, Δ %, Δ pp, Δ YTD). ▲▼ só como seta de subiu/desceu ao lado de número.
@@ -143,7 +144,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 
 ## 10. Números e textos
 
-1. Formato pt-BR. Dinheiro compacto: mil, mi, bi. Percentual inteiro nos deltas, salvo pedido.
+1. Formato pt-BR. Dinheiro compacto: mil, mi, bi, sem "R$" e sem "k", em card, tabela e texto (842 · 12,3 mil · 468 mil · 1,25 mi). Percentual inteiro nos deltas, salvo pedido.
 2. Mês na tela: `OUT/26` (ou `out/26` em subtítulo). Quinzena e semana como o painel já usa.
 3. Real e Rem (não Realizado/Remunerado) em coluna e legenda; por extenso só no card principal.
 4. "Dados até dd/mm" quando o dado é parcial. "Tela carregada" não é idade do dado.

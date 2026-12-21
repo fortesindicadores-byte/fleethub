@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612180903">
+<meta name="build" content="202612210851">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -495,6 +495,14 @@ html.deck .kpis-farol .kfar .km{margin-top:8px;}
   html.deck #vw-resumo .quads>.quad:nth-child(odd){grid-column:1 / span var(--gav-k,1);}
   html.deck #vw-resumo .quads>.quad:nth-child(even){grid-column:calc(var(--gav-k,1) + 1) / -1;}
 }
+/* MoM e Evol. no pé dos cards do Resumo (o mesmo desenho do Scorecard e do Frota de Elite) */
+html.deck #chips .kpi .km.kdl{margin-top:auto!important;padding-top:4px;display:flex;flex-wrap:wrap;gap:0 10px;font-size:10.5px;font-weight:500;line-height:1.3;color:var(--dk-txt2);text-transform:none;letter-spacing:0;}
+html.deck #chips .kpi .km.kdl span{white-space:nowrap;}
+html.deck #chips .kpi .km.kdl i{font-style:normal;font-size:.82em;}
+html.deck #chips .kpi .km.kdl i.up{color:var(--verde);} html.deck #chips .kpi .km.kdl i.dn{color:var(--vermelho);}
+html.deck #chips .kpi.kfar .km.kdl{margin-top:auto!important;font-size:11px;}
+html.deck .kpis-farol .kfar{justify-content:flex-start!important;}
+@media(max-width:1500px){ html.deck #chips .kpi:not(.kfar) .km.kdl{flex-direction:column;gap:0;} }
 /* layout novo: Ranking e Placas = tabela solta, sem card atrás, e sem o texto
    dos cortes embaixo (o corte de cada coluna fica na dica do cabeçalho) */
 html.deck #vw-ranking .rk-leg-cortes,html.deck #vw-ranking .rk-sub{display:none!important;}
@@ -518,9 +526,9 @@ html.deck .kpis-farol .kv.cr::after,html.deck .dkc .c .v.cr::after{background:va
    "Essas regras pra todo gestão a vista"); com mais de uma tabela os títulos separam as tabelas e ficam */
 html.deck #views .sec-body.uma-tab .blk-t{display:none;}
 </style>
-<link rel="stylesheet" href="../assets/deck.css?v=202612181045">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612210851">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../assets/deck-cards.js?v=202612032330"></script>
+<script src="../assets/deck-cards.js?v=202612210851"></script>
 </head>
 <body>
 
@@ -597,7 +605,7 @@ html.deck #views .sec-body.uma-tab .blk-t{display:none;}
 
 <!-- a conta da Carta de Custos (visão Custos = Carta do mês corrente, 13/10/2026) -->
 <script src="../assets/carta-calc.js?v=202610131800"></script>
-<script src="../farol-frota/farol-core.js?v=202612151600"></script>
+<script src="../farol-frota/farol-core.js?v=202612210851"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════
    Gestão à Vista — o Farol no layout padrão do portal (Renan, 21/08/2026).
@@ -686,9 +694,13 @@ const MESES_L=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov'
 function vigLbl(v){const m=String(v||'').match(/^(\d{4})-(\d{2})$/);return m?MESES_L[+m[2]-1]+'/'+m[1].slice(2):String(v||'');}
 // unidade em foco: dentro de uma unidade (?u=COD) é ela; no admin, o filtro
 // com UMA unidade marcada também vira recorte de unidade
+// O filtro Unidade lista a SIGLA (CBA, MCC), sem tier, como no resto do portal (REGRAS 5.6; Renan, 21/12/2026); a sigla
+// marcada vale por todos os códigos com tier dela (CBA = CBA T1 + CBA T1 WH + CBA T2).
+const sigDe=c=>String(c||'').split(' ')[0];
+const selCods=()=>{ const s=new Set((typeof getMsValues==='function'?getMsValues('ms-uni'):[])); return s.size?Object.keys(UNIDADES).filter(c=>s.has(sigDe(c))):[]; };
 function codAtual(){
   if(UNI) return UNI;
-  const sel=getMsValues('ms-uni');
+  const sel=selCods();
   return sel.length===1?sel[0]:null;
 }
 
@@ -1378,6 +1390,57 @@ function renderFCAv(el,cod){
 // O topo do farol na língua do padrão: .fin-hero com a média das aderências e
 // uma fileira de .kpi, um por indicador. Métricas, metas e regras de cor são as
 // mesmas do farol antigo (unitStats / renderHeroDots) — só a apresentação muda.
+/* ── MoM e Evol. dos cards do Resumo ──
+   O Gestão à Vista é a foto de HOJE; a história vem da foto diária (gav_diario, um valor por unidade e dia, gravada pelo
+   robô desde nov/26). MoM = hoje contra o fechamento do mês anterior (a última foto do mês); Evol. = hoje contra o
+   fechamento do primeiro mês do ano com foto (em janeiro, o mais antigo dos últimos 12 meses). Variação em %, uma casa,
+   só a seta pintada. Custos não tem foto diária e fica com a meta. */
+const HK=['sv','se','cf','pv','al','os','ck','dp','af','mm','ca','conf','fca'];
+let HIST=null, HIST_P=null;
+function leHist(){
+  if(HIST_P) return HIST_P;
+  HIST_P=(async()=>{
+    try{
+      if(window.GvizCache&&GvizCache.renova) await GvizCache.renova();
+      const hoje=new Date(), iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const ini=iso(new Date(hoje.getFullYear(),hoje.getMonth(),1));
+      const sel='dia,unidade,'+HK.map(k=>k+':dados->ind->'+k+'->v').join(',');
+      const le=async(de,ate)=>{ let q=SB.from('gav_diario').select(sel).lt('dia',ate); if(de) q=q.gte('dia',de);
+        const r=await q.order('dia',{ascending:false}).limit(280); if(r.error) throw r.error;
+        return (r.data||[]).filter(x=>x&&x.dia&&String(x.dia)<ate&&(!de||String(x.dia)>=de)); };
+      const fecha=rows=>{ if(!rows.length) return null; rows.sort((a,b)=>String(b.dia).localeCompare(String(a.dia)));
+        const mes=String(rows[0].dia).slice(0,7), u={};
+        rows.forEach(r=>{ if(String(r.dia).slice(0,7)!==mes) return; const o=u[r.unidade]=u[r.unidade]||{};
+          HK.forEach(k=>{ if(o[k]==null&&r[k]!=null&&isFinite(+r[k])) o[k]=+r[k]; }); });
+        return {mes,dia:String(rows[0].dia).slice(0,10),u}; };
+      const mom=fecha(await le(null,ini));
+      let evol=null;
+      if(mom){
+        const prim=async de=>{ const r=await SB.from('gav_diario').select('dia').gte('dia',de).lt('dia',ini).order('dia',{ascending:true}).limit(1);
+          const d=((r.data||[]).map(x=>String(x.dia)).filter(x=>x>=de&&x<ini).sort()[0])||''; return d.slice(0,7); };
+        let m0=await prim(hoje.getFullYear()+'-01-01');
+        if(!m0) m0=await prim(iso(new Date(hoje.getFullYear()-1,hoje.getMonth(),1)));
+        if(m0&&m0!==mom.mes){ const [a,m]=m0.split('-').map(Number); evol=fecha(await le(m0+'-01',iso(new Date(a,m,1)))); }
+        else evol=mom;
+      }
+      HIST={mom,evol};
+    }catch(e){ console.warn('histórico do Gestão à Vista (gav_diario):',e&&e.message||e); HIST={mom:null,evol:null}; }
+    return HIST;
+  })();
+  return HIST_P;
+}
+function histVal(q,k,cods){
+  const H=HIST&&HIST[q]; if(!H) return null;
+  const um=kk=>avgA(cods.map(c=>{ const u=H.u[c]; return u&&u[kk]!=null?u[kk]:null; }));
+  return k==='farol'?avgA(['sv','se','cf','pv','al','os','dp'].map(um)):um(k);
+}
+function histHtml(k,v,cods){
+  const pct=b=>v==null||b==null||!isFinite(v)||!isFinite(b)||Math.abs(b)<1e-9?null:(v-b)/Math.abs(b)*100;
+  const dica=q=>{ const H=HIST&&HIST[q]; return H?'hoje contra o fechamento de '+vigLbl(H.mes)+' (foto de '+H.dia.slice(8,10)+'/'+H.dia.slice(5,7)+')':'sem foto anterior'; };
+  const um=(rot,q)=>{ const p=pct(histVal(q,k,cods)), z=p!=null&&Math.abs(p)<0.05;
+    return `<span title="${dica(q)}">${rot} ${p==null?'—':(z?'':`<i class="${p>0?'up':'dn'}">${p>0?'▲':'▼'}</i> `)+Math.abs(p).toFixed(1).replace('.',',')+'%'}</span>`; };
+  return `<div class="km kdl">${um('MoM','mom')}${um('Evol.','evol')}</div>`;
+}
 function renderChips(){
   if(!$('hero')||!$('chips')) return;
   const cod=codAtual();
@@ -1398,28 +1461,34 @@ function renderChips(){
   const temEmp=!cod||byCod(DATA.stressE,cod).filter(r=>r.contratada).length>0;
   const pC=confDoEscopo(cod), pF=fcaDoEscopo(cod);
   // número já pintado dispensa a bolinha de farol (Renan, 22/08/2026)
-  const kpi=(lb,v,cls,meta)=>`<div class="kpi"><div class="kl">${lb}</div>`+
+  /* padrão de cards (Renan, 21/12/2026: "Gestão à vista também no resumo gerencial. Esse é o padrão de cards agora"):
+     título, valor com o farol e, no pé, MoM e Evol.; a meta fica na dica do card */
+  const DK=document.documentElement.classList.contains('deck');
+  const codsH=cod?[cod]:codsFiltrados();
+  const kpi=(lb,v,cls,meta,k,vH)=>`<div class="kpi" title="${meta}"><div class="kl">${lb}</div>`+
     `<div class="kv ${cls}">${pct1(v)}</div>`+
-    `<div class="km">${meta}</div></div>`;
+    (DK&&k?histHtml(k,vH===undefined?v:vH,codsH):`<div class="km">${meta}</div>`)+`</div>`;
+  /* Conformidade e FCA do recorte são somados; a foto diária é por unidade: o delta compara média com média */
+  const pCh=cod?pC:avgA(codsH.map(c=>confDoEscopo(c))), pFh=cod?pF:avgA(codsH.map(c=>fcaDoEscopo(c)));
   $('chips').innerHTML=
     /* layout novo: o farol da frota é o 1º card da grade, nada de número fora de card */
-    (document.documentElement.classList.contains('deck')?`<div class="kpi kfar"><div class="kl">Farol da frota</div><div class="kv ${clsPctMeta(score,97,90)}">${pct1(score)}</div><div class="km">média das aderências</div></div>`:'')+
-    kpi('Stress Veíc.',stats.sv,clsPctMeta(stats.sv),'Meta: 100%')+
-    (temEmp?kpi('Stress Emp.',stats.se,clsPctMeta(stats.se),'Meta: 100%'):'')+
-    kpi('CIFV',stats.cf,clsPctMeta(stats.cf),'Meta: 100%')+
-    kpi('Preventivas',stats.pv,clsPctMeta(stats.pv),'Meta: 100%')+
-    kpi('Alinhamento',stats.al,stats.al==null?'mut':stats.al>=80?'cg':'cr','Meta: 80%')+
-    kpi('OS no prazo',stats.os,stats.os==null?'mut':stats.os>=90?'cg':stats.os>=70?'cy':'cr','Meta: 90%')+
-    kpi('Saída OS Crítica',stats.ck,stats.ck==null?'mut':stats.ck>=100?'cg':'cr','Meta: 100%')+
-    kpi('Disponib.',stats.dp,dispCls(stats.dp),'Meta: 95%')+
-    kpi('Aferições',stats.af,clsPctMeta(stats.af,95,85),'Meta: 95%')+
-    kpi('Milimetragem',stats.mm,clsPctMeta(stats.mm,90,75),'Meta: 90%')+
-    kpi('Calibragem',stats.ca,clsPctMeta(stats.ca,90,75),'Meta: 90%')+
+    (document.documentElement.classList.contains('deck')?`<div class="kpi kfar"><div class="kl">Farol da frota</div><div class="kv ${clsPctMeta(score,97,90)}">${pct1(score)}</div><div class="km">média das aderências</div>${histHtml('farol',score,codsH)}</div>`:'')+
+    kpi('Stress Veíc.',stats.sv,clsPctMeta(stats.sv),'Meta: 100%','sv')+
+    (temEmp?kpi('Stress Emp.',stats.se,clsPctMeta(stats.se),'Meta: 100%','se'):'')+
+    kpi('CIFV',stats.cf,clsPctMeta(stats.cf),'Meta: 100%','cf')+
+    kpi('Preventivas',stats.pv,clsPctMeta(stats.pv),'Meta: 100%','pv')+
+    kpi('Alinhamento',stats.al,stats.al==null?'mut':stats.al>=80?'cg':'cr','Meta: 80%','al')+
+    kpi('OS no prazo',stats.os,stats.os==null?'mut':stats.os>=90?'cg':stats.os>=70?'cy':'cr','Meta: 90%','os')+
+    kpi('Saída OS Crítica',stats.ck,stats.ck==null?'mut':stats.ck>=100?'cg':'cr','Meta: 100%','ck')+
+    kpi('Disponib.',stats.dp,dispCls(stats.dp),'Meta: 95%','dp')+
+    kpi('Aferições',stats.af,clsPctMeta(stats.af,95,85),'Meta: 95%','af')+
+    kpi('Milimetragem',stats.mm,clsPctMeta(stats.mm,90,75),'Meta: 90%','mm')+
+    kpi('Calibragem',stats.ca,clsPctMeta(stats.ca,90,75),'Meta: 90%','ca')+
     `<div class="kpi"><div class="kl">Custos Δ Orç</div>`+
       `<div class="kv ${stats.cu==null?'mut':stats.cu<=0?'cg':stats.cu<=5?'cy':'cr'}">`+
       `${stats.cu==null?'—':(stats.cu>0?'+':'')+pct0(stats.cu)}</div><div class="km">Meta: ≤ 0%</div></div>`+
-    kpi('Conformidade',pC,clsPctMeta(pC,100,90),'Meta: 100%')+
-    kpi('FCA',pF,pF==null?'mut':pF<70?'cr':pF<85?'cy':'cg','Prazo + conclusão');
+    kpi('Conformidade',pC,clsPctMeta(pC,100,90),'Meta: 100%','conf',pCh)+
+    kpi('FCA',pF,pF==null?'mut':pF<70?'cr':pF<85?'cy':'cg','Prazo + conclusão','fca',pFh);
   /* layout novo: o farol da frota ocupa a altura de 2 cards e os outros ficam
      todos ao lado, em duas linhas (Renan, 02/12/2026) */
   if(document.documentElement.classList.contains('deck')){
@@ -1534,7 +1603,7 @@ function setVw(v){
 function repinta(){                     // filtro mudou: chips + visão aberta agora, resto depois
   PINTADA={}; renderChips(); pinta(VW);
 }
-_farolRepaint=(id)=>{if(id==='ms-saida'){PINTADA.stressv=false;if(VW==='stressv')pinta('stressv');return;}const s=getMsValues('ms-uni');FILT.uni=s.length?new Set(s):new Set(MINHAS);marcaUnidade();repinta();};
+_farolRepaint=(id)=>{if(id==='ms-saida'){PINTADA.stressv=false;if(VW==='stressv')pinta('stressv');return;}const s=selCods();FILT.uni=s.length?new Set(s):new Set(MINHAS);marcaUnidade();repinta();};
 
 /* ══════════ tema / menu recolhido / dica ══════════ */
 /* tema: MESMA convenção dos painéis do padrão (classe .claro, chave bi_theme) */
@@ -1599,6 +1668,7 @@ async function boot(){
     await Promise.all([farolLoad({semPneus:true}), loadConf(), loadConfDet(), loadFCA(), loadContrato()]);
     try{ if(typeof SwrCache!=='undefined') SwrCache.put('gav_data',{DATA:Object.assign({},DATA),CONF,CONF_VIG,CONF_ATT,FCAR,CONFD,CONFD_VIG,CONFD_ATT,CTR,CTR_VIGKM,CTR_VIGCOB}); }catch(e){}
     montaNav(); pintaTudo(new Date(),false);
+    if(document.documentElement.classList.contains('deck')) leHist().then(()=>{ try{ renderChips(); }catch(e){} });
     const emBreve=window.requestIdleCallback||(f=>setTimeout(f,300));
     emBreve(()=>{ const p=garantePneus(); if(p) p.then(()=>{
       PINTADA={}; renderChips(); pinta(VW);
@@ -1618,7 +1688,7 @@ function marcaUnidade(){
   let txt='';
   if(UNI) txt=UNI;
   else if(MODO==='admin'){
-    const sel=(typeof getMsValues==='function')?getMsValues('ms-uni'):[];
+    const sel=(typeof getMsValues==='function')?getMsValues('ms-uni'):[];   /* siglas, sem tier */
     if(sel.length) txt=sel.length<=3?sel.join(' · '):sel.length+' unidades';
   }
   el.textContent=txt;
@@ -1659,7 +1729,7 @@ function renderPreHub(){
     MODO='admin'; UNI=null; FILT.uni=null;
     setTxt('euUni','TODAS');
     $('ms-uni').style.display='';
-    buildMsFilter('ms-uni',Object.keys(UNIDADES).sort());
+    buildMsFilter('ms-uni',[...new Set(Object.keys(UNIDADES).map(sigDe))].sort());
   }else{
     const c=qu.toUpperCase();
     if(!UNIDADES[c]||!MINHAS.includes(c)){ location.replace('./'); return; }
@@ -1697,7 +1767,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612180903"></script>
+<script src="../assets/build-check.js?v=202612210851"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

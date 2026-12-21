@@ -197,7 +197,8 @@ const tabelaGav=pg=>pg.evaluate(()=>{
   const o={};let g='';
   document.querySelectorAll('#body-custos tbody tr').forEach(tr=>{
     if(tr.classList.contains('tot-row')) return;
-    const c=[...tr.cells]; if(c[0].hasAttribute('rowspan')){g=c[0].textContent.trim();c.shift();}
+    /* 9 células = a linha traz a coluna do grupo (unidade ou projeto), preenchida só na 1ª linha do grupo; o lado antigo usava rowspan */
+    const c=[...tr.cells]; if(c.length===9){const u=c[0].textContent.trim(); if(u) g=u; c.shift();}
     (o[g]=o[g]||{})[c[0].textContent.trim()]=[c[1].textContent,c[2].textContent,c[3].textContent];
   });return o;});
 const espera=async pg=>{
@@ -244,7 +245,8 @@ const confere=(rot,gav,ref)=>{
   for(const pj of ['EMPURRADA','INSUMOS']) confere('PIR · projeto '+pj,T[pj],CP.PIR[pj]);
   const hv=await pg.evaluate(()=>{const h=document.querySelector('#hero-custos .hero-value')||document.querySelector('#hero-custos .dkc .c .v');   /* layout novo: o número vira card */return h?h.textContent:'';});
   const real=n(C.PIR&&C.PIR['Geral']&&C.PIR['Geral'][2]);
-  const brl=v=>{const a=Math.abs(v);if(a>=1e6)return 'R$ '+(a/1e6).toFixed(2).replace('.',',')+' mi';if(a>=1e3)return 'R$ '+Math.round(a/1e3).toLocaleString('pt-BR')+'k';return 'R$ '+Math.round(a).toLocaleString('pt-BR');};
+  /* dinheiro no padrão do portal: sem "R$", mil e mi (o brl do farol-core, 21/12/2026) */
+  const brl=v=>{const a=Math.abs(v);if(a>=1e6)return (a/1e6).toFixed(2).replace('.',',')+' mi';if(a>=1e5)return Math.round(a/1e3).toLocaleString('pt-BR')+' mil';if(a>=1e3)return (a/1e3).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' mil';return Math.round(a).toLocaleString('pt-BR');};
   t(hv.trim()===brl(real),`hero da unidade = Total Geral da Carta (${hv.trim()} × ${brl(real)})`);
   await pg.close();
 }

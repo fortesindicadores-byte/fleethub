@@ -83,7 +83,11 @@ function parseFlex(v){
 }
 const fmtD=d=>d?d.toLocaleDateString('pt-BR'):'—';
 const num=v=>{if(v==null||v==='')return null;if(typeof v==='number')return v;const f=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(f)?null:f;};
-const brl=v=>{if(v==null||!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'-':'';if(a>=1e6)return s+'R$ '+(a/1e6).toFixed(2).replace('.',',')+' mi';if(a>=1e3)return s+'R$ '+Math.round(a/1e3).toLocaleString('pt-BR')+'k';return s+'R$ '+Math.round(a).toLocaleString('pt-BR');};
+// dinheiro no padrão do portal (REGRAS 9.12, Renan, 21/12/2026): 842 · 12,3 mil · 468 mil · 1,25 mi, sem "R$" e sem "k"
+const brl=v=>{if(v==null||!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'-':'';if(a>=1e9)return s+(a/1e9).toFixed(2).replace('.',',')+' bi';if(a>=1e6)return s+(a/1e6).toFixed(2).replace('.',',')+' mi';if(a>=1e5)return s+Math.round(a/1e3).toLocaleString('pt-BR')+' mil';if(a>=1e3)return s+(a/1e3).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' mil';return s+Math.round(a).toLocaleString('pt-BR');};
+// unidade e placa em DUAS colunas (REGRAS 8.9): cabeçalho e células; dentro de uma unidade só a placa
+const thUP=(cod,pl,un)=>cod?[pl||'Placa']:[un||'Unidade',pl||'Placa'];
+const tdUP=(cod,u,pl)=>cod?`<td><b>${escF(pl)}</b></td>`:`<td>${escF(u||'—')}</td><td>${escF(pl)}</td>`;
 const brlFull=v=>v==null||!isFinite(v)?'—':(v<0?'-':'')+Math.round(Math.abs(v)).toLocaleString('pt-BR');
 // ATINGIMENTOS SEM CASA DECIMAL (Renan, 22/08/2026): o pct1 arredonda para
 // inteiro — o nome ficou pelo histórico de chamadas; pct0 é o mesmo formato.
@@ -742,15 +746,16 @@ function renderCustos(el,cod){
   const dOrc=Math.abs(tot.rea)-Math.abs(tot.orc), dRem=Math.abs(tot.rea)-Math.abs(tot.rem);
   const pOrc=Math.abs(tot.orc)>0?dOrc/Math.abs(tot.orc)*100:null, pRem=Math.abs(tot.rem)>0?dRem/Math.abs(tot.rem)*100:null;
   const dcls=v=>v==null?'mut':v>0?'cr':'cg';
+  const dSin=v=>v==null||!isFinite(v)?'—':(v>0?'+':v<0?'-':'')+brl(Math.abs(v)), pSin=v=>v==null||!isFinite(v)?'':(v>0?'+':'')+pct0(v);
   const vigTx=DATA.custosVigTxt?' · '+DATA.custosVigTxt:'';
   let h=`<div class="hero" style="margin-bottom:16px"><div class="hero-main" style="padding:0 0 4px">
-    <div class="hero-label">REALIZADO${vigTx}</div>
+    <div class="hero-label">Realizado${vigTx}</div>
     <div class="hero-value">${brl(tot.rea)}</div>
     <div class="hero-deltas">
       <div class="hero-delta"><span>Remunerado</span><b>${brl(tot.rem)}</b></div>
       <div class="hero-delta"><span>Orçado</span><b>${brl(tot.orc)}</b></div>
-      <div class="hero-delta"><span>Δ vs Orç.</span><b class="${dcls(dOrc)}">${brlFull(dOrc)} <small style="font-weight:600">(${pct0(pOrc)})</small></b></div>
-      <div class="hero-delta"><span>Δ vs Rem.</span><b class="${dcls(dRem)}">${brlFull(dRem)} <small style="font-weight:600">(${pct0(pRem)})</small></b></div>
+      <div class="hero-delta"><span>Δ vs Orç.</span><b class="${dcls(dOrc)}">${dSin(dOrc)}</b><small>${pSin(pOrc)}</small></div>
+      <div class="hero-delta"><span>Δ vs Rem.</span><b class="${dcls(dRem)}">${dSin(dRem)}</b><small>${pSin(pRem)}</small></div>
     </div>
   </div></div>`;
   // tabela agrupada: geral → por UNIDADE; unidade → por PROJETO (a Carta
@@ -766,7 +771,7 @@ function renderCustos(el,cod){
     rows.forEach((r,i)=>{
       const dO=Math.abs(r.rea)-Math.abs(r.orc), dR=Math.abs(r.rea)-Math.abs(r.rem);
       const pO=Math.abs(r.orc)>0?dO/Math.abs(r.orc)*100:null, pR=Math.abs(r.rem)>0?dR/Math.abs(r.rem)*100:null;
-      h+=`<tr>${i===0?`<td rowspan="${rows.length}" style="font-weight:800;vertical-align:top">${escF(g)}</td>`:''}
+      h+=`<tr><td>${i===0?`<b>${escF(g)}</b>`:''}</td>
         <td>${escF(r.conta)}</td><td class="num">${brlFull(r.orc)}</td><td class="num">${brlFull(r.rem)}</td><td class="num">${brlFull(r.rea)}</td>
         <td class="num ${dcls(dO)}">${brlFull(dO)}</td><td class="num ${dcls(dR)}">${brlFull(dR)}</td>
         <td class="num ${dcls(dO)}">${pct0(pO)}</td><td class="num ${dcls(dR)}">${pct0(pR)}</td></tr>`;
@@ -798,13 +803,13 @@ function renderStressV(el,cod){
   const tab=fSai.length?rs.filter(r=>fSai.includes(saiDe(r))):rs;
   let h=heroAder(p,100)+projDeltas('Aderência por projeto',projs.map(pj=>[pj,stressVPct(rs.filter(r=>r.proj===pj))]));
   h+=`<div class="blk-t">Descontos Stress Test ${totDesc>0?`<span class="cr">· ${brl(totDesc)}</span>`:''}</div>`+
-      wrapT('<table>'+th(cod?'Placa':'Unidade · Placa','Projeto','Saída','Saída na Filial','Viagens','Desconto R$')+'<tbody>'+
+      wrapT('<table>'+th(...thUP(cod),'Projeto','Saída','Saída na Filial','Viagens','Desconto R$')+'<tbody>'+
         tab.slice().sort((a,b)=>b.desc-a.desc||String(a.placa).localeCompare(b.placa)).map(r=>
-          `<tr><td><b>${cod?escF(r.placa):escF(r.fil)+' · '+escF(r.placa)}</b></td><td>${escF(r.proj)}</td>
+          `<tr>${tdUP(cod,r.cod||r.fil,r.placa)}<td>${escF(r.proj)}</td>
            <td class="${r.saida==='COM SAIDA'?'cg':'cr'}">${escF(r.saida==='COM SAIDA'?'Com saída':'Sem saída')}</td>
            <td>${escF(r.saidaF||'—')}</td><td class="num">${r.viagens==null?'—':r.viagens}</td>
            <td class="num ${r.desc>0?'cr':'mut'}">${r.desc>0?brlFull(r.desc):'—'}</td></tr>`).join('')+
-        (tab.length?'':'<tr><td colspan="6" class="mut">Nenhuma placa com essa situação de saída no recorte.</td></tr>')+'</tbody></table>');
+        (tab.length?'':'<tr><td colspan="${cod?6:7}" class="mut">Nenhuma placa com essa situação de saída no recorte.</td></tr>')+'</tbody></table>');
   el.innerHTML=h;
 }
 
@@ -824,8 +829,8 @@ function renderStressE(el,cod){
     `${_pnCard('Desconto 2Q',brl(t2),dc(t2),all.filter(r=>r.d2>0).length+' equipamentos')}`+
     `${_pnCard('Desconto total',brl(tot),dc(tot),all.filter(r=>r.dt>0).length+' equipamentos')}</div>`;
   h+=`<div class="blk-t">Descontos por Equipamento ${tot>0?`<span class="cr">· ${brl(tot)}</span>`:''}</div>`+
-    wrapT('<table>'+th(cod?'Placa Ginfo':'Filial · Placa','Empresa','Desconto 1Q','Desconto 2Q','Desc. Total')+'<tbody>'+
-    desc.map(r=>`<tr><td><b>${cod?escF(r.placa):escF(r.fil)+' · '+escF(r.placa)}</b></td><td>${escF(r.empresa)}</td>
+    wrapT('<table>'+th(...thUP(cod,'Placa Ginfo'),'Empresa','Desconto 1Q','Desconto 2Q','Desc. Total')+'<tbody>'+
+    desc.map(r=>`<tr>${tdUP(cod,r.cod||r.fil,r.placa)}<td>${escF(r.empresa)}</td>
       <td class="num ${r.d1>0?'cr':'mut'}">${r.d1>0?brlFull(r.d1):'—'}</td>
       <td class="num ${r.d2>0?'cr':'mut'}">${r.d2>0?brlFull(r.d2):'—'}</td>
       <td class="num ${r.dt>0?'cr':'mut'}">${r.dt>0?brlFull(r.dt):'—'}</td></tr>`).join('')+'</tbody></table>');
@@ -858,9 +863,9 @@ function renderCIFV(el,cod){
        :`<div class="hero-deltas" style="margin:2px 0 16px;flex-wrap:wrap">${extra}</div>`;
   let h=heroAder(p,100)+pd;
   h+=`<div class="blk-t">Descontos ${tot>0?`<span class="cr">· ${brl(tot)}</span>`:''}</div>`+
-      wrapT('<table>'+th(cod?'Veículo':'Filial · Veículo','Projeto','Status','Manutenção R$','Lavagem R$','Total R$')+'<tbody>'+
+      wrapT('<table>'+th(...thUP(cod,'Veículo'),'Projeto','Status','Manutenção R$','Lavagem R$','Total R$')+'<tbody>'+
         (nc.length?nc:rs.slice(0,20)).map(r=>
-        `<tr><td><b>${cod?escF(r.placa):escF(r.fil)+' · '+escF(r.placa)}</b></td><td>${escF(r.proj)}</td>
+        `<tr>${tdUP(cod,r.cod||r.fil,r.placa)}<td>${escF(r.proj)}</td>
          <td class="${r.ad===1?'cg':'cr'}">${escF(r.st||'—')}</td>
          <td class="num ${r.dm>0?'cr':'mut'}">${r.dm>0?brlFull(r.dm):'—'}</td>
          <td class="num ${r.dl>0?'cr':'mut'}">${r.dl>0?brlFull(r.dl):'—'}</td>
@@ -880,10 +885,10 @@ function renderPrev(el,cod){
   const worst=rs.slice().sort((a,b)=>(ord[_n(a.st)]??3)-(ord[_n(b.st)]??3)||(a.dias??999)-(b.dias??999));
   let h=heroAder(p,100)+projDeltas('Aderência por projeto',projs.map(pj=>{const q=rs.filter(r=>r.proj===pj);return [pj,avgA(q.map(r=>r.ad))*100];}));
   h+=`<div class="blk-t">Bottom | Placas</div>`+
-      wrapT('<table>'+th(cod?'Placa':'Unidade · Placa','Projeto','Marca','Modelo','OS','Status','Dias','Km')+'<tbody>'+
+      wrapT('<table>'+th(...thUP(cod),'Projeto','Marca','Modelo','OS','Status','Dias','Km')+'<tbody>'+
         worst.map(r=>{
           const sc=_n(r.st)==='VENCIDA'?'cr':_n(r.st).startsWith('EM ATEN')?'cy':'cg';
-          return `<tr><td><b>${cod?escF(r.placa):escF(r.fil)+' · '+escF(r.placa)}</b></td><td>${escF(r.proj)}</td><td>${escF(r.marca)}</td><td>${escF(r.modelo)}</td>
+          return `<tr>${tdUP(cod,r.cod||r.fil,r.placa)}<td>${escF(r.proj)}</td><td>${escF(r.marca)}</td><td>${escF(r.modelo)}</td>
           <td>${escF(r.os||'—')}</td><td class="${sc}">${escF(r.st||'—')}</td>
           <td class="num ${clsDias(r.dias)}">${r.dias==null?'—':Math.round(r.dias)}</td>
           <td class="num ${clsKm(r.km)}">${r.km==null?'—':Math.round(r.km).toLocaleString('pt-BR')}</td></tr>`;}).join('')+'</tbody></table>');
@@ -900,8 +905,8 @@ function renderAlinh(el,cod){
   let h=heroAder(p,80,` · <b class="cg">${noPrazo} no prazo</b> · <b class="${venc?'cr':'mut'}">${venc} vencido(s)</b>`);
   const worst=rs.slice().sort((a,b)=>(a.dias??999)-(b.dias??999));
   h+=`<div class="blk-t">Bottom | Placas</div>`+
-    wrapT('<table>'+th(cod?'Placa':'Filial · Placa','Próx. Evento','Status','Dias')+'<tbody>'+
-    worst.map(r=>`<tr><td><b>${cod?escF(r.placa):escF(r.fil)+' · '+escF(r.placa)}</b></td>
+    wrapT('<table>'+th(...thUP(cod),'Próx. Evento','Status','Dias')+'<tbody>'+
+    worst.map(r=>`<tr>${tdUP(cod,r.cod||r.fil,r.placa)}
       <td>${fmtD(r.ev)}</td><td class="${_n(r.st)==='VENCIDO'?'cr':'cg'}">${escF(r.st||'—')}</td>
       <td class="num ${clsDias(r.dias)}">${r.dias==null?'—':Math.round(r.dias)}</td></tr>`).join('')+'</tbody></table>');
   el.innerHTML=h;
@@ -915,7 +920,7 @@ function renderOS(el,cod){
   const noPrazo=rs.filter(r=>(r.dias??0)<=OS_META).length;
   const p=noPrazo/rs.length*100;
   const cls=p>=90?'cg':p>=70?'cy':'cr';
-  let h=`<div class="mini-hero"><div class="mh-label">OSs NO PRAZO (≤ ${OS_META} DIAS)</div><div class="mh-val ${cls}">${pct1(p)}</div>
+  let h=`<div class="mini-hero"><div class="mh-label">OSs no prazo (≤ ${OS_META} dias)</div><div class="mh-val ${cls}">${pct1(p)}</div>
     <div class="mh-meta">${document.documentElement.classList.contains('deck')?'Meta: até '+OS_META+' dias':`<b>${rs.length}</b> OSs · <b class="cg">${noPrazo}</b> no prazo · <b class="${rs.length-noPrazo?'cr':'mut'}">${rs.length-noPrazo}</b> fora do prazo`}</div></div>`+
     /* layout novo: os números da linha pequena também viram cards (Renan, 02/12/2026: "Coloque cards no nosso padrão") */
     (document.documentElement.classList.contains('deck')?`<div class="custos-hero">${_pnCard('OSs em aberto',String(rs.length),'mut','')}${_pnCard('No prazo',String(noPrazo),'cg','até '+OS_META+' dias')}${_pnCard('Fora do prazo',String(rs.length-noPrazo),rs.length-noPrazo?'cr':'cg','mais de '+OS_META+' dias')}</div>`:'');
@@ -955,8 +960,8 @@ function renderChk(el,cod){
   if(!rs.length){el.innerHTML=h+'<div class="loading">Nenhuma saída com OS crítica no mês. ✓</div>';return;}
   const ord=rs.slice().sort((a,b)=>(b.dt?b.dt.getTime():0)-(a.dt?a.dt.getTime():0));
   h+=`<div class="blk-t">Saídas com OS crítica</div>`+
-    wrapT('<table>'+th('Data','Motorista',cod?'Placa':'Filial · Placa','Tipo Veículo','Projeto','Tipo Checklist','Status','Problema')+'<tbody>'+
-    ord.map(r=>`<tr><td>${fmtD(r.dt)}</td><td>${escF(r.mot||'—')}</td><td><b>${cod?escF(r.placa):escF(r.fil)+' · '+escF(r.placa)}</b></td>
+    wrapT('<table>'+th('Data','Motorista',...thUP(cod),'Tipo Veículo','Projeto','Tipo Checklist','Status','Problema')+'<tbody>'+
+    ord.map(r=>`<tr><td>${fmtD(r.dt)}</td><td>${escF(r.mot||'—')}</td>${tdUP(cod,r.cod||r.fil,r.placa)}
       <td>${escF(r.tv||'—')}</td><td>${escF(r.proj||'—')}</td><td>${escF(r.tipo||'—')}</td><td>${escF(r.st||'—')}</td>
       <td style="white-space:normal;max-width:280px">${escF(r.prob||'—')}</td></tr>`).join('')+'</tbody></table>');
   el.innerHTML=h;
@@ -1079,7 +1084,7 @@ function renderResumo(el){
   if(vencPrev)acao.push('Programar as preventivas vencidas (tabela Preventivas · piores primeiro).');
   if(osFora)acao.push('Cobrar fornecedores das OSs mais antigas (tabela Gestão de OS).');
   const quad=(t,items,cls)=>`<div class="quad ${cls}"><div class="quad-t">${t}</div>${items.length?'<ul>'+items.slice(0,6).map(i=>`<li>${i}</li>`).join('')+'</ul>':'<div class="mut" style="font-size:11px">—</div>'}</div>`;
-  el.innerHTML=`<div class="quads">${quad('✅ Positivos',pos.slice(0,6),'q-pos')}${quad('🔴 Críticos',neg,'q-neg')}${quad('🟡 Atenção',aten,'q-at')}${quad('🎯 Próximos passos',acao,'q-ac')}</div>`;
+  el.innerHTML=`<div class="quads">${quad('<i class="dot g"></i> Positivos',pos.slice(0,6),'q-pos')}${quad('<i class="dot r"></i> Críticos',neg,'q-neg')}${quad('<i class="dot y"></i> Atenção',aten,'q-at')}${quad('Próximos passos',acao,'q-ac')}</div>`;
 }
 
 // ── DISPONIBILIDADE (foto da última vigência) ──
@@ -1106,8 +1111,8 @@ function renderDisp(el,cod,soPlacas){
   if(indL.length){
     const dCls=d=>d==null?'mut':d>7?'cr':d>3?'cy':'cg';
     h+=`<div class="blk-t" style="margin-top:14px">Placas indisponíveis <span class="cr">· ${indL.length}</span></div>`+
-      wrapT('<table>'+th(cod?'Placa':'Unidade · Placa','Projeto','Grupo','Problema','Status','Parada em','Previsão','Dias parado')+'<tbody>'+
-      indL.map(r=>`<tr><td><b>${cod?escF(r.placa):(escF(r.cod)+' · '+escF(r.placa))}</b></td>
+      wrapT('<table>'+th(...thUP(cod),'Projeto','Grupo','Problema','Status','Parada em','Previsão','Dias parado')+'<tbody>'+
+      indL.map(r=>`<tr>${tdUP(cod,r.cod,r.placa)}
         <td>${escF(r.proj||'—')}</td><td>${escF(r.grupo||'—')}</td>
         <td style="white-space:normal;max-width:280px">${escF((r.desc||'—').slice(0,110))}</td>
         <td>${escF(r.st||'—')}</td><td>${escF(r.dPar||'—')}</td><td>${escF(r.prev||'—')}</td>
@@ -1145,7 +1150,7 @@ async function _pneusBase(el,cod){
   return {P,tires};
 }
 const _pnFoot=(P,extra)=>{const dt=new Date(P.ult);return `<div class="tbl-sub" style="margin-top:8px">Foto Prolog de ${dt.toLocaleDateString('pt-BR')} ${dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · só pneus em uso · 1 leitura por posição (aferição mais recente).${extra||''}</div>`;};
-const _pnPl=(t,cod)=>cod?escF(t.placa):escF(t.cod)+(t.tier?' '+escF(t.tier):'')+' · '+escF(t.placa);
+const _pnPl=(t,cod)=>(cod?'':escF(t.cod)+(t.tier?' '+escF(t.tier):'')+'</td><td>')+escF(t.placa);
 const _pnPos=t=>escF(String(t.nomePosicao||t.posicao||'—'));
 const _pnData=d=>d?new Date(d).toLocaleDateString('pt-BR'):'—';
 const _pnF1=v=>v==null?'—':(Math.round(v*100)/100).toLocaleString('pt-BR');
@@ -1158,8 +1163,8 @@ async function renderPneusAfer(el,cod){
   const byPl={};tires.forEach(t=>{if(!t.placa)return;const c=byPl[t.placa];if(!c||new Date(t.dt)>new Date(c.dt))byPl[t.placa]={placa:t.placa,cod:t.cod,tier:t.tier,dt:t.dt};});
   const placas=Object.values(byPl).map(p=>({...p,dias:Math.round((P.ult-new Date(p.dt).getTime())/864e5)})).sort((a,b)=>b.dias-a.dias);
   let h=`<div class="custos-hero">${_pnCard('Aferições (30d)',pct1(afer),clsPctMeta(afer,95,85),veic.length+' veículos')}</div>`;
-  h+=wrapT('<table>'+_pnTh([cod?'Placa':'Unidade · Placa',['Última aferição'],['Dias'],['Situação']])+'<tbody>'+
-    placas.map(p=>`<tr><td><b>${cod?escF(p.placa):escF(p.cod)+(p.tier?' '+escF(p.tier):'')+' · '+escF(p.placa)}</b></td>
+  h+=wrapT('<table>'+_pnTh([...thUP(cod),['Última aferição'],['Dias'],['Situação']])+'<tbody>'+
+    placas.map(p=>`<tr>${tdUP(cod,p.cod+(p.tier?' '+p.tier:''),p.placa)}
       <td class="ctr">${_pnData(p.dt)}</td>
       <td class="ctr ${p.dias<=30?'cg':'cr'}">${p.dias}</td>
       <td class="ctr ${p.dias<=30?'cg':'cr'}">${p.dias<=30?'Em dia':'Aferir'}</td></tr>`).join('')+'</tbody></table>');
@@ -1186,7 +1191,7 @@ async function renderPneusMM(el,cod){
   const ampC=v=>v==null?'':v>5?'cr':v>3?'cy':'cg';
   const prevTxt=t=>t.prev==null?'—':t.prev<=0?'Imediata':(t.prevEst?'≈ ':'')+_pnData(Date.now()+t.prev*864e5);
   const prevCor=d=>d==null?'':d<=30?'#FF6666':d<=60?'#F97316':d<=90?'#EAB308':'#3BB33B';
-  h+=wrapT('<table>'+_pnTh(['Nº de Fogo',cod?'Placa':'Unidade · Placa',['Posição'],['Marca'],['Vida'],['Marca Banda'],['Banda'],['mm1'],['mm2'],['mm3'],['mm4'],['Amplitude'],['Menor MM'],['Status'],['Prev. troca'],['Última afer.']])+'<tbody>'+
+  h+=wrapT('<table>'+_pnTh(['Nº de Fogo',...thUP(cod),['Posição'],['Marca'],['Vida'],['Marca Banda'],['Banda'],['mm1'],['mm2'],['mm3'],['mm4'],['Amplitude'],['Menor MM'],['Status'],['Prev. troca'],['Última afer.']])+'<tbody>'+
     lista.map(t=>{const c=COR_ST[t.st]||'#94A3B8';
       return `<tr><td><b>${escF(t.serial||'—')}</b></td><td>${_pnPl(t,cod)}</td><td class="ctr">${_pnPos(t)}</td>
       <td class="ctr">${escF(t.marca||'—')}</td><td class="ctr">${t.vida?('V'+t.vida):'—'}</td>
@@ -1212,7 +1217,7 @@ async function renderPneusCal(el,cod){
     <span class="pill" style="background:#EAB308;color:#111">85% a 98%</span>
     <span class="pill" style="background:#FF6666">&lt; 85%</span></div>`;
   const lista=comP.slice().sort((a,b)=>Math.abs(b.desv)-Math.abs(a.desv));
-  h+=wrapT('<table>'+_pnTh(['#','Nº de Fogo',cod?'Placa':'Unidade · Placa',['Posição'],['Marca'],['Vida'],['Pressão Ideal'],['Pressão Atual'],['Desvio'],['Status']])+'<tbody>'+
+  h+=wrapT('<table>'+_pnTh(['#','Nº de Fogo',...thUP(cod),['Posição'],['Marca'],['Vida'],['Pressão Ideal'],['Pressão Atual'],['Desvio'],['Status']])+'<tbody>'+
     lista.map((t,i)=>{const st=t.desv>10?'Alta Pressão':t.desv<-10?'Baixa Pressão':'OK';
       // pneu a pneu: dentro de ±10% verde, fora vermelho (Renan, 22/08/2026)
       const cor=st==='OK'?'#3BB33B':'#FF6666';

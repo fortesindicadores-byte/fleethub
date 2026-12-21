@@ -108,8 +108,15 @@ html.deck .dkc.muitos .v,html.deck .dkc.muitos .kpi .kv{font-size:clamp(16px,1.4
 /* fileira do DeckCards.vivo (farol-core): número principal + deltas; com mais de 5, duas linhas de cards baixos */
 html.deck .dkc.dkv{margin:0 0 12px;}
 html.deck .dkc.dkv .dkm{display:grid;gap:12px;min-width:0;}
-html.deck .dkc.dkv.dois .dkm .c{height:auto;padding:10px 13px 9px;}
-html.deck .dkc.dkv.dois .dkm .c .v{font-size:20px;padding:2px 0 0;}
+/* mais de 8 cards: duas linhas na MESMA altura da fileira, o número principal com a altura das duas (colunas iguais) */
+html.deck .dkc.dkv.dois{grid-template-rows:1fr 1fr;height:var(--dk-card-h);}
+html.deck .dkc.dkv.dois>.c{height:auto;min-height:0;}
+html.deck .dkc.dkv.dois>.c:first-child{grid-row:span 2;}
+html.deck .dkc.dkv.dois>.c.dd{padding:9px 13px 8px;}
+html.deck .dkc.dkv.dois>.c.dd .v{font-size:20px;padding:2px 0 0;}
+html.deck .dkc.dkv.dois>.c.dd .t{-webkit-line-clamp:1;}
+/* a linha pequena do card fica presa no pé (REGRAS 7.2) */
+html.deck .dkc .c>.s:last-child{margin-top:auto;padding-top:6px;}
 html.deck .dkc.dkv .dd .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;}
 html.deck .dkc .v.cy{color:var(--ambar,#F4A100);} html.deck .dkc .v.cr{color:var(--dk-ruim);} html.deck .dkc .v.cg{color:var(--dk-bom);} html.deck .dkc .v.mut{color:var(--dk-txt3);}
 html.deck .dkc .v small{font-size:.5em;font-weight:600;}

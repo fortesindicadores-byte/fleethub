@@ -158,18 +158,17 @@
   function cMain(t,vEl,sHtml){ return '<div class="c ch"><div class="t">'+SEM_ID(t)+'</div><div class="v'+corDe(vEl)+'">'+SEM_ID(vEl?vEl.innerHTML:'—')+'</div>'+(sHtml?'<div class="s">'+SEM_ID(sHtml)+'</div>':'')+'</div>'; }
   function cDelta(d){ const sp=d.querySelector('span'), b=d.querySelector('b'); if(!b&&!sp) return ''; if(!(d.textContent||'').trim()) return '';
     const sm=d.querySelector('small');
-    return '<div class="c ch dd"><div class="t">'+SEM_ID(sp?sp.innerHTML:'')+'</div><div class="v'+corDe(b)+'">'+SEM_ID(b?b.innerHTML:'—')+'</div>'+(sm?'<div class="s">'+SEM_ID(sm.innerHTML)+'</div>':'')+'</div>'; }
+    /* o <small> é a linha pequena do card: sai do valor (dentro do <b> ele aparecia duas vezes, ao lado do número e embaixo) */
+    let vh=b?b.innerHTML:'—'; if(sm&&b&&b.contains(sm)){ const c=b.cloneNode(true); c.querySelectorAll('small').forEach(x=>x.remove()); vh=c.innerHTML.trim(); }
+    return '<div class="c ch dd"><div class="t">'+SEM_ID(sp?sp.innerHTML:'')+'</div><div class="v'+corDe(b)+'">'+SEM_ID(vh)+'</div>'+(sm?'<div class="s">'+SEM_ID(sm.innerHTML)+'</div>':'')+'</div>'; }
+  /* TODOS os cards da fileira do mesmo tamanho (REGRAS 7.4; Renan, 21/12/2026: "Tudo fora de padrão"): colunas iguais numa
+     linha só; com mais de 8 cards, o número principal ocupa a altura de duas linhas (como a pontuação do Scorecard) e os
+     outros ficam ao lado em duas linhas, todos com a mesma largura. Menos de 4 cards: largura de 1/4, à esquerda. */
   function linha(main,deltas){
-    const ds=deltas.map(cDelta).filter(Boolean), n=ds.length, dois=n>5, cols=dois?Math.ceil(n/2):Math.max(n,1);
-    const g=document.createElement('div'); g.className='dkc dkv'+(dois?' dois':'');
-    g.style.gridTemplateColumns=main&&n?(dois?'minmax(0,1.3fr) minmax(0,'+(cols)+'fr)':'repeat('+(n+1)+',minmax(0,1fr))'):'minmax(0,1fr)';
-    if(main&&n&&!dois){ g.innerHTML=main+ds.join(''); }
-    else g.innerHTML=(main||'')+(n?'<div class="dkm" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))'+(dois?';grid-template-rows:1fr 1fr':'')+'">'+ds.join('')+'</div>':'');
-    if(!main&&n) g.style.gridTemplateColumns='minmax(0,1fr)';
-    if(main&&!dois&&n+1<4) g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';   /* poucos cards: largura de 1/4, alinhados à esquerda */
-    /* um número só: card no padrão, largura de 1/4 (a faixa baixa na largura toda foi recusada: "O que é isso? que coisa estranha.
-       Coloque cards no nosso padrão") */
-    if(main&&!n) g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+    const ds=deltas.map(cDelta).filter(Boolean), n=ds.length, tot=n+(main?1:0), dois=!!main&&tot>8, cols=dois?1+Math.ceil(n/2):Math.max(tot,4);
+    const g=document.createElement('div'); g.className='dkc dkv'+(dois?' dois':'')+(!dois&&tot>5?' muitos':'');
+    g.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
+    g.innerHTML=(main||'')+ds.join('');
     return g;
   }
   /* Fileira: troca os blocos soltos de um container (o .vw-hero do Gestão à Vista, que o farol-core redesenha a cada

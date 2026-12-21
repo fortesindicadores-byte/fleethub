@@ -25,7 +25,7 @@ const tela = u => { ctx.setFilt(u); const el = {}; ctx.renderResumo(el); return 
 let ok = 0, falha = 0; const conf = (c, m) => { c ? ok++ : falha++; console.log((c ? 'ok   ' : 'FALHA') + ' ' + m); };
 const g = tela(['GRL']);
 conf(!/pior unidade/.test(g), 'unidade sozinha: nenhum "pior unidade"');
-conf(/R\$ 1k/.test(g) && !/R\$ 59k|R\$ 60k/.test(g), 'unidade: descontos só da GRL (R$ 1k + 200)');
+conf(/1,2 mil/.test(g) && !/59,\d mil|60,\d mil/.test(g), 'unidade: descontos só da GRL (1,2 mil)');
 conf(/ 1 preventiva/.test(g), 'unidade: 1 preventiva vencida (não 3)');
 conf(/ 1 alinhamento/.test(g), 'unidade: 1 alinhamento vencido (não 4)');
 conf(!/OS\(s\) acima/.test(g), 'unidade: OS da CGR não aparece na GRL');
