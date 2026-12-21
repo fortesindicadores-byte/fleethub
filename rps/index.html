@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612211437">
+<meta name="build" content="202612211500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1840,10 +1840,10 @@ table.rps-ac td small{display:block;color:var(--txt3);font-size:.88em;margin-top
 .tor-p>.rps-ad{margin-top:calc(12px*var(--k))}
 /* calendário de manutenção e DTO */
 .cal-w{display:grid;grid-template-columns:minmax(0,1fr) calc(226px*var(--k));gap:calc(24px*var(--k));height:100%;min-height:0}
-.cal{display:grid;grid-template-columns:calc(54px*var(--k)) repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr));min-height:0;border-top:var(--fio,1px) solid var(--fil)}
-.cal .h{font-size:min(calc(10.5px*var(--k)),calc(10.5px/var(--pv,1)));font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--txt3);padding:calc(7px*var(--k)) 0 calc(7px*var(--k)) calc(8px*var(--k));border-bottom:var(--fio,1px) solid var(--fil)}
-.cal .h:first-child{padding-left:0}
-.cal .sw{display:flex;flex-direction:column;gap:2px;padding:calc(7px*var(--k)) 0;border-bottom:var(--fio,1px) solid var(--fil)}
+.cal{display:grid;grid-template-columns:calc(62px*var(--k)) repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr));min-height:0;border-top:var(--fio,1px) solid var(--fil)}
+/* cabeçalho do calendário com o fundo dos cabeçalhos de tabela dos slides, #2A2A2A nos dois temas (Renan, 21/12/2026) */
+.cal .h{font-size:min(calc(10.5px*var(--k)),calc(10.5px/var(--pv,1)));font-weight:700;letter-spacing:.5px;text-transform:uppercase;background:#2A2A2A;box-shadow:1px 0 0 #2A2A2A;color:#F2EFE8;padding:calc(7px*var(--k)) 0 calc(7px*var(--k)) calc(8px*var(--k))}
+.cal .sw{display:flex;flex-direction:column;gap:2px;padding:calc(7px*var(--k)) 0 calc(7px*var(--k)) calc(8px*var(--k));border-bottom:var(--fio,1px) solid var(--fil)}
 .cal .sw b{font-size:min(calc(12px*var(--k)),calc(12px/var(--pv,1)));font-weight:800;color:var(--txt)}.cal .sw span{font-size:calc(9.5px*var(--k));color:var(--txt3)}.cal .sw.at b{color:#F97316}
 .cal .cc{display:flex;flex-direction:column;gap:calc(3px*var(--k));padding:calc(5px*var(--k)) calc(6px*var(--k)) calc(4px*var(--k)) calc(8px*var(--k));border-bottom:var(--fio,1px) solid var(--fil);border-left:var(--fio,1px) solid var(--fil);min-width:0;overflow:hidden;cursor:pointer}
 .cal .cc:hover{background:rgba(249,115,22,.07)}body.final .cal .cc{cursor:default}body.final .cal .cc:hover{background:none}
@@ -2593,6 +2593,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612210510"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612211437"></script>
+<script src="../assets/build-check.js?v=202612211500"></script>
 </body>
 </html>
