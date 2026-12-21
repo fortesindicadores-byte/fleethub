@@ -131,7 +131,9 @@ const vaiItem = (pg, item) => pg.evaluate(it => { POS = DECK.findIndex(d => d.it
 console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
 {
   const { ctx, pg, errs } = await abre();
-  const e = await pg.evaluate(() => ({ itens: DECK.map(d => d.item), vig: VIG, cods: CODS.join(','), sub: document.getElementById('titSub').textContent }));
+  const e = await pg.evaluate(() => ({ itens: DECK_X.map(d => d.item), tela: DECK.map(d => d.item), nums: [...document.querySelectorAll('#seq .sq .sq-n')].map(x => x.textContent), vig: VIG, cods: CODS.join(','), sub: document.getElementById('titSub').textContent }));
+  t(!e.tela.includes('fim') && e.tela.length === e.itens.length - 1, 'o encerramento só no arquivo (PDF, PPT, Salvar): na tela não aparece', e.tela);
+  t(e.nums[0] === '1.' && e.nums[1] === '2.' && e.nums[2] === '3.', 'Capa = 1., Sumário = 2. e o conteúdo segue do 3.', e.nums);
   t(JSON.stringify(e.itens.filter((x, i, a) => !(x === 'gerot' && a[i - 1] === 'gerot'))) === JSON.stringify(['capa', 'sumario', 'tor', 'tor', 'resumo', 'follow', 'follow', 'gerot', 'plano', 'acoes', 'fim']), 'capa · sumário · TOR e chamada (2) · Resumo · Follow-up S-1 · Gerot (um slide) · Calendário de manutenção e DTO · Ações · encerramento', e.itens);
   t(e.vig === '2026-11-22', 'abre na semana do último dia com foto (22/11)', e.vig);
   t(e.cods === 'MCC T1,MCC T2', 'MCC = T1 + T2 (CGR fora)', e.cods);

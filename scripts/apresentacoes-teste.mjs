@@ -143,8 +143,8 @@ console.log('1 · GRL, out/26, o roteiro inteiro');
   let E = await estado(pg);
   ok('abre no último mês com realizado', E.vig === '2026-10' && /fechamento de out\/26/.test(E.sub), E.sub);
   const ids = E.seq.map(x => x.split('|')[1]);
-  ok('sequência do roteiro na tela, sem as divisórias de capítulo (só no PDF e no PPT)', ids.join() === 'capa,sumario,prometido,sc,fin,ahav,km,arv,term,rpm,elite,gav,fim' && await pg.evaluate(() => !DECK.some(d => String(d.item).startsWith('div:')) && !document.querySelector('#seq .sq.dv')), ids.join());
-  ok('número do slide na lateral com ponto (1.)', await pg.evaluate(() => { const n = [...document.querySelectorAll('#seq .sq:not(.fixo) .sq-n')].map(e => e.textContent); return n.length > 5 && n[0] === '1.' && n.every(x => /^\d+\.$/.test(x)); }));
+  ok('sequência do roteiro na tela, sem as divisórias de capítulo (só no PDF e no PPT)', ids.join() === 'capa,sumario,prometido,sc,fin,ahav,km,arv,term,rpm,elite,gav' && await pg.evaluate(() => !DECK.some(d => String(d.item).startsWith('div:') || d.item === 'fim') && DECK_X[DECK_X.length - 1].item === 'fim' && !document.querySelector('#seq .sq.dv')), ids.join());
+  ok('número do slide na lateral com ponto: Capa 1., Sumário 2., conteúdo do 3.', await pg.evaluate(() => { const n = [...document.querySelectorAll('#seq .sq .sq-n')].map(e => e.textContent); return n.length > 5 && n[0] === '1.' && n[1] === '2.' && n[2] === '3.' && n.every(x => /^\d+\.$/.test(x)); }));
   const T = await titulos(pg);
   ok('um bloco por projeto: a árvore do projeto e, em seguida, cada pacote que desviou nele (maior primeiro) com o FCA dele',
     T.indexOf('Árvore · Rota') > 0 && T[T.indexOf('Árvore · Rota') + 1] === 'Árvore · Rota · Pneus' && T[T.indexOf('Árvore · Rota · Pneus') + 1] === 'FCA · Rota · Pneus' && T[T.indexOf('FCA · Rota · Pneus') + 1] === 'Árvore · Rota · Manutenções' && T[T.indexOf('Árvore · Rota · Manutenções') + 1] === 'FCA · Rota · Manutenções' && T.includes('Árvore · Rota (van)'), T.join(' | '));
