@@ -24,11 +24,18 @@ const SENS = /cpf|matric/i;
 const MODO = (process.env.MODO || 'sonda').toLowerCase();
 const TIPO = { ROTERIZ: 'prim', EXTRA: 'prim', MKT: 'mkt', RECOLHA: 'mkt', RECARGA: 'rec', NOTURNA: 'not' };
 export const merc = p => { const x = String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z]{3}\d{4}$/.test(x) ? x.slice(0, 4) + 'ABCDEFGHIJ'[+x[4]] + x.slice(5) : x; };
-// '2026-10-03T07:12:00', '2026-10-03 07:12', '03/10/2026 07:12' → '2026-10-03 07:12:00' (hora local, sem fuso)
+// '2026-10-03T07:12:00', '2026-10-03 07:12', '03/10/2026 07:12' ou o número de série do Excel (46298.3) → '2026-10-03 07:12:00'
+// (hora local, sem fuso). Data impossível ('0000-00-00 00:00:00', mês 13, ano fora de 2000 a 2100) devolve null: o Postgres recusa.
+const _dh = (a, mo, d, h, mi, se) => { a = +a; mo = +mo; d = +d; h = +(h || 0); mi = +(mi || 0); se = +(se || 0);
+  if (!(a >= 2000 && a <= 2100 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && h < 24 && mi < 60 && se < 60)) return null;
+  const t = new Date(Date.UTC(a, mo - 1, d)); if (t.getUTCMonth() !== mo - 1) return null;   // 31/02 não existe
+  const p = n => String(n).padStart(2, '0'); return `${a}-${p(mo)}-${p(d)} ${p(h)}:${p(mi)}:${p(se)}`; };
 export function dataHora(v) {
   const s = String(v == null ? '' : v).trim(); let m;
-  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/))) return `${m[1]}-${m[2]}-${m[3]} ${m[4] || '00'}:${m[5] || '00'}:${m[6] || '00'}`;
-  if ((m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/))) return `${m[3]}-${m[2]}-${m[1]} ${m[4] || '00'}:${m[5] || '00'}:${m[6] || '00'}`;
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/))) return _dh(m[1], m[2], m[3], m[4], m[5], m[6]);
+  if ((m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/))) return _dh(m[3], m[2], m[1], m[4], m[5], m[6]);
+  if (/^\d{5}(?:[.,]\d+)?$/.test(s)) { const n = +s.replace(',', '.'), seg = Math.round((n - 25569) * 86400), t = new Date(seg * 1000);   // série do Excel: dias desde 30/12/1899
+    return isNaN(t) ? null : _dh(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours(), t.getUTCMinutes(), t.getUTCSeconds()); }
   return null;
 }
 const num = v => { if (v == null || v === '') return null; const n = typeof v === 'number' ? v : +String(v).replace(/\./g, (x, i, t) => /,/.test(t) ? '' : x).replace(',', '.'); return isFinite(n) ? n : null; };
@@ -36,7 +43,9 @@ const num = v => { if (v == null || v === '') return null; const n = typeof v ==
 export function mapaDe(x, uni) {
   const dh = dataHora(x.data); if (!dh || x.mapa == null || x.mapa === '') return null;
   const dia = dh.slice(0, 10), d = +dia.slice(8, 10), carga = NK(x.cargaatual) || null, tipo = TIPO[carga] || 'outro';
-  const sai = dataHora(x.hrsai), ent = dataHora(x.hrentr);
+  // hora de saída e de chegada só valem perto do dia do mapa (a API mistura formatos; um número solto poderia virar uma data qualquer)
+  const perto = h => h && Math.abs(Date.parse(h.slice(0, 10) + 'T00:00:00Z') - Date.parse(dia + 'T00:00:00Z')) <= 5 * 864e5 ? h : null;
+  const sai = perto(dataHora(x.hrsai)), ent = perto(dataHora(x.hrentr));
   return { unidade: uni, mapa: String(x.mapa).trim(), dia, vigencia: dia.slice(0, 7), quinzena: d > 15 ? 2 : 1,
     entrega: NK(x.entrega) || null, carga, tipo, frota: NK(x.frota) || null, classificacao: NK(x.classificacao_roadshow) || null,
     placa: x.placa ? merc(x.placa) : null, placa_origem: x.placa ? String(x.placa).trim() : null,
