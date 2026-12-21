@@ -243,26 +243,18 @@
   /* ── 5b) menu lateral dos painéis no desenho do menu do hub (Renan, 01/12/2026: "menus dentro dos painéis podem ter a
         mesma ideia do principal… o menu lateral em qualquer visão pode ser uns 5px mais largo"): ícones em laranja, letra e
         rótulo de seção como no hub, e 5 px a mais de largura. Só no computador (no celular a lateral vira fileira). ── */
-  /* CÓPIA PARA O RENAN VER (21/12/2026: "Traga o fundo do menu lateral dessa cor azul escura das capas, um link cópia, pra eu ver como ficaria"):
-     ?menu=azul liga o menu lateral no azul escuro das capas (#0B1116) nos dois temas e fica valendo nesta aba (sessionStorage) enquanto se navega;
-     ?menu=padrao desliga. Sem o parâmetro nada muda. */
+  /* CÓPIA PARA O RENAN VER (21/12/2026: "Traga o fundo do menu lateral dessa cor azul escura das capas, um link cópia" → "Faça o contrário no menu azul. Faça o fundo azul"):
+     ?menu=azul deixa o FUNDO DA PÁGINA no azul escuro das capas (#0B1116), no tema escuro; o menu lateral fica como é. Vale nesta aba (sessionStorage)
+     enquanto se navega; ?menu=padrao desliga. Sem o parâmetro nada muda. No tema claro a página não muda (o texto é escuro). */
   function menuAzul(){
     var q=null; try{ q=new URLSearchParams(location.search).get('menu'); }catch(e){}
     try{ if(q==='azul') sessionStorage.setItem('gem_menu','azul'); else if(q) sessionStorage.removeItem('gem_menu'); }catch(e){}
     var on=q==='azul'; if(!on&&!q){ try{ on=sessionStorage.getItem('gem_menu')==='azul'; }catch(e){} }
     if(!on||window.top!==window.self) return;
-    d.documentElement.classList.add('menu-azul');
-    var S='html.menu-azul .side,html.menu-azul .hside,html.menu-azul .adm-side', B='html.menu-azul body.claro ';
-    var st=d.createElement('style'); st.id='menu-azul';
+    d.documentElement.classList.add('fundo-azul');
+    var st=d.createElement('style'); st.id='fundo-azul';
     st.textContent='@media(min-width:861px){'+
-      S+'{background:#0B1116!important;border-right-color:rgba(255,255,255,.08)!important;color:#F2EFE8;'+
-        '--txt:#F2EFE8;--txt2:#B8B4AC;--txt3:#8C8880;--txt4:#77736C;--hover:rgba(255,255,255,.08);--linha:rgba(255,255,255,.09);--card-brd:rgba(255,255,255,.09);--nv-brd:rgba(255,255,255,.09)}'+
-      B+'.side .s-item,'+B+'.side .s-sair,'+B+'.hside .s-item,'+B+'.adm-side .s-item{color:#B8B4AC}'+
-      B+'.side .s-item:hover,'+B+'.side .s-item.on,'+B+'.side .s-item.active,'+B+'.hside .s-item:hover,'+B+'.hside .s-item.on,'+B+'.adm-side .s-item.on{color:#F2EFE8}'+
-      B+'.side .s-sec,'+B+'.hside .s-sec,'+B+'.adm-side .s-sec{color:#77736C}'+
-      B+'.side .s-top b,'+B+'.side .s-user b,'+B+'.hside .s-user b{color:#F2EFE8}'+B+'.side .s-user i,'+B+'.hside .s-user i{color:#77736C}'+
-      'html.menu-azul .side .s-item:hover,html.menu-azul .side .s-item.on,html.menu-azul .side .s-item.active{background:rgba(255,255,255,.08)}'+
-      B+'.lg-lado .esc{display:block}'+B+'.lg-lado .clr{display:none}'+
+      'html.fundo-azul body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116;--nv-bg:#0B1116;--fundo:#0B1116}'+
     '}';
     (d.head||d.documentElement).appendChild(st);
   }
