@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210405">
+<meta name="build" content="202612210415">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -560,7 +560,19 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
 /* caixas da TOR, do plano de manutenção, do DTO, do valor à mão e dos indicadores (15/12/2026) */
 .cx.cx-p{width:min(460px,96vw);}.di-l{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px;max-height:46vh;overflow:auto;}.di-i{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:1px solid var(--card-brd);color:var(--txt2);font:inherit;font-size:12px;padding:9px 11px;cursor:pointer;}.di-i:hover{border-color:var(--laranja);}.di-i i{flex:none;width:8px;height:8px;}.di-i i.dt{background:var(--txt);transform:rotate(45deg) scale(.85);}.di-i b{color:var(--txt);font-weight:800;}.di-i span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.di-i em{font-style:normal;font-size:10.5px;color:var(--txt3);}.di-v{font-size:12px;color:var(--txt3);padding:10px 0;}.cx.cx-m{width:min(760px,96vw);}.cx.cx-g{width:min(1040px,96vw);max-height:94vh;overflow:auto;}
 .cx.cx-p textarea,.cx.cx-m textarea,.cx.cx-g textarea{min-height:0;}
-.cx-tor .to-g{display:grid;grid-template-columns:1fr 1.1fr;gap:0 22px;}.cx-tor textarea{height:96px;resize:vertical;}.cx-tor #toRg,.cx-tor #toAg{height:150px;}.cx-tor #toPa{height:104px;}.cx-tor .dr-l textarea{margin-top:5px;height:92px;}
+.cx-tor .to-g{display:grid;grid-template-columns:1fr 1.1fr;gap:0 26px;}.cx-tor textarea{height:118px;resize:vertical;}.cx-tor #toRg{height:190px;}.cx-tor .dr-l textarea{margin-top:5px;height:112px;}
+/* caixa da TOR maior, e participantes e agenda em linhas padronizadas (Renan, 21/12/2026: "o adicionar participantes precisa ser meio padronizado… senão uns
+   ficam com |, outros com nada. Além disso, aumente o tamanho desse card todo"): cada linha tem o marcador, dois campos e o remover; "+ Adicionar" cria a linha */
+.cx.cx-tor{width:min(1320px,97vw);padding:22px 26px 18px;}
+.to-li{display:flex;flex-direction:column;gap:5px;max-height:236px;overflow:auto;}#toAgL{max-height:min(312px,34vh);}
+.to-r{display:flex;align-items:center;gap:6px;}
+.to-r .to-m{flex:none;width:10px;text-align:center;font-style:normal;font-weight:700;color:var(--txt3);}
+.cx .to-r input{height:34px;padding:0 10px;min-width:0;}
+.to-r .a{flex:1.15;}.to-r .b{flex:1;}#toAgL .a{flex:2.4;}
+.to-x{flex:none;width:30px;height:34px;background:transparent;border:1px solid var(--card-brd);color:var(--txt3);cursor:pointer;font-size:15px;line-height:1;font-family:inherit;}
+.to-x:hover{color:var(--vermelho);border-color:var(--vermelho);}
+.to-add{display:inline-block;margin-top:8px;background:transparent;border:0;color:var(--txt2);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px;}
+.to-add:hover{color:var(--txt);}
 /* PERSONALIZAR INDICADORES NO PADRÃO DE TABELA (Renan, 17/12/2026: "Isso aqui está ridículo. Fora de padrão, uma bagunça absurda") */
 .cx.cx-pi{width:min(1000px,96vw);max-height:92vh;display:flex;flex-direction:column;}
 .pi-w{flex:1 1 auto;min-height:0;overflow:auto;border:1px solid var(--card-brd);margin-top:12px;}.pi-wx{flex:0 0 auto;max-height:26vh;margin-top:0;}.cx-pi{color-scheme:dark;}body.claro .cx-pi{color-scheme:light;}.cx-pi>.dr-lk{align-self:flex-start;}
@@ -754,16 +766,16 @@ html.painel-gerot #seq .sq-n,html.painel-gerot #seq .sq-p,html.painel-gerot #seq
   <div class="cx-pe"><button class="bt esq" onclick="fechaDia()">Fechar</button><button class="bt" onclick="const d=_dia;fechaDia();abreDto('',d)">+ DTO</button><button class="bt pri" onclick="const d=_dia;fechaDia();abrePm('',d)">+ Manutenção</button></div>
 </div></div>
 <div class="cx-fundo" id="toF"><div class="cx cx-g cx-tor">
-  <h4>TOR · Termos de Referência</h4><div class="dr-sub">Vale para todas as semanas desta unidade. Nas listas, uma linha por item.</div>
+  <h4>TOR · Termos de Referência</h4><div class="dr-sub">Vale para todas as semanas desta unidade. Em Regras, Entradas e Saídas, uma linha por item.</div>
   <div class="to-g">
     <div><label for="toR">Reunião</label><input id="toR" type="text" maxlength="90" autocomplete="off">
       <label for="toO">Objetivo</label><textarea id="toO" maxlength="700"></textarea>
       <div class="dr-l"><label>Dono<input id="toD" type="text" maxlength="70" autocomplete="off"></label><label>Local<input id="toL" type="text" maxlength="60" autocomplete="off"></label></div>
       <div class="dr-l"><label>Duração<input id="toDu" type="text" maxlength="30" autocomplete="off"></label><label>Frequência<input id="toF2" type="text" maxlength="30" autocomplete="off"></label></div>
-      <label for="toPa">Participantes (Nome | Papel)</label><textarea id="toPa" maxlength="900"></textarea></div>
+      <label>Participantes</label><div class="to-li" id="toPaL"></div><button type="button" class="to-add" onclick="addLin('toPaL')">+ Adicionar participante</button></div>
     <div><label for="toRg">Regras básicas</label><textarea id="toRg" maxlength="1200"></textarea>
       <div class="dr-l"><label>Entradas (input)<textarea id="toIn" maxlength="500"></textarea></label><label>Saídas (output)<textarea id="toOut" maxlength="500"></textarea></label></div>
-      <label for="toAg">Agenda (Pauta | Quem)</label><textarea id="toAg" maxlength="1200"></textarea>
+      <label>Agenda</label><div class="to-li" id="toAgL"></div><button type="button" class="to-add" onclick="addLin('toAgL')">+ Adicionar item da pauta</button>
       <div class="dic">KPIs: são os indicadores do Gerot da unidade (Personalizar indicadores).</div></div>
   </div>
   <div class="cx-pe"><button class="bt esq" onclick="padraoTor()">Restaurar o padrão</button><button class="bt" onclick="fechaTor()">Cancelar</button><button class="bt pri" onclick="salvaTor()">Salvar</button></div>
@@ -1471,14 +1483,22 @@ async function marcaChamada(k){ const o=Object.assign({},chamadaDe(VIG)), i=CH_O
   await gravaRD('chamada|'+VIG,{p:o,por:EU,em:new Date().toISOString()}); refaz(); }
 const linhasTx=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
 const parTx=l=>{ const i=l.indexOf('|'); return i<0?[l.trim(),'']:[l.slice(0,i).trim(),l.slice(i+1).trim()]; };
+/* linhas padronizadas da TOR: participantes (Nome · Papel) e agenda (Pauta · Quem) */
+const TOR_LIN={toPaL:{a:'Nome',b:'Papel',ma:70,mb:60},toAgL:{a:'Pauta',b:'Quem',ma:140,mb:60}};
+const atr=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function linHtml(id,a,b){ const c=TOR_LIN[id]; return `<div class="to-r"><i class="to-m">–</i><input class="a" type="text" placeholder="${c.a}" maxlength="${c.ma}" autocomplete="off" value="${atr(a)}"><input class="b" type="text" placeholder="${c.b}" maxlength="${c.mb}" autocomplete="off" value="${atr(b)}"><button type="button" class="to-x" title="Remover" onclick="this.parentNode.remove()">×</button></div>`; }
+function poeLin(id,arr){ $(id).innerHTML=(arr||[]).map(x=>linHtml(id,x[0],x[1])).join(''); }
+function addLin(id){ const l=$(id); l.insertAdjacentHTML('beforeend',linHtml(id,'','')); const r=l.lastElementChild; l.scrollTop=l.scrollHeight; r.querySelector('input').focus(); }
+const leLin=id=>[...$(id).querySelectorAll('.to-r')].map(r=>[r.querySelector('.a').value.trim(),r.querySelector('.b').value.trim()]);
+document.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const r=e.target&&e.target.closest&&e.target.closest('.to-r'); if(!r) return; e.preventDefault(); const l=r.parentNode; if(r===l.lastElementChild) addLin(l.id); else r.nextElementSibling.querySelector('input').focus(); });
 function abreTor(){ const T=torDe();
   $('toR').value=T.reuniao; $('toO').value=T.objetivo; $('toD').value=T.dono; $('toL').value=T.local; $('toDu').value=T.duracao; $('toF2').value=T.frequencia;
   $('toRg').value=T.regras.join('\n'); $('toIn').value=T.input.join('\n'); $('toOut').value=T.output.join('\n');
-  $('toAg').value=T.agenda.map(a=>a.t+(a.q?' | '+a.q:'')).join('\n'); $('toPa').value=T.part.map(a=>(a.n||'')+' | '+(a.p||'')).join('\n');
+  poeLin('toAgL',T.agenda.map(a=>[a.t,a.q])); poeLin('toPaL',T.part.map(a=>[a.n,a.p]));
   $('toF').classList.add('on'); }
 function fechaTor(){ $('toF').classList.remove('on'); }
 async function salvaTor(){ const t={reuniao:$('toR').value.trim(),objetivo:$('toO').value.trim(),dono:$('toD').value.trim(),local:$('toL').value.trim(),duracao:$('toDu').value.trim(),frequencia:$('toF2').value.trim(),
-    regras:linhasTx('toRg'),input:linhasTx('toIn'),output:linhasTx('toOut'),agenda:linhasTx('toAg').map(parTx).map(a=>({t:a[0],q:a[1]})).filter(a=>a.t),part:linhasTx('toPa').map(parTx).map(a=>({n:a[0],p:a[1]})).filter(a=>a.n||a.p)};
+    regras:linhasTx('toRg'),input:linhasTx('toIn'),output:linhasTx('toOut'),agenda:leLin('toAgL').map(a=>({t:a[0],q:a[1]})).filter(a=>a.t),part:leLin('toPaL').map(a=>({n:a[0],p:a[1]})).filter(a=>a.n||a.p)};
   if(await gravaRD('tor',t)){ fechaTor(); refaz(); } }
 async function padraoTor(){ if(!confirm('Voltar a TOR ao texto padrão? O que foi escrito aqui se perde.')) return; const p=torPadrao(); if(await gravaRD('tor',p)){ fechaTor(); refaz(); } }
 
@@ -2517,6 +2537,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612210405"></script>
+<script src="../assets/build-check.js?v=202612210415"></script>
 </body>
 </html>

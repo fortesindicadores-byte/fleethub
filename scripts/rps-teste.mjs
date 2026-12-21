@@ -441,7 +441,7 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   t(/Agenda e chamada/.test(tor[1]) && /Minuto de segurança/.test(tor[1]) && /Chamada dos participantes/.test(tor[1]) && /Plano de manutenção da semana/.test(tor[1]), 'Agenda e chamada: a agenda da reunião com quem conduz', tor[1] && tor[1].slice(0, 160));
   t(/Gestor de Frota · ERICK SILVA|Gestor de Frota/.test(tor[0]), 'TOR: o dono é o gestor de frota da unidade');
   // editar a TOR: participantes com nome
-  await pg.evaluate(() => { abreTor(); document.getElementById('toPa').value = 'ERICK SILVA | Gestor de Frota\nFULANO | GOD\n | Time de Frota'; document.getElementById('toL').value = 'Sala da Frota'; return salvaTor(); }); await pronto();
+  await pg.evaluate(() => { abreTor(); poeLin('toPaL', [['ERICK SILVA', 'Gestor de Frota'], ['FULANO', 'GOD']]); addLin('toPaL'); document.querySelector('#toPaL .to-r:last-child .b').value = 'Time de Frota'; document.getElementById('toL').value = 'Sala da Frota'; return salvaTor(); }); await pronto();
   let u = await ups();
   t(u.some(r => r.sigla === 'MCC' && r.chave === 'tor' && r.dados.local === 'Sala da Frota' && r.dados.part.length === 3 && r.dados.part[1].n === 'FULANO' && r.dados.part[2].p === 'Time de Frota'), 'editar a TOR grava em rps_dado (sigla MCC, chave tor), participantes como Nome | Papel', u.map(r => r.chave));
   // chamada: clique marca presente → ausente
