@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210510">
+<meta name="build" content="202612210523">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1764,7 +1764,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612210510"></script>
+<script src="../assets/build-check.js?v=202612210523"></script>
 <script>
 /* layout novo: o Score vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */
@@ -1806,6 +1806,7 @@ DeckCards.auto();
   html.deck .card-delta i.up{color:var(--verde,#3BB33B);}html.deck .card-delta i.dn{color:var(--vermelho,#FF5252);}
   html.deck .el-top .ind-dupla .card-delta{flex-direction:column;gap:0;font-size:clamp(9.6px,.7vw,10.5px);line-height:1.3;}
   html.deck .el-top>.dkc .s .card-delta{margin-top:6px;}
+  @media(max-width:1400px){ html.deck .el-top .kpi-card .card-delta{flex-direction:column;gap:0;} }
 }
 </style>
 </body>
