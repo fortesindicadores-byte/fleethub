@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612211503">
+<meta name="build" content="202612211559">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -677,6 +677,10 @@ html.painel-gerot #seq .sq-n,html.painel-gerot #seq .sq-p,html.painel-gerot #seq
             <div class="palco-top">
               <input id="inTit" type="hidden" value="RPS de Frota">
               <div class="filtros" id="filtros" style="display:none">
+        <div class="ms-wrap" id="un-ano" style="display:none"><button class="ms-btn" onclick="abreUn2('un-ano')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+          <span class="un-r">Ano</span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" placeholder="Buscar…" autocomplete="off" data-lpignore="true" data-1p-ignore></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="un-uni"><button class="ms-btn" onclick="abreUn2('un-uni')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
           <span class="un-r">Unidade</span></button>
@@ -2296,10 +2300,11 @@ function cabFiltros(){
   const temP=$('flt').style.display!=='none', temM=$('fltPer').style.display!=='none', it=DECK[POS]&&DECK[POS].item;
   const chip=(t,f,dica)=>`<span class="fbt" data-f="${f}" title="${dica}">${esc(t)}</span>`, sp='<span class="sp">·</span>';
   let h='';
-  if(temP||temM){ h=MESES.length?chip(PER(),'un-mes','Trocar o período'):esc(PER());
+  const ano=MESES.length&&anoAt()?chip(anoAt(),'un-ano','Trocar o ano')+sp:'';
+  if(temP||temM){ h=MESES.length?ano+chip(PER(),'un-mes','Trocar o período'):esc(PER());
     if(temM) h+=sp+chip($('fltPerRot').textContent,'fltPer','Mês ou acumulado, só neste slide');
     if(temP) h+=sp+chip($('fltRot').textContent,'flt','Projetos, só neste slide'); }
-  else h=MESES.length?chip(txt,'un-mes','Trocar o período'):esc(txt);
+  else h=MESES.length?ano+chip(txt,'un-mes','Trocar o período'):esc(txt);
   const w=d.createElement('span'); w.style.cssText='display:inline-flex;align-items:center;gap:6px'; w.innerHTML=h; if(tn) tn.replaceWith(w); else per.appendChild(w);
 }
 function abreNoCab(id,el){
@@ -2509,13 +2514,19 @@ function montaUn(id,ops,val,rot,fn){ const w=$(id); w.querySelector('.un-r').tex
   w._pinta('');
   const inp=w.querySelector('.ms-search input'); if(inp) inp.oninput=()=>w._pinta(inp.value);
   w.querySelector('.ms-list').onchange=e=>{ const el=e.target.closest('input[data-v]'); if(!el) return; fechaUn(); fn(el.dataset.v); }; }
+const anoW=w=>mesDe(w).slice(0,4), anosRps=()=>[...new Set(MESES.map(anoW))].sort().reverse(), anoAt=()=>VIG?anoW(VIG):(anosRps()[0]||'');
 function filtros(){
   $('un-uni').style.display=SIGS.length>1?'':'none';
   montaUn('un-uni',SIGS.map(c=>({v:c,t:c})),SEL,SEL,v=>{ if(v===SEL){ filtros(); return; } P_SEL=''; escolhe(v); try{ localStorage.setItem('rps_uni',v); }catch(e){} VIG=''; POS=0; carregar(); });
-  montaUn('un-mes',MESES.map(v=>({v,t:semLb(v)})),VIG,VIG?semLb(VIG):'Semana',v=>{ if(v===VIG){ filtros(); return; } VIG=v; ABERTAS=new Set(); VIG_FECHADA=false; filtros(); monta(); leYtd().then(()=>monta()).catch(()=>{}); });
+  /* ANO (Renan, 21/12/2026: "Pôr Ano nesses"): primeiro filtro. O ano da semana é o do mês que o Gerot dela olha (mesDe); a Semana (e o Mês
+     do painel Gerot) lista só o que é do ano escolhido, e trocar o ano vai para a semana mais recente dele. */
+  const ANOS=anosRps(), ANO=anoAt(), DOANO=MESES.filter(w=>anoW(w)===ANO);
+  montaUn('un-ano',ANOS.map(a=>({v:a,t:a})),ANO,ANO||'Ano',v=>{ if(v===ANO){ filtros(); return; } const w=MESES.find(x=>anoW(x)===v); if(!w){ filtros(); return; } VIG=w; ABERTAS=new Set(); VIG_FECHADA=false; filtros(); monta(); leYtd().then(()=>monta()).catch(()=>{}); });
+  $('un-ano').style.display=MESES.length?'':'none';
+  montaUn('un-mes',DOANO.map(v=>({v,t:semLb(v)})),VIG,VIG?semLb(VIG):'Semana',v=>{ if(v===VIG){ filtros(); return; } VIG=v; ABERTAS=new Set(); VIG_FECHADA=false; filtros(); monta(); leYtd().then(()=>monta()).catch(()=>{}); });
   $('un-mes').style.display=MESES.length?'':'none';
   if(PAINEL){
-    const mL=m=>FS.MES[+m.slice(5,7)-1].slice(0,3).toLowerCase()+'/'+m.slice(2,4), porM={}; MESES.forEach(w=>{ const m=mesDe(w); if(!porM[m]||w>porM[m]) porM[m]=w; });
+    const mL=m=>FS.MES[+m.slice(5,7)-1].slice(0,3).toLowerCase()+'/'+m.slice(2,4), porM={}; DOANO.forEach(w=>{ const m=mesDe(w); if(!porM[m]||w>porM[m]) porM[m]=w; });
     const ms=Object.keys(porM).sort().reverse(), mAt=VIG?mesDe(VIG):'';
     montaUn('un-mes',ms.map(m=>({v:porM[m],t:mL(m)})),VIG&&porM[mAt]===VIG?VIG:porM[mAt],mAt?mL(mAt):'Mês',v=>{ if(v===VIG){ filtros(); return; } VIG=v; ABERTAS=new Set(); VIG_FECHADA=false; filtros(); monta(); leYtd().then(()=>monta()).catch(()=>{}); });
     const todos=MINHAS.filter(c=>opcDe(c)===SEL);
@@ -2589,9 +2600,9 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 
 initApp();
 </script>
-<script src="../assets/mobile.js?v=202612211549"></script>
+<script src="../assets/mobile.js?v=202612211559"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612211503"></script>
+<script src="../assets/build-check.js?v=202612211559"></script>
 </body>
 </html>

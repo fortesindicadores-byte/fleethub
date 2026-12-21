@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612211437">
+<meta name="build" content="202612211559">
 <title>Planner Corporativo</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -546,6 +546,14 @@ html.deck article.card .av{background:none!important;border:1px solid var(--dk-b
       <h1>Resumo Gerencial</h1>
 
       <div class="menu-wrap">
+        <button class="tool" id="btAno" onclick="abreMenu('mAno')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v3M16 3v3M3.5 10h17"/></svg>
+          Ano
+        </button>
+        <div class="menu" id="mAno"><div class="tit">Ano</div><div class="rol" id="lstAno"></div></div>
+      </div>
+
+      <div class="menu-wrap">
         <button class="tool" id="btPessoas" onclick="abreMenu('mPessoas')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>
           Pessoas
@@ -676,6 +684,11 @@ let sb=null, LINHAS=[], NOMES=[], EU='';
 let VISAO='', VER='resumo', RESUMO_POR='assunto', RESP=new Set(), ASS=new Set();
 let DT_DE='', DT_ATE='';
 const VIG=new Set();
+/* ANO (Renan, 21/12/2026: "Pôr Ano nesses"): primeiro filtro do topo, pelo ano da vigência (mês de criação da ação). Abre vazio (todos os anos),
+   para a ação aberta do ano anterior não sumir; a Vigência lista só os meses dos anos marcados e trocar o ano tira dela o mês de outro ano. */
+const ANO=new Set();
+const anoDe=r=>vigDe(r).slice(3);
+function podaAno(){ if(ANO.size) [...VIG].forEach(v=>{ if(!ANO.has(String(v).slice(3))) VIG.delete(v); }); }
 const ETA=new Set();   // filtro de Etapa (o "Status" do painel antigo)
 const SIT=new Set();   // filtro de Situação do prazo — o mesmo rótulo da coluna
 // rótulo da situação: é exatamente o que a coluna "Situação" da tabela mostra,
@@ -805,6 +818,7 @@ function noPeriodo(r){
 }
 function passa(r){
   if(!noPeriodo(r)) return false;
+  if(ANO.size && !ANO.has(anoDe(r))) return false;
   if(VIG.size && !VIG.has(vigDe(r))) return false;
   if(ETA.size && !ETA.has(ROTULO[r.status]||r.status)) return false;
   if(SIT.size && !SIT.has(sitDe(r))) return false;
@@ -836,6 +850,7 @@ function card(r){
   </article>`;
 }
 function render(){
+  podaAno();
   const vis=LINHAS.filter(passa);
   $('cols').className = VER==='kanban' ? 'cols'
     : ('cols solto'+((VER==='tabela'||VER==='gantt')?' rola':''));
@@ -881,6 +896,7 @@ function pintaLateral(){
   $('btFiltro').classList.toggle('on',ASS.size>0);
   $('btPrazo').classList.toggle('on',!!(DT_DE||DT_ATE));
   $('btVig').classList.toggle('on',VIG.size>0);
+  $('btAno').classList.toggle('on',ANO.size>0);
   $('btEtapa').classList.toggle('on',ETA.size>0);
   $('btSit').classList.toggle('on',SIT.size>0);
 }
@@ -1012,6 +1028,7 @@ document.addEventListener('click',e=>{
 // filtros (regra do hub/visão financeira), com "Todos" e o "só"
 function passaExceto(r,qual){
   if(!noPeriodo(r)) return false;
+  if(qual!=='ano' && ANO.size && !ANO.has(anoDe(r))) return false;
   if(qual!=='vig' && VIG.size && !VIG.has(vigDe(r))) return false;
   if(qual!=='eta' && ETA.size && !ETA.has(ROTULO[r.status]||r.status)) return false;
   if(qual!=='sit' && SIT.size && !SIT.has(sitDe(r))) return false;
@@ -1038,6 +1055,9 @@ function montaMenus(){
   const vig=[...new Set(LINHAS.filter(r=>passaExceto(r,'vig')).map(vigDe).filter(Boolean))].sort(vigOrd);
   VIG.forEach(v=>{ if(!vig.includes(v)) vig.unshift(v); });
   $('lstVig').innerHTML=menuLista(vig,VIG,'v');
+  const ano=[...new Set(LINHAS.filter(r=>passaExceto(r,'ano')).map(anoDe).filter(Boolean))];
+  ANO.forEach(v=>{ if(!ano.includes(v)) ano.push(v); });
+  $('lstAno').innerHTML=menuLista(ano.sort().reverse(),ANO,'y');
   const eta=[...new Set(LINHAS.filter(r=>passaExceto(r,'eta')).map(r=>ROTULO[r.status]||r.status).filter(Boolean))]
     .sort((a,b)=>STATUS.findIndex(k=>(ROTULO[k]||k)===a)-STATUS.findIndex(k=>(ROTULO[k]||k)===b));
   ETA.forEach(v=>{ if(!eta.includes(v)) eta.unshift(v); });
@@ -1070,13 +1090,14 @@ function ligaMenu(el,sel,attr){
 }
 ligaMenu($('lstPessoas'),RESP,'p');
 ligaMenu($('lstAssuntos'),ASS,'a');
+ligaMenu($('lstAno'),ANO,'y');
 ligaMenu($('lstVig'),VIG,'v');
 ligaMenu($('lstEtapa'),ETA,'e');
 ligaMenu($('lstSit'),SIT,'s');
 function mudaData(){ DT_DE=$('dtDe').value||''; DT_ATE=$('dtAte').value||''; montaMenus(); render(); }
 function limpaData(){ $('dtDe').value=''; $('dtAte').value=''; mudaData(); }
 function limpaFiltros(){
-  RESP.clear(); ASS.clear(); VIG.clear(); ETA.clear(); SIT.clear(); VISAO=''; if(window.FcaBusca) FcaBusca.limpa();
+  RESP.clear(); ASS.clear(); ANO.clear(); VIG.clear(); ETA.clear(); SIT.clear(); VISAO=''; if(window.FcaBusca) FcaBusca.limpa();
   DT_DE=''; DT_ATE=''; $('dtDe').value=''; $('dtAte').value='';
   document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));
   montaMenus(); render();
@@ -1267,13 +1288,13 @@ async function iniciar(){
 iniciar();
 </script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
-<script src="../assets/mobile.js?v=202612211549"></script>
+<script src="../assets/mobile.js?v=202612211559"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/fca-busca.js?v=202610281400"></script>
 <script>FcaBusca.init(function(){ if(typeof render==='function') render(); });</script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612211437"></script>
+<script src="../assets/build-check.js?v=202612211559"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

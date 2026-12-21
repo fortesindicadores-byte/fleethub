@@ -254,11 +254,20 @@
     d.documentElement.classList.add('fundo-azul');
     var st=d.createElement('style'); st.id='fundo-azul';
     st.textContent='@media(min-width:861px){'+
-      'html.fundo-azul body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116;--nv-bg:#0B1116;--fundo:#0B1116;--dk-side:#1B1B1B;--nv-side:#1B1B1B}'+
-      /* o menu usa o cinza que era o do fundo, mais escuro (Renan, 21/12/2026: "o cinza do menu, use o cinza que atualmente é o do fundo") */
-      'html.fundo-azul body:not(.claro) .side,html.fundo-azul body:not(.claro) .hside,html.fundo-azul body:not(.claro) .adm-side{background:#1B1B1B!important}'+
+      'html.fundo-azul body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116;--nv-bg:#0B1116;--fundo:#0B1116;--dk-side:#141414;--nv-side:#141414}'+
+      /* o menu usa um cinza mais escuro que o do fundo antigo (Renan, 21/12/2026: "o cinza do menu, use o cinza que atualmente é o do fundo" → "Eu faria o fundo do menu lateral um pouco mais escuro": #1B1B1B → #141414) */
+      'html.fundo-azul body:not(.claro) .side,html.fundo-azul body:not(.claro) .hside,html.fundo-azul body:not(.claro) .adm-side{background:#141414!important}'+
     '}';
     (d.head||d.documentElement).appendChild(st);
+    /* o slide das reuniões (RPS, RPM, painel Gerot) e a árvore embutida moram num iframe com fundo próprio: sem isto o azul ficava só numa
+       moldura fina em volta do slide (Renan, 21/12/2026: "Tá de sacanagem"). O documento do slide é refeito a cada desenho, por isso a conferência periódica. */
+    var CSSF='body.escuro .cont{background:#0B1116!important}html.deck body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116}body.escuro.painel-gerot,html.painel-gerot body.escuro{background:#0B1116!important}';
+    function pinta(){
+      var fs=d.querySelectorAll('#tela iframe,#telaQ iframe,iframe[src*="arvores/"]');
+      for(var i=0;i<fs.length;i++){ try{ var fd=fs[i].contentDocument; if(!fd||!fd.body||fd.getElementById('fundo-azul')) continue;
+        var s2=fd.createElement('style'); s2.id='fundo-azul'; s2.textContent=CSSF; (fd.head||fd.body).appendChild(s2); }catch(e){} }
+    }
+    pinta(); setInterval(pinta,300);
   }
   function menuComoHub(){
     if(!d.querySelector('.side')) return;

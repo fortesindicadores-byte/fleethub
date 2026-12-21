@@ -177,7 +177,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 6. Cabeçalho de tabela de slide `#2A2A2A`, sem linha vertical. Status e prazo = texto + farol redondo.
 7. Gerot: linhas, cabeçalho e Score com a mesma altura; com a semana aberta só o cabeçalho cresce, o Score nunca. Dia = só a letra colorida; semana = só o fundo.
 8. Gerot: numeração do book do DPO/VPO; cada linha classificada IC ou IV (IC = resultado; IV = causa, embaixo do IC). **A linha do IC é inteira em negrito; as dos IVs não têm negrito nenhum.** A meta do tempo do checklist e do tempo médio da conformidade é da unidade (Personalizar indicadores).
-9. Filtros da reunião moram no cabeçalho do slide.
+9. Filtros da reunião moram no cabeçalho do slide, com o Ano junto do período (RPS: `2026 · S51 · 14/12 a 20/12`; RPM: `Outubro / 2026`, o mês abre a Vigência e o ano abre o Ano).
 10. Apresentar, PDF e PPT saem do mesmo desenho, no tema da tela.
 11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar. As divisórias de capítulo (entrecapas) e o Encerramento só entram no PDF, no PPT e no Salvar reunião; na tela (lateral, prévia, Apresentar) não aparecem.
 12. Logo e marca: só arquivo oficial que ele mandar. Não desenhar logo.

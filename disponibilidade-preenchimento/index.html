@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612180903">
+<meta name="build" content="202612211559">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Disponibilidade · Frota do Dia</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -451,6 +451,14 @@ html.deck .cols .tab-wrap.res-graf,html.deck .cols .tab-wrap.res-cal{background:
     <div class="top">
       <div class="tit-wrap"><h1 id="tit">Indisponíveis</h1><div class="tit-sub" id="titSub"></div></div>
 
+      <div class="menu-wrap">
+        <button class="tool" id="btAno" onclick="abreMenu('mAno')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+          Ano
+        </button>
+        <div class="menu" id="mAno"><div class="tit">Ano</div><div class="rol" id="lstAno"></div></div>
+      </div>
+
       <!-- UNIDADE: filtro (admin vê todas; a unidade escolhe entre as dela) -->
       <div class="menu-wrap">
         <button class="tool" id="btUni" onclick="abreMenu('mUni')">
@@ -654,6 +662,14 @@ let ATIVOS=[], ATIVO_POR={}, EVENTS=[], ABERTAS_POR={};
 let BUSCA='', VISAO='', VER='lista', ID=null;
 // filtros do topo: unidade (multi), vigência (YYYY-MM) e data (dia exato)
 const FUNI=new Set(), FVIG=new Set(), FDATA=new Set();
+/* ANO (Renan, 21/12/2026: "Pôr Ano nesses"): primeiro filtro do topo. A Vigência e a Data listam só os meses e dias dos anos marcados;
+   Vigência vazia = todos os meses dos anos marcados; Ano vazio = todos os anos. Trocar o ano tira da Vigência e da Data o que é de outro ano. */
+const FANO=new Set();
+const anoOk=m=>!FANO.size||FANO.has(String(m||'').slice(0,4));
+const vigTem=()=>FVIG.size>0||FANO.size>0;
+const vigOk=m=>FVIG.size?FVIG.has(m):anoOk(m);
+function podaAno(){ if(!FANO.size) return; [...FVIG].forEach(v=>{ if(!FANO.has(String(v).slice(0,4))) FVIG.delete(v); }); [...FDATA].forEach(v=>{ if(!FANO.has(String(v).slice(0,4))) FDATA.delete(v); }); }
+const anoFoco=()=>FANO.size?Math.max(...[...FANO].map(Number)):new Date().getFullYear();
 const FPROJ=new Set(), FGRUPO=new Set(), FTIPO=new Set();
 
 const hojeBRT=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
@@ -748,7 +764,7 @@ const diaSel=()=>FDATA.size===1?[...FDATA][0]:null;
 const diaFoco=()=>{
   if(!DIAS.length) return null;                  // DIAS já vem do mais novo p/ o mais antigo
   if(FDATA.size){ const c=DIAS.filter(d=>FDATA.has(d)); if(c.length) return c[0]; }
-  if(FVIG.size){  const c=DIAS.filter(d=>FVIG.has(d.slice(0,7))); if(c.length) return c[0]; }
+  if(vigTem()){  const c=DIAS.filter(d=>vigOk(d.slice(0,7))); if(c.length) return c[0]; }
   return DIAS[0];
 };
 async function loadDias(){
@@ -803,7 +819,7 @@ function passa(e,exceto){
   // vigência e data deixaram de ser a data de PARADA: elas escolhem o DIA da
   // foto (ver diaFoco). Só o Histórico ainda recorta o evento por elas.
   const porTempo=(VER==='historico'||!DIAS.length);
-  if(porTempo && exceto!=='vig'  && FVIG.size  && !FVIG.has(vigDe(e))) return false;
+  if(porTempo && exceto!=='vig'  && vigTem()  && !vigOk(vigDe(e))) return false;
   if(porTempo && exceto!=='data' && FDATA.size && !FDATA.has(String(e.data_parada||''))) return false;
   if(exceto!=='proj' && FPROJ.size && !FPROJ.has(projLbl(projDe(e)))) return false;
   if(exceto!=='grupo' && FGRUPO.size && !FGRUPO.has(e.grupo||'—')) return false;
@@ -826,6 +842,7 @@ function chip(st){
   return `<span class="tag" style="--c:${c}">${esc(st||'—')}</span>`;
 }
 function render(){
+  podaAno();
   if(VER==='lista'){
     // dia anterior escolhido no filtro → mostra a FOTO daquele dia (só leitura);
     // o último dia (ou nenhum) → os eventos vivos, que são editáveis
@@ -1005,7 +1022,7 @@ async function renderResumo(){
   const Suni=new Set(unisSel());
   const passaS=(r,exceto)=>{
     if(!Suni.has(r.unidade)) return false;
-    if(!FDATA.size && exceto!=='vig' && FVIG.size && !FVIG.has(String(r.data||'').slice(0,7))) return false;
+    if(!FDATA.size && exceto!=='vig' && vigTem() && !vigOk(String(r.data||'').slice(0,7))) return false;
     if(exceto!=='data' && FDATA.size && !FDATA.has(String(r.data||''))) return false;
     if(projFora(r.projeto)) return false;                       // FREITEIRO/ADM fora
     if(exceto!=='proj' && FPROJ.size && !FPROJ.has(projLbl(r.projeto))) return false;
@@ -1022,7 +1039,7 @@ async function renderResumo(){
   const semVig=all.filter(r=>Suni.has(r.unidade)&&!projFora(r.projeto)
     &&(!FPROJ.size||FPROJ.has(projLbl(r.projeto)))
     &&(!FTIPO.size||FTIPO.has(r.tipo_veiculo||'—')));
-  const cy=new Date().getFullYear();
+  const cy=anoFoco();   // o ano do gráfico é o do filtro Ano (sem filtro, o corrente)
   // agrupadores das tabelas (com TOGGLE: unidade↔projeto · tipo↔modelo)
   const agrupa=campo=>{
     // o modelo só existe nas fotos a partir do scripts/disp-modelo.sql: nesses
@@ -1054,6 +1071,7 @@ async function renderResumo(){
   const diasSel=[...FDATA].sort();
   const pref=diasSel.length ? diasSel[diasSel.length-1].slice(0,7)
            : (FVIG.size===1 ? [...FVIG][0]
+           : (FANO.size && anoFoco()!==hj.getFullYear()) ? ((DIAS.find(d=>+d.slice(0,4)===anoFoco())||(anoFoco()+'-12')).slice(0,7))
            : hj.getFullYear()+'-'+String(hj.getMonth()+1).padStart(2,'0'));
   const calY=+pref.slice(0,4), calM=+pref.slice(5,7)-1;
   const porDia=new Map();
@@ -1183,7 +1201,7 @@ async function renderEstrat(){
   const rows=all.filter(r=>{
     if(!Suni.has(r.unidade)) return false;
     if(projFora(r.projeto)) return false;
-    if(!FDATA.size && FVIG.size && !FVIG.has(String(r.data||'').slice(0,7))) return false;
+    if(!FDATA.size && vigTem() && !vigOk(String(r.data||'').slice(0,7))) return false;
     if(FDATA.size && !FDATA.has(String(r.data||''))) return false;
     if(FPROJ.size && !FPROJ.has(projLbl(r.projeto))) return false;
     if(FTIPO.size && !FTIPO.has(r.tipo_veiculo||'—')) return false;
@@ -1268,10 +1286,10 @@ async function renderAderencia(){
   // no resto do painel); sem filtro, é tudo de ADER_INICIO até hoje
   const todos=diasUteis(ADER_INICIO,hoje);
   const dias=FDATA.size ? todos.filter(d=>FDATA.has(d))
-           : FVIG.size  ? todos.filter(d=>FVIG.has(d.slice(0,7)))
+           : vigTem()  ? todos.filter(d=>vigOk(d.slice(0,7)))
            : todos;
   if(!dias.length){
-    const filtrado=FDATA.size||FVIG.size;
+    const filtrado=FDATA.size||vigTem();
     $('cols').innerHTML=`<div class="tab-wrap" style="max-width:560px;margin:40px auto;padding:26px;text-align:center">
       <div class="rlbl">Aderência do preenchimento</div>
       <div style="font-size:15px;font-weight:700;margin:8px 0 6px">${filtrado
@@ -1403,6 +1421,7 @@ function pintaLateral(){
   $('btTipo').classList.toggle('on',FTIPO.size>0);
   $('btUni').classList.toggle('on',FUNI.size>0);
   $('btVig').classList.toggle('on',FVIG.size>0);
+  $('btAno').classList.toggle('on',FANO.size>0);
   $('btData').classList.toggle('on',FDATA.size>0);
   const nB=basesDe(MY_UNITS).length;
   $('btUni').style.display=(nB>1)?'':'none';                                   // 1 unidade: filtro não faz sentido
@@ -1457,12 +1476,15 @@ function montaMenus(){
   // nov/26) que não existem em foto nenhuma — Renan, 15/08/2026
   const vg=(DIAS.length?ordena([...new Set(DIAS.map(d=>d.slice(0,7)))],FVIG)
       :ordena([...new Set(base.filter(e=>passa(e,'vig')).map(vigDe).filter(Boolean))],FVIG))
-    .filter(v=>v>=MED_INICIO).reverse();
+    .filter(v=>v>=MED_INICIO&&anoOk(v)).reverse();
   $('lstVig').innerHTML=menuLista(vg.map(vigBR),FVIG,'v',vg);
+  // Ano: os anos com foto (ou com parada, sem a view), do mais novo para o mais antigo
+  const an=ordena([...new Set((DIAS.length?DIAS:base.map(e=>String(e.data_parada||'')).filter(Boolean)).filter(d=>d.slice(0,7)>=MED_INICIO).map(d=>d.slice(0,4)))],FANO).reverse();
+  $('lstAno').innerHTML=menuLista(an,FANO,'y');
   // Data = dia do histórico (view disp_dias); sem a view, cai na data de parada
   const dt=(DIAS.length?ordena(DIAS.slice(),FDATA)
       :ordena([...new Set(base.filter(e=>passa(e,'data')).map(e=>String(e.data_parada||'')).filter(Boolean))],FDATA))
-    .filter(v=>v.slice(0,7)>=MED_INICIO).reverse();
+    .filter(v=>v.slice(0,7)>=MED_INICIO&&anoOk(v)).reverse();
   $('lstData').innerHTML=menuLista(dt.map(dataBR),FDATA,'d',dt);
   montaUnidades();
 }
@@ -1490,10 +1512,11 @@ ligaMenu($('lstProj'),FPROJ,'p');
 ligaMenu($('lstGrupo'),FGRUPO,'g');
 ligaMenu($('lstTipo'),FTIPO,'t');
 ligaMenu($('lstUni'),FUNI,'u');
+ligaMenu($('lstAno'),FANO,'y');
 ligaMenu($('lstVig'),FVIG,'v');
 ligaMenu($('lstData'),FDATA,'d');
 function limpaFiltros(){
-  FPROJ.clear();FGRUPO.clear();FTIPO.clear();FUNI.clear();FVIG.clear();FDATA.clear();VISAO='';BUSCA='';$('busca').value='';
+  FPROJ.clear();FGRUPO.clear();FTIPO.clear();FUNI.clear();FANO.clear();FVIG.clear();FDATA.clear();VISAO='';BUSCA='';$('busca').value='';
   document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));
   render();
 }
@@ -1857,20 +1880,20 @@ async function iniciar(){
   // a tela abre com o MÊS ATUAL marcado na Vigência; o dia quem escolhe é o
   // usuário, e sem escolha a lista mostra o último dia com dados (Renan)
   await loadDias();
-  if(DIAS.length && !FVIG.size) FVIG.add(DIAS[0].slice(0,7));
+  if(DIAS.length && !FVIG.size){ FVIG.add(DIAS[0].slice(0,7)); FANO.add(DIAS[0].slice(0,4)); }
   contaAbertas(); render();
 }
 iniciar();
 </script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
 <script src="../assets/remocao-placa.js?v=202612111500"></script>
-<script src="../assets/mobile.js?v=202612211549"></script>
+<script src="../assets/mobile.js?v=202612211559"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
 <!-- exportação padrão do Fleet Hub: botão direito na tabela, no
      gráfico ou no card → Excel · PNG · PNG com fundo transparente -->
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612180903"></script>
+<script src="../assets/build-check.js?v=202612211559"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

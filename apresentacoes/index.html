@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612211437">
+<meta name="build" content="202612211559">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -561,6 +561,10 @@ body.claro .side{--hover:rgba(15,23,42,.07);}
             <div class="palco-top">
               <input id="inTit" type="hidden" value="Reunião Mensal">
               <div class="filtros" id="filtros" style="display:none">
+        <div class="ms-wrap" id="un-ano" style="display:none"><button class="ms-btn" onclick="abreUn2('un-ano')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+          <span class="un-r">Ano</span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" placeholder="Buscar…" autocomplete="off" data-lpignore="true" data-1p-ignore></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="un-uni"><button class="ms-btn" onclick="abreUn2('un-uni')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
           <span class="un-r">Unidade</span></button>
@@ -1423,10 +1427,12 @@ function cabFiltros(){
   const temP=$('flt').style.display!=='none', temM=$('fltPer').style.display!=='none', it=DECK[POS]&&DECK[POS].item;
   const chip=(t,f,dica)=>`<span class="fbt" data-f="${f}" title="${dica}">${esc(t)}</span>`, sp='<span class="sp">·</span>';
   let h='';
-  if(temP||temM){ h=MESES.length?chip(PER(),'un-mes','Trocar o período'):esc(PER());
+  /* o período já termina no ano ("Outubro/2026"): o mês abre a Vigência e o ano abre o filtro Ano; texto sem o ano no fim ganha o ano na frente */
+  const A=anoAt(), per2=t=>{ t=String(t); return A&&t.endsWith('/'+A)?chip(t.slice(0,-5),'un-mes','Trocar o período')+'<span class="sp">/</span>'+chip(A,'un-ano','Trocar o ano'):(A?chip(A,'un-ano','Trocar o ano')+sp:'')+chip(t,'un-mes','Trocar o período'); };
+  if(temP||temM){ h=MESES.length?per2(PER()):esc(PER());
     if(temM) h+=sp+chip($('fltPerRot').textContent,'fltPer','Mês ou acumulado, só neste slide');
     if(temP) h+=sp+chip($('fltRot').textContent,'flt','Projetos, só neste slide'); }
-  else h=MESES.length?chip(txt,'un-mes','Trocar o período'):esc(txt);
+  else h=MESES.length?per2(txt):esc(txt);
   const w=d.createElement('span'); w.style.cssText='display:inline-flex;align-items:center;gap:6px'; w.innerHTML=h; if(tn) tn.replaceWith(w); else per.appendChild(w);
 }
 function abreNoCab(id,el){
@@ -1603,10 +1609,15 @@ function montaUn(id,ops,val,rot,fn){ const w=$(id); w.querySelector('.un-r').tex
   w._pinta('');
   const inp=w.querySelector('.ms-search input'); if(inp) inp.oninput=()=>w._pinta(inp.value);
   w.querySelector('.ms-list').onchange=e=>{ const el=e.target.closest('input[data-v]'); if(!el) return; fechaUn(); fn(el.dataset.v); }; }
+const anosRpm=()=>[...new Set(MESES.map(m=>String(m).slice(0,4)))].sort().reverse(), anoAt=()=>VIG?String(VIG).slice(0,4):(anosRpm()[0]||'');
 function filtros(){
   $('un-uni').style.display=SIGS.length>1?'':'none';
   montaUn('un-uni',SIGS.map(c=>({v:c,t:c})),SEL,SEL,v=>{ if(v===SEL){ filtros(); return; } escolhe(v); try{ localStorage.setItem('apres_uni',v); }catch(e){} VIG=''; POS=0; carregar(); });
-  montaUn('un-mes',MESES.map(v=>({v,t:mesLb(v).toUpperCase()})),VIG,VIG?mesLb(VIG).toUpperCase():'Vigência',v=>{ if(v===VIG){ filtros(); return; } VIG=v; carregaMes(); });
+  /* ANO (Renan, 21/12/2026: "Pôr Ano nesses"): primeiro filtro. A Vigência lista só os meses do ano escolhido e trocar o ano vai para o mês mais recente dele. */
+  const ANOS=anosRpm(), ANO=anoAt();
+  montaUn('un-ano',ANOS.map(a=>({v:a,t:a})),ANO,ANO||'Ano',v=>{ if(v===ANO){ filtros(); return; } const m=MESES.find(x=>x.slice(0,4)===v); if(!m){ filtros(); return; } VIG=m; carregaMes(); });
+  $('un-ano').style.display=MESES.length?'':'none';
+  montaUn('un-mes',MESES.filter(v=>v.slice(0,4)===ANO).map(v=>({v,t:mesLb(v).toUpperCase()})),VIG,VIG?mesLb(VIG).toUpperCase():'Vigência',v=>{ if(v===VIG){ filtros(); return; } VIG=v; carregaMes(); });
   $('un-mes').style.display=MESES.length?'':'none';
 }
 
@@ -1678,9 +1689,9 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 
 initApp();
 </script>
-<script src="../assets/mobile.js?v=202612211549"></script>
+<script src="../assets/mobile.js?v=202612211559"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612211437"></script>
+<script src="../assets/build-check.js?v=202612211559"></script>
 </body>
 </html>
