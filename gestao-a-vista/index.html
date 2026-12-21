@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612210851">
+<meta name="build" content="202612210855">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1138,9 +1138,9 @@ function renderContrato(el,cod){
       [fixo?'Valor fixo':'R$/km',1],['Abast.',1],['Últ. abast.',0],['Km do mês',1],['Custo',1]]))+
     '<tbody>'+ord.map(r=>'<tr>'+(cod?'':`<td>${escF(r.cod)}</td>`)+
       `<td><b>${escF(r.placa)}</b></td><td>${escF(r.modelo||'—')}</td><td>${escF(r.proj||'—')}</td>`+
-      `<td class="num">${fixo?brl(r.fixo):(r.taxa!=null?r.taxa.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3}):'—')}</td>`+
+      `<td class="num">${fixo?brlFull(r.fixo):(r.taxa!=null?r.taxa.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3}):'—')}</td>`+
       `<td class="num ${r.abast?'':'mut'}">${n(r.abast)}</td><td class="${r.ult?'':'mut'}">${fmtD(r.ult)}</td>`+
-      `<td class="num ${r.km?'':'mut'}">${n(r.km)}</td><td class="num" style="font-weight:800">${brl(r.custo)}</td></tr>`).join('')
+      `<td class="num ${r.km?'':'mut'}">${n(r.km)}</td><td class="num" style="font-weight:800">${brlFull(r.custo)}</td></tr>`).join('')
     +'</tbody></table>')+
     `<div class="tbl-sub" style="margin:10px 0 0">Prévia: o km vem do hodômetro do ERP e ainda está sendo formado neste mês. `+
     (fixo?'Contrato fixo paga o mesmo valor rode ou não rode — o km fica aqui só como leitura.'
@@ -1571,7 +1571,10 @@ function soltaHero(id){
   let host=el;
   if(el.firstElementChild&&!isHero(el.firstElementChild)&&isHero(el.firstElementChild.firstElementChild))
     host=el.firstElementChild;
-  while(isHero(host.firstElementChild)) hx.appendChild(host.firstElementChild);
+  /* a barra de botões da visão (.chips, Variável · Fixo do Contrato) pode vir antes do número: ela fica onde está e os
+     blocos do hero depois dela sobem para os cards (senão o número do Contrato ficava solto, fora de card) */
+  const prox=()=>{ let n=host.firstElementChild; while(n&&n.classList.contains('chips')) n=n.nextElementSibling; return n; };
+  for(let n=prox(); isHero(n); n=prox()) hx.appendChild(n);
   if(window.DeckCards) DeckCards.fileira(hx);   /* layout novo: número e deltas em cards (Renan, 01/12/2026: "sem cards fora") */
   hx.style.display=hx.children.length?'':'none';
 }
@@ -1767,7 +1770,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612210851"></script>
+<script src="../assets/build-check.js?v=202612210855"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
