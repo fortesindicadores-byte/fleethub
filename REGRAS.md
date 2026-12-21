@@ -108,6 +108,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 8. Nome longo corta com reticências e fica inteiro na dica.
 9. Conteúdo do card sempre alinhado à esquerda, nunca centralizado. Card de indicador traz no pé a variação: `MoM` (último mês contra o anterior) e `Evol.` (último mês contra o primeiro do recorte), **lado a lado numa linha só, em % inteiro (sem casa decimal)**; se não cabe, a letra da linha encolhe, não quebra. **Todo item do pé tem seta** (▲ ou ▼): pintada quando variou, neutra quando arredonda a 0%; traço só quando não existe base para comparar (e aí se busca a base, não se deixa o traço). Esse é o padrão de cards de todo Resumo Gerencial. No Gestão à Vista (foto do dia) o pé é `MoM` (hoje contra o fechamento do mês anterior) e `YTD`; o card principal e os cards das visões levam `MoM · YTD · Evol.`. **O `YTD` é o VALOR acumulado do ano em % (média dos fechamentos mensais e de hoje) com a seta pela META: ▼ vermelho abaixo da meta, ▲ verde na meta ou acima.** A meta vai na dica do card.
 10. O mesmo valor não aparece duas vezes no card (ex.: o % ao lado do número e de novo embaixo).
+11. Contagem por faixa (Bloquear · Recapar · Regular · Bom; Em dia · Atenção · Vencidas) é card na fileira, nunca fileira de etiquetas coloridas em cima da tabela. Legenda de faixas em pílulas coloridas também não.
 
 ## 8. Tabelas
 
