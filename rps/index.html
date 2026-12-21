@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612181114">
+<meta name="build" content="202612210338">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -511,6 +511,23 @@ body.claro .dr-t th{background:#E1DFD9;}.dr-t th.n,.dr-t td.n{text-align:right;}
 /* tema claro/escuro no alto, à direita, e o slide com folga em cima (Renan, 02/12/2026: "O ícone da visão clara/escura pode ficar lá em cima e a apresentação não colada lá em cima") */
 .palco{position:relative;padding-top:44px!important;}
 .palco #btTema{position:absolute;top:8px;right:0;}
+/* O SLIDE OCUPA A ÁREA INTEIRA (Renan, 21/12/2026: "os slides poderiam ocupar tela inteira"): sem a folga de cima, sem as
+   margens da área e sem a linha de baixo; a navegação e o tema flutuam sobre o pé do slide, apagados até o mouse passar */
+@media(min-width:861px){
+  html:not(.painel-gerot) .cols{padding:0!important;}
+  html:not(.painel-gerot) body:not(.apr) .palco{padding-top:0!important;}
+  html:not(.painel-gerot) body:not(.apr) .tela{align-items:center;}
+  html:not(.painel-gerot) body:not(.apr) .tela-q{border:0;border-radius:0;}
+  html:not(.painel-gerot) body:not(.apr) .palco-pe{position:absolute;left:50%;transform:translateX(-50%);z-index:5;margin:0;min-height:0;
+    padding:2px 6px;gap:6px;bottom:4px;background:var(--nv-side);border:1px solid var(--nv-brd);opacity:.38;transition:opacity .2s;}
+  html:not(.painel-gerot) body:not(.apr) .palco-pe .nav{width:22px;height:22px;border:0;}
+  html:not(.painel-gerot) body:not(.apr) .palco-pe #btTema{padding:3px 5px;border:0;background:transparent;}
+  html:not(.painel-gerot) body:not(.apr) .palco-pe:hover,html:not(.painel-gerot) body:not(.apr) .palco-pe:focus-within{opacity:1;}
+  html:not(.painel-gerot) body:not(.apr) .palco-pe::before{display:none;}
+  html:not(.painel-gerot) body:not(.apr) .palco-pe .pe-dir{flex:0 0 auto;min-width:0;}
+  html:not(.painel-gerot) body:not(.apr) .palco #btTema{position:static;}
+  html:not(.painel-gerot) .av-linha{position:absolute;left:12px;bottom:8px;z-index:5;margin:0;max-width:34%;}
+}
 
 /* ── layout novo do portal na casca (Renan, 01/12/2026): fundo liso, sem moldura nem grão, lateral sólida sem espelho ── */
 :root{--nv-bg:#1B1B1B;--nv-side:#232323;--nv-brd:rgba(255,255,255,.10);}
@@ -2494,6 +2511,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612181114"></script>
+<script src="../assets/build-check.js?v=202612210338"></script>
 </body>
 </html>
