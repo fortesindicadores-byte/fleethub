@@ -16,7 +16,7 @@ if (!KEY) { console.error('GEM_SUPABASE_SERVICE_KEY ausente'); process.exit(1); 
 const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
 
 const UNI = { 1676: 'MCC T1', 1677: 'MCC T2', 37: 'CGR', 1906: 'CBA T1 WH', 1907: 'CBA T1', 1878: 'CBA T2',
-  20: 'FLP', 30: 'GRL', 24: 'BLC', 2517: 'NFR', 26: 'PLT', 38: 'PIR', 2277: 'RON', 2550: 'ANG' };
+  20: 'FLP', 30: 'GRL', 24: 'BLC', 2517: 'NFR', 26: 'PLT', 38: 'PIR', 2277: 'RON', 2550: 'ANG', 3607: 'GNA' };
 
 const conta = (arr, f) => { const m = {}; arr.forEach(x => { const k = f(x); m[k] = (m[k] || 0) + 1; }); return m; };
 const top = (m, n = 60) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n)

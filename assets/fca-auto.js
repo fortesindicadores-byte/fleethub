@@ -1196,7 +1196,7 @@ function indexaGinfo(snap, hoje) {
   (snap.alinhamentos || []).forEach(r => { if (!/VENCID/.test(NK(r['Status']))) return; const u = uniDe(r); if (!u) return; slot(u).alinVencidos.push({ placa: placaKey(r['Placa']) }); });
   return out;
 }
-const PROLOG_BRANCH = { 1676: 'MCC T1', 1677: 'MCC T2', 37: 'CGR', 1906: 'CBA T1 WH', 1907: 'CBA T1', 1878: 'CBA T2', 20: 'FLP', 30: 'GRL', 24: 'BLC', 2517: 'NFR', 26: 'PLT', 38: 'PIR', 2277: 'RON', 2550: 'ANG' };
+const PROLOG_BRANCH = { 1676: 'MCC T1', 1677: 'MCC T2', 37: 'CGR', 1906: 'CBA T1 WH', 1907: 'CBA T1', 1878: 'CBA T2', 20: 'FLP', 30: 'GRL', 24: 'BLC', 2517: 'NFR', 26: 'PLT', 38: 'PIR', 2277: 'RON', 2550: 'ANG', 3607: 'GNA' };
 function resumoProlog(tires) {
   const r = { inst: 0, presNOK: 0, ate3: 0, janela: 0, amp: 0 }; const pp = {}, pj = {}, pa = {};
   (tires || []).forEach(t => { if (String(t.status || '').toUpperCase() !== 'INSTALLED') return; r.inst++;

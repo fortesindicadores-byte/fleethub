@@ -19,7 +19,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. **Conferir na tela antes de publicar**, no Chromium, em 1366×768, 1600×900, 1920×1080 e na tela dele (1934×940), nos dois temas.
 8. **Tudo que ele vai rodar (SQL, script, comando) vai colado no chat**, inteiro. Caminho de arquivo não conta.
 9. **Arquivo para ele baixar** (planilha, PDF, deck) vai no chat e no OneDrive (pasta Arquivos do Claude), com o link de download direto. Documento do repositório (regras, guias, código) NÃO vai para o OneDrive.
-10. **Nada de dado real no repositório** (placa, CPF, nome, valor, e-mail). Log do Actions é público: só contagem e forma.
+10. **Nada de dado real no repositório** (placa, CPF, nome, valor, e-mail). Log do Actions é público: só contagem e forma. Sonda nova imprime só os campos escolhidos um a um, nunca o item inteiro de uma lista (uma lista de usuários traz nomes).
 11. **Publicar direto no main e avisar.** Conferir o "pages build and deployment" antes de dizer que está no ar. Subir o `<meta name="build">` da página.
 12. **Responder em português, direto, sem travessão.** Quando ele pergunta "por quê", responder o porquê antes de mexer.
 
@@ -165,6 +165,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 5. Lista de itens em caixa (participantes, agenda): uma linha por item, com marcador, campos e remover; nunca texto livre com "|".
 6. Caixa grande o bastante para ver tudo sem rolar na tela dele. A caixa não ganha barra de rolagem por excesso de conteúdo: esconde o excedente com "+ N".
 7. Esc fecha. O número da causa e da ação é travado.
+8. Carta de Custos: digitar a placa escolhe sozinho o projeto do ativo (Ginfo); continua dando para trocar.
 
 ## 12. Slides e reuniões (RPS e RPM)
 
@@ -175,7 +176,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 5. Slides de resumo no arranjo do Financeiro: card do resultado à esquerda, gráficos à direita; todo resumo tem YTD.
 6. Cabeçalho de tabela de slide `#2A2A2A`, sem linha vertical. Status e prazo = texto + farol redondo.
 7. Gerot: linhas, cabeçalho e Score com a mesma altura; com a semana aberta só o cabeçalho cresce, o Score nunca. Dia = só a letra colorida; semana = só o fundo.
-8. Gerot: numeração do book do DPO/VPO; cada linha classificada IC ou IV (IC = resultado; IV = causa, embaixo do IC).
+8. Gerot: numeração do book do DPO/VPO; cada linha classificada IC ou IV (IC = resultado; IV = causa, embaixo do IC). **A linha do IC é inteira em negrito; as dos IVs não têm negrito nenhum.** A meta do tempo do checklist e do tempo médio da conformidade é da unidade (Personalizar indicadores).
 9. Filtros da reunião moram no cabeçalho do slide.
 10. Apresentar, PDF e PPT saem do mesmo desenho, no tema da tela.
 11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar. As divisórias de capítulo (entrecapas) e o Encerramento só entram no PDF, no PPT e no Salvar reunião; na tela (lateral, prévia, Apresentar) não aparecem.

@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 export const SB = 'https://lozwipoeacpvplgkrxkq.supabase.co';
-export const PNEUS_BRANCH = { 1676: 'MCC T1', 1677: 'MCC T2', 37: 'CGR', 1906: 'CBA T1 WH', 1907: 'CBA T1', 1878: 'CBA T2', 20: 'FLP', 30: 'GRL', 24: 'BLC', 2517: 'NFR', 26: 'PLT', 38: 'PIR', 2277: 'RON', 2550: 'ANG' };
+export const PNEUS_BRANCH = { 1676: 'MCC T1', 1677: 'MCC T2', 37: 'CGR', 1906: 'CBA T1 WH', 1907: 'CBA T1', 1878: 'CBA T2', 20: 'FLP', 30: 'GRL', 24: 'BLC', 2517: 'NFR', 26: 'PLT', 38: 'PIR', 2277: 'RON', 2550: 'ANG', 3607: 'GNA' };
 export const UNIDADES = ['BLC', 'CBA T1', 'CBA T1 WH', 'CBA T2', 'CGR', 'FLP', 'GRL', 'MCC T1', 'MCC T2', 'NFR', 'PIR', 'PLT', 'RON', 'GNA'];
 // o nome da unidade no Frota de Elite (gerot-base) → código do portal
 export const ELITE2COD = { 'CDD CAMBORIU': 'BLC', 'CDD CUIABA': 'CBA T2', 'CUIABA': 'CBA T1 WH', 'CUIABA EMPURRADA': 'CBA T1', 'CDD RIO DE JANEIRO': 'CGR', 'CDD FLORIANOPOLIS': 'FLP', 'CDD GUARULHOS': 'GRL', 'CDI MACACU': 'MCC T2', 'MACACU EMPURRADA': 'MCC T1', 'CDD NOVA FRIBURGO': 'NFR', 'PIRAI EMPURRADA': 'PIR', 'CDD PELOTAS': 'PLT', 'CDD RONDONOPOLIS': 'RON', 'CDD GOIANIA': 'GNA' };

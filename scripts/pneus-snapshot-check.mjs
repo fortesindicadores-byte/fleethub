@@ -11,7 +11,7 @@ const TOKEN = process.env.PROLOG_TOKEN;
 const BRANCH = String(process.env.PN_BRANCH || '24');
 const BASE_URL = 'https://prologapp.com/prolog/api/v3';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const NOMES = {1676:'MCC T1',1677:'MCC T2',37:'CGR',1906:'CBA T1 WH',1907:'CBA T1',1878:'CBA T2',20:'FLP',30:'GRL',24:'BLC',2517:'NFR',26:'PLT',38:'PIR',2277:'RON',2550:'?'};
+const NOMES = {1676:'MCC T1',1677:'MCC T2',37:'CGR',1906:'CBA T1 WH',1907:'CBA T1',1878:'CBA T2',20:'FLP',30:'GRL',24:'BLC',2517:'NFR',26:'PLT',38:'PIR',2277:'RON',2550:'?',3607:'GNA'};
 const dia = s => s ? new Date(s).toISOString().slice(0, 10) : '—';
 
 const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };

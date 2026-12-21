@@ -21,7 +21,7 @@ const init=`(()=>{const R=${JSON.stringify(ROWS)}; window.__ins=[];
  const q=(t)=>{const o={_t:t,select(){return o},in(){return o},eq(){return o},order(){return o},range(){return o},gte(){return o},lt(){return o},lte(){return o},neq(){return o},limit(){return o},
    insert(p){window.__ins.push(p);return {select(){return {single(){return Promise.resolve({data:Object.assign({id:'novo'+window.__ins.length},p),error:null})}}}}},
    maybeSingle(){return Promise.resolve({data:t==='fca_profiles'?(window.__perfil||{is_admin:true,unidade:''}):null,error:null})},single(){return o.maybeSingle()},
-   then(res,rej){return Promise.resolve({data:t==='carta_custos'?R:[],error:null,count:0}).then(res,rej)}};return o;};
+   then(res,rej){return Promise.resolve({data:t==='carta_custos'?R:t==='ginfo_snapshot'?[{data:window.__ativos||[]}]:t==='ativos_manual'?(window.__ativosM||[]):[],error:null,count:0}).then(res,rej)}};return o;};
  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'u',email:'x@y.z',user_metadata:{nome:'Teste'}}}}}),onAuthStateChange(){}},from:q})};
  try{localStorage.setItem('bi_theme',window.__tema||'escuro')}catch(e){}
  window.alert=m=>{(window.__al=window.__al||[]).push(m)};
@@ -63,7 +63,7 @@ async function lanca(pg,proj){
   t(u.join()==='MCC','filtro Unidade só com a sigla MCC, sem tier → '+JSON.stringify(u));
   const pr=await opsMs(pg,'ms-proj');
   t(pr.includes('EMPURRADA')&&pr.includes('ROTA'),'filtro Projeto com Empurrada e Rota → '+JSON.stringify(pr));
-  t(/^MACACU ·/.test(m.sub),'subtítulo diz MACACU → '+m.sub);
+  t(/^(MACACU|MCC) ·/.test(m.sub),'subtítulo diz a unidade (sigla) → '+m.sub);
   await pg.evaluate(()=>abrirLanc(''));
   const c=await pg.evaluate(()=>$('m-ctx').style.display);
   const pc=await opsSel(pg,'f-projeto');
@@ -118,6 +118,18 @@ async function lanca(pg,proj){
   await pg.evaluate(()=>fecharLanc());
   const ins=await lanca(pg,'APOIO');
   t(ins&&ins.u==='CBA T1 WH','APOIO em CUIABA grava CBA T1 WH → '+JSON.stringify(ins));
+  await pg.close();
+}
+// projeto automático pela placa (Renan, 21/12/2026): o projeto do ativo no Ginfo escolhe a opção da caixa
+{ const pg=await abre(1600,900,'escuro',null);
+  await pg.evaluate(()=>{ window.__ativos=[{Placa:'ABC-1234',Projeto:'EMPURRADA'},{Placa:'XYZ9A88',Projeto:'APOIO'},{Placa:'ROT1A11',Projeto:'ROTA'},{Placa:'FRE1A11',Projeto:'FRETEIRO'}]; });
+  await pg.evaluate(FROTA_D.toString().replace(/^\(\)=>/,''));
+  await pg.evaluate(()=>{selUni.clear();selUni.add('CBA');abrirLanc('');});
+  const digita=async p=>{ await pg.fill('#f-equipamento',''); await pg.type('#f-equipamento',p); await pg.waitForTimeout(250); return pg.evaluate(()=>$('f-projeto').value); };
+  const a0=await pg.evaluate(()=>$('f-projeto').value), a1=await digita('abc1c34'), a2=await digita('XYZ9A88'), a3=await digita('ROT1A11'), a4=await digita('FRE1A11'), a5=await digita('ZZZ0Z00');
+  t(a1==='EMPURRADA'&&a2==='APOIO'&&a3==='ROTA','digitar a placa escolhe o projeto do ativo (placa antiga = Mercosul; Armazém/Apoio → APOIO) → '+JSON.stringify([a0,a1,a2,a3]));
+  t(a4==='ROTA'&&a5==='ROTA','freteiro e placa fora da base não mexem no projeto → '+JSON.stringify([a4,a5]));
+  await pg.selectOption('#f-projeto','EMPURRADA'); t(await pg.evaluate(()=>$('f-projeto').value)==='EMPURRADA','o projeto continua trocável à mão');
   await pg.close();
 }
 await b.close(); srv.close();

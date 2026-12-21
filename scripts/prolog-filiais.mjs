@@ -4,7 +4,7 @@
 // O LOG É PÚBLICO: só id e nome de FILIAL e contagens. Nunca nome de pessoa, CPF ou placa.
 const TOKEN = (process.env.PROLOG_TOKEN || '').trim();
 const BASE = 'https://prologapp.com/prolog/api/v3';
-const CONHECIDAS = [1676, 1677, 37, 1906, 1907, 1878, 20, 30, 24, 2517, 26, 38, 2277, 2550];
+const CONHECIDAS = [1676, 1677, 37, 1906, 1907, 1878, 20, 30, 24, 2517, 26, 38, 2277, 2550, 3607];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 if (!TOKEN) { console.error('Falta PROLOG_TOKEN'); process.exit(1); }
 

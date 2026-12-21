@@ -2,20 +2,20 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612211405">
+<meta name="build" content="202612211437">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/gviz-cache.js?v=202612151500"></script>
 <script src="../assets/carta-calc.js"></script>
-<script src="../assets/gerot-base.js?v=202612181055"></script>
+<script src="../assets/gerot-base.js?v=202612211437"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
 <script src="../assets/apres-slides.js?v=202612180953"></script>
 <script src="../assets/reuniao-salva.js?v=202612171149"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="../assets/fca-auto.js?v=202611260130"></script>
+<script src="../assets/fca-auto.js?v=202612211437"></script>
 <script src="../assets/fca-tabela.js?v=202611252050"></script>
 <script src="../assets/fca-caixa.js?v=202610170015"></script>
 <style>
@@ -600,6 +600,8 @@ body.claro .pi-t thead th{background:#E1DFD9;color:#1C1B19;}
 .pi-t tr.g td{padding:12px 12px 5px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--txt2);border-bottom:1px solid var(--card-brd);}
 .pi-t tr.ic td{font-weight:700;}.pi-t tr.iv td.nm{padding-left:28px;font-weight:500;color:var(--txt2);}
 .pi-t td.tp{font-size:9.5px;font-weight:800;color:var(--txt3);}
+.pi-t input.pi-mu{width:64px;height:28px;box-sizing:border-box;margin:0;padding:0 6px;border:0;border-bottom:1px solid var(--card-brd);border-radius:0;background:rgba(249,115,22,.07);color:var(--txt);font:inherit;font-size:12px;text-align:center;}
+.pi-t input.pi-mu:focus{outline:none;border-bottom-color:var(--laranja);}
 .pi-t input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:var(--laranja);cursor:pointer;vertical-align:middle;}
 .pi-t tr.off td.nm{opacity:.45;}
 .cx h5 span{text-transform:none;letter-spacing:0;font-weight:500;color:var(--txt3);margin-left:6px;}
@@ -752,7 +754,7 @@ html.painel-gerot #seq .sq-n,html.painel-gerot #seq .sq-p,html.painel-gerot #seq
 </div></div>
 <div class="cx-fundo" id="piF"><div class="cx cx-g cx-pi">
   <h4>Personalizar indicadores</h4><div class="dr-sub">O que aparece no Gerot, no Resumo e nos KPIs da TOR desta unidade. O Score não muda.</div>
-  <div class="pi-w"><table class="pi-t"><thead><tr><th class="pi-tpc">Tipo</th><th>Indicador</th><th class="c">No Gerot</th><th class="c">Crítico</th></tr></thead><tbody id="piL"></tbody></table></div>
+  <div class="pi-w"><table class="pi-t"><thead><tr><th class="pi-tpc">Tipo</th><th>Indicador</th><th class="c">Meta</th><th class="c">No Gerot</th><th class="c">Crítico</th></tr></thead><tbody id="piL"></tbody></table></div>
   <h5>Indicadores da unidade <span>valor lançado à mão no Gerot</span></h5>
   <div class="pi-w pi-wx"><table class="pi-t pi-tx"><thead><tr><th>Indicador</th><th>Entra como</th><th>Meta</th><th>Unidade</th><th>Melhor quando</th><th>Na semana</th><th class="c">Crítico</th><th></th></tr></thead><tbody id="piX"></tbody></table></div>
   <button class="dr-lk" style="margin:8px 0 0" onclick="maisPiX()">+ Adicionar indicador</button>
@@ -937,7 +939,7 @@ const IND=[
   {k:'conf',ic:'1.3',tp:'IC',t:'Conformidade',             meta:100, cl:pm(99.95,90), dica:'1.2 - Aderência Conformidade do Ginfo: aderência à realização dos checks de conformidade (realizados no prazo ÷ equipamentos cobrados)'},
   {k:'cfs', ic:'1.3',tp:'IV',pai:'conf',t:'Segurança',            meta:100, mtd:1, cl:pm(99.95,90), dica:'1.2 - Aderência Conformidade do Ginfo, no mês: conformidade dos itens de Segurança nos checks realizados (Seg. Conformidade)'},
   {k:'cfq', ic:'1.3',tp:'IV',pai:'conf',t:'Qualidade',            meta:100, mtd:1, cl:pm(99.95,90), dica:'1.2 - Aderência Conformidade do Ginfo, no mês: conformidade dos itens de Qualidade nos checks realizados (Quali. Conformidade)'},
-  {k:'cft', ic:'1.3',tp:'IV',pai:'conf',t:'Tempo Médio (min)',    num:1, mtd:1, cl:()=>'', dica:'1.2 - Aderência Conformidade do Ginfo, no mês: tempo médio de cada check de conformidade, em minutos'},
+  {k:'cft', ic:'1.3',tp:'IV',pai:'conf',t:'Tempo Médio (min)',    num:1, mtd:1, mu:1, cl:()=>'', dica:'1.2 - Aderência Conformidade do Ginfo, no mês: tempo médio de cada check de conformidade, em minutos. A meta (tempo mínimo) é da unidade: Personalizar indicadores'},
   {k:'blz', ic:'1.3',tp:'IV',pai:'conf',t:'Blitz de Segurança',       meta:100, cl:pm(99.95,90)},
   {k:'dc7', ic:'1.2',tp:'IV',pai:'docs',t:'Docs a vencer em 7 dias', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'y':'g', dica:'1.1 Documentos do Ginfo: documentos que vencem nos próximos 7 dias'},
   {k:'dcp', ic:'1.2',tp:'IV',pai:'docs',t:'Pendentes de vínculo',  meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'1.1 Documentos do Ginfo: placas com documento ainda não vinculado'},
@@ -953,7 +955,7 @@ const IND=[
   {k:'chr', ic:'1.4',tp:'IV',pai:'chf',t:'Checklist de retorno',     meta:95,  tier:'T2', cl:pm(95,85), dica:'Aderência Frota - 031120 do Ginfo com o filtro Tipo = Retorno: aderência ao checklist de retorno no dia'},
   {k:'cko', ic:'1.4',tp:'IV',pai:'chf',t:'Anomalias no checklist',   qtd:1, soma:1, tier:'T2', cl:()=>'', dica:'Aderência Frota - 031120 do Ginfo: checklists de saída que abriram OS no dia (itens NOK). A semana e o mês somam os dias'},
   /* tempo médio do checklist, placas sem checklist e o checklist feito rápido demais no Armazém (Renan, 16/12/2026: "continue buscando") */
-  {k:'ckt', ic:'1.4',tp:'IV',pai:'chf',t:'Tempo do checklist (min)', meta:2, num:1, tier:'T2', cl:v=>v>=2?'g':'r', dica:'Aderência Frota - 031120 do Ginfo: tempo médio do checklist no dia, em minutos (ponderado pelas viagens). Checklist feito em menos de 2 minutos não foi feito direito'},
+  {k:'ckt', ic:'1.4',tp:'IV',pai:'chf',t:'Tempo do checklist (min)', meta:2, num:1, mu:1, tier:'T2', cl:v=>v>=2?'g':'r', dica:'Aderência Frota - 031120 do Ginfo: tempo médio do checklist no dia, em minutos (ponderado pelas viagens). A meta (tempo mínimo) é da unidade: Personalizar indicadores; sem definir, 2 minutos'},
   {k:'ckp', ic:'1.4',tp:'IV',pai:'chf',t:'Placas sem checklist',     meta:0, qtd:1, soma:1, tier:'T2', cl:v=>v>0?'r':'g', dica:'Aderência Frota - 031120 do Ginfo: placas que saíram sem checklist no dia. A semana e o mês somam os dias'},
   {k:'ckm', ic:'1.4',tp:'IV',pai:'cha',t:'Checklist WH < tempo mín.', meta:0, qtd:1, soma:1, cl:v=>v>0?'r':'g', dica:'Aderência Armazém do Ginfo: checklists de empilhadeira realizados abaixo do tempo mínimo no dia. A semana e o mês somam os dias'},
   {k:'cfn', ic:'1.3',tp:'IV',pai:'cf',t:'CIVF não realizados',    meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'CIVF do Ginfo: placas sem o CIVF do mês (fotos até o dia 20)'},
@@ -1000,6 +1002,11 @@ const IND=[
 const SCORE_K=['sv','se','cf','pv','al','os','dp','af','mm','ca'];   // a Média do Ranking do Gestão à Vista
 const clScore=v=>v>=90?'g':v>=80?'y':'r';
 const indDe=k=>IND.find(x=>x.k===k)||extraDe(k);
+/* META DEFINIDA PELA UNIDADE (Renan, 21/12/2026: "O tempo médio do checklist e conformidade deve ser editável a meta dele. A unidade define"):
+   nos indicadores com mu a meta sai de Personalizar indicadores (rps_dado, chave ind, metas:{k:valor}); sem valor, a do portal. É tempo MÍNIMO: na meta ou acima = verde */
+IND.filter(x=>x.mu).forEach(x=>{ const m0=x.meta==null?null:x.meta; x.meta0=m0;
+  Object.defineProperty(x,'meta',{enumerable:true,configurable:true,get(){ const m=((RD.ind&&RD.ind.metas)||{})[x.k]; return m==null||m===''||!isFinite(+m)?m0:+m; }});
+  x.cl=v=>{ const m=x.meta; return m==null||v==null?'':(v>=m?'g':'r'); }; });
 /* ══════════════════ O QUE A UNIDADE ESCREVE NA RPS (Renan, 15/12/2026, sugestões da coordenação) ══════════════════
    TOR e participantes, chamada da semana, indicadores personalizados, valor lançado à mão (quando a leitura não veio),
    plano de manutenção semanal e cronograma de DTO. Tudo em rps_dado (sigla da reunião × chave → JSON;
@@ -1024,7 +1031,7 @@ const nomesUni=()=>{ const ns=window.FcaCaixa&&FcaCaixa.nomesDe?FcaCaixa.nomesDe
 const dlNomes=()=>{ const e=$('dlNomes'); if(e) e.innerHTML=nomesUni().map(n=>`<option value="${esc(n)}">`).join(''); };
 
 /* ── indicadores personalizados: quais do padrão aparecem e os que a unidade criou (só com valor à mão) ── */
-const cfgInd=()=>{ const c=RD.ind||{}; return {crit:Array.isArray(c.crit)?c.crit:[],off:Array.isArray(c.off)?c.off.flatMap(k=>k==='ch'?['chf','cha','che']:[k]):[],extras:Array.isArray(c.extras)?c.extras.filter(e=>e&&e.k&&e.t):[]}; };
+const cfgInd=()=>{ const c=RD.ind||{}; return {metas:c.metas&&typeof c.metas==='object'?c.metas:{},crit:Array.isArray(c.crit)?c.crit:[],off:Array.isArray(c.off)?c.off.flatMap(k=>k==='ch'?['chf','cha','che']:[k]):[],extras:Array.isArray(c.extras)?c.extras.filter(e=>e&&e.k&&e.t):[]}; };
 const extraInd=e=>{ const meta=e.meta==null||e.meta===''?null:+e.meta; return {k:e.k,t:e.t,meta,num:e.un==='num',menor:!!e.menor,soma:!!e.soma,man:1,...paiDe(e.pai),dica:'Indicador da unidade, lançado à mão',
   cl:v=>meta==null?'':((e.menor?v<=meta:v>=meta)?'g':'r')}; };
 function extraDe(k){ const e=cfgInd().extras.find(x=>x.k===k); return e?extraInd(e):null; }
@@ -1636,8 +1643,8 @@ function excluiMan(){ if(confirm('Apagar o valor lançado à mão?')) gravaMan(n
 let _piX=[];
 function abrePers(){ const c=cfgInd(); _piX=JSON.parse(JSON.stringify(c.extras));
   $('piL').innerHTML=BOOK.concat([{ic:'',t:'Corporativo · fora dos blocos'}]).map(b=>{ const fs=IND.filter(x=>x.ic===b.ic); if(!fs.length) return ''; const ord=[]; fs.filter(x=>x.tp!=='IV').forEach(ic=>{ ord.push(ic); fs.filter(x=>x.pai===ic.k).forEach(f=>ord.push(f)); }); fs.forEach(x=>{ if(!ord.includes(x)) ord.push(x); });
-    return `<tr class="g"><td colspan="4">${b.ic?b.ic+' · ':''}${esc(b.t)}</td></tr>`+ord.map(x=>{ const on=!c.off.includes(x.k), iv=x.tp==='IV';
-      return `<tr class="${iv?'iv':'ic'}${on?'':' off'}"><td class="tp">${x.tp}</td><td class="nm">${esc(x.t)}</td><td class="c"><input type="checkbox" class="pi-on" value="${x.k}"${on?' checked':''} onchange="this.closest('tr').classList.toggle('off',!this.checked)"></td><td class="c">${iv?`<input type="checkbox" class="pi-cr" value="${x.k}" title="IV crítico: o principal deste IC (fica à vista com os IVs recolhidos)"${c.crit.includes(x.k)?' checked':''}>`:''}</td></tr>`; }).join(''); }).join(''); pintaPiX(); $('piF').classList.add('on'); }
+    return `<tr class="g"><td colspan="5">${b.ic?b.ic+' · ':''}${esc(b.t)}</td></tr>`+ord.map(x=>{ const on=!c.off.includes(x.k), iv=x.tp==='IV';
+      return `<tr class="${iv?'iv':'ic'}${on?'':' off'}"><td class="tp">${x.tp}</td><td class="nm">${esc(x.t)}</td><td class="c">${x.mu?`<input class="pi-mu" data-k="${x.k}" inputmode="decimal" maxlength="6" autocomplete="off" title="Meta desta unidade (tempo mínimo, em minutos). Em branco = ${x.meta0==null?'sem meta':'a do portal ('+String(x.meta0).replace('.',',')+')'}" placeholder="${x.meta0==null?'definir':String(x.meta0).replace('.',',')}" value="${c.metas[x.k]==null||c.metas[x.k]===''?'':String(c.metas[x.k]).replace('.',',')}">`:''}</td><td class="c"><input type="checkbox" class="pi-on" value="${x.k}"${on?' checked':''} onchange="this.closest('tr').classList.toggle('off',!this.checked)"></td><td class="c">${iv?`<input type="checkbox" class="pi-cr" value="${x.k}" title="IV crítico: o principal deste IC (fica à vista com os IVs recolhidos)"${c.crit.includes(x.k)?' checked':''}>`:''}</td></tr>`; }).join(''); }).join(''); pintaPiX(); $('piF').classList.add('on'); }
 function pintaPiX(){ $('piX').innerHTML=_piX.length?_piX.map((e,i)=>`<tr class="pi-x" data-i="${i}"><td><input class="pi-n" maxlength="40" placeholder="Nome do indicador" value="${esc(e.t||'')}"></td><td><select class="pi-p" title="IC = o resultado do item do book · IV = a causa, fica embaixo do IC">${(()=>{ const v=selPai(e.pai,_piX), ics=IND.filter(x=>x.tp==='IC').map(x=>({k:x.k,t:x.ic+' '+x.t})).concat(_piX.filter(o=>o!==e&&o.t&&ehIcX(o)).map(o=>({k:o.k,t:o.t})));
       return `<option value="">IC · sem item do book</option><optgroup label="IC do item do book">${BOOK.map(b=>`<option value="ic:${b.ic}"${v==='ic:'+b.ic?' selected':''}>IC de ${b.ic} ${esc(b.t)}</option>`).join('')}</optgroup><optgroup label="IV de um IC (fica embaixo dele)">${ics.map(o=>`<option value="${esc(o.k)}"${v===o.k?' selected':''}>IV de ${esc(o.t)}</option>`).join('')}</optgroup>`; })()}</select></td><td><input class="pi-m" placeholder="Meta" inputmode="decimal" value="${e.meta==null||e.meta===''?'':String(e.meta).replace('.',',')}"></td>
     <td><select class="pi-u"><option value="pct"${e.un==='num'?'':' selected'}>%</option><option value="num"${e.un==='num'?' selected':''}>Número</option></select></td>
@@ -1651,7 +1658,8 @@ function tiraPiX(i){ lePiX(); _piX.splice(i,1); pintaPiX(); }
 function fechaPers(){ $('piF').classList.remove('on'); }
 async function salvaPers(){ lePiX(); const off=[...document.querySelectorAll('#piL input.pi-on')].filter(i=>!i.checked).map(i=>i.value), ex=_piX.filter(e=>e.t);
   const crit=[...document.querySelectorAll('#piL input.pi-cr')].filter(i=>i.checked).map(i=>i.value).concat(ex.filter(e=>e.crit).map(e=>e.k));
-  if(await gravaRD('ind',{off,crit,extras:ex})){ fechaPers(); refaz(); } }
+  const metas={}; document.querySelectorAll('#piL input.pi-mu').forEach(i=>{ const v=numBr(i.value); if(v!=null&&isFinite(v)&&v>=0) metas[i.dataset.k]=v; });
+  if(await gravaRD('ind',{off,crit,extras:ex,metas})){ fechaPers(); refaz(); } }
 ['toF','pmF','dtF','mnF','piF'].forEach(i=>$(i).addEventListener('mousedown',e=>{ if(e.target===$(i)) ({toF:fechaTor,pmF:fechaPm,dtF:fechaDto,mnF:fechaMan,piF:fechaPers})[i](); }));
 
 const FAZ={tor:sTor,resumo:sResumo,follow:sFollow,gerot:sGerot,plano:sPlano,acoes:sAcoes};
@@ -1858,6 +1866,9 @@ body.final .cal-e{cursor:default}
 .cal-a span{font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.cal-a em{font-style:italic;color:var(--txt3)}
 .tor-2{display:grid;grid-template-columns:1.25fr 1fr;gap:calc(18px*var(--k));flex:1;min-height:0}.tor-2>.rps-col{height:auto;min-height:0}
 table.tor-ag td.rps-txt{min-width:0;white-space:nowrap}table.tor-ag td:last-child,table.tor-ag th:last-child{white-space:nowrap}
+/* IC = a linha INTEIRA em negrito; o resto (IVs) sem negrito nenhum (Renan, 21/12/2026: "ICs devem ser a linha inteira negrito. Restante, sem negrito") */
+table.rps-mx tbody tr.ic td,table.rps-mx tbody tr.ic td.ind .nome,table.rps-mx tbody tr.ic td.ind i.tp,table.rps-mx tbody tr.ic td.ind i.nm{font-weight:700!important}
+table.rps-mx tbody tr.iv td,table.rps-mx tbody tr.iv td.ind .nome,table.rps-mx tbody tr.iv td.ind i.tp,table.rps-mx tbody tr.iv td.ind i.nm,table.rps-mx tbody tr.iv td.ind i.ivc{font-weight:400!important}
 `;
 
 /* ── detalhe do indicador num dia (clique na célula do Gerot) e "Gerar ação" → Plano de Ação (origem RPS) ── */
@@ -2582,6 +2593,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612210510"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612211405"></script>
+<script src="../assets/build-check.js?v=202612211437"></script>
 </body>
 </html>

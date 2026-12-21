@@ -12,7 +12,7 @@ const DISP_META=93, DISP_SONHO=97;   // <93 vermelho · 93–97 amarelo · ≥97
 const PNEUS_SB_URL='https://lozwipoeacpvplgkrxkq.supabase.co';
 const PNEUS_SB_KEY='sb_publishable_ggKEEebc5zjgQDVsF92Upw_6uoLmKe9';
 // branch_id (Prolog) → código Farol (2550 ANG fora do escopo Farol)
-const PNEUS_BRANCH={1676:'MCC T1',1677:'MCC T2',37:'CGR',1906:'CBA T1 WH',1907:'CBA T1',1878:'CBA T2',20:'FLP',30:'GRL',24:'BLC',2517:'NFR',26:'PLT',38:'PIR',2277:'RON'};
+const PNEUS_BRANCH={1676:'MCC T1',1677:'MCC T2',37:'CGR',1906:'CBA T1 WH',1907:'CBA T1',1878:'CBA T2',20:'FLP',30:'GRL',24:'BLC',2517:'NFR',26:'PLT',38:'PIR',2277:'RON',3607:'GNA'};
 
 // ── unidades (código do portal → nome exibido) ──
 // CBA e MCC são separadas por projeto/tier: cada recorte é uma unidade própria

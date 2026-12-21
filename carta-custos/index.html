@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612181114">
+<meta name="build" content="202612211437">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -790,7 +790,7 @@ body.claro input[type=date]{color-scheme:light;}
       <div class="mgrid">
         <label class="mf"><span>Data</span><input type="date" id="f-data" onchange="dataMudou();travaCaixa()"></label>
         <label class="mf"><span>Projeto</span><select id="f-projeto"></select></label>
-        <label class="mf"><span>Equipamento</span><input id="f-equipamento" placeholder="Placa" oninput="this.value=this.value.toUpperCase()"></label>
+        <label class="mf"><span>Equipamento</span><input id="f-equipamento" placeholder="Placa" oninput="this.value=this.value.toUpperCase();equipMudou()"></label>
         <label class="mf"><span>Fornecedor</span><input id="f-fornecedor" placeholder="FORNECEDOR" oninput="this.value=this.value.toUpperCase()"></label>
         <label class="mf"><span>Conta</span><select id="f-conta" onchange="contaMudou()"></select></label>
         <label class="mf"><span>Grupo</span><input id="f-grupo" placeholder="Grupo…" autocomplete="off"></label>
@@ -1366,6 +1366,7 @@ function abrirLanc(id){
                      : 'Aguardando aprovação do coordenador — o farol na tabela libera a OC.')
     : 'Informe a RC, ou marque "sem RC" quando o custo nascer direto na OC.');
   $('mbg').classList.add('open');
+  leAtivos();
   setTimeout(()=>{ const f=$('f-equipamento'); if(f && !f.disabled) f.focus(); }, 30);
 }
 /* Alguns custos nascem direto na OC, sem RC (Renan, 27/08/2026). Marcar
@@ -1397,6 +1398,31 @@ function travaCaixa(){
   s('f-oc', okRc || mesPassado(r), 'Aguardando aprovação da RC (farol verde) para preencher');
   s('f-nf', okOc, mesPassado(r) ? 'Preencha a OC para lançar a NF' : 'Aguardando aprovação da OC (farol verde) para preencher');
 }
+/* PROJETO AUTOMÁTICO PELA PLACA (Renan, 21/12/2026: "quando selecionar a placa/ativo deve selecionar o projeto automático").
+   O projeto do ativo vem do Ginfo (base Ativos) e do cadastro manual (Anhanguera); ao digitar a placa a caixa escolhe o projeto
+   dela entre os da unidade. Continua dando para trocar. Editar um lançamento antigo não mexe no projeto gravado (só ao digitar). */
+let ATV_P=null;
+const plKeyM=p=>{ p=String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,''); return /^[A-Z]{3}\d{4}$/.test(p)?p.slice(0,4)+'ABCDEFGHIJ'[+p[4]]+p.slice(5):p; };
+function leAtivos(){ if(ATV_P) return ATV_P;
+  ATV_P=(async()=>{ const m={}; try{ const [g,a]=await Promise.all([sb.from('ginfo_snapshot').select('data').eq('chave','ativos').limit(1), sb.from('ativos_manual').select('placa,projeto')]);
+      ((g.data&&g.data[0]&&g.data[0].data)||[]).forEach(x=>{ const k=plKeyM(x.Placa); if(k) m[k]=String(x.Projeto||''); });
+      ((a&&a.data)||[]).forEach(x=>{ const k=plKeyM(x.placa); if(k) m[k]=String(x.projeto||''); }); }catch(e){ console.warn('ativos',e); }
+    return m; })(); return ATV_P; }
+const nrmP=t=>String(t||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]+/g,' ').trim();
+/* projeto do Ginfo (ROTA · VANS · AS · EMPURRADA · LATA · ARMAZEM · APOIO) → a opção da caixa (prefixo do Nível 3 do DRE) */
+function projDoAtivo(pg,opts){ const g=nrmP(pg); if(!g||g==='FRETEIRO') return null; const c=opts.map(o=>({o,n:nrmP(o)})); let m=null;
+  if(/VAN/.test(g)) m=c.find(x=>/VAN/.test(x.n));
+  else if(g==='AS'||/AUTO/.test(g)) m=c.find(x=>/AUTO SERV/.test(x.n)||x.n==='AS');
+  else if(/ARMAZ|APOIO/.test(g)) m=c.find(x=>/APOIO|ARMAZ/.test(x.n));
+  else if(/LATA|INSUMO/.test(g)) m=c.find(x=>/INSUMO|LATA/.test(x.n));
+  else if(/EMPURR/.test(g)) m=c.find(x=>/EMPURR/.test(x.n));
+  else m=c.find(x=>x.n===g);
+  if(!m&&c.length===1) m=c[0];   /* unidade de um projeto só (Anhanguera: Distribuição Urbana) */
+  return m?m.o:null; }
+async function equipMudou(){ const el=$('f-equipamento'), k=plKeyM(el.value); if(k.length<7) return;
+  const m=await leAtivos(); if(plKeyM(el.value)!==k||!(k in m)) return;
+  const sel=$('f-projeto'); if(!sel||sel.disabled) return; const alvo=projDoAtivo(m[k],[...sel.options].map(o=>o.value));
+  if(alvo&&sel.value!==alvo){ sel.value=alvo; sel.dispatchEvent(new Event('change',{bubbles:true})); } }
 function ctxUnidadeMudou(){
   const sel=$('f-projeto'), atual=sel.value;
   const projs=projetosBox($('f-unidade').value);
@@ -2118,6 +2144,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612181114"></script>
+<script src="../assets/build-check.js?v=202612211437"></script>
 </body>
 </html>

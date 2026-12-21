@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612180903">
+<meta name="build" content="202612211437">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Compra de Pneus · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -555,7 +555,7 @@ const SIGLA=u=>String(u||'').split(' ')[0];
 const siglas=l=>[...new Set(l.map(SIGLA))];
 const codsDaSigla=(sig,l)=>l.filter(u=>SIGLA(u)===sig);
 /* branch_id do Prolog → unidade (o mesmo mapa do painel de Pneus) */
-const BRANCH={1676:'MCC T1',1677:'MCC T2',37:'CGR',1906:'CBA T1 WH',1907:'CBA T1',1878:'CBA T2',20:'FLP',30:'GRL',24:'BLC',2517:'NFR',26:'PLT',38:'PIR',2277:'RON',2550:'ANG'};
+const BRANCH={1676:'MCC T1',1677:'MCC T2',37:'CGR',1906:'CBA T1 WH',1907:'CBA T1',1878:'CBA T2',20:'FLP',30:'GRL',24:'BLC',2517:'NFR',26:'PLT',38:'PIR',2277:'RON',2550:'ANG',3607:'GNA'};
 
 /* ── NECESSIDADE (Renan, 05/10/2026): pneu instalado abaixo de 4 mm que pede
    pneu NOVO por uma das três premissas —
@@ -1074,7 +1074,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612180903"></script>
+<script src="../assets/build-check.js?v=202612211437"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

@@ -612,6 +612,15 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
     const com = nomes(), g0 = GD; GD = GD.filter(r => r.dia !== '2026-10-20'); monta(); const sem = nomes(); GD = g0; monta(); return { com: com.filter(n => /Armazém|WH </.test(n)), sem: sem.filter(n => /Armazém|WH </.test(n)), n: [com.length, sem.length] }; });
   t(wh.com.length === 2 && wh.sem.length === 0 && wh.n[1] < wh.n[0], 'unidade sem leitura de empilhadeira nas fotos: Checklist Armazém e o IV dele saem do Gerot (com leitura, aparecem)', wh);
   await pronto();
+  // a meta do tempo do checklist e do tempo médio da conformidade é da unidade (Renan, 21/12/2026: "A unidade define")
+  const mu = await pg.evaluate(async () => { const linha = n => { const x = document.createElement('div'); x.innerHTML = DECK.filter(d => d.item === 'gerot').map(d => d.html).join(''); const tr = [...x.querySelectorAll('table.rps-mx tbody tr')].find(r => String((r.querySelector('td.ind .nome') || {}).textContent || '').trim() === n); return tr ? tr.children[1].textContent.trim() : null; };
+    const antes = [linha('Tempo do checklist (min)'), linha('Tempo Médio (min)')]; abrePers(); const ins = [...document.querySelectorAll('#piL input.pi-mu')].map(i => i.dataset.k);
+    document.querySelector('#piL input.pi-mu[data-k="ckt"]').value = '3'; document.querySelector('#piL input.pi-mu[data-k="cft"]').value = '7,5'; await salvaPers();
+    return { antes, ins, depois: [linha('Tempo do checklist (min)'), linha('Tempo Médio (min)')], cl: [indDe('ckt').cl(2.5), indDe('ckt').cl(3), indDe('cft').cl(8)] }; });
+  await pronto(); u = await ups(); const cfgI = u.filter(r => r.chave === 'ind').pop();
+  t(mu.ins.join() === 'cft,ckt' || mu.ins.join() === 'ckt,cft', 'Personalizar: só o tempo do checklist e o tempo médio da conformidade têm o campo Meta', mu.ins);
+  t(/^2(,0)?$/.test(mu.antes[0]) && mu.antes[1] === '—' && /^3(,0)?$/.test(mu.depois[0]) && /^7,5/.test(mu.depois[1]) && cfgI && cfgI.dados.metas && cfgI.dados.metas.ckt === 3 && cfgI.dados.metas.cft === 7.5, 'a meta definida pela unidade grava (ind.metas) e aparece na coluna Meta do Gerot', [mu.antes, mu.depois, cfgI && cfgI.dados.metas]);
+  t(mu.cl.join() === 'r,g,g', 'a cor segue a meta da unidade (tempo mínimo: na meta ou acima = verde)', mu.cl);
   // os links de edição não saem no PDF nem na apresentação
   const fin = await pg.evaluate(() => { const h = docAtual(true); return { final: /<body[^>]*class="[^"]*final/.test(h), regra: /body\.final \.mais,body\.final \.so-ed\{display:none!important\}/.test(h), links: (h.match(/class="[^"]*so-ed/g) || []).length }; });
   t(fin.final && fin.regra && fin.links >= 4, 'PDF e apresentação: os links de edição (so-ed) ficam escondidos', fin);

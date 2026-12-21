@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612180903">
+<meta name="build" content="202612211437">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Gestão de Pneus · Fleet Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1480,7 +1480,8 @@ const UNIDADE_MAP = {
   26:   'PLT',
   38:   'PIR',
   2277: 'RON',
-  2550: 'ANG'
+  2550: 'ANG',
+  3607: 'GNA'
 };
 
 // De-para: código da unidade (UNIDADE_MAP) -> cidade (como aparece na planilha Km/L, col15).
@@ -1496,7 +1497,8 @@ const CIDADE_MAP = {
   'PLT': 'PELOTAS',
   'RON': 'RONDONOPOLIS',
   'PIR': 'PIRAI',
-  'ANG': 'ANHANGUERA'
+  'ANG': 'ANHANGUERA',
+  'GNA': 'GOIANIA'
 };
 
 // ============================================================
@@ -5141,7 +5143,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612180903"></script>
+<script src="../assets/build-check.js?v=202612211437"></script>
 <script>
 /* no layout novo o número grande e os cards dos painéis de Pneus entram na fileira de cards do padrão (Renan, 03/12/2026:
    "Cards fora do padrão"): as classes próprias da página ganham as do padrão (fin-hero/hval/hdel, kpis/kpi/kl/kv/km) */

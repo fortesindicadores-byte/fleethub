@@ -10,7 +10,8 @@ const SUPABASE    = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const SERVICE_KEY = (process.env.SUPABASE_SERVICE_KEY || '').trim();
 
 const BASE_URL   = 'https://prologapp.com/prolog/api/v3';
-const BRANCH_IDS = [1676, 1677, 37, 1906, 1907, 1878, 20, 30, 24, 2517, 26, 38, 2277, 2550];
+/* 3607 = Goiânia (achada pela sonda Prolog Filiais em 21/12/2026; a API não lista as filiais, o código tem de estar aqui) */
+const BRANCH_IDS = [1676, 1677, 37, 1906, 1907, 1878, 20, 30, 24, 2517, 26, 38, 2277, 2550, 3607];
 const PAGE_SIZE  = 100;
 const DELAY_MS   = 6500;   // respeita rate limit 10 req/min
 
