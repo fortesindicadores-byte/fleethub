@@ -106,7 +106,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 6. Cards do Resumo Gerencial: dois com os componentes do número principal + Melhor e Pior unidade vs remunerado.
 7. Sem card dentro de tabela e sem card dentro de card.
 8. Nome longo corta com reticências e fica inteiro na dica.
-9. Conteúdo do card sempre alinhado à esquerda, nunca centralizado. Card de indicador traz no pé a variação: `MoM` (último mês contra o anterior) e `Evol.` (último mês contra o primeiro do recorte), **lado a lado numa linha só, em % inteiro (sem casa decimal)**, só a seta pintada; se não cabe, a letra da linha encolhe, não quebra. Esse é o padrão de cards de todo Resumo Gerencial. No Gestão à Vista (foto do dia) o pé é `MoM` (hoje contra o fechamento do mês anterior) e `YTD` (acumulado do ano); o card principal e os cards das visões de indicador levam `MoM · YTD · Evol.`; a meta vai na dica do card.
+9. Conteúdo do card sempre alinhado à esquerda, nunca centralizado. Card de indicador traz no pé a variação: `MoM` (último mês contra o anterior) e `Evol.` (último mês contra o primeiro do recorte), **lado a lado numa linha só, em % inteiro (sem casa decimal)**, só a seta pintada; se não cabe, a letra da linha encolhe, não quebra. Esse é o padrão de cards de todo Resumo Gerencial. No Gestão à Vista (foto do dia) o pé é `MoM` (hoje contra o fechamento do mês anterior) e `YTD` (o VALOR acumulado do ano, não variação: média dos fechamentos mensais e de hoje); o card principal e os cards das visões de indicador levam `MoM · YTD · Evol.`; a meta vai na dica do card.
 10. O mesmo valor não aparece duas vezes no card (ex.: o % ao lado do número e de novo embaixo).
 
 ## 8. Tabelas
