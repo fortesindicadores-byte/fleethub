@@ -254,7 +254,9 @@
     d.documentElement.classList.add('fundo-azul');
     var st=d.createElement('style'); st.id='fundo-azul';
     st.textContent='@media(min-width:861px){'+
-      'html.fundo-azul body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116;--nv-bg:#0B1116;--fundo:#0B1116}'+
+      'html.fundo-azul body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116;--nv-bg:#0B1116;--fundo:#0B1116;--dk-side:#1B1B1B;--nv-side:#1B1B1B}'+
+      /* o menu usa o cinza que era o do fundo, mais escuro (Renan, 21/12/2026: "o cinza do menu, use o cinza que atualmente é o do fundo") */
+      'html.fundo-azul body:not(.claro) .side,html.fundo-azul body:not(.claro) .hside,html.fundo-azul body:not(.claro) .adm-side{background:#1B1B1B!important}'+
     '}';
     (d.head||d.documentElement).appendChild(st);
   }
