@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210434">
+<meta name="build" content="202612210458">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -360,7 +360,11 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .side .sq:hover{background:var(--hover);}
 .side .sq.on{background:var(--hover);}
 .side .sq-p{display:none;}
-.side .sq-n{flex:0 0 18px;height:auto;border:0;border-radius:0;justify-content:flex-start;font-size:11px;font-weight:600;color:var(--txt3);background:transparent!important;}
+.side .sq-n{flex:0 0 20px;height:auto;border:0;border-radius:0;justify-content:flex-start;font-size:11px;font-weight:600;color:var(--laranja);background:transparent!important;}
+/* número do slide "1." em laranja; no notebook, quando as linhas encolhem para caber, a letra do menu cai meio ponto ou um ponto (Renan, 21/12/2026: "Muito colados os textos no menu. Acho que pode diminuir 1px no notebook, ou 0,5px") */
+.side .sq.on .sq-n{color:var(--laranja)!important;}
+.side.lt1 .sq-t b,.side.lt1 .s-item{font-size:12px!important;}.side.lt1 .sq-n{font-size:10.5px;}
+.side.lt2 .sq-t b,.side.lt2 .s-item{font-size:11.5px!important;}.side.lt2 .sq-n{font-size:10px;}
 .side .sq-t b{font-size:12.5px;font-weight:500;color:var(--txt2);}.side .sq:hover .sq-t b{color:var(--txt);}.side .sq.on .sq-t b{color:var(--txt);font-weight:600;}
 .side .sq-t i{display:none;}
 .side .sq-b{opacity:0;padding:1px;}.side .sq:hover .sq-b,.side .sq.off .sq-b[data-ac="olho"]{opacity:1;}
@@ -634,7 +638,7 @@ const opcDe=c=>String(c).startsWith('CBA ')?(c==='CBA T2'?'CBA T2':'CBA T1'):BAS
 const escolhe=v=>{ SEL=v; COD=BASE(v); CODS=MINHAS.filter(c=>opcDe(c)===SEL); };
 const BASE=c=>CartaCalc.UNIT_BASE(c);
 let FR=null, LIN=[], MESES=[], PROJS=[], FCA=[], FCA_ANT=[], FCA_ERR='', DRE_ERR='';
-let MOD=null, DECK=[], POS=0, SEQ=[];
+let MOD=null, DECK=[], DECK_X=[], POS=0, SEQ=[];
 const D={VF:null,KM:null,SC:null,TERM:null,ELITE:null,ARV:null,CARTA:null,GAV:null};               // o que cada painel devolveu (ou {erro})
 let BANCO_ERR='';
 
@@ -1311,9 +1315,11 @@ function monta(){
   /* numeração só dos slides de conteúdo: capa, sumário, divisórias e encerramento não contam (Renan, 27/11/2026) */
   let nc=0; cont.forEach(c=>{ c.n=c.div?null:++nc; }); meio.forEach(it=>{ if(it.pg!=null){ const p=cont.slice(it.pg).find(c=>c.item===it.id&&c.n!=null); it.pg=p?p.n:null; } });
   const sumIt=cont.filter(c=>c.sum&&!c.div).map(c=>({pg:c.n,t:c.sum}));
-  DECK=[{item:'capa',html:AS.capa({titulo:MOD.titulo,uni:UNI()+' · '+COD,vig:VIG||''})},{item:'sumario',html:AS.sumario({itens:sumIt,vig:VIG||''})}].concat(cont);
-  DECK.push({item:'fim',html:AS.fim({uni:UNI()+' · '+COD,vig:VIG||''})});
-  SEQ=[{id:'capa',t:'Capa',s:'Fixo no começo',fixo:1,pg:null},{id:'sumario',t:'Sumário',s:'Fixo depois da capa',fixo:1,pg:null}].concat(meio,[{id:'fim',t:'Encerramento',s:'Fixo no fim',fixo:1,pg:null}]);
+  /* AS DIVISÓRIAS DE CAPÍTULO SÓ EXISTEM NO ARQUIVO (Renan, 21/12/2026: "essas entrecapas, não sei se precisa aqui. só quando gerar pdf ou ppt"):
+     DECK = o que a tela mostra (prévia, lateral, Apresentar), sem elas; DECK_X = o do PDF, do PPT e do Salvar reunião, com elas */
+  const c0={item:'capa',html:AS.capa({titulo:MOD.titulo,uni:UNI()+' · '+COD,vig:VIG||''})}, c1={item:'sumario',html:AS.sumario({itens:sumIt,vig:VIG||''})}, cf={item:'fim',html:AS.fim({uni:UNI()+' · '+COD,vig:VIG||''})};
+  DECK_X=[c0,c1].concat(cont,[cf]); DECK=[c0,c1].concat(cont.filter(c=>!c.div),[cf]);
+  SEQ=[{id:'capa',t:'Capa',s:'Fixo no começo',fixo:1,pg:null},{id:'sumario',t:'Sumário',s:'Fixo depois da capa',fixo:1,pg:null}].concat(meio.filter(it=>!it.div),[{id:'fim',t:'Encerramento',s:'Fixo no fim',fixo:1,pg:null}]);
   const atual=atual0, i=_foco?DECK.findIndex(d=>d.item===_foco):-1; _foco=null;
   POS=i>=0?i:Math.min(POS,DECK.length-1); if(i<0&&atual){ const j=DECK.findIndex(d=>d.item===atual); if(j>=0&&DECK[POS].item!==atual) POS=j; }
   desenhaSeq(); desenhaPrev(); avisos();
@@ -1323,17 +1329,18 @@ let _foco=null;
 const ESTILO=(()=>{ try{ const e=new URLSearchParams(location.search).get('estilo'); return e==='limpo'||e==='echarts'||e==='deck'?e:e==='original'?'':'branco'; }catch(e){ return 'branco'; } })();   /* 02/12/2026: os slides voltam ao branco, sem card atrás (Renan: "Nas apresentações não era pra mexer e colocar cards no fundo · As reuniões mantinha"); o deck fica em ?estilo=deck */   /* visão final = branco (Renan, 26/11/2026); a de cards fica em ?estilo=original */
 /* linhas de separação da RPM como eram em 27/11: o cinza claro --linha, 1 px (Renan, 30/11/2026: "Ficaram horríveis as linhas assim. Volte como era na sexta 27/11… em todos slides da reunião mensal"); a régua de 1,25 px de tela e o tom --fil ficam só na RPS */
 const RPM_CSS='html:root,html body,html body.escuro{--fil:var(--linha)}';
-const docAtual=final=>AS.doc({estilo:ESTILO==='branco'?'limpo branco':ESTILO,base:new URL('../assets/',location.href).href,titulo:`${MOD.titulo} · ${UNI()}`,slides:DECK.map(d=>d.html),final,escuro:!document.body.classList.contains('claro'),css:((document.getElementById('fca-tabela-css')||{}).textContent||'')+RPM_CSS});
+const docAtual=(final,arq)=>AS.doc({estilo:ESTILO==='branco'?'limpo branco':ESTILO,base:new URL('../assets/',location.href).href,titulo:`${MOD.titulo} · ${UNI()}`,slides:(arq&&DECK_X.length?DECK_X:DECK).map(d=>d.html),final,escuro:!document.body.classList.contains('claro'),css:((document.getElementById('fca-tabela-css')||{}).textContent||'')+RPM_CSS});
 const OLHO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const OLHO_X='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a20.3 20.3 0 0 1 5.1-5.9M9.9 5.2A10.4 10.4 0 0 1 12 5c7 0 11 7 11 7a20.6 20.6 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
 const LAPIS='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 const COPIA='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 const LIXO='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
-function ajustaLat(){ const sd=document.querySelector('.side'); if(!sd||innerWidth<=860||sd.classList.contains('mini')){ if(sd){ sd.classList.remove('lh'); sd.style.removeProperty('--lh'); } return; }
-  sd.classList.remove('lh'); sd.style.removeProperty('--lh');
+function ajustaLat(){ const sd=document.querySelector('.side'); if(!sd||innerWidth<=860||sd.classList.contains('mini')){ if(sd){ sd.classList.remove('lh','lt1','lt2'); sd.style.removeProperty('--lh'); } return; }
+  sd.classList.remove('lh','lt1','lt2'); sd.style.removeProperty('--lh');
   const ref=sd.querySelector('.s-acoes .s-item')||sd.querySelector('.s-volta .s-item')||sd.querySelector('.s-item'); let h=ref?Math.round(ref.getBoundingClientRect().height):31; if(!(h>0)) return;
   const its=sd.querySelectorAll('#seq .sq, .s-item'); sd.style.setProperty('--lh',h+'px'); sd.classList.add('lh');
-  for(let i=0;i<8;i++){ const over=sd.scrollHeight-sd.clientHeight; if(over<=0||h<=16) break; h=Math.max(16,h-Math.ceil(over/Math.max(1,its.length))); sd.style.setProperty('--lh',h+'px'); } }
+  for(let i=0;i<8;i++){ const over=sd.scrollHeight-sd.clientHeight; if(over<=0||h<=16) break; h=Math.max(16,h-Math.ceil(over/Math.max(1,its.length))); sd.style.setProperty('--lh',h+'px'); }
+  sd.classList.toggle('lt1',h<28&&h>=23); sd.classList.toggle('lt2',h<23); }   // linha apertada = letra menor
 addEventListener('resize',()=>{ clearTimeout(window._lat); window._lat=setTimeout(ajustaLat,120); });
 { const f0=desenhaSeq; desenhaSeq=function(){ const r=f0.apply(this,arguments); try{ ajustaLat(); }catch(e){} return r; }; }
 if(typeof trocaMini==='function'){ const t0=trocaMini; trocaMini=function(){ const r=t0.apply(this,arguments); setTimeout(ajustaLat,50); return r; }; }
@@ -1342,7 +1349,7 @@ function desenhaSeq(){
   const at=DECK[POS]&&DECK[POS].item;
   $('seq').innerHTML=SEQ.map(it=>{ const n=it.sl?it.sl.length:0, sub=it.fixo?it.s:it.off?'Fora da apresentação':it.esperando?`${it.s} · lendo…`:`${it.s} · ${n} ${n===1?'slide':'slides'}`;
     return `<div class="sq${it.fixo?' fixo':''}${it.off?' off':''}${it.id===at?' on':''}${it.div?' dv':''}" data-id="${esc(it.id)}"${it.fixo?'':' draggable="true"'}>
-      <span class="sq-p">⋮⋮</span><span class="sq-n">${it.pg!=null?it.pg:'–'}</span>
+      <span class="sq-p">⋮⋮</span><span class="sq-n">${it.pg!=null?it.pg+'.':'–'}</span>
       <span class="sq-t"><b>${esc(it.div?String(it.t).replace(/^Cap[íi]tulo\s*·\s*/i,''):it.t)}</b><i>${esc(sub)}</i></span>
       ${it.id==='capa'?`<button class="sq-b" data-ac="tit" title="Editar o título da capa (${esc(MOD.titulo)})">${LAPIS}</button>`:''}
       ${it.txt?`<button class="sq-b" data-ac="edita" title="Editar o recado">${LAPIS}</button>`:''}
@@ -1432,7 +1439,8 @@ function ajusta(){ const t=$('tela'), q=$('telaQ'), pe=document.querySelector('.
   if(innerWidth>860){ const aW=t.clientWidth, aH=t.clientHeight, wA=Math.min(aW-72,aH*16/9), wB=Math.min(aW,(aH-30)*16/9); if(wA>=wB*.97){ lim=wA; tm=0; } else { lim=wB; tm=30; } lim=Math.min(lim,(aH-NAV)*16/9); }
   const w=Math.floor(Math.max(120,lim)); q.style.width=w+'px'; const ww=q.offsetWidth||w, hh=Math.floor(ww*9/16); q.style.height=hh+'px';
   const mt=tm<0?0:Math.floor(Math.max(tm,(t.clientHeight-hh)/2)); q.style.marginTop=tm<0?'':mt+'px';
-  if(pe) pe.style.bottom=tm<0?'':Math.round((t.clientHeight-hh-mt+8-22)/2-8)+'px';   // a navegação no meio da margem de baixo
+  const av=$('avisos'), ah=av&&av.offsetHeight?av.offsetHeight+8:0;   // com a linha de aviso embaixo, a navegação fica acima dela, não por cima
+  if(pe) pe.style.bottom=tm<0?'':Math.round((t.clientHeight-hh-mt+8-22)/2-8+ah)+'px';   // a navegação no meio da margem de baixo
   q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); }); }
 /* as linhas divisórias com 1,5 pixel de tela: com 1 px, a que cai entre dois pixels some (Renan, 29/11/2026); o mesmo do RPS */
 function fio(f,e){ /* a RPM fica com 1 px (o padrão da base); a conta por pixel de tela é só da RPS */ }
@@ -1538,7 +1546,7 @@ async function gerar(fmt){
   const lab=b.querySelector('.lbp'), av=t=>{ lab.textContent=t.length>34?t.slice(0,32)+'…':t; b2.textContent=t.replace(/^Montando o \S+ · /,'').replace('…',''); };
   try{ try{ await Promise.all(['700 44px "Libre Baskerville"','300 14px Montserrat','800 20px Montserrat'].map(f=>document.fonts.load(f))); }catch(_){}      // o html2canvas desenha no canvas DESTA página: a fonte tem de estar carregada aqui
     const nome=`Apresentacao_${UNI().replace(/\s+/g,'_')}_${VIG||'sem-mes'}.${ppt?'pptx':'pdf'}`;
-    const n=ppt?await ApresBase.pptx(docAtual(true),nome,av,`${MOD.titulo} · ${UNI()}`):await ApresBase.pdf(docAtual(true),nome,av); av(`${ppt?'PPT':'PDF'} pronto · ${n} slides`); }
+    const n=ppt?await ApresBase.pptx(docAtual(true,true),nome,av,`${MOD.titulo} · ${UNI()}`):await ApresBase.pdf(docAtual(true,true),nome,av); av(`${ppt?'PPT':'PDF'} pronto · ${n} slides`); }
   catch(e){ console.error(e); alert('Não consegui gerar o '+(ppt?'PowerPoint':'PDF')+': '+((e&&e.message)||e)); }
   finally{ setTimeout(()=>{ lab.textContent=rot; b2.textContent=rot; b2.disabled=false; delete document.body.dataset.gerando; },2500); }
 }
@@ -1549,7 +1557,7 @@ async function salvarReuniao(){
   if(!DECK.length||!sb||!VIG) return; const b=$('btSalvar'); if(document.body.dataset.gerando) return; document.body.dataset.gerando='1'; b.disabled=true;
   const lab=b.querySelector('.n')||b, rot='Salvar reunião', av=t=>{ lab.textContent=t.replace(/^Montando o \S+ · /,'').replace('…',''); };
   try{ try{ await Promise.all(['700 44px "Libre Baskerville"','300 14px Montserrat','800 20px Montserrat'].map(f=>document.fonts.load(f))); }catch(_){}
-    const r=await ReuniaoSalva.salvar({sb,tipo:'RPM',sigla:COD,unidade:CODS[0]||COD,periodo:VIG,titulo:MOD.titulo||'',doc:docAtual(true),aviso:av,nome:`RPM_${COD}_${VIG}.pdf`});
+    const r=await ReuniaoSalva.salvar({sb,tipo:'RPM',sigla:COD,unidade:CODS[0]||COD,periodo:VIG,titulo:MOD.titulo||'',doc:docAtual(true,true),aviso:av,nome:`RPM_${COD}_${VIG}.pdf`});
     _salvaKey=''; av(`Salva · ${r.paginas} slides`); atualizaSalva(); }
   catch(e){ console.error(e); alert('Não consegui salvar a reunião: '+((e&&e.message)||e)); }
   finally{ setTimeout(()=>{ lab.textContent=rot; b.disabled=false; delete document.body.dataset.gerando; },3000); }
@@ -1665,6 +1673,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612210434"></script>
+<script src="../assets/build-check.js?v=202612210458"></script>
 </body>
 </html>

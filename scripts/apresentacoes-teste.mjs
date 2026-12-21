@@ -143,7 +143,8 @@ console.log('1 · GRL, out/26, o roteiro inteiro');
   let E = await estado(pg);
   ok('abre no último mês com realizado', E.vig === '2026-10' && /fechamento de out\/26/.test(E.sub), E.sub);
   const ids = E.seq.map(x => x.split('|')[1]);
-  ok('sequência do roteiro', ids.join() === 'capa,sumario,div:res,prometido,sc,fin,ahav,div:pq,km,arv,div:ind,term,rpm,div:rec,elite,gav,fim', ids.join());
+  ok('sequência do roteiro na tela, sem as divisórias de capítulo (só no PDF e no PPT)', ids.join() === 'capa,sumario,prometido,sc,fin,ahav,km,arv,term,rpm,elite,gav,fim' && await pg.evaluate(() => !DECK.some(d => String(d.item).startsWith('div:')) && !document.querySelector('#seq .sq.dv')), ids.join());
+  ok('número do slide na lateral com ponto (1.)', await pg.evaluate(() => { const n = [...document.querySelectorAll('#seq .sq:not(.fixo) .sq-n')].map(e => e.textContent); return n.length > 5 && n[0] === '1.' && n.every(x => /^\d+\.$/.test(x)); }));
   const T = await titulos(pg);
   ok('um bloco por projeto: a árvore do projeto e, em seguida, cada pacote que desviou nele (maior primeiro) com o FCA dele',
     T.indexOf('Árvore · Rota') > 0 && T[T.indexOf('Árvore · Rota') + 1] === 'Árvore · Rota · Pneus' && T[T.indexOf('Árvore · Rota · Pneus') + 1] === 'FCA · Rota · Pneus' && T[T.indexOf('FCA · Rota · Pneus') + 1] === 'Árvore · Rota · Manutenções' && T[T.indexOf('Árvore · Rota · Manutenções') + 1] === 'FCA · Rota · Manutenções' && T.includes('Árvore · Rota (van)'), T.join(' | '));
@@ -151,7 +152,7 @@ console.log('1 · GRL, out/26, o roteiro inteiro');
     ok('Combustíveis abre até os indicadores: Km rodado, R$/km, R$/L, Km/L, viagens e a diferença', ['Km rodado', 'R$/km', 'R$/L · preço', 'Km/L · eficiência', 'Viagens no mês', 'Diferença DRE'].every(x => a.includes(x)), a.slice(0, 300)); }
   { const a = await txtT(pg, 'Árvore · Rota'); ok('a árvore do projeto não tem Observações', !/Observações/.test(a), a.slice(0, 120)); }
   ok('todo pacote que desviou abre a árvore (Combustíveis também); Seguros e IPVA fora da árvore', T.includes('Árvore · Rota · Combustíveis') && !T.some(t => /Seguros/.test(t)) && !T.some(t => /FCA · .*Seguros/.test(t)) && !T.some(t => /ICMS/.test(t)), T.join(' | '));
-  ok('divisórias numeradas por capítulo', await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.filter(d => d.item.startsWith('div:')).map(d => d.html).join(''); return x.textContent.replace(/\s+/g, ' '); }).then(t => /01.*Resultado.*02.*Por quê.*03.*Indicadores.*04.*Reconhecimento/.test(t)));
+  ok('divisórias numeradas por capítulo no arquivo (PDF, PPT e Salvar)', await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK_X.filter(d => d.item.startsWith('div:')).map(d => d.html).join(''); return x.textContent.replace(/\s+/g, ' '); }).then(t => /01.*Resultado.*02.*Por quê.*03.*Indicadores.*04.*Reconhecimento/.test(t)));
   const sum = await txt(pg, 'sumario');
   ok('sumário com os slides (sem as divisórias) e a página de cada um', /Follow-up · Set\/26/.test(sum) && /Árvore · Rota · Pneus/.test(sum) && /FCA · Rota · Manutenções/.test(sum) && !/Resultado/.test(sum.replace('Resultado', '').replace(/Resultado/g, '')) , sum.slice(0, 220));
   // Financeiro

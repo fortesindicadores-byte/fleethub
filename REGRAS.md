@@ -18,7 +18,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 6. **Medir antes de afirmar.** Hipótese sobre dado ou causa se confere com os dados reais antes de virar resposta.
 7. **Conferir na tela antes de publicar**, no Chromium, em 1366×768, 1600×900, 1920×1080 e na tela dele (1934×940), nos dois temas.
 8. **Tudo que ele vai rodar (SQL, script, comando) vai colado no chat**, inteiro. Caminho de arquivo não conta.
-9. **Arquivo para ele baixar** vai no chat e no OneDrive (pasta Arquivos do Claude), com o link de download direto.
+9. **Arquivo para ele baixar** (planilha, PDF, deck) vai no chat e no OneDrive (pasta Arquivos do Claude), com o link de download direto. Documento do repositório (regras, guias, código) NÃO vai para o OneDrive.
 10. **Nada de dado real no repositório** (placa, CPF, nome, valor, e-mail). Log do Actions é público: só contagem e forma.
 11. **Publicar direto no main e avisar.** Conferir o "pages build and deployment" antes de dizer que está no ar. Subir o `<meta name="build">` da página.
 12. **Responder em português, direto, sem travessão.** Quando ele pergunta "por quê", responder o porquê antes de mexer.
@@ -70,6 +70,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. O menu não rola: as linhas encolhem para caber (`ajustaLat`).
 8. Só entra no menu o que tem uso. Item que "polui" sai.
 9. Recolhido, vira ícones com dica no hover.
+10. Lateral das reuniões (RPS e RPM): o número do slide é `1.`, `2.`, com ponto e em laranja. Quando as linhas encolhem para caber (notebook), a letra do menu cai para 12 px (linha abaixo de 28 px) ou 11,5 px (abaixo de 23 px).
 
 ## 5. Topo e filtros
 
@@ -161,7 +162,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 
 1. RPS e RPM têm o MESMO palco: 8 px de margem, slide 16:9 no meio da altura, tema ao lado do slide, ações na lateral. Mesmas dimensões nas duas.
 2. O slide tem moldura. Nada flutuando por cima do slide.
-3. Navegação: a lateral lista os slides e as setas do teclado passam. Na RPM a navegação "‹ 5 de 13 ›" fica na margem de baixo.
+3. Navegação: a lateral lista os slides e as setas do teclado passam. Na RPM a navegação "‹ 5 de 13 ›" fica na margem de baixo, acima da linha de aviso (nunca por cima dela).
 4. Slides no estilo branco: sem card atrás, linhas finas separando blocos, sem cantos, fundo liso e marca d'água.
 5. Slides de resumo no arranjo do Financeiro: card do resultado à esquerda, gráficos à direita; todo resumo tem YTD.
 6. Cabeçalho de tabela de slide `#2A2A2A`, sem linha vertical. Status e prazo = texto + farol redondo.
@@ -169,7 +170,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 8. Gerot: numeração do book do DPO/VPO; cada linha classificada IC ou IV (IC = resultado; IV = causa, embaixo do IC).
 9. Filtros da reunião moram no cabeçalho do slide.
 10. Apresentar, PDF e PPT saem do mesmo desenho, no tema da tela.
-11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar.
+11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar. As divisórias de capítulo (entrecapas) só entram no PDF, no PPT e no Salvar reunião; na tela (lateral, prévia, Apresentar) não aparecem.
 12. Logo e marca: só arquivo oficial que ele mandar. Não desenhar logo.
 
 ## 13. Responsivo
