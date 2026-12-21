@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210423">
+<meta name="build" content="202612210434">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -373,7 +373,9 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .side .sq[draggable]{cursor:grab;}
 .side .sq-in{width:100%;background:var(--app);border:1px solid var(--laranja);border-radius:6px;color:var(--txt);font-family:inherit;font-size:12.5px;font-weight:500;padding:3px 7px;outline:none;text-transform:none;letter-spacing:0;}
 .palco-top .filtros{gap:2px;}
-.side .s-rec{flex:0 0 auto;margin-top:6px;}
+.side .s-rec{flex:0 0 auto;margin-top:0;}
+/* toda linha da lateral com a MESMA distância (Renan, 21/12/2026: "Porque a distância entre os de baixo, entre um texto e outro, é maior que a de cima?"): sem os 6 px acima do Recado do gestor e sem os 2 px entre Voltar a Reuniões e Voltar ao Hub */
+.side .s-volta{gap:0;}
 .side.mini .seq-l,.side.mini .s-salvo{display:none;}
 .seq{display:flex;flex-direction:column;min-height:0;padding:14px 12px 12px;}
 .seq h3{font-size:12px;font-weight:800;margin:0 4px;}
@@ -2540,6 +2542,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612210423"></script>
+<script src="../assets/build-check.js?v=202612210434"></script>
 </body>
 </html>

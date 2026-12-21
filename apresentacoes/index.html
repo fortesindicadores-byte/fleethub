@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210411">
+<meta name="build" content="202612210434">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -371,7 +371,9 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .side .sq[draggable]{cursor:grab;}
 .side .sq-in{width:100%;background:var(--app);border:1px solid var(--laranja);border-radius:6px;color:var(--txt);font-family:inherit;font-size:12.5px;font-weight:500;padding:3px 7px;outline:none;text-transform:none;letter-spacing:0;}
 .palco-top .filtros{gap:2px;}
-.side .s-rec{flex:0 0 auto;margin-top:6px;}
+.side .s-rec{flex:0 0 auto;margin-top:0;}
+/* toda linha da lateral com a MESMA distância (Renan, 21/12/2026: "Porque a distância entre os de baixo, entre um texto e outro, é maior que a de cima?"): sem os 6 px acima do Recado do gestor e sem os 2 px entre Voltar a Reuniões e Voltar ao Hub */
+.side .s-volta{gap:0;}
 .side.mini .seq-l,.side.mini .s-salvo{display:none;}
 .seq{display:flex;flex-direction:column;min-height:0;padding:14px 12px 12px;}
 .seq h3{font-size:12px;font-weight:800;margin:0 4px;}
@@ -466,18 +468,21 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .palco .pe-dir .bt:focus{outline:none;} .palco .pe-dir .bt:focus-visible{border-color:var(--laranja);}
 body.claro .palco .pe-dir .bt{background:rgba(28,27,25,.045);border-color:rgba(15,23,42,.12);color:#4F4C47;}
 body.claro .palco .pe-dir .bt:hover{background:rgba(28,27,25,.08);color:#1C1B19;}
-/* MARGENS MENORES EM VOLTA DO SLIDE (Renan, 21/12/2026: "Deixe slide como estava, mas margens bem menores. otimize o espaço"):
-   o slide segue com a moldura, as ações e o tema no alto e a navegação embaixo; a área perde as folgas */
+/* O PALCO DA RPM É O DA RPS, COM AS MESMAS DIMENSÕES (Renan, 21/12/2026: "Não ficou igual as margens aqui e lá na RPS (quero mesmas
+   dimensões)" · "Os toggles acima podem talvez ficar no menu lateral"): as ações foram para a seção Ações da lateral; a área tem 8 px dos
+   lados, em cima e embaixo; o tema fica ao lado do slide (ou em cima, quando não sobra largura) e o slide no meio da altura, pelo MESMO
+   ajusta() da RPS. A navegação "‹ 5 de 13 ›" (a lateral lista o bloco, não cada slide) fica na margem de baixo, sem tirar altura do slide */
+.s-acoes .s-item{width:100%;background:transparent;border:0;cursor:pointer;font-family:inherit;text-align:left;}
+.s-acoes .s-item .n{margin-left:0;font-size:inherit;color:inherit;font-weight:inherit;}
+.s-acoes .s-item[disabled]{opacity:.5;cursor:default;}
+.s-acoes .s-item.salva::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--verde);margin-left:auto;flex:0 0 auto;}
 @media(min-width:861px){
   .cols{padding:0 8px 8px!important;}
-  .palco{padding:36px 0 0!important;}
-  .palco .pe-dir{top:5px;}
-  .palco .pe-dir .bt{height:26px;}
-  .palco .pe-dir .bt.ico{width:26px;}
-  /* a navegação "‹ 5 de 13 ›" fica embaixo (Renan, 21/12/2026: "slides da árvore até o FCA precisam da seta abaixo pra passar": a lateral
-     lista o bloco, não cada slide dele). Com as ações em cima (36 px) e a navegação embaixo (3 + 26 + 8), o slide fica no meio da altura */
-  .palco-pe{min-height:26px;margin-top:3px;}
-  .palco-pe .nav{width:24px;height:24px;}
+  .palco{padding:8px 0 0!important;}
+  .palco #btTema{position:absolute;top:8px;right:0;z-index:4;}
+  .palco-pe{position:absolute;left:0;right:0;bottom:-6px;height:22px;min-height:0;margin:0;justify-content:center;gap:8px;pointer-events:none;z-index:4;}
+  .palco-pe>*{pointer-events:auto;}
+  .palco-pe .nav{width:22px;height:22px;}
 }
 
 /* ── layout novo do portal na casca (Renan, 01/12/2026): fundo liso, sem moldura nem grão, lateral sólida sem espelho ── */
@@ -508,6 +513,14 @@ body.claro .side{--hover:rgba(15,23,42,.07);}
     <div class="seq-l" id="seq"></div>
     <button class="s-item s-rec" onclick="novoRecado()" title="Slide de texto do gestor"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Recado do gestor</button>
     <span id="btPdf" hidden><span class="lbp"></span></span><span id="btPpt" hidden><span class="lbp"></span></span>
+    <!-- as ações moram na lateral, como na RPS (Renan, 21/12/2026: "Os toggles acima podem talvez ficar no menu lateral" · "quero mesmas dimensões") -->
+    <div class="s-sec">Ações</div>
+    <div class="s-acoes">
+      <button class="s-item" onclick="apresentar()" title="Apresentar em tela cheia"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg> <span class="n">Apresentar</span></button>
+      <button class="s-item" id="btPdf2" onclick="gerarPdf()" title="Gerar PDF"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> <span class="n">Gerar PDF</span></button>
+      <button class="s-item" id="btPpt2" onclick="gerarPpt()" title="Gerar PPT"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> <span class="n">Gerar PPT</span></button>
+      <button class="s-item" id="btSalvar" onclick="salvarReuniao()" title="Salvar a reunião no portal (Reuniões salvas)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> <span class="n">Salvar reunião</span></button>
+    </div>
     <div class="s-volta">
       <a class="s-item" href="../reunioes/" style="text-decoration:none" title="Voltar a Reuniões de Rotina">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -557,14 +570,11 @@ body.claro .side{--hover:rgba(15,23,42,.07);}
               
             </div>
             <div class="tela" id="tela"><div class="tela-q" id="telaQ"><iframe id="prev" title="Prévia do slide"></iframe></div><div class="tela-msg" id="telaMsg">Montando os slides…</div></div>
+            <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
             <div class="palco-pe">
               <button class="nav" onclick="vai(-1)" title="Slide anterior"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
               <span id="cont">—</span>
               <button class="nav" onclick="vai(1)" title="Próximo slide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
-              <div class="pe-dir"><button class="bt ico" onclick="restaurar()" title="Restaurar o padrão: a sequência padrão, com todos os blocos ligados"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button class="bt ico" onclick="carregar(true)" title="Atualizar dados"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></button><button class="bt" onclick="apresentar()"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg> Apresentar</button>
-              <button class="bt pri" id="btPdf2" onclick="gerarPdf()">Gerar PDF</button>
-              <button class="bt pri" id="btPpt2" onclick="gerarPpt()">Gerar PPT</button>
-              <button class="bt pri" id="btSalvar" onclick="salvarReuniao()" title="Salvar a reunião no portal (Reuniões salvas)">Salvar</button><button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button></div>
             </div>
             <div class="av-linha" id="avisos" style="display:none"></div>
           </div>
@@ -1417,7 +1427,13 @@ function mostra(){
   set('cont',`${POS+1} de ${DECK.length}`); barraFiltro(); cabFiltros();
 }
 function vai(d){ const n=Math.max(0,Math.min(DECK.length-1,POS+d)); if(n===POS) return; POS=n; mostra(); desenhaSeq(); const el=document.querySelector('.sq.on'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'}); }
-function ajusta(){ const t=$('tela'), q=$('telaQ'); const w=Math.floor(Math.max(120,Math.min(t.clientWidth,t.clientHeight*16/9))); q.style.width=w+'px'; const ww=q.offsetWidth||w; q.style.height=Math.floor(ww*9/16)+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); });  const pa=t.closest('.palco'); if(pa){ const rp=pa.getBoundingClientRect(), rq=q.getBoundingClientRect(); pa.style.setProperty('--tq-l',Math.max(0,rq.left-rp.left)+'px'); pa.style.setProperty('--tq-r',Math.max(0,rp.right-rq.right)+'px'); } }
+function ajusta(){ const t=$('tela'), q=$('telaQ'), pe=document.querySelector('.palco-pe');
+  let lim=Math.min(t.clientWidth,t.clientHeight*16/9), tm=-1; const NAV=40;   // a mesma conta da RPS; NAV = sobra mínima de altura (a navegação mora na margem de baixo)
+  if(innerWidth>860){ const aW=t.clientWidth, aH=t.clientHeight, wA=Math.min(aW-72,aH*16/9), wB=Math.min(aW,(aH-30)*16/9); if(wA>=wB*.97){ lim=wA; tm=0; } else { lim=wB; tm=30; } lim=Math.min(lim,(aH-NAV)*16/9); }
+  const w=Math.floor(Math.max(120,lim)); q.style.width=w+'px'; const ww=q.offsetWidth||w, hh=Math.floor(ww*9/16); q.style.height=hh+'px';
+  const mt=tm<0?0:Math.floor(Math.max(tm,(t.clientHeight-hh)/2)); q.style.marginTop=tm<0?'':mt+'px';
+  if(pe) pe.style.bottom=tm<0?'':Math.round((t.clientHeight-hh-mt+8-22)/2-8)+'px';   // a navegação no meio da margem de baixo
+  q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); }); }
 /* as linhas divisórias com 1,5 pixel de tela: com 1 px, a que cai entre dois pixels some (Renan, 29/11/2026); o mesmo do RPS */
 function fio(f,e){ /* a RPM fica com 1 px (o padrão da base); a conta por pixel de tela é só da RPS */ }
 if(window.ResizeObserver) new ResizeObserver(ajusta).observe($('tela')); window.addEventListener('resize',ajusta);
@@ -1531,12 +1547,12 @@ const gerarPdf=()=>gerar('pdf'), gerarPpt=()=>gerar('ppt');
 let _salvaKey='';
 async function salvarReuniao(){
   if(!DECK.length||!sb||!VIG) return; const b=$('btSalvar'); if(document.body.dataset.gerando) return; document.body.dataset.gerando='1'; b.disabled=true;
-  const rot='Salvar', av=t=>{ b.textContent=t.replace(/^Montando o \S+ · /,'').replace('…',''); };
+  const lab=b.querySelector('.n')||b, rot='Salvar reunião', av=t=>{ lab.textContent=t.replace(/^Montando o \S+ · /,'').replace('…',''); };
   try{ try{ await Promise.all(['700 44px "Libre Baskerville"','300 14px Montserrat','800 20px Montserrat'].map(f=>document.fonts.load(f))); }catch(_){}
     const r=await ReuniaoSalva.salvar({sb,tipo:'RPM',sigla:COD,unidade:CODS[0]||COD,periodo:VIG,titulo:MOD.titulo||'',doc:docAtual(true),aviso:av,nome:`RPM_${COD}_${VIG}.pdf`});
     _salvaKey=''; av(`Salva · ${r.paginas} slides`); atualizaSalva(); }
   catch(e){ console.error(e); alert('Não consegui salvar a reunião: '+((e&&e.message)||e)); }
-  finally{ setTimeout(()=>{ b.textContent=rot; b.disabled=false; delete document.body.dataset.gerando; },3000); }
+  finally{ setTimeout(()=>{ lab.textContent=rot; b.disabled=false; delete document.body.dataset.gerando; },3000); }
 }
 // a dica e a bolinha do botão dizem se esta reunião (unidade × mês) já está salva
 async function atualizaSalva(){ const b=$('btSalvar'); if(!b||!sb||!COD||!VIG||!window.ReuniaoSalva) return; const k=COD+'|'+VIG; if(_salvaKey===k) return; _salvaKey=k;
@@ -1649,6 +1665,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612210411"></script>
+<script src="../assets/build-check.js?v=202612210434"></script>
 </body>
 </html>
