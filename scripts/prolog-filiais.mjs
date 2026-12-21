@@ -20,10 +20,11 @@ async function pega(path, params) {
 const forma = o => o && typeof o === 'object' ? Object.keys(o).slice(0, 40).join(', ') : typeof o;
 
 // 1) rotas candidatas de lista de filiais
-for (const p of ['/branch-offices', '/branch-offices/all', '/branches', '/companies', '/groups']) {
+for (const p of ['/branch-offices', '/branch-offices/all', '/branch-offices/37', '/users', '/tires']) {
   const r = await pega(p, { pageSize: 100, pageNumber: 0 });
   const lista = r.j && (Array.isArray(r.j) ? r.j : r.j.content);
   console.log(`${p}: HTTP ${r.status}` + (lista ? ` · ${lista.length} item(ns) · campos: ${forma(lista[0])}` : r.j ? ` · ${forma(r.j)}` : ''));
+  if (r.status >= 400 && r.j && r.status !== 404) console.log('   recusa: ' + String(r.j.message || '').slice(0, 200) + ' | ' + String(r.j.detailedMessage || '').slice(0, 300) + ' | ' + JSON.stringify(r.j.violations || '').slice(0, 400));
   if (Array.isArray(lista) && lista.length && (lista[0].name || lista[0].id)) {
     lista.forEach(b => console.log(`   ${b.id} · ${b.name || b.branchOfficeName || ''}${b.groupName ? ' · ' + b.groupName : ''}${CONHECIDAS.includes(+b.id) ? '' : '   <-- FORA da lista do loader'}`));
   }
