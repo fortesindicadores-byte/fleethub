@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612180953">
+<meta name="build" content="202612210344">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -460,29 +460,23 @@ table.dre td.corte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .palco-pe{justify-content:center;} .palco-pe::before{display:none;}
 .palco .pe-dir{position:absolute;top:8px;left:var(--tq-l,16px);right:var(--tq-r,16px);display:flex;align-items:center;justify-content:flex-start;gap:6px;min-width:0;}
 .palco .pe-dir #btTema{top:0;right:0;}
-/* O SLIDE OCUPA A ÁREA INTEIRA (Renan, 21/12/2026: "os slides poderiam ocupar tela inteira" → "Aplicar na RPM"): sem a folga de
-   cima nem as margens da área; a navegação, as ações e o tema viram uma barra flutuando sobre o pé do slide, apagada até o mouse passar */
-@media(min-width:861px){
-  .cols{padding:0!important;}
-  .palco{padding:0!important;}
-  .tela{align-items:center;}
-  .tela-q{border:0;border-radius:0;}
-  .palco-pe{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:5;margin:0;min-height:0;padding:2px 6px;gap:6px;
-    background:var(--nv-side,#232323);border:1px solid var(--nv-brd,rgba(255,255,255,.10));opacity:.38;transition:opacity .2s;white-space:nowrap;}
-  .palco-pe:hover,.palco-pe:focus-within{opacity:1;}
-  .palco-pe .nav{width:22px;height:22px;border:0;}
-  .palco .pe-dir{position:static;flex:0 0 auto;gap:4px;margin-left:6px;}
-  .palco .pe-dir .bt{height:22px;padding:0 8px!important;font-size:10.5px;}
-  .palco .pe-dir .bt.ico{width:22px;}
-  .palco .pe-dir #btTema{position:static;padding:3px 5px;border:0;background:transparent;}
-  .av-linha{position:absolute;left:12px;bottom:8px;z-index:5;margin:0;max-width:30%;}
-}
 .palco .pe-dir .bt{height:28px;padding:0 11px!important;border-radius:0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);color:#B8B4AC;font-size:11px;font-weight:600;box-shadow:none;filter:none;}
 .palco .pe-dir .bt.ico{width:28px;padding:0!important;justify-content:center;}
 .palco .pe-dir .bt:hover{background:rgba(255,255,255,.08);color:#F2EFE8;}
 .palco .pe-dir .bt:focus{outline:none;} .palco .pe-dir .bt:focus-visible{border-color:var(--laranja);}
 body.claro .palco .pe-dir .bt{background:rgba(28,27,25,.045);border-color:rgba(15,23,42,.12);color:#4F4C47;}
 body.claro .palco .pe-dir .bt:hover{background:rgba(28,27,25,.08);color:#1C1B19;}
+/* MARGENS MENORES EM VOLTA DO SLIDE (Renan, 21/12/2026: "Deixe slide como estava, mas margens bem menores. otimize o espaço"):
+   o slide segue com a moldura, as ações e o tema no alto e a navegação embaixo; a área perde as folgas */
+@media(min-width:861px){
+  .cols{padding:0 8px 4px!important;}
+  .palco{padding:36px 0 0!important;}
+  .palco .pe-dir{top:5px;}
+  .palco .pe-dir .bt{height:26px;}
+  .palco .pe-dir .bt.ico{width:26px;}
+  .palco-pe{min-height:26px;margin-top:3px;}
+  .palco-pe .nav{width:24px;height:24px;}
+}
 
 /* ── layout novo do portal na casca (Renan, 01/12/2026): fundo liso, sem moldura nem grão, lateral sólida sem espelho ── */
 :root{--nv-bg:#1B1B1B;--nv-side:#232323;--nv-brd:rgba(255,255,255,.10);}
@@ -1653,6 +1647,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612180953"></script>
+<script src="../assets/build-check.js?v=202612210344"></script>
 </body>
 </html>

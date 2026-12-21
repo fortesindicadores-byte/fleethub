@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210338">
+<meta name="build" content="202612210344">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -511,22 +511,15 @@ body.claro .dr-t th{background:#E1DFD9;}.dr-t th.n,.dr-t td.n{text-align:right;}
 /* tema claro/escuro no alto, à direita, e o slide com folga em cima (Renan, 02/12/2026: "O ícone da visão clara/escura pode ficar lá em cima e a apresentação não colada lá em cima") */
 .palco{position:relative;padding-top:44px!important;}
 .palco #btTema{position:absolute;top:8px;right:0;}
-/* O SLIDE OCUPA A ÁREA INTEIRA (Renan, 21/12/2026: "os slides poderiam ocupar tela inteira"): sem a folga de cima, sem as
-   margens da área e sem a linha de baixo; a navegação e o tema flutuam sobre o pé do slide, apagados até o mouse passar */
+/* MARGENS MENORES EM VOLTA DO SLIDE (Renan, 21/12/2026: "Deixe slide como estava, mas margens bem menores. otimize o espaço"):
+   o slide segue com a moldura, o tema no alto à direita e a navegação embaixo; a área perde as folgas (8 px dos lados, 6 em cima,
+   4 embaixo) e o ajusta() escolhe onde o tema cabe sem custar altura: ao lado do slide quando sobra largura, em cima quando não */
 @media(min-width:861px){
-  html:not(.painel-gerot) .cols{padding:0!important;}
-  html:not(.painel-gerot) body:not(.apr) .palco{padding-top:0!important;}
-  html:not(.painel-gerot) body:not(.apr) .tela{align-items:center;}
-  html:not(.painel-gerot) body:not(.apr) .tela-q{border:0;border-radius:0;}
-  html:not(.painel-gerot) body:not(.apr) .palco-pe{position:absolute;left:50%;transform:translateX(-50%);z-index:5;margin:0;min-height:0;
-    padding:2px 6px;gap:6px;bottom:4px;background:var(--nv-side);border:1px solid var(--nv-brd);opacity:.38;transition:opacity .2s;}
-  html:not(.painel-gerot) body:not(.apr) .palco-pe .nav{width:22px;height:22px;border:0;}
-  html:not(.painel-gerot) body:not(.apr) .palco-pe #btTema{padding:3px 5px;border:0;background:transparent;}
-  html:not(.painel-gerot) body:not(.apr) .palco-pe:hover,html:not(.painel-gerot) body:not(.apr) .palco-pe:focus-within{opacity:1;}
-  html:not(.painel-gerot) body:not(.apr) .palco-pe::before{display:none;}
-  html:not(.painel-gerot) body:not(.apr) .palco-pe .pe-dir{flex:0 0 auto;min-width:0;}
-  html:not(.painel-gerot) body:not(.apr) .palco #btTema{position:static;}
-  html:not(.painel-gerot) .av-linha{position:absolute;left:12px;bottom:8px;z-index:5;margin:0;max-width:34%;}
+  html:not(.painel-gerot) .cols{padding:0 8px 4px!important;}
+  html:not(.painel-gerot) body:not(.apr) .palco{padding-top:6px!important;}
+  html:not(.painel-gerot) body:not(.apr) .palco #btTema{top:6px;right:0;}
+  html:not(.painel-gerot) body:not(.apr) .palco-pe{min-height:26px;margin-top:3px;}
+  html:not(.painel-gerot) body:not(.apr) .palco-pe .nav{width:24px;height:24px;}
 }
 
 /* ── layout novo do portal na casca (Renan, 01/12/2026): fundo liso, sem moldura nem grão, lateral sólida sem espelho ── */
@@ -2239,7 +2232,10 @@ function mostra(){
   set('cont',`${POS+1} de ${DECK.length}`); barraFiltro(); cabFiltros();
 }
 function vai(d){ const n=Math.max(0,Math.min(DECK.length-1,POS+d)); if(n===POS) return; POS=n; mostra(); desenhaSeq(); const el=document.querySelector('.sq.on'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'}); }
-function ajusta(){ const t=$('tela'), q=$('telaQ'); if(PAINEL){ q.style.width=t.clientWidth+'px'; q.style.height=t.clientHeight+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform='none'; f.style.width='100%'; f.style.height='100%'; fio(f,1); }); return; } const w=Math.floor(Math.max(120,Math.min(t.clientWidth,t.clientHeight*16/9))); q.style.width=w+'px'; const ww=q.offsetWidth||w; q.style.height=Math.floor(ww*9/16)+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); }); }
+function ajusta(){ const t=$('tela'), q=$('telaQ'); if(PAINEL){ q.style.width=t.clientWidth+'px'; q.style.height=t.clientHeight+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform='none'; f.style.width='100%'; f.style.height='100%'; fio(f,1); }); return; } let lim=Math.min(t.clientWidth,t.clientHeight*16/9), mt=0;
+  if(innerWidth>860&&!document.body.classList.contains('apr')){ const aW=t.clientWidth, aH=t.clientHeight, wA=Math.min(aW-72,aH*16/9), wB=Math.min(aW,(aH-30)*16/9); if(wB>wA){ lim=wB; mt=30; } else lim=wA; }   // o tema fica ao lado do slide (sobra largura) ou em cima dele (30 px)
+  q.style.marginTop=mt?mt+'px':'';
+  const w=Math.floor(Math.max(120,lim)); q.style.width=w+'px'; const ww=q.offsetWidth||w; q.style.height=Math.floor(ww*9/16)+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); }); }
 if(window.ResizeObserver) new ResizeObserver(ajusta).observe($('tela')); window.addEventListener('resize',ajusta);
 
 /* ── filtro do slide: Projeto (multi, no padrão do portal), só nos blocos que abrem por projeto ── */
@@ -2511,6 +2507,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612210338"></script>
+<script src="../assets/build-check.js?v=202612210344"></script>
 </body>
 </html>
