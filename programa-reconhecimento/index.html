@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612181055">
+<meta name="build" content="202612210510">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1102,6 +1102,28 @@ function renderAll() {
 }
 
 
+/* ── MoM e Evol. embaixo de cada card (Renan, 21/12/2026: "Embaixo dos cards não tem nenhum delta? Poderia ter MoM e Evolução (Evol. abreviado em %)") ──
+   MoM = último mês do recorte contra o mês anterior; Evol. = último mês contra o primeiro mês do recorte (com um mês só no
+   recorte, contra o primeiro mês do ano). Variação em %. O mês corrente (prévia) só conta quando é o único do recorte. */
+function _vigK(v){ const p=String(v).split('/'); return p[0].length===4 ? (+p[0])*12+(+p[1]) : (+p[1])*12+(+p[0]); }
+function deltasDe(f){
+  const val=v=>getFieldAvg(RAW.filter(r=>r.vig===v), f);
+  const todas=[...new Set(RAW.map(r=>r.vig))].filter(v=>val(v)!=null).sort((a,b)=>_vigK(a)-_vigK(b));
+  const at=vigsAtivas(); let rec=todas.filter(v=>!at.length||at.includes(v));
+  const hj=new Date(), kHj=hj.getFullYear()*12+hj.getMonth()+1; if(rec.length>1) rec=rec.filter(v=>_vigK(v)!==kHj);
+  if(!rec.length) return null;
+  const L=rec[rec.length-1], kL=_vigK(L), ant=todas.filter(v=>_vigK(v)<kL).pop();
+  const ini=rec.length>1 ? rec[0] : todas.find(v=>Math.floor((_vigK(v)-1)/12)===Math.floor((kL-1)/12)&&_vigK(v)<kL);
+  const pct=(a,b)=>a!=null&&b!=null&&b>0 ? (a/b-1)*100 : null, vL=val(L);
+  return { mom:ant?pct(vL,val(ant)):null, evol:ini?pct(vL,val(ini)):null,
+    dMom:ant?vigLabel(L)+' contra '+vigLabel(ant):'', dEvol:ini?vigLabel(L)+' contra '+vigLabel(ini):'' };
+}
+function deltaHtml(f){
+  const d=deltasDe(f), um=(rot,v,dica)=>{ const z=v!=null&&Math.abs(v)<0.05;
+    return `<span title="${dica||''}">${rot} ${v==null?'—':(z?'':`<i class="${v>0?'up':'dn'}">${v>0?'▲':'▼'}</i> `)+Math.abs(v).toFixed(1).replace('.',',')+'%'}</span>`; };
+  return `<div class="card-delta">${um('MoM',d&&d.mom,d&&d.dMom)}${um('Evol.',d&&d.evol,d&&d.dEvol)}</div>`;
+}
+
 /* ── Cards dos 11 indicadores (pontuação média · padrão scorecard) ── */
 function renderIndCards(data) {
   const box = document.getElementById('ind-cards'); if(!box) return;
@@ -1112,7 +1134,7 @@ function renderIndCards(data) {
   const meia = f => { const v = getFieldAvg(data, f);
     return `<div class="ind-meia">${DK?'':`<span class="ind-farol" style="background:${dot(v)}"></span>`}
       <div class="ind-card-body"><div class="card-label">${IND_LABELS[f]||f}</div>
-      <div class="card-value">${v!=null ? v.toFixed(1) : '—'}${DK?`<span class="ind-farol dk" style="background:${dot(v)}"></span>`:''}</div></div></div>`; };
+      <div class="card-value">${v!=null ? v.toFixed(1) : '—'}${DK?`<span class="ind-farol dk" style="background:${dot(v)}"></span>`:''}</div>${DK?deltaHtml(f):''}</div></div>`; };
   box.innerHTML = FIELD_ORDER.filter(f => f!=='checkWH').map(f => {
     if (f==='checkT') return `<div class="kpi-card ind-card ind-dupla">${meia('checkT')}${meia('checkWH')}</div>`;
     const v = getFieldAvg(data, f);
@@ -1121,6 +1143,7 @@ function renderIndCards(data) {
       <div class="ind-card-body">
         <div class="card-label">${IND_LABELS[f]||f}</div>
         <div class="card-value">${v!=null ? v.toFixed(1) : '—'}${DK?`<span class="ind-farol dk" style="background:${dot(v)}"></span>`:''}</div>
+        ${DK?deltaHtml(f):''}
       </div>
     </div>`;
   }).join('');
@@ -1135,7 +1158,7 @@ function renderHero(data) {
   const _cor=avg==null?'#64748B':avg>=95?'#3BB33B':avg>=85?'#FACC15':'#FF6666';
   _hs.innerHTML = (avg != null ? avg.toFixed(2) : '—') + (_dk&&avg!=null?`<span class="ind-farol dk" style="background:${_cor}"></span>`:'');
   const period = selVig.length===0 ? (selAno.length ? 'Ano ' + selAno.slice().sort().join(', ') : 'Todos os períodos') : (selVig.length===1 ? vigLabel(selVig[0]) : `${selVig.length} períodos`);
-  document.getElementById('hero-period').textContent = period;
+  const _hp=document.getElementById('hero-period'); if(_dk) _hp.innerHTML=period+deltaHtml('pont'); else _hp.textContent=period;
   document.getElementById('podio-period').textContent = period;
   document.getElementById('ranking-sub').textContent = period;
 }
@@ -1531,7 +1554,8 @@ function renderIndChart(data) {
       plugins: {legend: {labels:{color: isLight?'#1a1a1a':'#F1F5F9', font:{family:'Montserrat',size:10}, boxWidth:12, padding:16}}, tooltip, datalabels: {}},
       scales: {
         x: {grid:{display:false}, ticks:{color:tickC, font:{family:'Montserrat',size:10}, autoSkip:false}},
-        y: {grid:{color:gridC}, ticks:{color:tickC, font:{family:'Montserrat',size:10}, callback: v => v+'%'}, min:yMin, max:yMax},
+        /* sem linhas de grade nem eixo Y: toda barra já tem o rótulo (Renan, 21/12/2026) */
+        y: {display:false, grid:{display:false}, min:yMin, max:yMax},
       },
     },
   });
@@ -1699,7 +1723,7 @@ renderPesos();
 // a cortina decide se o painel carrega os dados ou mostra o aviso de apuração
 document.addEventListener('DOMContentLoaded',()=>{ initAccessLog(); cortinaInit(); });
 </script>
-<script src="../assets/mobile.js?v=202612180903"></script>
+<script src="../assets/mobile.js?v=202612210510"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
@@ -1740,7 +1764,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612181055"></script>
+<script src="../assets/build-check.js?v=202612210510"></script>
 <script>
 /* layout novo: o Score vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */
@@ -1764,6 +1788,24 @@ DeckCards.auto();
   html.deck #ind-selector{flex-wrap:nowrap!important;width:max-content;max-width:none;margin-left:auto;}
   html.deck #ind-selector .ind-btn{white-space:nowrap!important;flex:0 0 auto;width:auto!important;}
   html.deck .card-value .ind-farol.dk{display:inline-block;width:.42em;height:.42em;min-width:9px;min-height:9px;box-shadow:none;margin-left:.3em;vertical-align:.18em;}
+  /* CARDS NO PADRÃO (Renan, 21/12/2026: "E está fora do padrão"): título em cima à esquerda, valor logo abaixo com o farol ao lado,
+     MoM e Evol. presos no pé; nada centralizado. O card duplo (Check T1/T2 · Check WH) fica lado a lado, cada metade no mesmo desenho. */
+  html.deck .el-top .kpi-card{align-items:stretch;padding:clamp(8px,1.25vh,12px) 14px clamp(7px,1.05vh,10px);gap:0;}
+  html.deck .el-top .kpi-card .ind-card-body{flex:1 1 auto;min-height:0;gap:3px;}
+  html.deck .el-top .kpi-card .card-label,html.deck .el-top .kpi-card .card-value{flex:0 0 auto;}
+  html.deck .el-top .kpi-card .card-value{white-space:nowrap;}
+  html.deck .el-top .ind-dupla{flex-direction:row;gap:5px;padding-left:9px;padding-right:8px;}
+  html.deck .el-top .ind-dupla .ind-meia{align-items:stretch;}
+  html.deck .el-top .ind-dupla .ind-meia+.ind-meia{padding-left:5px;}
+  html.deck .el-top .ind-dupla .ind-meia .ind-card-body{flex:1 1 auto;}
+  html.deck .el-top .ind-dupla .card-label{white-space:nowrap;letter-spacing:0;font-size:clamp(10px,.72vw,11.5px);overflow:hidden;text-overflow:ellipsis;}
+  html.deck .el-top .ind-dupla .card-value{font-size:clamp(15px,1.25vw,22px);}
+  html.deck .card-delta{margin-top:auto;display:flex;flex-wrap:wrap;gap:0 12px;font-size:11px;font-weight:500;line-height:1.3;color:var(--dk-txt2,var(--txt2));}
+  html.deck .card-delta span{white-space:nowrap;}
+  html.deck .card-delta i{font-style:normal;font-size:.82em;}
+  html.deck .card-delta i.up{color:var(--verde,#3BB33B);}html.deck .card-delta i.dn{color:var(--vermelho,#FF5252);}
+  html.deck .el-top .ind-dupla .card-delta{flex-direction:column;gap:0;font-size:clamp(9.6px,.7vw,10.5px);line-height:1.3;}
+  html.deck .el-top>.dkc .s .card-delta{margin-top:6px;}
 }
 </style>
 </body>

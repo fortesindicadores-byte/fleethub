@@ -261,9 +261,32 @@
       '.side .s-sec{font-size:9px;font-weight:700;letter-spacing:1.2px}'+
       '.side.mini .s-item{padding:8px;justify-content:center}'+
       '#btApres .n{margin-left:0;font-size:inherit;color:inherit;font-weight:inherit}'+
+      /* O MENU É UM SÓ EM TODO PAINEL (Renan, 21/12/2026: "Esse menu assim, deve ser regra também. E todos os menus devem ser assim. Todos!"):
+         toda linha com a mesma distância (sem os 2 px a mais entre os dois Voltar), o botão de recolher no laranja dos ícones e,
+         quando o menu não cabe na altura (notebook), as linhas encolhem juntas e a letra cai meio ponto ou um ponto (latCabe) */
+      '.side .s-volta{gap:0}'+
+      '.side .s-mini{color:var(--laranja)}'+
+      '.side.lhp .s-item{height:var(--lhp)!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;flex-shrink:0!important}'+
+      '.side.lt1 .s-item{font-size:12px!important}.side.lt2 .s-item{font-size:11.5px!important}'+
     '}';
     (d.head||d.documentElement).appendChild(st);
   }
+  /* o menu que não cabe na altura encolhe as linhas por igual, em vez de rolar ou cortar (RPS e RPM têm o próprio, ajustaLat) */
+  var _lcKey='';
+  function latCabe(){
+    var sd=d.querySelector('.side'); if(!sd||sd.querySelector('#seq')) return;
+    var its=[].slice.call(sd.querySelectorAll('.s-item')).filter(function(e){ return e.offsetParent; });
+    var key=window.innerWidth+'x'+window.innerHeight+'|'+its.length+'|'+sd.className.replace(/\s*\b(lhp|lt1|lt2)\b/g,'');
+    var limpa=function(){ sd.classList.remove('lhp','lt1','lt2'); sd.style.removeProperty('--lhp'); };
+    if(window.innerWidth<=860||!its.length){ limpa(); _lcKey=key; return; }
+    var over=function(){ var o=sd.scrollHeight-sd.clientHeight, q=sd.querySelectorAll('*'); for(var i=0;i<q.length;i++){ var e=q[i]; if(e.scrollHeight-e.clientHeight>1&&e.clientHeight>40&&!e.classList.contains('s-item')){ var oy=getComputedStyle(e).overflowY; if(oy==='auto'||oy==='scroll') o=Math.max(o,e.scrollHeight-e.clientHeight); } } return o; };
+    if(sd.classList.contains('lhp')){ if(key===_lcKey) return; limpa(); }
+    _lcKey=key; if(over()<=1) return;
+    var h=Math.round(its[0].getBoundingClientRect().height)||31; sd.classList.add('lhp');
+    for(var k=0;k<10;k++){ sd.style.setProperty('--lhp',h+'px'); var o=over(); if(o<=1||h<=18) break; h=Math.max(18,h-Math.ceil(o/its.length)); }
+    sd.style.setProperty('--lhp',h+'px'); sd.classList.toggle('lt1',h<28&&h>=23); sd.classList.toggle('lt2',h<23);
+  }
+  window.__latCabe=latCabe;
   /* ── 6) Assistente flutuante no canto direito (Renan, 27/11/2026): assets/assistente-flutuante.js decide quem vê ── */
   function carregaAssistente(){
     if(window.__assistenteFlut||!_eu) return; try{ if(window.top!==window) return; }catch(e){ return; }
@@ -420,7 +443,7 @@
       if(!vaza()) return; t.classList.add('ec1'); if(!vaza()) return; t.classList.add('ec2'); if(!vaza()) return;
       t.classList.add('ec3'); cel.forEach(function(c){ if(c.tagName==='TD'&&vazaX(c)&&!c.title) c.title=(c.textContent||'').trim(); }); });
   }
-  function agendaTopo(){ if(_tcMexendo) return; clearTimeout(_tcAgenda); _tcAgenda=setTimeout(function(){ try{ siglaSub(); }catch(e){} try{ topoCabe(); }catch(e){} },60); }
+  function agendaTopo(){ if(_tcMexendo) return; clearTimeout(_tcAgenda); _tcAgenda=setTimeout(function(){ try{ siglaSub(); }catch(e){} try{ topoCabe(); }catch(e){} try{ latCabe(); }catch(e){} },60); }
   function start(){
     try{ agendaTopo(); new MutationObserver(agendaTopo).observe(d.documentElement,{childList:true,subtree:true,characterData:true});
       window.addEventListener('resize',agendaTopo); window.addEventListener('load',agendaTopo);

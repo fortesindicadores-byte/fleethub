@@ -70,7 +70,9 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. O menu não rola: as linhas encolhem para caber (`ajustaLat`).
 8. Só entra no menu o que tem uso. Item que "polui" sai.
 9. Recolhido, vira ícones com dica no hover.
-10. Lateral das reuniões (RPS e RPM): o número do slide é `1.`, `2.`, com ponto e em laranja. Quando as linhas encolhem para caber (notebook), a letra do menu cai para 12 px (linha abaixo de 28 px) ou 11,5 px (abaixo de 23 px).
+10. **O menu é um só em todo painel** (o `mobile.js` aplica): mesma distância entre todas as linhas, botão de recolher e expandir em laranja, e quando o menu não cabe na altura (notebook) as linhas encolhem juntas e a letra cai para 12 px (linha abaixo de 28 px) ou 11,5 px (abaixo de 23 px). Nunca rolar nem cortar.
+11. Lista numerada no menu (slides das reuniões): número com ponto, em laranja (`1.`, `2.`). Capa é 1 e Sumário é 2; o conteúdo segue do 3.
+12. Menu recolhido: os ícones ficam e a lista numerada mantém os números, clicáveis.
 
 ## 5. Topo e filtros
 
@@ -103,6 +105,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 6. Cards do Resumo Gerencial: dois com os componentes do número principal + Melhor e Pior unidade vs remunerado.
 7. Sem card dentro de tabela e sem card dentro de card.
 8. Nome longo corta com reticências e fica inteiro na dica.
+9. Conteúdo do card sempre alinhado à esquerda, nunca centralizado. Card de indicador mensal traz no pé a variação: `MoM` (último mês contra o anterior) e `Evol.` (último mês contra o primeiro do recorte), em %, só a seta pintada.
 
 ## 8. Tabelas
 
@@ -136,6 +139,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 10. Gráfico e tabela grande não dividem a mesma visão: cada um na sua (salvo pedido).
 11. Lista de ranking "nome + valor" não precisa de barrinha nem badge. Limpo.
 12. Rótulos de dinheiro: 842 · 12,3 mil · 468 mil · 1,25 mi. Sem "R$" e sem "k".
+13. Gráfico com rótulo em todas as barras não tem linhas de grade nem eixo Y.
 
 ## 10. Números e textos
 
@@ -170,7 +174,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 8. Gerot: numeração do book do DPO/VPO; cada linha classificada IC ou IV (IC = resultado; IV = causa, embaixo do IC).
 9. Filtros da reunião moram no cabeçalho do slide.
 10. Apresentar, PDF e PPT saem do mesmo desenho, no tema da tela.
-11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar. As divisórias de capítulo (entrecapas) só entram no PDF, no PPT e no Salvar reunião; na tela (lateral, prévia, Apresentar) não aparecem.
+11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar. As divisórias de capítulo (entrecapas) e o Encerramento só entram no PDF, no PPT e no Salvar reunião; na tela (lateral, prévia, Apresentar) não aparecem.
 12. Logo e marca: só arquivo oficial que ele mandar. Não desenhar logo.
 
 ## 13. Responsivo
