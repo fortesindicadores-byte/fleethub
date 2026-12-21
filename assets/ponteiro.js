@@ -23,11 +23,13 @@
   if (window.matchMedia && !matchMedia('(pointer:fine)').matches) return;
 
   const d = document;
-  const CH_LIG = 'gem_ponteiro', CH_TAM = 'gem_ponteiro_tam';
+  /* DESLIGADO de partida (Renan, 21/12/2026: "Ícone do mouse não ficou legal assim. Mantenha mãozinha"): em tela cheia fica o cursor normal
+     e o círculo só aparece para quem ligar com a tecla P. Chave nova, para quem tinha o antigo ligado também voltar ao cursor normal. */
+  const CH_LIG = 'gem_ponteiro2', CH_TAM = 'gem_ponteiro_tam';
   const ler = (k, v) => { try { const x = localStorage.getItem(k); return x == null ? v : x; } catch (e) { return v; } };
   const grava = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
-  let ligado = ler(CH_LIG, '1') !== '0';
+  let ligado = ler(CH_LIG, '0') === '1';
   let tam = Math.min(140, Math.max(24, +ler(CH_TAM, '44') || 44));
   let x = -200, y = -200, timer = 0;
 
@@ -83,6 +85,9 @@
       el.classList.remove('vivo');
       if (el.parentNode) el.parentNode.removeChild(el);
     }
+    // o slide das reuniões mora num iframe: o cursor some lá só com o círculo ligado
+    const on = !!(f && ligado && !window.__modoTv);
+    d.querySelectorAll('iframe').forEach(fr => { try { fr.contentDocument.documentElement.classList.toggle('apr-pt', on); } catch (e) {} });
   }
 
   d.addEventListener('mousemove', e => {

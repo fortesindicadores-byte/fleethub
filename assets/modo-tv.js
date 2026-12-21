@@ -37,7 +37,7 @@
     const src = (d.currentScript && d.currentScript.src) || '';
     if (src && !window.__ponteiroGEM) {
       const sc = d.createElement('script');
-      sc.src = src.replace(/modo-tv\.js(\?.*)?$/, 'ponteiro.js?v=202612161700');
+      sc.src = src.replace(/modo-tv\.js(\?.*)?$/, 'ponteiro.js?v=202612211605');
       (d.head || de).appendChild(sc);
     }
   } catch (e) {}

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612211559">
+<meta name="build" content="202612211605">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -449,7 +449,7 @@ body.apr .palco-pe{position:fixed;left:0;right:0;bottom:6px;z-index:860;margin:0
 body.apr .palco-pe:hover{opacity:1;}
 body.apr .palco-pe .pe-dir{display:none;}
 /* apresentar: tela cheia, um slide por vez */
-#show{position:fixed;inset:0;z-index:9999;background:#000;display:none;align-items:center;justify-content:center;cursor:none;}
+#show{position:fixed;inset:0;z-index:9999;background:#000;display:none;align-items:center;justify-content:center;}
 #show.on{display:flex;}
 #show iframe{width:1280px;height:720px;border:0;transform-origin:center center;pointer-events:none;flex:0 0 auto;}
 #show .cont{position:absolute;right:18px;bottom:12px;font:600 12px Montserrat,sans-serif;color:rgba(255,255,255,.45);}
@@ -2257,7 +2257,7 @@ function ligaPrev(){
   d.addEventListener('keydown',e=>{ if(!APR||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return;
     try{ document.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,bubbles:true,cancelable:true})); }catch(x){} e.preventDefault(); });
   if(!d.getElementById('aprCur')){ const st=d.createElement('style'); st.id='aprCur'; st.textContent='html.apr-pt,html.apr-pt *{cursor:none!important}'; d.head.appendChild(st); }
-  d.documentElement.classList.toggle('apr-pt',APR);
+  d.documentElement.classList.toggle('apr-pt',APR&&!!document.querySelector('.gem-pt-on'));   // o cursor só some no slide com o círculo do ponteiro ligado (tecla P)
   /* calendário: arrastar o item para o dia */
   const semSobre=c=>d.querySelectorAll('.cal .cc.sobre').forEach(x=>{ if(x!==c) x.classList.remove('sobre'); });
   d.addEventListener('dragstart',e=>{ const it=e.target&&e.target.closest&&e.target.closest('.cal-e[data-pm],.cal-e[data-dto]'); if(!it||d.body.classList.contains('final')){ _arrCal=null; return; }
@@ -2417,7 +2417,7 @@ async function excluiFca(){
 let SHOW=false, SP=0;
 let APR=false;
 function apresentar(){
-  if(!DECK.length) return; APR=true; document.body.classList.add('apr'); ajusta(); try{ $('prev').contentDocument.documentElement.classList.add('apr-pt'); }catch(e){}
+  if(!DECK.length) return; APR=true; document.body.classList.add('apr'); ajusta();
   const de=document.documentElement, fs=de.requestFullscreen||de.webkitRequestFullscreen;
   if(fs){ try{ const p=fs.call(de); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
   setTimeout(ajusta,150);
@@ -2601,8 +2601,8 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 initApp();
 </script>
 <script src="../assets/mobile.js?v=202612211604"></script>
-<script src="../assets/modo-tv.js?v=202612161700"></script>
+<script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612211559"></script>
+<script src="../assets/build-check.js?v=202612211605"></script>
 </body>
 </html>
