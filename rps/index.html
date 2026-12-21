@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210344">
+<meta name="build" content="202612210350">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -515,11 +515,13 @@ body.claro .dr-t th{background:#E1DFD9;}.dr-t th.n,.dr-t td.n{text-align:right;}
    o slide segue com a moldura, o tema no alto à direita e a navegação embaixo; a área perde as folgas (8 px dos lados, 6 em cima,
    4 embaixo) e o ajusta() escolhe onde o tema cabe sem custar altura: ao lado do slide quando sobra largura, em cima quando não */
 @media(min-width:861px){
-  html:not(.painel-gerot) .cols{padding:0 8px 4px!important;}
-  html:not(.painel-gerot) body:not(.apr) .palco{padding-top:6px!important;}
-  html:not(.painel-gerot) body:not(.apr) .palco #btTema{top:6px;right:0;}
-  html:not(.painel-gerot) body:not(.apr) .palco-pe{min-height:26px;margin-top:3px;}
-  html:not(.painel-gerot) body:not(.apr) .palco-pe .nav{width:24px;height:24px;}
+  html:not(.painel-gerot) .cols{padding:0 8px 8px!important;}
+  html:not(.painel-gerot) body:not(.apr) .palco{padding-top:8px!important;}
+  html:not(.painel-gerot) body:not(.apr) .palco #btTema{top:8px;right:0;}
+  /* sem o "‹ 5 de 13 ›" embaixo (Renan, 21/12/2026: "Precisa daquele passar pro lado lá embaixo? Ele estraga a distribuição das
+     margens"): a lateral lista todo slide e as setas do teclado passam; a linha fica com altura zero (o tema mora dentro dela) */
+  html:not(.painel-gerot) body:not(.apr) .palco-pe{min-height:0;height:0;margin:0;}
+  html:not(.painel-gerot) body:not(.apr) .palco-pe .nav,html:not(.painel-gerot) body:not(.apr) .palco-pe #cont{display:none;}
 }
 
 /* ── layout novo do portal na casca (Renan, 01/12/2026): fundo liso, sem moldura nem grão, lateral sólida sem espelho ── */
@@ -2232,10 +2234,11 @@ function mostra(){
   set('cont',`${POS+1} de ${DECK.length}`); barraFiltro(); cabFiltros();
 }
 function vai(d){ const n=Math.max(0,Math.min(DECK.length-1,POS+d)); if(n===POS) return; POS=n; mostra(); desenhaSeq(); const el=document.querySelector('.sq.on'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'}); }
-function ajusta(){ const t=$('tela'), q=$('telaQ'); if(PAINEL){ q.style.width=t.clientWidth+'px'; q.style.height=t.clientHeight+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform='none'; f.style.width='100%'; f.style.height='100%'; fio(f,1); }); return; } let lim=Math.min(t.clientWidth,t.clientHeight*16/9), mt=0;
-  if(innerWidth>860&&!document.body.classList.contains('apr')){ const aW=t.clientWidth, aH=t.clientHeight, wA=Math.min(aW-72,aH*16/9), wB=Math.min(aW,(aH-30)*16/9); if(wB>wA){ lim=wB; mt=30; } else lim=wA; }   // o tema fica ao lado do slide (sobra largura) ou em cima dele (30 px)
-  q.style.marginTop=mt?mt+'px':'';
-  const w=Math.floor(Math.max(120,lim)); q.style.width=w+'px'; const ww=q.offsetWidth||w; q.style.height=Math.floor(ww*9/16)+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); }); }
+function ajusta(){ const t=$('tela'), q=$('telaQ'); if(PAINEL){ q.style.width=t.clientWidth+'px'; q.style.height=t.clientHeight+'px'; q.querySelectorAll('iframe').forEach(f=>{ f.style.transform='none'; f.style.width='100%'; f.style.height='100%'; fio(f,1); }); return; } let lim=Math.min(t.clientWidth,t.clientHeight*16/9), tm=-1;
+  if(innerWidth>860&&!document.body.classList.contains('apr')){ const aW=t.clientWidth, aH=t.clientHeight, wA=Math.min(aW-72,aH*16/9), wB=Math.min(aW,(aH-30)*16/9); if(wA>=wB*.97){ lim=wA; tm=0; } else { lim=wB; tm=30; } }   // o tema fica ao lado do slide (sobra largura) ou em cima dele (30 px)
+  const w=Math.floor(Math.max(120,lim)); q.style.width=w+'px'; const ww=q.offsetWidth||w; q.style.height=Math.floor(ww*9/16)+'px';
+  q.style.marginTop=tm<0?'':Math.floor(Math.max(tm,(t.clientHeight-Math.floor(ww*9/16))/2))+'px';   // o slide fica no meio da altura: a mesma margem em cima e embaixo
+  q.querySelectorAll('iframe').forEach(f=>{ f.style.transform=`scale(${ww/1280})`; fio(f,ww/1280); }); }
 if(window.ResizeObserver) new ResizeObserver(ajusta).observe($('tela')); window.addEventListener('resize',ajusta);
 
 /* ── filtro do slide: Projeto (multi, no padrão do portal), só nos blocos que abrem por projeto ── */
@@ -2507,6 +2510,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612210344"></script>
+<script src="../assets/build-check.js?v=202612210350"></script>
 </body>
 </html>
