@@ -535,7 +535,7 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-book.png') });
   await pg.evaluate(() => { document.getElementById('abF').classList.remove('on'); });
   const kpis = await pg.evaluate(() => { const x = document.createElement('div'); x.innerHTML = DECK.find(d => d.item === 'tor').html; return x.textContent; });
-  t(/Tempo de box \(horas\)/.test(kpis) && !/Documentos vencidos/.test(kpis), 'os KPIs da TOR acompanham os indicadores personalizados');
+  t(!/Tempo de box \(horas\)/.test(kpis) && !/Documentos vencidos/.test(kpis) && !/Docs a vencer em 7 dias/.test(kpis) && /Blitz de Segurança/.test(kpis), 'os KPIs da TOR são só os IVs e acompanham os indicadores personalizados (IC escondido leva os IVs dele)');
   // valor à mão: célula sem leitura (Stress Test Empilhadeiras não tem leitura na fixture)
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
   const vz = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument; const c = d.querySelector('table.rps-mx td[data-mk="se"][data-d="2026-11-23"]'); if (!c) return null; c.click(); return { cls: c.className, aberto: document.getElementById('mnF').classList.contains('on'), tit: document.getElementById('mnT').textContent }; });

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210415">
+<meta name="build" content="202612210420">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -510,6 +510,8 @@ body.claro .dr-t th{background:#E1DFD9;}.dr-t th.n,.dr-t td.n{text-align:right;}
 .palco-pe .pe-dir .bt{padding:5px 10px;font-size:11px;} .palco-pe .pe-dir .bt.ico{padding:5px 7px;}
 /* tema claro/escuro no alto, à direita, e o slide com folga em cima (Renan, 02/12/2026: "O ícone da visão clara/escura pode ficar lá em cima e a apresentação não colada lá em cima") */
 .palco{position:relative;padding-top:44px!important;}
+/* Atualizar dados e Restaurar o padrão saíram da lateral da reunião (Renan, 21/12/2026: "Isso aqui acho que polui"): F5 relê os dados e o olho de cada slide liga e desliga */
+html:not(.painel-gerot) .s-item[onclick="carregar(true)"],.s-item[onclick="restaurar()"]{display:none!important;}
 .palco #btTema{position:absolute;top:8px;right:0;}
 /* MARGENS MENORES EM VOLTA DO SLIDE (Renan, 21/12/2026: "Deixe slide como estava, mas margens bem menores. otimize o espaço"):
    o slide segue com a moldura, o tema no alto à direita e a navegação embaixo; a área perde as folgas (8 px dos lados, 6 em cima,
@@ -776,7 +778,7 @@ html.painel-gerot #seq .sq-n,html.painel-gerot #seq .sq-p,html.painel-gerot #seq
     <div><label for="toRg">Regras básicas</label><textarea id="toRg" maxlength="1200"></textarea>
       <div class="dr-l"><label>Entradas (input)<textarea id="toIn" maxlength="500"></textarea></label><label>Saídas (output)<textarea id="toOut" maxlength="500"></textarea></label></div>
       <label>Agenda</label><div class="to-li" id="toAgL"></div><button type="button" class="to-add" onclick="addLin('toAgL')">+ Adicionar item da pauta</button>
-      <div class="dic">KPIs: são os indicadores do Gerot da unidade (Personalizar indicadores).</div></div>
+      <div class="dic">KPIs: são os IVs do Gerot da unidade (Personalizar indicadores).</div></div>
   </div>
   <div class="cx-pe"><button class="bt esq" onclick="padraoTor()">Restaurar o padrão</button><button class="bt" onclick="fechaTor()">Cancelar</button><button class="bt pri" onclick="salvaTor()">Salvar</button></div>
 </div></div>
@@ -1460,14 +1462,15 @@ function sTor(inst){
   const ed=`<div class="rps-ad so-ed"><span data-tor="1">Editar a TOR e os participantes</span></div>`;
   /* a lógica da TOR numa leitura só: o que é e para quê · quem, onde e quando · o que entra e o que sai · as regras · como se mede */
   const torH=t=>`<div class="tor-h">${esc(t)}</div>`;
+  const ivs=INDS().filter(x=>x.tp==='IV'), blIv=[1,2,3].map(b=>({b,l:ivs.filter(x=>{ const c=+String(x.ic||'')[0]||0; return b===3?(c>=3||!c):c===b; })})).filter(g=>g.l.length);
   const s1=`<div class="rps-col tor-p">
-    <div class="tor-topo"><div class="tor-id"><div class="tor-nome">${esc(T.reuniao)}</div>${torH('Objetivo')}<div class="tor-obj">${esc(T.objetivo).replace(/\n/g,'<br>')}</div></div>
+    <div class="tor-topo"><div class="tor-id"><div class="tor-nome">${esc(T.reuniao)}</div><div class="tor-rot">Objetivo</div><div class="tor-obj">${esc(T.objetivo).replace(/\n/g,'<br>')}</div></div>
       <div class="tor-ft">${[['Dono',T.dono],['Local',T.local],['Duração',T.duracao],['Frequência',T.frequencia]].map(a=>`<div><span>${a[0]}</span><b>${esc(a[1]||'—')}</b></div>`).join('')}</div></div>
-    <div class="tor-m"><div>${torH('Participantes')}<div class="tor-x">${torLi(ps.map(a=>a.n&&a.p?a.n+' · '+a.p:(a.n||a.p)))}</div></div>
-      <div>${torH('Entradas (input)')}<div class="tor-x">${torLi(T.input)}</div></div>
-      <div>${torH('Saídas (output)')}<div class="tor-x">${torLi(T.output)}</div></div></div>
+    <div class="tor-m"><div class="tor-c">${torH('Participantes')}<ul class="tor-pa">${ps.map(a=>`<li><b>${esc(a.n||a.p)}</b>${a.n&&a.p?`<span>${esc(a.p)}</span>`:''}</li>`).join('')}</ul></div>
+      <div class="tor-c">${torH('Entradas (input)')}<div class="tor-x">${torLi(T.input)}</div></div>
+      <div class="tor-c">${torH('Saídas (output)')}<div class="tor-x">${torLi(T.output)}</div></div></div>
     <div class="tor-k">${torH('Regras básicas')}<div class="tor-x c3">${torLi(T.regras)}</div></div>
-    <div class="tor-k">${torH('KPIs')}<div class="tor-chips">${INDS().map(x=>`<span>${esc(x.t)}</span>`).join('')}</div></div>
+    <div class="tor-k">${torH('KPIs')}<div class="tor-kg">${blIv.map(g=>`<em>${esc(BLOCO_T[g.b])}</em><div class="tor-chips">${g.l.map(x=>`<span>${esc(x.t)}</span>`).join('')}</div>`).join('')}</div></div>
   ${ed}</div>`;
   const pct=marc?Math.round(pres/marc*100):null;
   const top=`<div class="rps-kp">${kpC('Participantes',ps.length,'na TOR')}${kpC('Presentes',pres,marc?'de '+marc+(marc>1?' marcados':' marcado'):'chamada não feita')}${kpC('Ausentes',aus,jus?jus+(jus>1?' justificados':' justificado'):'',marc?(aus?'cr':'cg'):'')}${kpC('Presença',pct==null?'—':pct+'%',marc?'dos marcados':'')}</div>`;
@@ -1778,23 +1781,34 @@ table.rps-ac td small{display:block;color:var(--txt3);font-size:.88em;margin-top
 .rps-st.vz{color:var(--txt3);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 /* TOR */
 .tor-p{gap:0}
-.tor-h{display:flex;align-items:center;gap:calc(7px*var(--k));font-size:calc(10px*var(--k));font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--txt);margin-bottom:calc(9px*var(--k))}
-.tor-h::before{content:'';flex:none;width:calc(7px*var(--k));height:calc(7px*var(--k));background:#F97316}
-.tor-topo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:calc(30px*var(--k));padding-bottom:calc(18px*var(--k));border-bottom:var(--fio,1px) solid var(--fil);flex:none}
-.tor-nome{font-size:calc(19px*var(--k));font-weight:800;color:var(--txt);line-height:1.25}
-.tor-obj{font-size:calc(12px*var(--k));line-height:1.55;color:var(--txt2)}.tor-id .tor-h{margin-top:calc(12px*var(--k));margin-bottom:calc(6px*var(--k))}
-.tor-ft{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:calc(14px*var(--k)) calc(24px*var(--k));padding-left:calc(30px*var(--k));border-left:var(--fio,1px) solid var(--fil)}
-.tor-ft span{display:block;font-size:calc(9.5px*var(--k));font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--txt3)}
-.tor-ft b{display:block;font-size:calc(13px*var(--k));font-weight:800;color:var(--txt);margin-top:2px}
-.tor-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 0 auto;padding:calc(16px*var(--k)) 0}
-.tor-m>div{padding:0 calc(22px*var(--k));border-left:var(--fio,1px) solid var(--fil);min-width:0}.tor-m>div:first-child{padding-left:0;border-left:0}.tor-m>div:last-child{padding-right:0}
+/* TOR com hierarquia (Renan, 21/12/2026: "Está tudo muito igual nesse slide. Não está bonito" · marcador "–" no lugar do quadradinho):
+   nome da reunião grande com o objetivo embaixo; Dono · Local · Duração · Frequência em quatro cards; Participantes, Entradas e Saídas em
+   três cards (nome em destaque e o papel ao lado); regras em três colunas com "–"; KPIs = só os IVs, agrupados pelo bloco do book */
+.tor-h{font-size:calc(13.5px*var(--k));font-weight:800;color:var(--txt);margin-bottom:calc(9px*var(--k))}
+.tor-rot{font-size:calc(9.5px*var(--k));font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--txt3);margin-top:calc(12px*var(--k));margin-bottom:calc(4px*var(--k))}
+.tor-topo{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:calc(26px*var(--k));padding-bottom:calc(14px*var(--k));flex:none;align-items:stretch}
+.tor-nome{font-size:calc(23px*var(--k));font-weight:800;color:var(--txt);line-height:1.2}
+.tor-obj{font-size:calc(12.5px*var(--k));line-height:1.55;color:var(--txt2)}
+.tor-ft{display:grid;grid-template-columns:1fr 1fr;gap:calc(10px*var(--k))}
+.tor-ft>div,.tor-c{background:rgba(28,27,25,.045);border:1px solid rgba(15,23,42,.12);min-width:0}
+body.escuro .tor-ft>div,body.escuro .tor-c{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.10)}
+.tor-ft>div{padding:calc(11px*var(--k)) calc(15px*var(--k));display:flex;flex-direction:column;justify-content:center}
+.tor-ft span{display:block;font-size:calc(11.5px*var(--k));font-weight:500;color:var(--txt2)}
+.tor-ft b{display:block;font-size:calc(15px*var(--k));font-weight:800;color:var(--txt);margin-top:calc(3px*var(--k));line-height:1.2}
+.tor-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(12px*var(--k));flex:1 0 auto;padding-bottom:calc(14px*var(--k))}
+.tor-c{padding:calc(14px*var(--k)) calc(18px*var(--k))}
 .tor-x{font-size:calc(12px*var(--k));line-height:1.45;color:var(--txt2)}
-.tor-x ul{margin:0;padding:0;list-style:none}.tor-x li{position:relative;padding:calc(3px*var(--k)) 0 calc(3px*var(--k)) calc(12px*var(--k));break-inside:avoid}
-.tor-x li::before{content:'';position:absolute;left:0;top:calc(10px*var(--k));width:calc(4px*var(--k));height:calc(4px*var(--k));background:var(--txt3)}
+.tor-x ul,.tor-pa{margin:0;padding:0;list-style:none}.tor-x li{position:relative;padding:calc(3px*var(--k)) 0 calc(3px*var(--k)) calc(14px*var(--k));break-inside:avoid}
+.tor-x li::before{content:'–';position:absolute;left:0;top:calc(3px*var(--k));color:var(--txt3);font-weight:700}
+.tor-pa li{display:flex;align-items:baseline;justify-content:space-between;gap:calc(12px*var(--k));padding:calc(5px*var(--k)) 0;border-top:var(--fio,1px) solid var(--fil);font-size:calc(12px*var(--k))}
+.tor-pa li:first-child{border-top:0;padding-top:0}
+.tor-pa b{font-weight:700;color:var(--txt);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tor-pa span{flex:none;color:var(--txt3);font-weight:500;white-space:nowrap}
 .tor-x.c3 ul{columns:3;column-gap:calc(44px*var(--k))}
-.tor-k{padding:calc(16px*var(--k)) 0;border-top:var(--fio,1px) solid var(--fil);flex:none}.tor-k:last-of-type{padding-bottom:0}
-.tor-chips{display:flex;flex-wrap:wrap;gap:calc(6px*var(--k))}
-.tor-chips span{font-size:calc(11px*var(--k));font-weight:600;color:var(--txt2);padding:calc(4px*var(--k)) calc(9px*var(--k));border:var(--fio,1px) solid var(--fil);white-space:nowrap}
+.tor-k{padding:calc(14px*var(--k)) 0;border-top:var(--fio,1px) solid var(--fil);flex:none}.tor-k:last-of-type{padding-bottom:0}
+.tor-kg{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:calc(8px*var(--k)) calc(16px*var(--k));align-items:start}
+.tor-kg em{font-style:normal;font-size:calc(10.5px*var(--k));font-weight:700;color:var(--txt3);padding-top:calc(4px*var(--k));white-space:nowrap}
+.tor-chips{display:flex;flex-wrap:wrap;gap:calc(5px*var(--k))}
+.tor-chips span{font-size:calc(10.5px*var(--k));font-weight:600;color:var(--txt2);padding:calc(3px*var(--k)) calc(8px*var(--k));border:var(--fio,1px) solid var(--fil);white-space:nowrap}
 .tor-p>.rps-ad{margin-top:calc(12px*var(--k))}
 /* calendário de manutenção e DTO */
 .cal-w{display:grid;grid-template-columns:minmax(0,1fr) calc(226px*var(--k));gap:calc(24px*var(--k));height:100%;min-height:0}
@@ -2537,6 +2551,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612210415"></script>
+<script src="../assets/build-check.js?v=202612210420"></script>
 </body>
 </html>
