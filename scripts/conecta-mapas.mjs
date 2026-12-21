@@ -123,12 +123,16 @@ async function main() {
   const cods = (process.env.CONECTA_COD || Object.keys(PROMAX).join(',')).split(',').map(s => s.trim()).filter(Boolean);
   log(`mês ${mes} · filiais ${cods.join(',')} · pedidos de ${passo} dias`);
 
+  // semana do mês (só contagem): é por ela que se vê se a API para no meio do mês
+  const semana = d => { const n = +String(d || '').slice(8, 10); return !n ? 'sem data' : n <= 7 ? '01-07' : n <= 14 ? '08-14' : n <= 21 ? '15-21' : '22-fim'; };
+  const fmtSem = o => ['01-07', '08-14', '15-21', '22-fim', 'sem data'].filter(k => o[k]).map(k => `${k}: ${o[k]}`).join(' · ') || 'nada';
   // o 2artd importado no mesmo mês (remun_mapa), por unidade × tipo
   const r2 = {};
   for (let off = 0; ; off += 1000) {
-    const r = await fetch(`${SB}/rest/v1/remun_mapa?select=unidade,projeto,tipo,frota&vigencia=eq.${mes}&order=id&offset=${off}&limit=1000`, { headers: H });
+    const r = await fetch(`${SB}/rest/v1/remun_mapa?select=unidade,projeto,tipo,frota,placa,hr_sai&vigencia=eq.${mes}&order=id&offset=${off}&limit=1000`, { headers: H });
     if (!r.ok) { log('remun_mapa: HTTP ' + r.status); break; }
-    const p = await r.json(); p.forEach(x => { const u = (r2[x.unidade] ||= { n: 0, tipo: {}, proj: {} }); u.n++; u.tipo[x.tipo] = (u.tipo[x.tipo] || 0) + 1; u.proj[x.projeto] = (u.proj[x.projeto] || 0) + 1; });
+    const p = await r.json(); p.forEach(x => { const u = (r2[x.unidade] ||= { n: 0, tipo: {}, proj: {}, vans: new Set(), vanMapas: 0, semV: {}, semO: {} }); u.n++; u.tipo[x.tipo] = (u.tipo[x.tipo] || 0) + 1; u.proj[x.projeto] = (u.proj[x.projeto] || 0) + 1;
+      const van = /van/i.test(x.projeto || ''), sm = semana(x.hr_sai); if (van) { u.vanMapas++; if (x.placa) u.vans.add(x.placa); u.semV[sm] = (u.semV[sm] || 0) + 1; } else u.semO[sm] = (u.semO[sm] || 0) + 1; });
     if (p.length < 1000) break;
   }
   log(`2artd no banco (${mes}): ` + (Object.keys(r2).sort().map(u => `${u} ${r2[u].n}`).join(' · ') || 'nada'));
@@ -179,6 +183,12 @@ async function main() {
     log('  tipo (regra do 2artd): ' + Object.entries(tipos).map(([k, v]) => `${k} ${v}`).join(' · '));
     const b = r2[uni];
     if (b) log(`  2artd: ${b.n} mapas · tipo ${Object.entries(b.tipo).map(([k, v]) => `${k} ${v}`).join(' · ')} · projeto ${Object.entries(b.proj).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
+    // por semana do mês, API × 2artd (Rota e AS × Van): mostra onde a API para e se as Vans vêm com outro nome de frota
+    const semA = {}; todos.forEach(x => conta(semA, semana(dataHora(x.data))));
+    log(`  por semana · API: ${fmtSem(semA)}`);
+    if (b) { log(`  por semana · 2artd Rota e AS: ${fmtSem(b.semO)}`); log(`  por semana · 2artd Van: ${fmtSem(b.semV)}`);
+      const naApi = todos.filter(x => x.placa && b.vans.has(merc(x.placa))), fr = {}; naApi.forEach(x => conta(fr, NK(x.frota) || '(vazio)'));
+      log(`  Vans: ${b.vans.size} placas de Van no 2artd (${b.vanMapas} mapas) · ${new Set(naApi.map(x => merc(x.placa))).size} dessas placas aparecem na API, em ${naApi.length} mapas` + (naApi.length ? ` · frota na API: ${Object.entries(fr).map(([k, v]) => `${k} ${v}`).join(' · ')}` : '')); }
   }
   }
   if (falhas) { log(`::warning::${falhas} filial(is) com falha`); if (GRAVA) process.exitCode = 1; }
