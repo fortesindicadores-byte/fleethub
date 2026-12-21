@@ -1,0 +1,213 @@
+# REGRAS DO FLEET HUB
+
+Este arquivo é a lista curta do que NÃO se discute mais. Ele vale acima do diário do `CLAUDE.md`.
+Antes de mexer em qualquer tela: ler a seção do assunto. Antes de publicar: passar o checklist do fim.
+Regra nova do Renan entra AQUI no mesmo dia, na seção certa, em uma linha. Regra que mudou é trocada aqui, não acrescentada.
+
+Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.html`). Na dúvida, abrir e copiar de lá.
+
+---
+
+## 0. Como trabalhar
+
+1. **Fazer só o que foi pedido.** "Não está bonito" ou "ficou estranho" não é licença para redesenhar: corrigir o ponto apontado e perguntar o resto.
+2. **Não inventar.** Nada de componente, indicador, texto, coluna ou agrupamento que ele não pediu e que não está no padrão.
+3. **Não tirar o que ele já aprovou** ao refazer uma tela. Mexer em uma coisa por vez.
+4. **Telas irmãs mudam juntas.** RPS e RPM são a mesma casca (palco, margens, lateral, slides). FCA · Admin e FCA da unidade também. Carta e Carta · API também. O que muda numa muda na outra, com as mesmas dimensões.
+5. **Quando ele diz "todos", é todos.** Regra de layout vale em todo painel, não só no do print.
+6. **Medir antes de afirmar.** Hipótese sobre dado ou causa se confere com os dados reais antes de virar resposta.
+7. **Conferir na tela antes de publicar**, no Chromium, em 1366×768, 1600×900, 1920×1080 e na tela dele (1934×940), nos dois temas.
+8. **Tudo que ele vai rodar (SQL, script, comando) vai colado no chat**, inteiro. Caminho de arquivo não conta.
+9. **Arquivo para ele baixar** vai no chat e no OneDrive (pasta Arquivos do Claude), com o link de download direto.
+10. **Nada de dado real no repositório** (placa, CPF, nome, valor, e-mail). Log do Actions é público: só contagem e forma.
+11. **Publicar direto no main e avisar.** Conferir o "pages build and deployment" antes de dizer que está no ar. Subir o `<meta name="build">` da página.
+12. **Responder em português, direto, sem travessão.** Quando ele pergunta "por quê", responder o porquê antes de mexer.
+
+---
+
+## 1. Casca do portal (layout novo, "deck")
+
+1. Fundo liso: escuro `#1B1B1B`, claro `#F3F2EE`. Sem moldura, sem grão, sem vidro.
+2. Lateral sólida com filete: escuro `#232323`, claro `#E8E7E1`. Largura 281 px (262 px até 1680 px de largura de janela).
+3. Título da página 26 px. Subtítulo laranja, 11,5 px, letras espaçadas. Título e subtítulo não quebram linha.
+4. Marca d'água do símbolo Fleethub à direita. Uma só (nunca duas sobrepostas).
+5. Tudo quadrado: cards, nós, botões, caixas, tabelas. Sem cantos arredondados (só bolinha, avatar e farol são redondos).
+6. A página não rola em desktop. Cada área resolve o próprio espaço; quem rola é a tabela, por dentro.
+7. Dentro de iframe o deck não liga (app do celular, Check de Metas, embeds). `?estilo=classico` devolve o antigo.
+8. Tema claro e escuro pelo botão sol/lua, chave `bi_theme`, classe `body.claro`.
+9. Página nova inclui `assets/mobile.js`, `sortable-table.js`, `excel-export.js`, `pdf-export.js`, `modo-tv.js`, `deck.css`, `deck-cards.js`, `build-check.js`.
+
+## 2. Cores
+
+1. Laranja da marca `#F97316`. No tema claro, `#FF551F` (o `laranja-claro.js` troca sozinho).
+2. Resultado: verde `#3BB33B` / vermelho `#FF5252` no escuro; `#00B300` / `#FF0000` no claro. Âmbar `#F4A100` (claro `#E9A400`; dentro de tabela no claro `#B37D00`).
+3. Cabeçalho e linha de total de tabela: `#2A2A2A` no escuro, `#E1DFD9` no claro. Nos slides da RPS/RPM o cabeçalho do Gerot é `#2A2A2A` nos dois temas.
+4. Card: translúcido. Escuro `rgba(255,255,255,.045)`, claro `rgba(28,27,25,.05)`, filete de 1 px, sem sombra. Todos os cards da mesma cor (nada de card "de destaque" mais escuro ou mais claro).
+5. Custo: gastou mais que a referência = vermelho. Receita: abaixo da referência = vermelho. Custo da DRE vem negativo: inverter o sinal antes de comparar.
+6. Faixas de aderência: abaixo de 70% vermelho, 70 a 85% âmbar, 85% ou mais verde. Nota/score: abaixo de 75 vermelho, 75 a 84,9 amarelo, 85 ou mais verde (cada painel com régua própria mantém a sua).
+7. Sem texto laranja em link, legenda ou explicação. Laranja é do subtítulo, do ícone do menu, do toggle ativo e do destaque do gráfico.
+8. Verde e vermelho só para resultado. Série neutra de gráfico é cinza.
+9. Menu suspenso e caixa são opacos (`--pop`), nunca translúcidos.
+
+## 3. Fontes e tamanhos
+
+1. Montserrat em tudo (pesos 400 a 800), inclusive nos gráficos.
+2. Tamanhos de referência na tela: menu lateral 12,5 px; filtro do topo 12,5 px peso 500; tabela 12 px; cabeçalho de tabela 9,5 a 11 px em caixa alta; rótulo de card 12,5 px; texto pequeno de card 11 px.
+3. Número grande de card e de hero nunca em px fixo: `clamp()` que acompanha a tela (cai uns 25% no notebook).
+4. Nenhum texto do miolo maior que o do menu lateral, fora título e número de destaque.
+5. Slides (RPS/RPM): o slide é uma folha 1280×720 ampliada. No Gerot: corpo 11 px, cabeçalho 10,5 px, e na tela grande a letra não passa de 12 px reais (cabeçalho 11,5).
+6. Hierarquia vem do tamanho e do peso, não de cinza apagado. Texto secundário do escuro: `#C9D0DD`, `#A9B1C0`, `#7D8596`.
+7. Nomes de pessoa em MAIÚSCULO. E-mail em minúsculo.
+
+## 4. Menu lateral
+
+1. Topo: símbolo Fleethub (gira a cada 9 s) + nome do painel + botão de recolher.
+2. Seções com rótulo de 9 px em caixa alta (Visões, Atalhos, Ações). Itens com ícone laranja de 14 px, 12,5 px peso 500.
+3. A primeira visão de todo painel chama-se **Resumo Gerencial**.
+4. Atalhos: Gerar apresentação, Gerar PDF, Modo TV. Ações de reunião (Apresentar, Gerar PDF, Gerar PPT, Salvar reunião) ficam na lateral, não em cima do palco.
+5. **Voltar ao Hub** fica no rodapé, logo acima do usuário, em todo painel. Sub-hub ganha antes dele o "Voltar a ...".
+6. Toda linha do menu com a MESMA distância. Sem margem extra em um item solto.
+7. O menu não rola: as linhas encolhem para caber (`ajustaLat`).
+8. Só entra no menu o que tem uso. Item que "polui" sai.
+9. Recolhido, vira ícones com dica no hover.
+
+## 5. Topo e filtros
+
+1. Filtros do topo SEMPRE numa linha, em toda largura (o `topoCabe()` do `mobile.js` aperta; nunca quebram para baixo nem passam por cima do título).
+2. Desenho do filtro = Visão Financeira: ícone de 13 px na frente, nome 12,5 px peso 500, sem fundo, sem borda, sem caixa alta, sem setinha.
+3. **Ano é o primeiro filtro** de todo painel. Vigência lista só os meses dos anos marcados.
+4. Vigência: da mais recente para a mais antiga, só meses com realizado, abrindo no último mês com realizado e acompanhando o dado novo (`_vigAuto`).
+5. Todo filtro é multi-select com busca, "Todos" e contagem laranja. As opções de um filtro seguem o que está marcado nos outros.
+6. Unidade aparece só pela SIGLA (CBA, MCC), sem tier. O projeto separa o tier. Na tela, ANG aparece ANH e GNA aparece GOI.
+7. Filtro que só vale numa visão aparece só nela.
+8. O que fica ao lado dos filtros (tema, ações) alinha ao centro deles.
+9. Busca de tela não aceita preenchimento automático do navegador.
+
+## 6. Toggles (botões de troca)
+
+1. Quadrados, translúcidos, filete de 1 px. Ativo: fundo laranja com texto escuro.
+2. **Todos do mesmo tamanho**: grade de colunas iguais, da largura do maior rótulo. Vale para qualquer grupo de botões lado a lado.
+3. Sem anel de foco (foco pelo teclado = filete laranja).
+4. Toggles da visão ficam no topo, ao lado dos filtros. Ações de página ficam na lateral.
+5. Etiqueta (situação, perfil) não é toggle e não leva o desenho de toggle.
+6. Em caixa: grupo de escolha única vira botões do mesmo tamanho (status do FCA, situação do usuário).
+
+## 7. Cards
+
+1. **Nenhum número solto fora de card.** Hero vira card.
+2. Anatomia fixa: título em cima, valor logo abaixo, linha pequena presa no pé, variação (▲▼) embaixo.
+3. Número grande na cor do texto, com o **farol (bolinha) ao lado**. A cor não vai na letra. Só a seta é pintada.
+4. Fileira de cards com todos do mesmo tamanho. Altura da fileira no deck `clamp(150px,19.5vh,200px)`; card não estica para tapar buraco.
+5. O que fica embaixo de uma fileira de cards usa as MESMAS colunas dos cards (bordas batendo, vão de 12 px).
+6. Cards do Resumo Gerencial: dois com os componentes do número principal + Melhor e Pior unidade vs remunerado.
+7. Sem card dentro de tabela e sem card dentro de card.
+8. Nome longo corta com reticências e fica inteiro na dica.
+
+## 8. Tabelas
+
+1. Padrão = `table.dre` da Visão Financeira: 12 px, cabeçalho no tom `--cabec`, filete entre as linhas, sem cantos, sem linha vertical.
+2. **Tabela solta, sem card atrás.** Exceção: tabela ao lado de gráfico fica em card.
+3. Cabeçalho alinhado com o conteúdo: texto à esquerda, número à direita.
+4. **Nunca barra de rolagem horizontal.** A tabela se ajusta (aperta, quebra cabeçalho, reticências com dica).
+5. Mesmo vão entre as colunas (`tabela-vao.js`); coluna com a largura do maior dado.
+6. Linha Total no tom do cabeçalho, somando toda coluna numérica.
+7. Título que repete o nome da visão fica escondido. Texto explicativo vai EMBAIXO da tabela, nunca em cima. Em cima só os botões de troca, à direita.
+8. Pílula e etiqueta dentro de tabela viram texto (cor só na letra) ou farol redondo com texto preto.
+9. Unidade e Projeto são sempre duas colunas. Papel, situação e observação são coluna, nunca etiqueta colada no nome.
+10. Linhas na altura padrão; não esticar linha para ocupar altura.
+11. Ranking e bottom sempre do pior para o melhor.
+12. Diferença se escreve **Δ** (Δ, Δ %, Δ pp, Δ YTD). ▲▼ só como seta de subiu/desceu ao lado de número.
+13. Ordenável pelo cabeçalho, com o estado mantido no redesenho. Tabela com `rowspan` leva `data-no-sort`.
+14. Célula editável: fundo laranja 7%, borda tracejada.
+15. Tabela com mais de 1.000 linhas no banco: ler paginado, nunca com um `select` só.
+
+## 9. Gráficos
+
+1. Barra padrão (Km/L mensal, Painel KM): preenchimento translúcido .65, contorno sólido de 1 px, cantos de 3 px; mês em foco .85, fora do foco .2; rótulo em cima só no foco.
+2. Eixo X dos mensais: os 12 meses do ano em foco, jan a dez.
+3. Eixo Y se ajusta aos dados (régua do FCA: piso = min(menor − 45% da amplitude, 82% do menor); teto = max(maior + 18% da amplitude, 104% do maior)). Não partir do zero quando achata. Não travar em 100%.
+4. Meta em linha tracejada. Realizado laranja sólido, Remunerado azul tracejado, Orçado cinza tracejado.
+5. Barras empilhadas: 1ª série laranja, as outras em escala de cinza.
+6. Série condicional (verde/vermelho) tem legenda neutra.
+7. Legenda própria no card, não a do Chart.js. Dica escura com título laranja.
+8. Gráfico tem teto de altura; a sobra de altura é dividida entre cards e gráficos, nunca despejada num só.
+9. Grade de gráficos usa `minmax(0,1fr)` (senão o canvas segura a coluna e estoura a tela).
+10. Gráfico e tabela grande não dividem a mesma visão: cada um na sua (salvo pedido).
+11. Lista de ranking "nome + valor" não precisa de barrinha nem badge. Limpo.
+12. Rótulos de dinheiro: 842 · 12,3 mil · 468 mil · 1,25 mi. Sem "R$" e sem "k".
+
+## 10. Números e textos
+
+1. Formato pt-BR. Dinheiro compacto: mil, mi, bi. Percentual inteiro nos deltas, salvo pedido.
+2. Mês na tela: `OUT/26` (ou `out/26` em subtítulo). Quinzena e semana como o painel já usa.
+3. Real e Rem (não Realizado/Remunerado) em coluna e legenda; por extenso só no card principal.
+4. "Dados até dd/mm" quando o dado é parcial. "Tela carregada" não é idade do dado.
+5. Nada de texto explicativo solto na tela. Explicação vai na dica (`title`) ou embaixo.
+6. Sem jargão estatístico na tela da operação (r, p, β).
+7. Sem "IA", sem traço colorido na lateral de caixa, sem emoji.
+8. Nomes curtos que ainda se entendem nos rótulos de gráfico; o nome inteiro na dica.
+
+## 11. Caixas que abrem por cima
+
+1. Desenho do deck (`caixa-deck.js`): quadrada, filete, opaca, sem cantos por dentro.
+2. Clicar na linha abre a caixa; a tabela é só leitura. Edição é na caixa.
+3. Grava sozinho, com "Salvo ✓" no rodapé. Excluir, + ação e + causa são links discretos à esquerda.
+4. Ação do FCA e do Plano de Ação abrem sempre na mesma caixa (`FcaCaixa`): 1180 px, Causa e Ação lado a lado, responsável em lista, status em botões.
+5. Lista de itens em caixa (participantes, agenda): uma linha por item, com marcador, campos e remover; nunca texto livre com "|".
+6. Caixa grande o bastante para ver tudo sem rolar na tela dele. A caixa não ganha barra de rolagem por excesso de conteúdo: esconde o excedente com "+ N".
+7. Esc fecha. O número da causa e da ação é travado.
+
+## 12. Slides e reuniões (RPS e RPM)
+
+1. RPS e RPM têm o MESMO palco: 8 px de margem, slide 16:9 no meio da altura, tema ao lado do slide, ações na lateral. Mesmas dimensões nas duas.
+2. O slide tem moldura. Nada flutuando por cima do slide.
+3. Navegação: a lateral lista os slides e as setas do teclado passam. Na RPM a navegação "‹ 5 de 13 ›" fica na margem de baixo.
+4. Slides no estilo branco: sem card atrás, linhas finas separando blocos, sem cantos, fundo liso e marca d'água.
+5. Slides de resumo no arranjo do Financeiro: card do resultado à esquerda, gráficos à direita; todo resumo tem YTD.
+6. Cabeçalho de tabela de slide `#2A2A2A`, sem linha vertical. Status e prazo = texto + farol redondo.
+7. Gerot: linhas, cabeçalho e Score com a mesma altura; com a semana aberta só o cabeçalho cresce, o Score nunca. Dia = só a letra colorida; semana = só o fundo.
+8. Gerot: numeração do book do DPO/VPO; cada linha classificada IC ou IV (IC = resultado; IV = causa, embaixo do IC).
+9. Filtros da reunião moram no cabeçalho do slide.
+10. Apresentar, PDF e PPT saem do mesmo desenho, no tema da tela.
+11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar.
+12. Logo e marca: só arquivo oficial que ele mandar. Não desenhar logo.
+
+## 13. Responsivo
+
+1. Nada sai do lugar em tela nenhuma: sem texto por cima de texto, sem elemento fora do card, sem rolagem lateral.
+2. O notebook (1366×768 e 1536×730 com escala 125%) é tão importante quanto o monitor. Conferir os dois.
+3. Celular: `@media(max-width:860px)`, lateral vira fileira, gráfico e tabela com altura explícita.
+4. Mesma largura do menu, mesma cor de texto e mesmos espaçamentos em todos os painéis.
+
+## 14. Exportações
+
+1. Todo painel exporta Excel, PNG e PDF. Botão direito na tabela, gráfico ou card abre o menu de exportar.
+2. PDF na lateral (Atalhos): capa + uma página por visão, no tema da tela; tabela que não coube sai paginada.
+3. Função que existia no painel antigo continua no novo.
+
+## 15. Dados (resumo; detalhe no PADROES.md)
+
+1. Painel lê do banco, não do Google Sheets.
+2. Tabela nova com `unidade`: RLS com `fca_has_unit()`, nunca `= fca_my_unit()`.
+3. Coluna de autoria: `references auth.users(id) on delete set null`.
+4. Login vencido devolve lista vazia sem erro: renovar (`GvizCache.renova()`) antes de ler; lista vazia conta como falha.
+5. Mês em aberto não entra em indicador que divide custo por km.
+6. Robô que grava: aviso de falha e entrada na lista do painel Saúde.
+7. Regra de negócio se mede com os dados reais antes de mudar.
+
+---
+
+## CHECKLIST ANTES DE PUBLICAR UMA TELA
+
+- [ ] Mexi só no que foi pedido? Nada inventado, nada aprovado removido?
+- [ ] A tela irmã (RPS × RPM, Admin × unidade) recebeu a mesma mudança, com as mesmas dimensões?
+- [ ] Toggles e botões lado a lado do mesmo tamanho?
+- [ ] Filtros numa linha, no desenho da Visão Financeira, Ano primeiro?
+- [ ] Nenhum número fora de card; cards do mesmo tamanho; farol ao lado do número?
+- [ ] Tabela no padrão: solta, cabeçalho alinhado, sem rolagem horizontal, Total, texto explicativo embaixo, Δ?
+- [ ] Gráfico no padrão de barra, eixo ajustado, legenda neutra?
+- [ ] Mesma distância entre as linhas do menu; Voltar ao Hub no rodapé?
+- [ ] Nenhuma letra do miolo maior que a do menu?
+- [ ] Medido em 1366×768, 1600×900, 1920×1080 e 1934×940, claro e escuro, sem rolagem e sem nada fora do lugar?
+- [ ] Teste do painel verde, build subido, deploy conferido?
+- [ ] Regra nova dele registrada neste arquivo?
