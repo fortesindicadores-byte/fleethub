@@ -204,7 +204,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 6. Robô que grava: aviso de falha e entrada na lista do painel Saúde.
 7. Regra de negócio se mede com os dados reais antes de mudar.
 8. Ação cancelada não entra na aderência (nem como não iniciada).
-9. Indicador que a unidade não tem (empilhadeira em unidade sem empilhadeira) não vira linha vazia: a linha não aparece.
+9. O Gerot só mostra o que a unidade TEM: indicador de outro tier (Empurrada em quem não é Empurrada), de equipamento que ela não tem (empilhadeira) ou sem nenhuma leitura dela não vira linha vazia; a linha não aparece. Vale no Gerot, nos KPIs da TOR e na lista de indicadores do DTO.
 
 ---
 
