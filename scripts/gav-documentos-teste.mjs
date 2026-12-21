@@ -115,7 +115,7 @@ const vista=async pg=>{
   t(doc[0]&&doc[0][0]==='CBA T2','unidade pelo de-para (CDD CUIABA → CBA T2) → '+(doc[0]&&doc[0][0]));
   const pend=r.tabs[2]||[];
   t(pend.length===2&&pend.some(l=>l.includes('LAT5E55')&&l.includes('ANTT')),'pendentes de vínculo listados → '+JSON.stringify(pend));
-  t(/última exportação do Ginfo/.test(r.sub),'subtítulo com a última exportação do Ginfo');
+  t(/Ginfo \d\d\/\d\d \d\d:\d\d/.test(r.sub)&&r.sub.length<40,'subtítulo curto com a hora da exportação do Ginfo → '+r.sub);
   t(!r.scroll,'sem rolagem horizontal da página em 1600 px');
   t(pg.__err.length===0,'sem erro de página');
   await pg.close();

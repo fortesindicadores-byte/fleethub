@@ -227,7 +227,7 @@ const confere=(rot,gav,ref)=>{
   t([...pacsVistos].every(p=>['Combustíveis','Manutenção','Pneus'].includes(p))&&pacsVistos.size>0,'só os três pacotes da Carta → '+[...pacsVistos].join(', '));
   t(!Object.keys(T).includes('BLC'),'unidade sem nada no mês não aparece');
   const sub=await pg.evaluate(()=>document.getElementById('titSub').textContent);
-  t(/Carta de Custos, mês corrente/.test(sub)&&sub.includes(`(${'__MES__'})`.replace('__MES__',MES_TXT)),'subtítulo diz que vem da Carta, mês corrente → '+sub.slice(0,110));
+  t(/Carta de Custos/.test(sub)&&sub.includes(MES_TXT)&&sub.length<40,'subtítulo curto: o mês e a Carta de Custos → '+sub.slice(0,110));
   /* sem cards em cima (Renan, 21/12/2026): o total do recorte é a última linha da tabela */
   const tg=await pg.evaluate(()=>{const tr=document.querySelector('#body-custos tr.tot-geral'), cards=document.querySelectorAll('#hero-custos .dkc .c, #hero-custos .hero').length;
     return {rot:tr?tr.cells[0].textContent.trim():'',ult:!!tr&&!tr.nextElementSibling,cards};});

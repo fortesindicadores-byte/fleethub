@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612210936">
+<meta name="build" content="202612210949">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -502,6 +502,7 @@ html.deck #chips .kpi .km.kdl{margin-top:auto!important;padding-top:4px;display:
 html.deck #chips .kpi .km.kdl span{white-space:nowrap;}
 html.deck #chips .kpi .km.kdl i{font-style:normal;font-size:.82em;}
 html.deck #chips .kpi .km.kdl i.up{color:var(--verde);} html.deck #chips .kpi .km.kdl i.dn{color:var(--vermelho);}
+html.deck #chips .kpi .km.kdl i.eq,html.deck .vw-hero .dkc .c>.kdl i.eq{color:var(--txt3);}
 html.deck #chips .kpi.kfar .km.kdl{margin-top:auto!important;font-size:11px;}
 html.deck .kpis-farol .kfar{justify-content:flex-start!important;}
 /* a mesma linha no pé dos cards de todas as visões */
@@ -672,38 +673,43 @@ const svg=p=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke
    Cada indicador do farol vira uma visão (pedido do Renan). O que renderiza
    é o MESMO código de sempre (farol-core.js) — nada de número novo aqui.  */
 const VIEWS=[
-  {id:'resumo', g:'v', ic:ICO.resumo, t:'Resumo Gerencial', s:'Leitura automática do farol da semana', r:(el)=>renderResumo(el)},
-  {id:'ranking',g:'v', ic:ICO.ranking,t:'Ranking', s:'Aderências por indicador — melhor → pior', adm:true, r:(el)=>renderRanking(el,rankExtras())},
+  {id:'resumo', g:'v', ic:ICO.resumo, t:'Resumo Gerencial', s:'', d:'Leitura automática do farol da semana', r:(el)=>renderResumo(el)},
+  {id:'ranking',g:'v', ic:ICO.ranking,t:'Ranking', s:'', d:'Aderências por indicador — melhor → pior', adm:true, r:(el)=>renderRanking(el,rankExtras())},
   // ENTRE O RESUMO E O PRIMEIRO INDICADOR (Renan, 10/09/2026): fecha as
   // Visões, antes de Custos. Uma linha por placa com todos os indicadores.
-  {id:'placas', g:'v', ic:ICO.placas, t:'Placas', s:'Todos os indicadores por placa — dias para vencer e status', r:(el,cod)=>renderPlacas(el,cod)},
-  {id:'custos', g:'i', ic:ICO.custos, t:'Custos', s:()=>custosSub(codAtual()), r:(el,cod)=>renderCustos(el,cod)},
-  {id:'stressv',g:'i', ic:ICO.veic,   t:'Stress Test — Veículos', s:()=>'Aderência (sem desconto) vs meta 100% · descontos por placa'+fx('stressV'), r:(el,cod)=>renderStressV(el,cod)},
-  {id:'stresse',g:'i', ic:ICO.emp,    t:'Stress Test — Empilhadeiras', s:()=>'Aderência 1ª/2ª quinzena · descontos por equipamento'+fx('stressE'), r:(el,cod)=>renderStressE(el,cod), temDado:()=>byCod(DATA.stressE,codAtual()).filter(r=>r.contratada).length>0},
-  {id:'prev',   g:'i', ic:ICO.prev,   t:'Preventivas', s:()=>'Aderência vs 100% · placas por status, dias e km'+fx('prev'), r:(el,cod)=>renderPrev(el,cod)},
-  {id:'cifv',   g:'i', ic:ICO.cifv,   t:'CIFV', s:()=>'Aderência das fotos da frota vs 100% · descontos por veículo'+fx('cifv'), r:(el,cod)=>renderCIFV(el,cod)},
-  {id:'alinh',  g:'i', ic:ICO.alinh,  t:'Alinhamento', s:()=>'No prazo vs vencidos · placas por próximo evento'+fx('alinh'), r:(el,cod)=>renderAlinh(el,cod)},
-  {id:'os',     g:'i', ic:ICO.os,     t:'Gestão de OS', s:()=>'% no prazo (≤8 dias) · OSs em aberto'+fx('os'), r:(el,cod)=>renderOS(el,cod)},
-  {id:'chk',    g:'i', ic:ICO.chk,    t:'Checklist', s:'Saída com OS Crítica — norma 031120', r:(el,cod)=>renderChk(el,cod)},
-  {id:'disp',   g:'i', ic:ICO.disp,   t:'Disponibilidade', s:'Placas indisponíveis agora — o comparativo por unidade está no Ranking', r:(el,cod)=>renderDisp(el,cod,true)},
-  {id:'conf',   g:'i', ic:ICO.conf,   t:'Conformidade', s:()=>'Aderência do mês — atualizada até hoje'+(CONF_VIG?' · vigência '+vigLbl(CONF_VIG):'')+coletaLbl(CONF_ATT), r:(el,cod)=>renderConf(el,cod)},
+  {id:'placas', g:'v', ic:ICO.placas, t:'Placas', s:'', d:'Todos os indicadores por placa — dias para vencer e status', r:(el,cod)=>renderPlacas(el,cod)},
+  {id:'custos', g:'i', ic:ICO.custos, t:'Custos', s:()=>(DATA.custosVigTxt?DATA.custosVigTxt+' · ':'')+'Carta de Custos', d:()=>custosSub(codAtual()), r:(el,cod)=>renderCustos(el,cod)},
+  {id:'stressv',g:'i', ic:ICO.veic,   t:'Stress Test — Veículos', s:()=>fxC('stressV'), d:()=>'Aderência (sem desconto) vs meta 100% · descontos por placa'+fx('stressV'), r:(el,cod)=>renderStressV(el,cod)},
+  {id:'stresse',g:'i', ic:ICO.emp,    t:'Stress Test — Empilhadeiras', s:()=>fxC('stressE'), d:()=>'Aderência 1ª/2ª quinzena · descontos por equipamento'+fx('stressE'), r:(el,cod)=>renderStressE(el,cod), temDado:()=>byCod(DATA.stressE,codAtual()).filter(r=>r.contratada).length>0},
+  {id:'prev',   g:'i', ic:ICO.prev,   t:'Preventivas', s:()=>fxC('prev'), d:()=>'Aderência vs 100% · placas por status, dias e km'+fx('prev'), r:(el,cod)=>renderPrev(el,cod)},
+  {id:'cifv',   g:'i', ic:ICO.cifv,   t:'CIFV', s:()=>fxC('cifv'), d:()=>'Aderência das fotos da frota vs 100% · descontos por veículo'+fx('cifv'), r:(el,cod)=>renderCIFV(el,cod)},
+  {id:'alinh',  g:'i', ic:ICO.alinh,  t:'Alinhamento', s:()=>fxC('alinh'), d:()=>'No prazo vs vencidos · placas por próximo evento'+fx('alinh'), r:(el,cod)=>renderAlinh(el,cod)},
+  {id:'os',     g:'i', ic:ICO.os,     t:'Gestão de OS', s:()=>fxC('os'), d:()=>'% no prazo (≤8 dias) · OSs em aberto'+fx('os'), r:(el,cod)=>renderOS(el,cod)},
+  {id:'chk',    g:'i', ic:ICO.chk,    t:'Checklist', s:'Norma 031120', d:'Saída com OS Crítica — norma 031120', r:(el,cod)=>renderChk(el,cod)},
+  {id:'disp',   g:'i', ic:ICO.disp,   t:'Disponibilidade', s:'Paradas agora', d:'Placas indisponíveis agora — o comparativo por unidade está no Ranking', r:(el,cod)=>renderDisp(el,cod,true)},
+  {id:'conf',   g:'i', ic:ICO.conf,   t:'Conformidade', s:()=>[CONF_VIG?vigLbl(CONF_VIG):'',CONF_ATT?'Ginfo '+dhC(CONF_ATT):''].filter(Boolean).join(' · '), d:()=>'Aderência do mês — atualizada até hoje'+(CONF_VIG?' · vigência '+vigLbl(CONF_VIG):'')+coletaLbl(CONF_ATT), r:(el,cod)=>renderConf(el,cod)},
   // Gestão à Vista é o AGORA: o mês de km que está correndo, que vira a fatura
   // do mês seguinte. O mês fechado fica na Carta de Custos.
-  {id:'contrato',g:'i', ic:ICO.contrato, t:'Contrato', s:()=>'Ranking de placas do mês em formação'+(CTR_VIGCOB?' · entra na fatura de '+vigLbl(CTR_VIGCOB):''), r:(el,cod)=>renderContrato(el,cod)},
+  {id:'contrato',g:'i', ic:ICO.contrato, t:'Contrato', s:()=>CTR_VIGCOB?'Fatura de '+vigLbl(CTR_VIGCOB):'Mês em formação', d:()=>'Ranking de placas do mês em formação'+(CTR_VIGCOB?' · entra na fatura de '+vigLbl(CTR_VIGCOB):''), r:(el,cod)=>renderContrato(el,cod)},
   // só aparece depois que o robô coletar a primeira vez (a tela nasceria vazia)
-  {id:'blitz',  g:'i', ic:ICO.blitz,  t:'Blitz de Segurança', s:()=>'Placas por dias para vencer · '+blzMes()+fx('blitz'), r:(el,cod)=>renderBlitz(el,cod), temDado:()=>(DATA.blitz||[]).length>0},
+  {id:'blitz',  g:'i', ic:ICO.blitz,  t:'Blitz de Segurança', s:()=>[blzMesC(),fxC('blitz')].filter(Boolean).join(' · '), d:()=>'Placas por dias para vencer · '+blzMes()+fx('blitz'), r:(el,cod)=>renderBlitz(el,cod), temDado:()=>(DATA.blitz||[]).length>0},
   // Documentos do Ginfo (1.1 - DOCUMENTOS): os que vencem em até 30 dias e os pendentes
-  {id:'docs',   g:'i', ic:ICO.docs,   t:'Documentos', s:()=>'Vencendo em até 30 dias e pendentes de vínculo'+fx('docs'), r:(el,cod)=>renderDocs(el,cod), temDado:()=>(DATA.docs||[]).length+(DATA.docsPend||[]).length>0},
-  {id:'fca',    g:'i', ic:ICO.fca,    t:'FCA', s:()=>'Aderência ao prazo, à conclusão e total'+(FCAR?' · '+FCAR.length+' ação(ões)':''), r:(el,cod)=>renderFCAv(el,cod)},
-  {id:'pneus-afer',g:'i', ic:ICO.pneu, t:'Pneus · Aferições', s:'Placas aferidas no período', r:(el,cod)=>renderPneusAfer(el,cod)},
-  {id:'pneus-mm',  g:'i', ic:ICO.pneu, t:'Pneus · Milimetragem', s:'Sulco médio e pneus abaixo do ponto de troca', r:(el,cod)=>renderPneusMM(el,cod)},
-  {id:'pneus-cal', g:'i', ic:ICO.pneu, t:'Pneus · Calibragem', s:'Pressão dentro da faixa ideal', r:(el,cod)=>renderPneusCal(el,cod)}
+  {id:'docs',   g:'i', ic:ICO.docs,   t:'Documentos', s:()=>['Até 30 dias',fxC('docs')].filter(Boolean).join(' · '), d:()=>'Vencendo em até 30 dias e pendentes de vínculo'+fx('docs'), r:(el,cod)=>renderDocs(el,cod), temDado:()=>(DATA.docs||[]).length+(DATA.docsPend||[]).length>0},
+  {id:'fca',    g:'i', ic:ICO.fca,    t:'FCA', s:()=>FCAR?FCAR.length+' ações':'', d:()=>'Aderência ao prazo, à conclusão e total'+(FCAR?' · '+FCAR.length+' ação(ões)':''), r:(el,cod)=>renderFCAv(el,cod)},
+  {id:'pneus-afer',g:'i', ic:ICO.pneu, t:'Pneus · Aferições', s:'Aferidas no período', r:(el,cod)=>renderPneusAfer(el,cod)},
+  {id:'pneus-mm',  g:'i', ic:ICO.pneu, t:'Pneus · Milimetragem', s:'Sulco e ponto de troca', d:'Sulco médio e pneus abaixo do ponto de troca', r:(el,cod)=>renderPneusMM(el,cod)},
+  {id:'pneus-cal', g:'i', ic:ICO.pneu, t:'Pneus · Calibragem', s:'Pressão na faixa ideal', r:(el,cod)=>renderPneusCal(el,cod)}
 ];
 // Ranking só existe na visão do admin (?u=admin); dentro de uma unidade não.
 const vistas=()=>VIEWS.filter(v=>(!v.adm||MODO==='admin')&&(!v.temDado||v.temDado()));
 const vDe=id=>VIEWS.find(v=>v.id===id);
 const txtDe=x=>typeof x==='function'?x():x;
 // "última exportação do Ginfo" na legenda — mesma regra do farol antigo
+/* Subtítulo CURTO (Renan, 21/12/2026: "Pra que esses textos imensos?" · "O que agregam?"): no topo fica só o que diz de quando
+   é o dado (mês, hora da exportação do Ginfo); a descrição da visão (campo d) e a hora em que a tela carregou vão na dica. */
+const dhC=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+function fxC(k){ const f=DATA.fonte&&DATA.fonte[k]; if(!f) return ''; if(f.src==='ginfo') return f.att?'Ginfo '+dhC(new Date(f.att)):'Ginfo'; return 'Planilha (reserva)'; }
+function blzMesC(){ const m=DATA.fonte&&DATA.fonte.blitz&&DATA.fonte.blitz.mes; return m?vigLbl(Math.floor(m/100)+'-'+String(m%100).padStart(2,'0')):''; }
 function fx(k){
   const f=DATA.fonte&&DATA.fonte[k]; if(!f) return '';
   if(f.src==='ginfo') return f.att?` · <b>última exportação do Ginfo: ${f.att.toLocaleDateString('pt-BR')} ${f.att.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</b>`:' · fonte: robô Ginfo';
@@ -1471,16 +1477,23 @@ const histVal=(q,k,cods)=>histValDe(HIST&&HIST[q],k,cods);
    principal, deixe MoM, YTD, Evol."): tudo numa linha, % inteiro. MoM = hoje contra o fechamento do mês anterior ·
    YTD = o acumulado do ano (média dos fechamentos mensais do ano e de hoje) · Evol. (só no Farol da frota) = hoje contra
    o fechamento do primeiro mês do ano com foto. */
+/* Seta em TODO item do pé (Renan, 21/12/2026: "Porque uns tem ▲ e ▼ e outros não?" · "Todos devem ter" · "YTD deve ter ▼ vermelho
+   quando for abaixo da meta, ▲ verde quando for acima da meta"): MoM e Evol. sempre com seta (variação que arredonda a 0% sai
+   com a seta neutra, no sentido do número sem arredondar); o YTD é o VALOR acumulado com a seta pela meta do indicador. */
+const METAS={farol:97,sv:100,se:100,cf:100,pv:100,al:80,os:90,ck:100,dp:95,af:95,mm:90,ca:90,conf:100,fca:85};
+const setaVar=(p,r,cl)=>`<i class="${r===0?'eq':(cl!==undefined?cl:(p>0?'up':'dn'))}">${p>=0?'▲':'▼'}</i> `;
+const setaMeta=(y,M,dec)=>{ if(M==null) return ''; const f=Math.pow(10,dec||0), ok=Math.round(y*f)/f>=M; return `<i class="${ok?'up':'dn'}">${ok?'▲':'▼'}</i> `; };
 function histHtml(k,v,cods,principal){
-  const pct=b=>v==null||b==null||!isFinite(v)||!isFinite(b)||Math.abs(b)<1e-9?null:(v-b)/Math.abs(b)*100;
+  const pct=b=>v==null||b==null||!isFinite(v)||!isFinite(b)?null:Math.abs(b)<1e-9?(Math.abs(v)<1e-9?0:null):(v-b)/Math.abs(b)*100;
   const dica=q=>{ const H=HIST&&HIST[q]; return H?'hoje contra o fechamento de '+vigLbl(H.mes)+' (foto de '+H.dia.slice(8,10)+'/'+H.dia.slice(5,7)+')':'sem foto anterior'; };
   const um=(rot,q)=>{ const p=pct(histVal(q,k,cods)), r=p==null?null:Math.round(Math.abs(p));
-    return `<span title="${dica(q)}">${rot} ${p==null?'—':(r===0?'':`<i class="${p>0?'up':'dn'}">${p>0?'▲':'▼'}</i> `)+r+'%'}</span>`; };
+    return `<span title="${dica(q)}">${rot} ${p==null?'—':setaVar(p,r)+r+'%'}</span>`; };
   const A=(HIST&&HIST.ano)||[], vs=A.map(M=>histValDe(M,k,cods)).filter(x=>x!=null&&isFinite(x));
   if(v!=null&&isFinite(v)) vs.push(v);
   const semF=!!(FILT.proj||FILT.placa);   /* a foto diária não abre por projeto nem por placa */
   const y=vs.length&&!semF?avgA(vs):null;
-  const ytd=`<span title="${semF?'sem histórico por projeto ou placa':A.length?'acumulado do ano: média dos fechamentos de '+vigLbl(A[0].mes)+' em diante e de hoje':'acumulado do ano: só o valor de hoje (sem fechamento anterior no ano)'}">YTD ${y==null?'—':(k==='pv'?pctD(y):pct1(y))}</span>`;
+  const M=METAS[k], fy=y==null?'—':(k==='pv'?pctD(y):pct1(y));
+  const ytd=`<span title="${semF?'sem histórico por projeto ou placa':(A.length?'acumulado do ano: média dos fechamentos de '+vigLbl(A[0].mes)+' em diante e de hoje':'acumulado do ano: só o valor de hoje (sem fechamento anterior no ano)')+(M!=null?' · meta '+M+'%':'')}">YTD ${y==null?'—':setaMeta(y,M,k==='pv'?1:0)+fy}</span>`;
   const sp=um('MoM','mom')+ytd+(principal?um('Evol.','evol'):'');
   return principal==='spans'?sp:`<div class="km kdl${principal?' kdl3':''}">${sp}</div>`;
 }
@@ -1521,14 +1534,16 @@ function cardSpans(key,rot,cur,U){
   const pega=H=>{ const u=H&&U&&H.u[U], c=u&&u.cards&&u.cards[key]; return c&&c[0]!=null&&isFinite(+c[0])?+c[0]:null; };
   /* sentido: aderência (%) sobe = bom; desconto, rejeitada, vencida, indisponível, pendente… sobe = ruim; o resto sem cor */
   const ruim=/descont|rejeit|n[ãa]o realiz|indispon|fora d|vencid|vencend|pendent|em aberto|sem |cr[íi]tic|parad|aferir/i.test(rot), bom=!ruim&&cur&&cur.p;
-  const pct=b=>!cur||b==null||Math.abs(b)<1e-9?null:(cur.v-b)/Math.abs(b)*100;
+  const pct=b=>!cur||b==null?null:Math.abs(b)<1e-9?(Math.abs(cur.v)<1e-9?0:null):(cur.v-b)/Math.abs(b)*100;   /* 0 contra 0 = 0% (não mudou) */
   const dica=q=>{ const H=HIST&&HIST[q]; return H&&pega(H)!=null?'hoje contra o fechamento de '+vigLbl(H.mes):'sem foto deste card no fechamento anterior (a foto dos cards começou em 21/12/2026)'; };
   const um=(r0,q)=>{ const p=pct(pega(HIST&&HIST[q])), r=p==null?null:Math.round(Math.abs(p)), cl=p==null||(!ruim&&!bom)?'':((p>0)===!!bom?'up':'dn');
-    return `<span title="${dica(q)}">${r0} ${p==null?'—':(r===0?'':`<i class="${cl}">${p>0?'▲':'▼'}</i> `)+r+'%'}</span>`; };
+    return `<span title="${dica(q)}">${r0} ${p==null?'—':setaVar(p,r,cl)+r+'%'}</span>`; };
   const A=(HIST&&HIST.ano)||[], vs=A.map(pega).filter(x=>x!=null); if(cur) vs.push(cur.v);
   const y=vs.length&&!(FILT.proj||FILT.placa)?avgA(vs):null;
   const fy=y==null||!cur?'—':(cur.suf&&cur.suf!=='%'?brl(y):y.toLocaleString('pt-BR',{minimumFractionDigits:cur.dec,maximumFractionDigits:cur.dec})+(cur.p?'%':''));
-  return um('MoM','mom')+`<span title="acumulado do ano: média dos fechamentos mensais e de hoje">YTD ${fy}</span>`+um('Evol.','evol');
+  /* card em % de uma visão de indicador (aderência por projeto): a seta do YTD segue a meta do indicador da visão */
+  const Mv=cur&&cur.p&&!ruim?METAS[VW_K[key.split('|')[0]]]:null;
+  return um('MoM','mom')+`<span title="acumulado do ano: média dos fechamentos mensais e de hoje${Mv!=null?' · meta '+Mv+'%':''}">YTD ${y==null||!cur||Mv==null?'':setaMeta(y,Mv,cur.dec)}${fy}</span>`+um('Evol.','evol');
 }
 function peCards(id,hx,temMain){
   if(!document.documentElement.classList.contains('deck')||id==='resumo') return;
@@ -1651,10 +1666,11 @@ function garantePneus(){
   return PNEUS_CARREGANDO;
 }
 // subtítulo do topo = o texto da visão + "Atualizado …" (nada repetido no card)
-let ATT='';
+let ATT='', ATTC='';
 function pintaSub(v){
-  const s=txtDe(v.s)||'';
-  const e=$('titSub'); if(e) e.innerHTML=(s?s+(ATT?' · ':''):'')+ATT;
+  const s=txtDe(v.s)||'', d=String(txtDe(v.d)||'').replace(/<[^>]+>/g,'');
+  const e=$('titSub'); if(!e) return;
+  e.textContent=s||ATTC||ATT; e.title=[d,ATT].filter(Boolean).join(' · ');
 }
 function pinta(id){
   const v=vDe(id); if(!v) return;
@@ -1780,6 +1796,7 @@ function semAcesso(msg){
    é a "coleta" de cada indicador, no subtítulo da visão. */
 function pintaTudo(quando,doCache){
   ATT='Tela carregada '+quando.toLocaleDateString('pt-BR')+' '+quando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+(doCache?' (do cache)':'');
+  ATTC='Tela carregada '+dhC(quando);
   renderChips(); PINTADA={}; pinta(VW);
 }
 async function boot(){
@@ -1904,7 +1921,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612210936"></script>
+<script src="../assets/build-check.js?v=202612210949"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

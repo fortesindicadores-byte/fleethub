@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210913">
+<meta name="build" content="202612210949">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Scorecard · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -463,7 +463,7 @@ html.deck .faixas{display:none!important;}
 html.deck #cards .kpi .km.kdl{margin-top:auto!important;padding-top:4px;display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:visible;gap:0 9px;font-size:10.5px;font-weight:500;line-height:1.3;color:var(--dk-txt2);text-transform:none;letter-spacing:0;}
 html.deck #cards .kpi .km.kdl span{white-space:nowrap;}
 html.deck #cards .kpi .km.kdl i{font-style:normal;font-size:.82em;}
-html.deck #cards .kpi .km.kdl i.up{color:var(--verde);}html.deck #cards .kpi .km.kdl i.dn{color:var(--vermelho);}
+html.deck #cards .kpi .km.kdl i.up{color:var(--verde);}html.deck #cards .kpi .km.kdl i.dn{color:var(--vermelho);}html.deck #cards .kpi .km.kdl i.eq{color:var(--txt3);}
 html.deck #cards .kpi.kpont .km.kdl{margin-top:8px!important;font-size:11px;}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
@@ -1453,7 +1453,7 @@ function renderCards(cards,pont,DL){
   const deck=document.documentElement.classList.contains('deck');
   /* linha de variação do pé do card: MoM e Evol. em %, só a seta pintada */
   const _pct=(a,b)=>a!=null&&b!=null&&b>0?(a/b-1)*100:null;
-  const _um=(rot,v,dica)=>{ const r=v==null?null:Math.round(Math.abs(v)); return `<span title="${dica||''}">${rot} ${v==null?'—':(r===0?'':`<i class="${v>0?'up':'dn'}">${v>0?'▲':'▼'}</i> `)+r+'%'}</span>`; };   /* % inteiro, lado a lado (Renan, 21/12/2026) */
+  const _um=(rot,v,dica)=>{ const r=v==null?null:Math.round(Math.abs(v)); return `<span title="${dica||''}">${rot} ${v==null?'—':`<i class="${r===0?'eq':(v>0?'up':'dn')}">${v>=0?'▲':'▼'}</i> `+r+'%'}</span>`; };   /* % inteiro, lado a lado (Renan, 21/12/2026) */
   const kdl=(vL,vA,vI)=>DL?`<div class="km kdl">${_um('MoM',_pct(vL,vA),DL.dMom)}${_um('Evol.',_pct(vL,vI),DL.dEvol)}</div>`:'';
   /* valor do card num mês: o indicador sozinho, ou a média ponderada dos filhos do card unido (a mesma conta do card) */
   const vMes=(c,M)=>{ if(!M) return null; if(!c.filhos) return M[c.k]; const vs=c.filhos.filter(f=>M[f.k]!=null), pw=vs.reduce((a,f)=>a+(f.peso||1),0); return pw?vs.reduce((a,f)=>a+M[f.k]*(f.peso||1),0)/pw:null; };
@@ -1605,7 +1605,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>ScApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612210913"></script>
+<script src="../assets/build-check.js?v=202612210949"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

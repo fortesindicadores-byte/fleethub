@@ -47,6 +47,27 @@ await ctx.route(SB + '/**', async r => {
   if (/\/auth\/v1\//.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ id: 'robo', email: 'fortesindicadores@gmail.com' }) });
   const rq = r.request();
   if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS, body: '' });
+  /* DIA PASSADO INTEIRO (Renan, 21/12/2026: "em todos"): além do Ginfo do dia, as outras bases também são as daquele dia:
+     paradas abertas no dia, foto de ativos até o dia, conformidade até o mês do dia e inspeções de pneus até o dia. O relógio
+     da página fica no dia (ctx.clock), então prazo, dias em aberto, mês de referência e mês do contrato saem como eram. */
+  if (HIST && rq.method() === 'GET') {
+    const D = process.env.GAV_DIA, get = async nu => fetch(nu, { headers: { apikey: KEY, authorization: 'Bearer ' + KEY, accept: rq.headers()['accept'] || 'application/json' } });
+    const devolve = async (resp, body) => r.fulfill({ status: resp.status, headers: { ...CORS, 'content-type': resp.headers.get('content-type') || 'application/json' }, body: body ?? Buffer.from(await resp.arrayBuffer()) });
+    try {
+      if (/\/rest\/v1\/indisponibilidade\?/.test(u) && /data_retorno=is\.null/.test(u))
+        return devolve(await get(u.replace(/data_retorno=is\.null/, `data_parada=lte.${D}&or=(data_retorno.is.null,data_retorno.gt.${D})`)));
+      if (/\/rest\/v1\/disp_snapshot\?/.test(u)) return devolve(await get(u + `&data=lte.${D}`));
+      if (/\/rest\/v1\/elite_snapshot\?/.test(u) && /select=vigencia(&|$)/.test(u)) {
+        const resp = await get(u), j = await resp.json(), lim = D.slice(0, 4) + D.slice(5, 7), ord = v => { const m = String(v).match(/(\d{2})\/(\d{4})/); return m ? m[2] + m[1] : ''; };
+        return devolve(resp, JSON.stringify(Array.isArray(j) ? j.filter(x => { const o = ord(x.vigencia); return o && o <= lim; }) : j));
+      }
+      if (/\/rest\/v1\/snapshot\?/.test(u) && /branch_id=/.test(u)) {
+        const resp = await get(u), j = await resp.json(), fim = D + 'T23:59:59';
+        if (Array.isArray(j)) j.forEach(x => { if (x.endpoint === 'inspections' && Array.isArray(x.data)) x.data = x.data.filter(i => String(i.dataInspecao || '').slice(0, 19) <= fim); x.updated_at = D + 'T15:00:00Z'; });
+        return devolve(resp, JSON.stringify(j));
+      }
+    } catch (e) { return r.fulfill({ status: 599, headers: CORS, body: String(e) }); }
+  }
   if (HIST && /\/rest\/v1\/ginfo_snapshot/.test(u)) {
     const nu = u.replace('/rest/v1/ginfo_snapshot', '/rest/v1/ginfo_hist') + (u.includes('?') ? '&' : '?') + 'dia=eq.' + process.env.GAV_DIA;
     const resp = await fetch(nu, { headers: { apikey: KEY, authorization: 'Bearer ' + KEY, accept: rq.headers()['accept'] || 'application/json' } });
@@ -63,6 +84,7 @@ await ctx.route(SB + '/**', async r => {
     return r.fulfill({ status: resp.status, headers: out, body });
   } catch (e) { return r.fulfill({ status: 599, headers: CORS, body: String(e) }); }
 });
+if (HIST) { try { await ctx.clock.setFixedTime(new Date(process.env.GAV_DIA + 'T15:00:00Z')); } catch (e) { console.log('relógio do dia não aplicado:', e.message); } }
 const pg = await ctx.newPage();
 pg.on('pageerror', e => console.log('  [pageerror]', e.message));
 await pg.addInitScript(() => {
@@ -282,6 +304,11 @@ if (SO.length) {   // só os indicadores pedidos, só onde o dia ainda não tem 
   let n = 0;
   linhas = linhas.map(l => { const d = JSON.parse(JSON.stringify(ant[l.unidade] || { score: null, ind: {} })); d.ind = d.ind || {};
     SO.forEach(k => { const nv = l.dados.ind && l.dados.ind[k]; if (nv && nv.v != null && (FORCAR || !d.ind[k] || d.ind[k].v == null)) { d.ind[k] = nv; n++; } });
+    /* 'cards' no GAV_SO: completa os cards das visões (MoM · YTD · Evol. dos cards por projeto, contadores e descontos; Renan,
+       21/12/2026: "Sem dados?" · "Use a lógica" · "em todos"). Num dia passado (GAV_HIST) a página é montada com as bases e o
+       relógio daquele dia (ver a rota acima), então todas as visões entram. */
+    if (SO.includes('cards')) { const nc = l.dados.cards || {}; d.cards = d.cards || {};
+      Object.keys(nc).forEach(k => { if (FORCAR || d.cards[k] == null) { d.cards[k] = nc[k]; n++; } }); }
     if (FORCAR && SO.includes('pv') && d.score != null) { const ks = ['sv', 'se', 'cf', 'pv', 'al', 'os', 'dp', 'af', 'mm', 'ca'], vs = ks.map(k => d.ind[k] && d.ind[k].v).filter(v => v != null && isFinite(v)); if (vs.length) d.score = Math.round(vs.reduce((a, b) => a + b, 0) / vs.length * 10) / 10; }
     return { ...l, dados: d }; });
   console.log(`só ${SO.join(',')}: ${n} valor(es) novo(s) em ${dia}${HIST ? ' (exportação do Ginfo do dia)' : ''}`);
