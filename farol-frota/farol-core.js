@@ -1173,7 +1173,12 @@ async function renderPneusAfer(el,cod){
   const afer=veic.length?veic.filter(v=>(P.ult-v.dt.getTime())<=30*864e5).length/veic.length*100:null;
   const byPl={};tires.forEach(t=>{if(!t.placa)return;const c=byPl[t.placa];if(!c||new Date(t.dt)>new Date(c.dt))byPl[t.placa]={placa:t.placa,cod:t.cod,tier:t.tier,dt:t.dt};});
   const placas=Object.values(byPl).map(p=>({...p,dias:Math.round((P.ult-new Date(p.dt).getTime())/864e5)})).sort((a,b)=>b.dias-a.dias);
-  let h=`<div class="custos-hero">${_pnCard('Aferições (30d)',pct1(afer),clsPctMeta(afer,95,85),veic.length+' veículos')}</div>`;
+  /* mais cards (Renan, 21/12/2026: "Aqui não faria sentido ter mais cards?"): os veículos pela idade da última aferição */
+  const dv=v=>(P.ult-v.dt.getTime())/864e5, nDia=veic.filter(v=>dv(v)<=20).length, nAt=veic.filter(v=>dv(v)>20&&dv(v)<=30).length, nVen=veic.filter(v=>dv(v)>30).length;
+  let h=`<div class="custos-hero">${_pnCard('Aferições (30d)',pct1(afer),clsPctMeta(afer,95,85),veic.length+' veículos')}
+    ${_pnCard('Em dia',String(nDia),'cg','até 20 dias')}
+    ${_pnCard('Atenção',String(nAt),nAt?'cy':'cg','21 a 30 dias')}
+    ${_pnCard('Vencidas',String(nVen),nVen?'cr':'cg','mais de 30 dias')}</div>`;
   h+=wrapT('<table>'+_pnTh([...thUP(cod),['Última aferição'],['Dias'],['Situação']])+'<tbody>'+
     placas.map(p=>`<tr>${tdUP(cod,p.cod+(p.tier?' '+p.tier:''),p.placa)}
       <td class="ctr">${_pnData(p.dt)}</td>
@@ -1190,13 +1195,12 @@ async function renderPneusMM(el,cod){
   const mmOk=totMM?(totMM-crit)/totMM*100:null;
   let h=`<div class="custos-hero">
     ${_pnCard('Milimetragem OK',pct1(mmOk),clsPctMeta(mmOk,90,75),totMM+' pneus')}
-    ${_pnCard('Críticos',String(crit),crit?'cr':'cg','bloquear+recapar')}
+    ${_pnCard('Críticos',String(crit),crit?'cr':'cg','bloquear + recapar')}
+    ${_pnCard('Bloquear',String(cnt.Bloquear),cnt.Bloquear?'cr':'cg','sulco abaixo de 2 mm')}
+    ${_pnCard('Recapar',String(cnt.Recapar),cnt.Recapar?'cy':'cg','até 3 mm')}
+    ${_pnCard('Regular',String(cnt.Regular),'','3 a 6 mm')}
+    ${_pnCard('Bom',String(cnt.Bom),'cg','acima de 6 mm')}
   </div>`;
-  h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-    <span class="pill" style="background:${COR_ST.Bloquear}">${cnt.Bloquear} Bloquear · sulco &lt;2mm</span>
-    <span class="pill" style="background:${COR_ST.Recapar}">${cnt.Recapar} Recapar · ≤3mm</span>
-    <span class="pill" style="background:${COR_ST.Regular};color:#111">${cnt.Regular} Regular · 3–6mm</span>
-    <span class="pill" style="background:${COR_ST.Bom}">${cnt.Bom} Bom · &gt;6mm</span></div>`;
   const lista=tires.filter(t=>t.menor!=null&&t.st&&t.st!=='Bom')
     .sort((a,b)=>{const pa=a.prev==null?1e9:a.prev,pb=b.prev==null?1e9:b.prev;return pa-pb||a.menor-b.menor;});
   const ampC=v=>v==null?'':v>5?'cr':v>3?'cy':'cg';
@@ -1221,12 +1225,11 @@ async function renderPneusCal(el,cod){
   const B=await _pneusBase(el,cod);if(!B)return;const {P,tires}=B;
   const comP=tires.filter(t=>t.pIdeal>0&&t.desv!=null);
   const calOk=comP.length?comP.filter(t=>Math.abs(t.desv)<=10).length/comP.length*100:null;
-  let h=`<div class="custos-hero">${_pnCard('Calibragem OK',pct1(calOk),clsPctMeta(calOk,98,85),'±10% da ideal')}</div>`;
-  // legenda do % Calibragem OK — bloco de hero, FORA do card da tabela
-  h+=`<div class="hero-deltas" style="gap:10px;flex-wrap:wrap;margin-bottom:12px">
-    <span class="pill" style="background:#3BB33B">≥ 98%</span>
-    <span class="pill" style="background:#EAB308;color:#111">85% a 98%</span>
-    <span class="pill" style="background:#FF6666">&lt; 85%</span></div>`;
+  const nAlta=comP.filter(t=>t.desv>10).length, nBaixa=comP.filter(t=>t.desv<-10).length, nOk=comP.length-nAlta-nBaixa;
+  let h=`<div class="custos-hero">${_pnCard('Calibragem OK',pct1(calOk),clsPctMeta(calOk,98,85),comP.length+' pneus · ±10% da ideal')}
+    ${_pnCard('Dentro da faixa',String(nOk),'cg','até 10% de desvio')}
+    ${_pnCard('Baixa pressão',String(nBaixa),nBaixa?'cr':'cg','mais de 10% abaixo')}
+    ${_pnCard('Alta pressão',String(nAlta),nAlta?'cr':'cg','mais de 10% acima')}</div>`;
   const lista=comP.slice().sort((a,b)=>Math.abs(b.desv)-Math.abs(a.desv));
   h+=wrapT('<table>'+_pnTh(['#','Nº de Fogo',...thUP(cod),['Posição'],['Marca'],['Vida'],['Pressão Ideal'],['Pressão Atual'],['Desvio'],['Status']])+'<tbody>'+
     lista.map((t,i)=>{const st=t.desv>10?'Alta Pressão':t.desv<-10?'Baixa Pressão':'OK';

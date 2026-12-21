@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612211000">
+<meta name="build" content="202612211413">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -628,7 +628,7 @@ html.deck #views .sec-body.uma-tab .blk-t{display:none;}
 
 <!-- a conta da Carta de Custos (visão Custos = Carta do mês corrente, 13/10/2026) -->
 <script src="../assets/carta-calc.js?v=202610131800"></script>
-<script src="../farol-frota/farol-core.js?v=202612210930"></script>
+<script src="../farol-frota/farol-core.js?v=202612211413"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════
    Gestão à Vista — o Farol no layout padrão do portal (Renan, 21/08/2026).
@@ -1541,7 +1541,8 @@ function cardSpans(key,rot,cur,U){
   const pega=H=>{ const u=H&&U&&H.u[U], c=u&&u.cards&&u.cards[key]; if(c&&c[0]!=null&&isFinite(+c[0])) return +c[0];
     return u&&u.cards&&Object.keys(u.cards).some(k=>k.split('|')[0]===key.split('|')[0])&&cur&&!cur.p?0:null; };
   /* sentido: aderência (%) sobe = bom; desconto, rejeitada, vencida, indisponível, pendente… sobe = ruim; o resto sem cor */
-  const ruim=/descont|rejeit|n[ãa]o realiz|indispon|fora d|vencid|vencend|pendent|em aberto|sem |cr[íi]tic|parad|aferir/i.test(rot), bom=!ruim&&cur&&cur.p;
+  /* contagem boa (em dia, dentro da faixa, bom) sobe = verde */
+  const ruim=/descont|rejeit|n[ãa]o realiz|indispon|fora d|vencid|vencend|pendent|em aberto|sem |cr[íi]tic|parad|aferir|bloque|recapar|aten[çc]|press[ãa]o/i.test(rot), bom=!ruim&&cur&&(cur.p||/em dia|dentro da faixa|\|bom$/i.test(key));
   const pct=b=>!cur||b==null?null:Math.abs(b)<1e-9?(Math.abs(cur.v)<1e-9?0:null):(cur.v-b)/Math.abs(b)*100;   /* 0 contra 0 = 0% (não mudou) */
   const dica=q=>{ const H=HIST&&HIST[q]; return H&&pega(H)!=null?'hoje contra o fechamento de '+vigLbl(H.mes):'sem foto deste card no fechamento anterior (a foto dos cards começou em 21/12/2026)'; };
   const um=(r0,q)=>{ const p=pct(pega(HIST&&HIST[q])), r=p==null?null:Math.round(Math.abs(p)), cl=p==null||(!ruim&&!bom)?'':((p>0)===!!bom?'up':'dn');
@@ -1932,7 +1933,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612211000"></script>
+<script src="../assets/build-check.js?v=202612211413"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
