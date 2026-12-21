@@ -85,6 +85,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. Filtro que só vale numa visão aparece só nela.
 8. O que fica ao lado dos filtros (tema, ações) alinha ao centro deles.
 9. Busca de tela não aceita preenchimento automático do navegador.
+10. Gestão à Vista: Unidade, Projeto e Placa no topo, valendo em toda visão (tabelas e cards). As placas listadas seguem o projeto marcado. Com filtro de projeto ou placa o pé do card fica sem MoM, YTD e Evol. (a foto diária é por unidade).
 
 ## 6. Toggles (botões de troca)
 

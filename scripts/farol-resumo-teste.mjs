@@ -6,7 +6,7 @@ import fs from 'node:fs'; import vm from 'node:vm';
 const s = fs.readFileSync(new URL('../farol-frota/farol-core.js', import.meta.url), 'utf8');
 const pega = (ini, fim) => { const i = s.indexOf(ini); const j = s.indexOf(fim, i); if (i < 0 || j < 0) throw new Error('não achei ' + ini); return s.slice(i, j); };
 const helpers = ['const _n=', 'const brl=', 'const pct1=', 'const sumA=', 'const OS_META='].map(h => s.slice(s.indexOf(h), s.indexOf('\n', s.indexOf(h)))).join('\n');
-const codigo = helpers + '\n' + pega('let FILT={uni:null};', '// ── CUSTOS ──') + pega('function renderResumo(el){', '// ── DISPONIBILIDADE') +
+const codigo = helpers + '\n' + pega('let FILT={uni:null', '// ── CUSTOS ──') + pega('function renderResumo(el){', '// ── DISPONIBILIDADE') +
   ';this.renderResumo=renderResumo;this.setFilt=u=>{FILT.uni=u?new Set(u):null;};';
 const STATS = { GRL: { sv: 89, cf: 100, pv: 100, al: 81 }, CGR: { sv: 95, cf: 97, pv: 92, al: 70 } };
 const ctx = {

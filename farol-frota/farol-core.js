@@ -672,13 +672,27 @@ function wrapT(html){return `<div style="overflow-x:auto">${html}</div>`;}
 
 // ═══════════════ SEÇÕES ═══════════════
 // filtro global do Farol Geral (Set de códigos selecionados; null = todas)
-let FILT={uni:null};
+let FILT={uni:null,proj:null,placa:null};
 const passU=cod=>!FILT.uni||FILT.uni.has(cod);
+/* Filtros Projeto e Placa (Renan, 21/12/2026: "Unidade, Projeto, Placa pelo menos"): valem em toda linha que traz placa ou
+   projeto; a base que não tem essa noção (custo por unidade, ativos por unidade) fica como está. O projeto da linha é o
+   dela; sem ele, o do Nível 3 (custos por projeto) ou o da placa nas bases que trazem os dois. */
+const plKey=p=>_n(p).replace(/[^A-Z0-9]/g,'');
+let _plProj=null;
+function plProjMap(){ if(_plProj) return _plProj; const m={};
+  ['prev','stressV','cifv','dispInd','docs'].forEach(k=>(DATA[k]||[]).forEach(r=>{ const p=plKey(r.placa); if(p&&r.proj&&!m[p]) m[p]=_n(r.proj); }));
+  return _plProj=m; }
+const projDeRow=r=>r.proj?_n(r.proj):(r.n3?_n(String(r.n3).split(' - ')[0]):(r.placa?(plProjMap()[plKey(r.placa)]||''):null));
+const passPP=r=>{
+  if(FILT.placa&&r.placa!==undefined&&!FILT.placa.has(plKey(r.placa))) return false;
+  if(FILT.proj){ const pj=projDeRow(r); if(pj!==null&&!FILT.proj.has(pj)) return false; }
+  return true; };
 // filtra pelas linhas da unidade (cod) ou, no geral, pelo filtro de unidades
 const byCod=(rows,cod)=>{
   let r=rows||[];
-  if(cod) return r.filter(x=>x.cod===cod);
-  if(FILT.uni) return r.filter(x=>x.cod&&FILT.uni.has(x.cod));
+  if(cod) r=r.filter(x=>x.cod===cod);
+  else if(FILT.uni) r=r.filter(x=>x.cod&&FILT.uni.has(x.cod));
+  if(FILT.proj||FILT.placa) r=r.filter(passPP);
   return r;
 };
 const codsFiltrados=()=>Object.keys(UNIDADES).filter(passU);
@@ -1104,7 +1118,7 @@ function renderDisp(el,cod,soPlacas){
         <td class="num ${dispCls(pc)}">${pct1(pc)}</td></tr>`;}).join('')+'</tbody></table>');
   }
   // placas indisponíveis
-  const indL=(DATA.dispInd||[]).filter(r=>cod?r.cod===cod:passU(r.cod)).sort((a,b)=>(b.dias??0)-(a.dias??0));
+  const indL=(DATA.dispInd||[]).filter(r=>cod?r.cod===cod:passU(r.cod)).filter(passPP).sort((a,b)=>(b.dias??0)-(a.dias??0));
   if(indL.length){
     const dCls=d=>d==null?'mut':d>7?'cr':d>3?'cy':'cg';
     h+=`<div class="blk-t" style="margin-top:14px">Placas indisponíveis <span class="cr">· ${indL.length}</span></div>`+
@@ -1142,7 +1156,7 @@ const _pnTh=cols=>'<thead><tr>'+cols.map(c=>Array.isArray(c)?`<th class="ctr">${
 async function _pneusBase(el,cod){
   el.innerHTML='<div class="loading">Lendo a base de Pneus (Prolog/Conlog)…</div>';
   let P;try{P=await loadPneus();}catch(e){el.innerHTML='<div class="loading">Não consegui ler a base de Pneus agora. Tente atualizar.</div>';return null;}
-  const tires=P.tires.filter(t=>cod?t.cod===cod:true);
+  const tires=P.tires.filter(t=>cod?t.cod===cod:true).filter(passPP);
   if(!tires.length){el.innerHTML='<div class="loading">Sem pneus no recorte.</div>';return null;}
   return {P,tires};
 }
@@ -1292,7 +1306,7 @@ function renderHeroDots(el,cod){
 // ═══════════════ FILTRO MULTI-SELECT (idêntico ao visão-financeira) ═══════════════
 // wrap._sel = Set; VAZIO = "Todas". _farolRepaint() é definido pela página.
 let _farolRepaint=()=>{};
-function syncBadge(wrap){const cnt=wrap.querySelector('.ms-cnt'),n=wrap._sel?wrap._sel.size:0;if(cnt){cnt.textContent=n;cnt.style.display=n?'':'none';}}
+function syncBadge(wrap){const cnt=wrap.querySelector('.ms-cnt'),n=wrap._sel?wrap._sel.size:0;if(cnt){cnt.textContent=n;cnt.style.display=n?'inline-block':'none';}}
 function toggleMs(id){
   document.querySelectorAll('.ms-panel.open').forEach(p=>{if(p.closest('.ms-wrap').id!==id)p.classList.remove('open');});
   const panel=document.querySelector(`#${id} .ms-panel`);panel.classList.toggle('open');

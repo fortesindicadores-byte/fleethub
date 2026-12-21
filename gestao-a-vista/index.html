@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612210922">
+<meta name="build" content="202612210930">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -595,6 +595,16 @@ html.deck #views .sec-body.uma-tab .blk-t{display:none;}
           Unidade<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…" data-ctrlk></div><div class="ms-list"></div></div>
         </div>
+        <div class="ms-wrap" id="ms-proj" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-proj')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10H3z"/></svg>
+          Projeto<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-placa" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-placa')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="1"/><path d="M6 11h3M6 14h6M14 11h4"/></svg>
+          Placa<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
         <div class="ms-wrap" id="ms-saida" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-saida')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Saída<span class="ms-cnt"></span></button>
@@ -617,7 +627,7 @@ html.deck #views .sec-body.uma-tab .blk-t{display:none;}
 
 <!-- a conta da Carta de Custos (visão Custos = Carta do mês corrente, 13/10/2026) -->
 <script src="../assets/carta-calc.js?v=202610131800"></script>
-<script src="../farol-frota/farol-core.js?v=202612210913"></script>
+<script src="../farol-frota/farol-core.js?v=202612210930"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════
    Gestão à Vista — o Farol no layout padrão do portal (Renan, 21/08/2026).
@@ -853,7 +863,7 @@ function confPlacas(cod){
   if(!CONFD||!CONFD.length)
     return `<div class="tbl-sub" style="margin:12px 0 0">O detalhe por placa (robô Conf Detalhe) ainda não tem coleta — a primeira roda hoje.</div>`;
   const hoje=new Date(); hoje.setHours(0,0,0,0);
-  const rs=CONFD.filter(r=>(cod?r.cod===cod:passU(r.cod)));
+  const rs=CONFD.filter(r=>(cod?r.cod===cod:passU(r.cod))).filter(passPP);
   const att=CONFD_ATT?` · coleta de ${CONFD_ATT.toLocaleDateString('pt-BR')} ${CONFD_ATT.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:'';
   if(!rs.length)
     return `<div class="blk-t" style="margin-top:14px">Placas por vencimento — vigência ${CONFD_VIG||''}${att}</div>`+
@@ -999,7 +1009,7 @@ function placasLinhas(cod){
     Object.entries(mm).forEach(([k,o])=>{ const a=P[k]; if(a) a.cel.mm={ok:!o.crit,dias:null,tit:`${o.crit} de ${o.n} pneu(s) em Bloquear/Recapar`}; });
     Object.entries(ca).forEach(([k,o])=>{ const a=P[k]; if(a) a.cel.ca={ok:!o.fora,dias:null,tit:`${o.fora} de ${o.n} pneu(s) fora de ±10% da pressão ideal`}; });
   }
-  const rs=Object.values(P).filter(a=>cod?a.cod===cod:passU(a.cod));
+  const rs=Object.values(P).filter(a=>cod?a.cod===cod:passU(a.cod)).filter(passPP);
   rs.forEach(a=>{
     const vs=PL_COLS.map(c=>a.cel[c.k]).filter(x=>x&&x.ok!=null);
     const ok=vs.filter(x=>x.ok).length;
@@ -1125,7 +1135,7 @@ function renderContrato(el,cod){
   const chips=`<div class="chips" style="margin-bottom:10px">`
     +`<button class="chip${fixo?'':' on'}" onclick="setCtTipo('variavel')">Variável</button>`
     +`<button class="chip${fixo?' on':''}" onclick="setCtTipo('fixo')">Fixo</button></div>`;
-  const rs=(cod?CTR.filter(r=>r.cod===cod):CTR.filter(r=>passU(r.cod))).filter(r=>r.tipo===CT_TIPO);
+  const rs=(cod?CTR.filter(r=>r.cod===cod):CTR.filter(r=>passU(r.cod))).filter(passPP).filter(r=>r.tipo===CT_TIPO);
   if(!rs.length){el.innerHTML=chips+`<div class="loading">Sem placa de contrato ${fixo?'fixo':'por km'} neste recorte.</div>`;return;}
   const n=v=>Math.round(v||0).toLocaleString('pt-BR');
   const km=sumA(rs.map(r=>r.km)), tot=sumA(rs.map(r=>r.custo)), nPl=new Set(rs.map(r=>r.placa)).size;
@@ -1452,7 +1462,7 @@ function leHist(){
   return HIST_P;
 }
 function histValDe(H,k,cods){
-  if(!H) return null;
+  if(!H||FILT.proj||FILT.placa) return null;   /* a foto diária é da unidade inteira: com filtro de projeto ou placa não há base comparável */
   const um=kk=>avgA(cods.map(c=>{ const u=H.u[c]; return u&&u[kk]!=null?u[kk]:null; }));
   return k==='farol'?avgA(['sv','se','cf','pv','al','os','dp'].map(um)):um(k);
 }
@@ -1468,8 +1478,9 @@ function histHtml(k,v,cods,principal){
     return `<span title="${dica(q)}">${rot} ${p==null?'—':(r===0?'':`<i class="${p>0?'up':'dn'}">${p>0?'▲':'▼'}</i> `)+r+'%'}</span>`; };
   const A=(HIST&&HIST.ano)||[], vs=A.map(M=>histValDe(M,k,cods)).filter(x=>x!=null&&isFinite(x));
   if(v!=null&&isFinite(v)) vs.push(v);
-  const y=vs.length?avgA(vs):null;
-  const ytd=`<span title="${A.length?'acumulado do ano: média dos fechamentos de '+vigLbl(A[0].mes)+' em diante e de hoje':'acumulado do ano: só o valor de hoje (sem fechamento anterior no ano)'}">YTD ${y==null?'—':(k==='pv'?pctD(y):pct1(y))}</span>`;
+  const semF=!!(FILT.proj||FILT.placa);   /* a foto diária não abre por projeto nem por placa */
+  const y=vs.length&&!semF?avgA(vs):null;
+  const ytd=`<span title="${semF?'sem histórico por projeto ou placa':A.length?'acumulado do ano: média dos fechamentos de '+vigLbl(A[0].mes)+' em diante e de hoje':'acumulado do ano: só o valor de hoje (sem fechamento anterior no ano)'}">YTD ${y==null?'—':(k==='pv'?pctD(y):pct1(y))}</span>`;
   const sp=um('MoM','mom')+ytd+(principal?um('Evol.','evol'):'');
   return principal==='spans'?sp:`<div class="km kdl${principal?' kdl3':''}">${sp}</div>`;
 }
@@ -1515,14 +1526,14 @@ function cardSpans(key,rot,cur,U){
   const um=(r0,q)=>{ const p=pct(pega(HIST&&HIST[q])), r=p==null?null:Math.round(Math.abs(p)), cl=p==null||(!ruim&&!bom)?'':((p>0)===!!bom?'up':'dn');
     return `<span title="${dica(q)}">${r0} ${p==null?'—':(r===0?'':`<i class="${cl}">${p>0?'▲':'▼'}</i> `)+r+'%'}</span>`; };
   const A=(HIST&&HIST.ano)||[], vs=A.map(pega).filter(x=>x!=null); if(cur) vs.push(cur.v);
-  const y=vs.length?avgA(vs):null;
+  const y=vs.length&&!(FILT.proj||FILT.placa)?avgA(vs):null;
   const fy=y==null||!cur?'—':(cur.suf&&cur.suf!=='%'?brl(y):y.toLocaleString('pt-BR',{minimumFractionDigits:cur.dec,maximumFractionDigits:cur.dec})+(cur.p?'%':''));
   return um('MoM','mom')+`<span title="acumulado do ano: média dos fechamentos mensais e de hoje">YTD ${fy}</span>`+um('Evol.','evol');
 }
 function peCards(id,hx,temMain){
   if(!document.documentElement.classList.contains('deck')||id==='resumo') return;
   const cs=[...hx.querySelectorAll('.dkc .c')]; if(!cs.length) return;
-  const cod=codAtual(), cods=cod?[cod]:codsFiltrados(), U=cod||(MODO==='admin'&&!selCods().length?'*':null), K=VW_K[id];
+  const cod=codAtual(), cods=cod?[cod]:codsFiltrados(), U=(FILT.proj||FILT.placa)?null:(cod||(MODO==='admin'&&!selCods().length?'*':null)), K=VW_K[id];
   cs.forEach((c,i)=>{
     const t=c.querySelector('.t'), v=c.querySelector('.v'); if(!t||!v) return;
     c.querySelectorAll(':scope > .kdl').forEach(x=>x.remove());
@@ -1712,7 +1723,22 @@ function setVw(v){
 function repinta(){                     // filtro mudou: chips + visão aberta agora, resto depois
   PINTADA={}; renderChips(); pinta(VW);
 }
-_farolRepaint=(id)=>{if(id==='ms-saida'){PINTADA.stressv=false;if(VW==='stressv')pinta('stressv');return;}const s=selCods();FILT.uni=s.length?new Set(s):new Set(MINHAS);marcaUnidade();repinta();};
+/* Projeto e Placa: as opções saem das bases do recorte de unidade (e a Placa segue o Projeto marcado) */
+function opcoesPP(){ _plProj=null;   /* o de-para placa → projeto é refeito com o dado novo */
+  if(MODO!=='admin'&&MODO!=='uni') return;
+  _plProj=null;
+  const base=k=>{ const a=DATA[k]||[]; return UNI?a.filter(r=>r.cod===UNI):(FILT.uni?a.filter(r=>r.cod&&FILT.uni.has(r.cod)):a); };
+  const projs=new Set(), pls=new Set();
+  ['prev','stressV','cifv','dispInd','docs','alinh','os','blitz','stressE'].forEach(k=>base(k).forEach(r=>{
+    const pj=projDeRow(r); if(pj) projs.add(pj);
+    const p=r.placa?plKey(r.placa):''; if(p&&(!FILT.proj||(pj&&FILT.proj.has(pj)))) pls.add(p); }));
+  if(typeof CTR!=='undefined'&&CTR) CTR.filter(r=>UNI?r.cod===UNI:passU(r.cod)).forEach(r=>{ const pj=projDeRow(r); if(pj) projs.add(pj); const p=plKey(r.placa); if(p&&(!FILT.proj||(pj&&FILT.proj.has(pj)))) pls.add(p); });
+  buildMsFilter('ms-proj',[...projs].sort()); buildMsFilter('ms-placa',[...pls].sort());
+  $('ms-proj').style.display=projs.size?'':'none'; $('ms-placa').style.display=pls.size?'':'none';
+}
+_farolRepaint=(id)=>{if(id==='ms-saida'){PINTADA.stressv=false;if(VW==='stressv')pinta('stressv');return;}
+  if(id==='ms-proj'||id==='ms-placa'){ const sp=getMsValues('ms-proj'), sl=getMsValues('ms-placa'); FILT.proj=sp.length?new Set(sp):null; FILT.placa=sl.length?new Set(sl):null; if(id==='ms-proj') opcoesPP(); repinta(); return; }
+  const s=selCods();FILT.uni=s.length?new Set(s):new Set(MINHAS);marcaUnidade();opcoesPP();repinta();};
 
 /* ══════════ tema / menu recolhido / dica ══════════ */
 /* tema: MESMA convenção dos painéis do padrão (classe .claro, chave bi_theme) */
@@ -1768,7 +1794,7 @@ async function boot(){
       CTR=(h.v.CTR_VIGKM===ctVigKm()&&Array.isArray(h.v.CTR))
         ? h.v.CTR.map(r=>({...r,ult:r.ult?new Date(r.ult):null})) : null;
       CTR_VIGKM=h.v.CTR_VIGKM||''; CTR_VIGCOB=h.v.CTR_VIGCOB||'';
-      pintou=true; montaNav(); pintaTudo(new Date(h.t),true);
+      pintou=true; montaNav(); pintaTudo(new Date(h.t),true); opcoesPP();
     }
   }catch(e){}
   try{
@@ -1776,7 +1802,7 @@ async function boot(){
     // a parte mais lenta do farol. Entra logo depois, sem segurar a primeira pintura.
     await Promise.all([farolLoad({semPneus:true}), loadConf(), loadConfDet(), loadFCA(), loadContrato()]);
     try{ if(typeof SwrCache!=='undefined') SwrCache.put('gav_data',{DATA:Object.assign({},DATA),CONF,CONF_VIG,CONF_ATT,FCAR,CONFD,CONFD_VIG,CONFD_ATT,CTR,CTR_VIGKM,CTR_VIGCOB}); }catch(e){}
-    montaNav(); pintaTudo(new Date(),false);
+    montaNav(); pintaTudo(new Date(),false); opcoesPP();
     if(document.documentElement.classList.contains('deck')) leHist().then(()=>{ try{ renderChips(); if(VW!=='resumo'){ PINTADA[VW]=false; pinta(VW); } }catch(e){} });
     const emBreve=window.requestIdleCallback||(f=>setTimeout(f,300));
     emBreve(()=>{ const p=garantePneus(); if(p) p.then(()=>{
@@ -1876,7 +1902,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612210922"></script>
+<script src="../assets/build-check.js?v=202612210930"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
