@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612210930">
+<meta name="build" content="202612210936">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1540,8 +1540,10 @@ function peCards(id,hx,temMain){
     const s=c.querySelector(':scope > .s');   /* a meta sozinha vai para a dica do card; a linha do pé é MoM · YTD · Evol. */
     if(s&&/^\s*Meta:?\s*[≤≥]?\s*[\d.,]+\s*%?\s*$/i.test(s.textContent)){ c.title=s.textContent.trim(); s.remove(); }
     let sp;
-    if(i===0&&temMain&&K){ const cur=K==='conf'?avgA(cods.map(x=>confDoEscopo(x))):avgA(cods.map(x=>unitStats(x)[K])); sp=histHtml(K,cur,cods,'spans'); }
-    else sp=cardSpans(id+'|'+normK(t.textContent),t.textContent,numDe(v.textContent),U);
+    const nv=numDe(v.textContent);
+    /* o 1º card é o indicador da visão: no número grande (temMain) ou no 1º card em % (Stress Empilhadeiras e Pneus) */
+    if(i===0&&K&&(temMain||(nv&&nv.p))){ const cur=K==='conf'?avgA(cods.map(x=>confDoEscopo(x))):avgA(cods.map(x=>unitStats(x)[K])); sp=histHtml(K,cur,cods,'spans'); }
+    else sp=cardSpans(id+'|'+normK(t.textContent),t.textContent,nv,U);
     c.insertAdjacentHTML('beforeend','<div class="kdl">'+sp+'</div>');
   });
   cabeVisao(id); requestAnimationFrame(()=>cabeVisao(id));
@@ -1902,7 +1904,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612210930"></script>
+<script src="../assets/build-check.js?v=202612210936"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
