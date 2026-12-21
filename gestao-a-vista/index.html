@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612210949">
+<meta name="build" content="202612211000">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -816,14 +816,20 @@ async function loadConf(){
     row.data.forEach(o=>{
       const kf=kOf(o,'Filial'); if(!kf) return;
       const cod=codDe(o[kf]); if(!cod||!UNIDADES[cod]) return;
-      const a=porCod[cod]||(porCod[cod]={cod,fil:String(o[kf]).trim(),nunca:0,nao:0,fora:0,dentro:0,noPrazo:0});
+      const a=porCod[cod]||(porCod[cod]={cod,fil:String(o[kf]).trim(),nunca:0,nao:0,fora:0,dentro:0,noPrazo:0,eq:0,sS:0,wS:0,sQ:0,wQ:0,sT:0,wT:0});
+      /* a Conformidade tem dois lados (Renan, 21/12/2026): a ADERÊNCIA (realizar os checks, o IC) e a conformidade de fato
+         dos itens checados: Segurança e Qualidade (fração na exportação) e o Tempo Médio do check (hh:mm:ss). Entram como
+         IVs no Gerot; média das filiais ponderada pelos equipamentos. */
+      { const cru=n=>{const k=kOf(o,n);return k?o[k]:null;}, eq=nConf(o,'Equipamentos')||1, fr=v=>typeof v==='number'&&isFinite(v)?(v<=1.5?v*100:v):null;
+        const sg=fr(cru('Seg. Conformidade')), ql=fr(cru('Quali. Conformidade')), tmS=String(cru('Tempo Médio')??'').trim().match(/^(\d+):(\d\d)(?::(\d\d))?$/), tm=tmS?(+tmS[1])*60+(+tmS[2])+(+(tmS[3]||0))/60:null;
+        a.eq+=eq; if(sg!=null){a.sS+=sg*eq;a.wS+=eq;} if(ql!=null){a.sQ+=ql*eq;a.wQ+=eq;} if(tm!=null){a.sT+=tm*eq;a.wT+=eq;} }
       a.nunca+=nConf(o,'Nunca Realizado'); a.nao+=nConf(o,'Não Realizado');
       a.fora+=nConf(o,'Realizado Fora Prazo'); a.dentro+=nConf(o,'Realizado Dentro Prazo');
       a.noPrazo+=nConf(o,'No Prazo');
     });
     CONF=Object.values(porCod).map(a=>{
       const ok=a.dentro+a.noPrazo, tot=ok+a.nunca+a.nao+a.fora;
-      return {...a,ok,tot,pct:tot?ok/tot*100:null};
+      return {...a,ok,tot,pct:tot?ok/tot*100:null,seg:a.wS?a.sS/a.wS:null,qual:a.wQ?a.sQ/a.wQ:null,tm:a.wT?a.sT/a.wT:null};
     });
   }catch(e){ console.error('conformidade',e); CONF=null; }
 }
@@ -1531,12 +1537,17 @@ async function cardsDe(cod){
   return o;
 }
 function cardSpans(key,rot,cur,U){
-  const pega=H=>{ const u=H&&U&&H.u[U], c=u&&u.cards&&u.cards[key]; return c&&c[0]!=null&&isFinite(+c[0])?+c[0]:null; };
+  /* card de contagem que não existia no fechamento (tipo de documento novo, nenhuma saída crítica) valia zero lá */
+  const pega=H=>{ const u=H&&U&&H.u[U], c=u&&u.cards&&u.cards[key]; if(c&&c[0]!=null&&isFinite(+c[0])) return +c[0];
+    return u&&u.cards&&Object.keys(u.cards).some(k=>k.split('|')[0]===key.split('|')[0])&&cur&&!cur.p?0:null; };
   /* sentido: aderência (%) sobe = bom; desconto, rejeitada, vencida, indisponível, pendente… sobe = ruim; o resto sem cor */
   const ruim=/descont|rejeit|n[ãa]o realiz|indispon|fora d|vencid|vencend|pendent|em aberto|sem |cr[íi]tic|parad|aferir/i.test(rot), bom=!ruim&&cur&&cur.p;
   const pct=b=>!cur||b==null?null:Math.abs(b)<1e-9?(Math.abs(cur.v)<1e-9?0:null):(cur.v-b)/Math.abs(b)*100;   /* 0 contra 0 = 0% (não mudou) */
   const dica=q=>{ const H=HIST&&HIST[q]; return H&&pega(H)!=null?'hoje contra o fechamento de '+vigLbl(H.mes):'sem foto deste card no fechamento anterior (a foto dos cards começou em 21/12/2026)'; };
   const um=(r0,q)=>{ const p=pct(pega(HIST&&HIST[q])), r=p==null?null:Math.round(Math.abs(p)), cl=p==null||(!ruim&&!bom)?'':((p>0)===!!bom?'up':'dn');
+    /* base zero: não existe %, mostra a diferença em número (0 → 3 = ▲ 3) */
+    const b0=pega(HIST&&HIST[q]); if(p==null&&cur&&b0!=null&&Math.abs(b0)<1e-9&&Math.abs(cur.v)>1e-9){ const up=cur.v>0, c2=!ruim&&!bom?'':(up===!!bom?'up':'dn');
+      return `<span title="${dica(q)}">${r0} <i class="${c2}">${up?'▲':'▼'}</i> ${cur.suf&&cur.suf!=='%'?brl(Math.abs(cur.v)):Math.abs(cur.v).toLocaleString('pt-BR',{maximumFractionDigits:cur.dec})}</span>`; }
     return `<span title="${dica(q)}">${r0} ${p==null?'—':setaVar(p,r,cl)+r+'%'}</span>`; };
   const A=(HIST&&HIST.ano)||[], vs=A.map(pega).filter(x=>x!=null); if(cur) vs.push(cur.v);
   const y=vs.length&&!(FILT.proj||FILT.placa)?avgA(vs):null;
@@ -1921,7 +1932,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612210949"></script>
+<script src="../assets/build-check.js?v=202612211000"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

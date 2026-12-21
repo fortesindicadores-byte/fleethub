@@ -227,6 +227,11 @@ const FOTO = async () => {
     put('os', s.os, s.os == null ? 'mut' : s.os >= 90 ? 'cg' : s.os >= 70 ? 'cy' : 'cr', BOT.os);
     put('ck', s.ck, s.ck == null ? 'mut' : s.ck >= 100 ? 'cg' : 'cr', BOT.ck);
     put('conf', conf, clsPctMeta(conf, 100, 90), BOT.conf);
+    /* IVs da Conformidade (Renan, 21/12/2026: "O IC é a Conformidade da realização. Os IVs podem ser Segurança, Qualidade, Tempo
+       Médio e Blitz de Segurança"): a conformidade de fato dos itens checados e o tempo médio do check, da mesma exportação */
+    { const cx = (typeof CONF !== 'undefined' && CONF ? CONF : []).filter(r => r.cod === c), md = f => { const a = cx.filter(r => r[f] != null), w = a.reduce((z, r) => z + (r.eq || 1), 0); return a.length && w ? a.reduce((z, r) => z + r[f] * (r.eq || 1), 0) / w : null; };
+      const sg = md('seg'), ql = md('qual'), tm = md('tm');
+      if (sg != null) put('cfs', sg, clsPctMeta(sg, 100, 90), null); if (ql != null) put('cfq', ql, clsPctMeta(ql, 100, 90), null); if (tm != null) put('cft', tm, 'mut', null); }
     put('blz', blz, clsPctMeta(blz, 100, 90), BOT.blz);
     put('fca', fca, fca == null ? 'mut' : fca < 70 ? 'cr' : fca < 85 ? 'cy' : 'cg', null);
     { const cnt = (k, cls) => { let b = []; try { b = BOT[k](c); } catch (e) {} return b; };

@@ -507,7 +507,11 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   await pg.evaluate(() => { abrePers(); maisPiX(); const xs = document.querySelectorAll('#piX .pi-x'), x = xs[xs.length - 1]; x.querySelector('.pi-n').value = 'Checklist < 2min'; x.querySelector('.pi-p').value = 'chf'; x.querySelector('.pi-m').value = '5'; x.querySelector('.pi-s').value = '1'; x.querySelector('.pi-xc').checked = true; return salvaPers(); }); await pronto();
   u = await ups(); const cfg2 = u.filter(r => r.chave === 'ind').pop();
   t(cfg2 && cfg2.dados.crit.length === 1 && cfg2.dados.extras.some(e => e.t === 'Checklist < 2min' && e.pai === 'chf'), 'personalizar grava o indicador da unidade como IV do IC escolhido (Checklist Frota) e o IV crítico', cfg2 && cfg2.dados);
-  await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
+  /* o Gerot tem mais de um slide: vai ao que tem o bloco 1.4 (com os IVs da Conformidade, de 21/12/2026, ele passou ao Gerot 2) */
+  await pg.evaluate(() => { for (const i of DECK.map((d, i) => d.item === 'gerot' ? i : -1).filter(i => i >= 0)) { POS = i; mostra();
+    const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none');
+    if (s && [...s.querySelectorAll('.nome')].some(n => n.textContent === 'Checklist < 2min')) break; } });
+  await pg.waitForTimeout(250);
   const g2 = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, s = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none'), tb = s.querySelector('table.rps-mx'), trs = [...tb.querySelectorAll('tbody tr')];
     const k = parseFloat(getComputedStyle(s).getPropertyValue('--k')) || 1, i = trs.findIndex(tr => (tr.querySelector('.nome') || {}).textContent === 'Checklist < 2min'), tr = trs[i];
     return { n: tr && tr.querySelector('i.nm').textContent, tp: tr && tr.querySelector('i.tp').textContent, antT: i > 0 ? trs[i - 1].querySelector('.nome').textContent : '', crit: !!(tr && tr.classList.contains('crit') && tr.querySelector('.ivc')), ant: i > 0 ? trs[i - 1].querySelector('i.nm').textContent : '', k, alt: Math.max(...trs.filter(x => !/\bh[12]\b/.test(x.className)).map(x => x.offsetHeight)), n1: trs.length, item: DECK[POS].item }; });

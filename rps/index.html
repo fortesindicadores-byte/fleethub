@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210505">
+<meta name="build" content="202612211000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -932,7 +932,12 @@ const IND=[
   {k:'se2', ic:'1.1',tp:'IV',pai:'se',t:'Emp. com desconto 2ª qz', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'Stress Test Empilhadeira do Ginfo: empilhadeiras contratadas com desconto na 2ª quinzena do mês'},
   {k:'tel', ic:'1.1',tp:'IV',pai:'sv',t:'Frota sem telemetria',     meta:0,   menor:1, mtd:1, cl:v=>v>0.05?'r':'g', dica:'2.1 - Indisp. Manut. Veículos do Ginfo: parcela da indisponibilidade do mês por falta de sinal de telemetria'},
   {k:'docs',ic:'1.2',tp:'IC',t:'Documentos vencidos',      meta:0,   qtd:1, cl:v=>v>0?'r':'g'},
-  {k:'conf',ic:'1.3',tp:'IC',t:'Conformidade',             meta:100, cl:pm(99.95,90)},
+  /* Conformidade (Renan, 21/12/2026): o IC é a ADERÊNCIA à realização dos checks; os IVs são a conformidade de fato dos itens
+     (Segurança e Qualidade), o Tempo Médio do check e a Blitz de Segurança (que é outro processo, não é a Conformidade) */
+  {k:'conf',ic:'1.3',tp:'IC',t:'Conformidade',             meta:100, cl:pm(99.95,90), dica:'1.2 - Aderência Conformidade do Ginfo: aderência à realização dos checks de conformidade (realizados no prazo ÷ equipamentos cobrados)'},
+  {k:'cfs', ic:'1.3',tp:'IV',pai:'conf',t:'Segurança',            meta:100, mtd:1, cl:pm(99.95,90), dica:'1.2 - Aderência Conformidade do Ginfo, no mês: conformidade dos itens de Segurança nos checks realizados (Seg. Conformidade)'},
+  {k:'cfq', ic:'1.3',tp:'IV',pai:'conf',t:'Qualidade',            meta:100, mtd:1, cl:pm(99.95,90), dica:'1.2 - Aderência Conformidade do Ginfo, no mês: conformidade dos itens de Qualidade nos checks realizados (Quali. Conformidade)'},
+  {k:'cft', ic:'1.3',tp:'IV',pai:'conf',t:'Tempo Médio (min)',    num:1, mtd:1, cl:()=>'', dica:'1.2 - Aderência Conformidade do Ginfo, no mês: tempo médio de cada check de conformidade, em minutos'},
   {k:'blz', ic:'1.3',tp:'IV',pai:'conf',t:'Blitz de Segurança',       meta:100, cl:pm(99.95,90)},
   {k:'dc7', ic:'1.2',tp:'IV',pai:'docs',t:'Docs a vencer em 7 dias', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'y':'g', dica:'1.1 Documentos do Ginfo: documentos que vencem nos próximos 7 dias'},
   {k:'dcp', ic:'1.2',tp:'IV',pai:'docs',t:'Pendentes de vínculo',  meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'1.1 Documentos do Ginfo: placas com documento ainda não vinculado'},
@@ -2557,6 +2562,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612210510"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612210505"></script>
+<script src="../assets/build-check.js?v=202612211000"></script>
 </body>
 </html>
