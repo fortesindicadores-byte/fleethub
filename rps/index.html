@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612211500">
+<meta name="build" content="202612211503">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -582,7 +582,6 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
 .cx.cx-tor{width:min(1320px,97vw);padding:22px 26px 18px;}
 .to-li{display:flex;flex-direction:column;gap:5px;max-height:236px;overflow:auto;}#toAgL{max-height:min(312px,34vh);}
 .to-r{display:flex;align-items:center;gap:6px;}
-.to-r .to-m{flex:none;width:10px;text-align:center;font-style:normal;font-weight:700;color:var(--txt3);}
 .cx .to-r input{height:34px;padding:0 10px;min-width:0;}
 .to-r .a{flex:1.15;}.to-r .b{flex:1;}#toAgL .a{flex:2.4;}
 .to-x{flex:none;width:30px;height:34px;background:transparent;border:1px solid var(--card-brd);color:var(--txt3);cursor:pointer;font-size:15px;line-height:1;font-family:inherit;}
@@ -1518,7 +1517,7 @@ const parTx=l=>{ const i=l.indexOf('|'); return i<0?[l.trim(),'']:[l.slice(0,i).
 /* linhas padronizadas da TOR: participantes (Nome · Papel) e agenda (Pauta · Quem) */
 const TOR_LIN={toPaL:{a:'Nome',b:'Papel',ma:70,mb:60},toAgL:{a:'Pauta',b:'Quem',ma:140,mb:60}};
 const atr=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-function linHtml(id,a,b){ const c=TOR_LIN[id]; return `<div class="to-r"><i class="to-m">–</i><input class="a" type="text" placeholder="${c.a}" maxlength="${c.ma}" autocomplete="off" value="${atr(a)}"><input class="b" type="text" placeholder="${c.b}" maxlength="${c.mb}" autocomplete="off" value="${atr(b)}"><button type="button" class="to-x" title="Remover" onclick="this.parentNode.remove()">×</button></div>`; }
+function linHtml(id,a,b){ const c=TOR_LIN[id]; return `<div class="to-r"><input class="a" type="text" placeholder="${c.a}" maxlength="${c.ma}" autocomplete="off" value="${atr(a)}"><input class="b" type="text" placeholder="${c.b}" maxlength="${c.mb}" autocomplete="off" value="${atr(b)}"><button type="button" class="to-x" title="Remover" onclick="this.parentNode.remove()">×</button></div>`; }
 function poeLin(id,arr){ $(id).innerHTML=(arr||[]).map(x=>linHtml(id,x[0],x[1])).join(''); }
 function addLin(id){ const l=$(id); l.insertAdjacentHTML('beforeend',linHtml(id,'','')); const r=l.lastElementChild; l.scrollTop=l.scrollHeight; r.querySelector('input').focus(); }
 const leLin=id=>[...$(id).querySelectorAll('.to-r')].map(r=>[r.querySelector('.a').value.trim(),r.querySelector('.b').value.trim()]);
@@ -2593,6 +2592,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612210510"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612211500"></script>
+<script src="../assets/build-check.js?v=202612211503"></script>
 </body>
 </html>

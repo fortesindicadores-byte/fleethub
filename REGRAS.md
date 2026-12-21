@@ -162,7 +162,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 2. Clicar na linha abre a caixa; a tabela é só leitura. Edição é na caixa.
 3. Grava sozinho, com "Salvo ✓" no rodapé. Excluir, + ação e + causa são links discretos à esquerda.
 4. Ação do FCA e do Plano de Ação abrem sempre na mesma caixa (`FcaCaixa`): 1180 px, Causa e Ação lado a lado, responsável em lista, status em botões.
-5. Lista de itens em caixa (participantes, agenda): uma linha por item, com marcador, campos e remover; nunca texto livre com "|".
+5. Lista de itens em caixa (participantes, agenda): uma linha por item, com os campos e o remover, sem marcador na frente (o "–" fica só no slide); nunca texto livre com "|".
 6. Caixa grande o bastante para ver tudo sem rolar na tela dele. A caixa não ganha barra de rolagem por excesso de conteúdo: esconde o excedente com "+ N".
 7. Esc fecha. O número da causa e da ação é travado.
 8. Carta de Custos: digitar a placa escolhe sozinho o projeto do ativo (Ginfo); continua dando para trocar.
