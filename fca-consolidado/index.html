@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612180903">
+<meta name="build" content="202612211346">
 <title>FCA · Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1250,7 +1250,8 @@ function render(){
 const DIMS_ADER=[{k:'unidade',rot:'Unidade'},{k:'projeto',rot:'Projeto'},{k:'conta',rot:'Conta / Indicador'}];
 let DIM_ADER='unidade';
 function linhasAderenciaAdmin(vis){
-  return vis.map(r=>{
+  /* ação cancelada não entra na aderência (antes caía em "Não Iniciadas"; Renan, 21/12/2026: "Aparece uma não iniciada, mas não tem") */
+  return vis.filter(r=>!/cancel/i.test(String(r.status||''))).map(r=>{
     const st=String(r.status||DEFAULT_STATUS);
     return {
       vig:r.vigencia||'', ord:vigNum(r.vigencia||''),
@@ -1691,7 +1692,7 @@ initApp();
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
-<script src="../assets/build-check.js?v=202612180903"></script>
+<script src="../assets/build-check.js?v=202612211346"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

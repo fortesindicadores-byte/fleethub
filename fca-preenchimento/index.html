@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612181055">
+<meta name="build" content="202612211346">
 <title>FCA</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -587,6 +587,16 @@ table.res-tab tbody tr:hover{background:var(--hover);}
   padding:0 calc(24px + var(--sb,0px)) 0 24px;}
 .board .main.kan .kanban{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 24px 24px;}
 .board .main.rola #list{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+/* Resumo Gerencial e Ranking ocupam a altura da visão, sem rolagem de página (as mesmas regras do FCA · Admin):
+   a fileira de cards tem a altura do padrão e os gráficos ficam com o resto; no Ranking quem rola é a tabela */
+.board .main.res{display:flex;flex-direction:column;overflow:hidden;}
+.board .main.res #list{flex:1;min-height:0;display:flex;flex-direction:column;}
+.board .main.res .adv{height:100%;min-height:0;}
+.board .main.res .adv-kpis{flex:0 0 auto;}
+.board .main.res .adv-kpi{min-height:clamp(112px,16.5vh,170px);}
+.board .main.res .adv-gr2{flex:1 1 auto;min-height:262px;max-height:56vh;}
+.board .main.res .adv-tsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+@media(max-width:860px){.board .main.res{display:block;overflow:visible;}.board .main.res .adv-gr2{max-height:none;}}
 .board .main.rola .tab-wrap,.board .main.rola .grol,
 .board .main.rola .rel-wrap{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;}
 .board .main.rola .gantt,
@@ -806,6 +816,10 @@ body.light-mode .kcard-fato{color:#000000!important;}
     <button class="s-item" data-v="resumo" title="Resumo Gerencial">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
       Resumo Gerencial
+    </button>
+    <button class="s-item" data-v="ranking" title="Ranking de aderência">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg>
+      Ranking
     </button>
     <button class="s-item on" data-v="flat" title="Tabela">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M9 10v9"/></svg>
@@ -1649,7 +1663,8 @@ function aplicar(){
   const intro=document.querySelector('.intro'); if(intro) intro.style.display='none';
   const mn=document.querySelector('.board .main');
   if(mn){ mn.classList.toggle('rola', VIEW==='flat'||VIEW==='gantt');
-           mn.classList.toggle('kan', VIEW==='kanban'); }
+           mn.classList.toggle('kan', VIEW==='kanban');
+           mn.classList.toggle('res', VIEW==='resumo'||VIEW==='ranking'); }
   setTimeout(function(){alinhaCabecalhos();focaQuadro();},0);
   if(!_FATOS.length){list.innerHTML='<div class="empty">✓ Nenhum desvio encontrado para esta unidade na vigência mais recente — sem fatos a tratar.</div>';return;}
   const fv=getMsValues('ms-vig'), fo=getMsValues('ms-org'), fp=getMsValues('ms-proj'), fi=getMsValues('ms-ind'), fct=getMsValues('ms-conta'), fs=getMsValues('ms-st'), fpz=getMsValues('ms-prazo'), fr=respFiltro();
@@ -1657,12 +1672,15 @@ function aplicar(){
   const vis=_FATOS.filter(f=>vigOk(f.vig,fv)&&(!fo.length||fo.includes(f.origem))&&(!fp.length||fp.includes(projLabel(f.proj)))&&(!fi.length||fi.includes(f.fato))&&(!fct.length||contasDeF(f).some(c=>fct.includes(c)))
     &&(!(fs.length||fpz.length||fr.length||(window.FcaBusca&&FcaBusca.ativa())) || loadAcoes(keyOf(f),f.causaAuto).some(r=>acMatch(r,f))));
   if(!vis.length){list.innerHTML='<div class="empty">Nenhum fato para o filtro selecionado.</div>';return;}
-  if(VIEW==='resumo'){
+  /* Resumo Gerencial = cards e gráficos; a tabela por Conta / Indicador mora na visão Ranking,
+     como no FCA · Admin (Renan, 21/12/2026: "Coloque o Resumo Gerencial no nosso padrão e a tabela em outra visão") */
+  if(VIEW==='resumo'||VIEW==='ranking'){
     // a série mensal ignora o filtro de VIGÊNCIA: os outros meses continuam
     // no gráfico, apagados, como no Painel KM e na Visão Financeira
     const visSemVig=_FATOS.filter(f=>anoOk(f.vig)&&(!fo.length||fo.includes(f.origem))&&(!fp.length||fp.includes(projLabel(f.proj)))&&(!fi.length||fi.includes(f.fato))&&(!fct.length||contasDeF(f).some(c=>fct.includes(c)))
       &&(!(fs.length||fpz.length||fr.length||(window.FcaBusca&&FcaBusca.ativa())) || loadAcoes(keyOf(f),f.causaAuto).some(r=>acMatch(r,f))));
-    list.innerHTML=AderenciaView.html({dims:DIMS_ADER}); pintaResumoFCA(vis,visSemVig,vigsFoco()); return; }
+    list.innerHTML=VIEW==='ranking'?AderenciaView.htmlTabela({dims:DIMS_ADER}):AderenciaView.html({dims:DIMS_ADER,tabela:false});
+    pintaResumoFCA(vis,visSemVig,vigsFoco()); return; }
   if(VIEW==='kanban'){ list.innerHTML=kanbanHTMLpre(vis); return; }
   if(VIEW==='gantt'){ list.innerHTML=ganttHTMLpre(vis); return; }
   if(VIEW==='flat'){ list.innerHTML=relatorioHTMLpre(vis); return; }
@@ -1725,7 +1743,7 @@ function iniciaisK(n){
 const tri=h=>String(h==null?'':h).replace(/▲/g,'<span style="color:var(--red)">▲</span>').replace(/▼/g,'<span style="color:var(--green)">▼</span>');
 
 function updateViewBtnsPre(){const b=document.getElementById('viewBtn');if(b)b.textContent=VIEW==='kanban'?'Fatos':'Kanban';const f=document.getElementById('flatBtn');if(f)f.classList.toggle('active',VIEW==='flat');const g=document.getElementById('ganttBtn');if(g)g.classList.toggle('active',VIEW==='gantt');}
-const TIT={kanban:'Kanban',flat:'Tabela',gantt:'Gantt',resumo:'Resumo Gerencial',tabela:'Fatos'};   // 'tabela' (Fatos) não está mais no menu
+const TIT={kanban:'Kanban',flat:'Tabela',gantt:'Gantt',resumo:'Resumo Gerencial',ranking:'Ranking',tabela:'Fatos'};   // 'tabela' (Fatos) não está mais no menu
 function vaiPara(v){
   VIEW=v; updateViewBtnsPre();
   const t=document.getElementById('tituloVista'); if(t) t.textContent=TIT[v]||'';
@@ -1832,6 +1850,7 @@ function linhasAderenciaFCA(vis){
   vis.forEach(f=>{const key=keyOf(f);(_DBROWS[key]||[]).forEach(r=>{
     if(!acMatch(r,f))return;
     const st=String(r.status||DEFAULT_STATUS);
+    if(/cancel/i.test(st)) return;   // ação cancelada não entra na aderência (antes caía em "Não Iniciadas")
     out.push({
       vig:f.vig||r.vigencia||'', ord:vigNum(f.vig||r.vigencia||''),
       concl:/conclu/i.test(st)?'Concluída':(/andamento/i.test(st)?'Andamento':'Não Iniciada'),
@@ -2280,7 +2299,7 @@ initApp();
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
-<script src="../assets/build-check.js?v=202612181055"></script>
+<script src="../assets/build-check.js?v=202612211346"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

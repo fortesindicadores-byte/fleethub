@@ -139,7 +139,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. Legenda própria no card, não a do Chart.js. Dica escura com título laranja.
 8. Gráfico tem teto de altura; a sobra de altura é dividida entre cards e gráficos, nunca despejada num só.
 9. Grade de gráficos usa `minmax(0,1fr)` (senão o canvas segura a coluna e estoura a tela).
-10. Gráfico e tabela grande não dividem a mesma visão: cada um na sua (salvo pedido).
+10. Gráfico e tabela grande não dividem a mesma visão: cada um na sua (salvo pedido). O Resumo Gerencial é cards e gráficos; a tabela de aderência (por conta, unidade, origem) mora na visão Ranking (FCA · Admin, FCA da unidade, Plano de Ação e Planner).
 11. Lista de ranking "nome + valor" não precisa de barrinha nem badge. Limpo.
 12. Rótulos de dinheiro: 842 · 12,3 mil · 468 mil · 1,25 mi. Sem "R$" e sem "k".
 13. Gráfico com rótulo em todas as barras não tem linhas de grade nem eixo Y.
@@ -179,6 +179,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 10. Apresentar, PDF e PPT saem do mesmo desenho, no tema da tela.
 11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar. As divisórias de capítulo (entrecapas) e o Encerramento só entram no PDF, no PPT e no Salvar reunião; na tela (lateral, prévia, Apresentar) não aparecem.
 12. Logo e marca: só arquivo oficial que ele mandar. Não desenhar logo.
+13. Calendário de Manutenção e DTO: o item se arrasta para o dia (do "Sem dia definido" ou de outro dia). Na tela grande a letra do calendário não passa de 12 px reais (item 11,5).
 
 ## 13. Responsivo
 
@@ -202,6 +203,8 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 5. Mês em aberto não entra em indicador que divide custo por km.
 6. Robô que grava: aviso de falha e entrada na lista do painel Saúde.
 7. Regra de negócio se mede com os dados reais antes de mudar.
+8. Ação cancelada não entra na aderência (nem como não iniciada).
+9. Indicador que a unidade não tem (empilhadeira em unidade sem empilhadeira) não vira linha vazia: a linha não aparece.
 
 ---
 

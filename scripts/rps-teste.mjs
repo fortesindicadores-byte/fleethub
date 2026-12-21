@@ -23,6 +23,9 @@ const ind = (base, d) => ({
 });
 const GD = [];
 dias.forEach(d => { [['MCC T1', 98, 95], ['MCC T2', 96, 91], ['CGR', 80, 70]].forEach(([u, b, s]) => GD.push({ dia: d, unidade: u, dados: { score: s + (d === '2026-11-24' ? -4 : 0), ind: ind(b, d) } })); });
+/* a unidade TEM empilhadeira: uma foto antiga (out/26) com leitura de Stress Test Empilhadeiras e Checklist Armazém. Sem leitura nenhuma nas fotos,
+   as linhas de empilhadeira não aparecem no Gerot (Renan, 21/12/2026, Macacu de verdade: "Ainda sem dados?"); o CGR do dublê fica sem */
+GD.push({ dia: '2026-10-20', unidade: 'MCC T2', dados: { score: 90, ind: { se: { v: 100, n: 0, b: [] }, se1: { v: 0 }, se2: { v: 0 }, cha: { v: 96 }, ckm: { v: 0 } } } });
 /* hoje: a foto do dia que ainda não acabou não aparece */
 const HOJE = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
 ['MCC T1', 'MCC T2'].forEach(u => GD.push({ dia: HOJE, unidade: u, dados: { score: 10, ind: ind(10, HOJE) } }));
@@ -588,6 +591,25 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   u = await ups(); const a1 = u.filter(r => r.chave === 'plano|2026-11-22').pop(), a2 = u.filter(r => r.chave === 'plano|2026-11-29').pop();
   t(a1 && a1.dados.length === 1 && a1.dados[0].placa === 'MCC1A11' && a2 && a2.dados.length === 1 && a2.dados[0].placa === 'ABC1D23' && a2.dados[0].dia === '2026-12-01', 'dar dia a uma manutenção leva a linha para a semana do dia (plano|2026-11-29)', [a1 && a1.dados.length, a2 && a2.dados]);
   t(await clicaNoSlide('.cal .cc[data-dia="2026-12-01"] .cal-e[data-pm]') && await pg.evaluate(() => { const r = document.getElementById('pmF').classList.contains('on') && document.getElementById('pmPl').value === 'ABC1D23'; fechaPm(); return r; }), 'clicar no item do calendário abre o item');
+  // arrastar o item para outro dia (Renan, 21/12/2026: "Deve dar pra arrastar pro calendário"): a manutenção muda de dia e de semana, o DTO troca a data
+  const arrasta = (sel, dia) => pg.evaluate(([s, dd]) => { const d = document.getElementById('prev').contentDocument, w = d.defaultView, sl = [...d.querySelectorAll('.slide')].find(x => x.style.display !== 'none');
+    const it = sl.querySelector(s), c = sl.querySelector(`.cal .cc[data-dia="${dd}"]`); if (!it || !c) return { sem: true, it: !!it, c: !!c };
+    const dt = new w.DataTransfer(), ev = (t, el) => el.dispatchEvent(new w.DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt }));
+    ev('dragstart', it); const over = ev('dragover', c), sobre = c.classList.contains('sobre'); ev('drop', c); ev('dragend', it);
+    return { arr: it.getAttribute('draggable'), aceito: !over, sobre }; }, [sel, dia]);
+  const ar1 = await arrasta('.cal .cc[data-dia="2026-12-01"] .cal-e[data-pm]', '2026-11-26'); await pronto();
+  u = await ups(); const b1 = u.filter(r => r.chave === 'plano|2026-11-22').pop(), b2 = u.filter(r => r.chave === 'plano|2026-11-29').pop();
+  t(ar1.arr === 'true' && ar1.aceito && ar1.sobre && b1 && b1.dados.length === 2 && b1.dados.some(x => x.placa === 'ABC1D23' && x.dia === '2026-11-26') && b2 && b2.dados.length === 0, 'arrastar a manutenção para outro dia grava o dia e leva a linha para a semana do dia', [ar1, b1 && b1.dados.map(x => x.dia), b2 && b2.dados.length]);
+  const dtoAntes = await pg.evaluate(() => dtosDe().map(x => x.data));
+  const ar2 = await arrasta('.cal-e[data-dto]', '2026-11-27'); await pronto();
+  const dtoDep = await pg.evaluate(() => dtosDe().map(x => x.data));
+  t(ar2.aceito && dtoDep.length === dtoAntes.length && dtoDep.includes('2026-11-27'), 'arrastar o DTO troca a data dele', [ar2, dtoAntes, dtoDep]);
+  await pg.evaluate(() => { const r = planoTodos().find(x => x.placa === 'ABC1D23'); return movePm(r.id, '2026-12-01'); }); await pronto();
+  // unidade sem empilhadeira no Ginfo (nenhuma leitura nas fotos): o Checklist Armazém e o IV dele não viram linha vazia
+  const wh = await pg.evaluate(() => { const nomes = () => { const x = document.createElement('div'); x.innerHTML = DECK.filter(d => d.item === 'gerot').map(d => d.html).join(''); return [...x.querySelectorAll('table.rps-mx tbody tr td.ind .nome')].map(e => e.textContent.trim()); };
+    const com = nomes(), g0 = GD; GD = GD.filter(r => r.dia !== '2026-10-20'); monta(); const sem = nomes(); GD = g0; monta(); return { com: com.filter(n => /Armazém|WH </.test(n)), sem: sem.filter(n => /Armazém|WH </.test(n)), n: [com.length, sem.length] }; });
+  t(wh.com.length === 2 && wh.sem.length === 0 && wh.n[1] < wh.n[0], 'unidade sem leitura de empilhadeira nas fotos: Checklist Armazém e o IV dele saem do Gerot (com leitura, aparecem)', wh);
+  await pronto();
   // os links de edição não saem no PDF nem na apresentação
   const fin = await pg.evaluate(() => { const h = docAtual(true); return { final: /<body[^>]*class="[^"]*final/.test(h), regra: /body\.final \.mais,body\.final \.so-ed\{display:none!important\}/.test(h), links: (h.match(/class="[^"]*so-ed/g) || []).length }; });
   t(fin.final && fin.regra && fin.links >= 4, 'PDF e apresentação: os links de edição (so-ed) ficam escondidos', fin);
