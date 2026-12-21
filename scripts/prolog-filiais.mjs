@@ -1,6 +1,7 @@
-// Sonda do Prolog: quais filiais (branch offices) a conta enxerga, e quantos veículos cada uma tem.
-// Serve para achar filial que não está na lista fixa do scripts/pneus-loader.mjs (ex.: Goiânia).
-// Só leitura. O log leva id e nome da filial e contagens; nunca placa.
+// Sonda do Prolog: quais filiais (branch offices) a conta enxerga, e quantos veículos têm as que estão fora
+// da lista fixa do scripts/pneus-loader.mjs (ex.: Goiânia). Só leitura.
+// A API não tem rota que lista as filiais; a lista sai dos usuários (cada usuário traz a filial dele).
+// O LOG É PÚBLICO: só id e nome de FILIAL e contagens. Nunca nome de pessoa, CPF ou placa.
 const TOKEN = (process.env.PROLOG_TOKEN || '').trim();
 const BASE = 'https://prologapp.com/prolog/api/v3';
 const CONHECIDAS = [1676, 1677, 37, 1906, 1907, 1878, 20, 30, 24, 2517, 26, 38, 2277, 2550];
@@ -17,30 +18,21 @@ async function pega(path, params) {
   }
   return { status: 0, j: null };
 }
-const forma = o => o && typeof o === 'object' ? Object.keys(o).slice(0, 40).join(', ') : typeof o;
 
-// 1) rotas candidatas de lista de filiais
-for (const p of ['/branch-offices', '/branch-offices/all', '/branch-offices/37', '/users', '/tires']) {
-  const r = await pega(p, { pageSize: 100, pageNumber: 0 });
-  const lista = r.j && (Array.isArray(r.j) ? r.j : r.j.content);
-  console.log(`${p}: HTTP ${r.status}` + (lista ? ` · ${lista.length} item(ns) · campos: ${forma(lista[0])}` : r.j ? ` · ${forma(r.j)}` : ''));
-  if (r.status >= 400 && r.j && r.status !== 404) console.log('   recusa: ' + String(r.j.message || '').slice(0, 200) + ' | ' + String(r.j.detailedMessage || '').slice(0, 300) + ' | ' + JSON.stringify(r.j.violations || '').slice(0, 400));
-  if (Array.isArray(lista) && lista.length && (lista[0].name || lista[0].id)) {
-    lista.forEach(b => console.log(`   ${b.id} · ${b.name || b.branchOfficeName || ''}${b.groupName ? ' · ' + b.groupName : ''}${CONHECIDAS.includes(+b.id) ? '' : '   <-- FORA da lista do loader'}`));
-  }
-  await sleep(6500);
-}
-
-// 2) veículos sem filtro de filial: de que filial é cada um
-const porF = {}; let campos = '', pag = 0, total = 0, st = 0;
-for (; pag < 40; pag++) {
-  const r = await pega('/vehicles', { pageSize: 100, pageNumber: pag, includeInactive: false }); st = r.status;
+// 1) filiais pelos usuários (só a filial de cada um é lida)
+const F = {}; let pag = 0, st = 0, total = 0;
+for (; pag < 60; pag++) {
+  const r = await pega('/users', { pageSize: 100, pageNumber: pag }); st = r.status;
   const c = r.j && r.j.content; if (!c || !c.length) break;
-  if (!campos) campos = forma(c[0]);
-  c.forEach(v => { total++; const b = v.branchOffice || v.branchOffices || {}; const id = v.branchOfficeId || b.id || '?', nm = v.branchOfficeName || b.name || '';
-    const k = id + ' · ' + nm; porF[k] = (porF[k] || 0) + 1; });
+  c.forEach(u => { total++; const id = u.branchOfficeId; if (id == null) return; const o = F[id] = F[id] || { nome: String(u.branchOfficeName || ''), usuarios: 0 }; o.usuarios++; });
   if (r.j.lastPage) break; await sleep(6500);
 }
-console.log(`\n/vehicles sem filial: HTTP ${st} · ${total} veículo(s) em ${pag + 1} página(s)`);
-console.log('campos do veículo: ' + campos);
-Object.keys(porF).sort().forEach(k => console.log(`   ${k}: ${porF[k]}${CONHECIDAS.includes(+k.split(' · ')[0]) ? '' : '   <-- FORA da lista do loader'}`));
+console.log(`/users: HTTP ${st} · ${total} usuário(s) lidos em ${pag + 1} página(s) · ${Object.keys(F).length} filial(is)`);
+for (const id of Object.keys(F).sort((a, b) => a - b)) {
+  const fora = !CONHECIDAS.includes(+id); let extra = '';
+  if (fora) { await sleep(6500); const b = await pega('/branch-offices/' + id); await sleep(6500);
+    const v = await pega('/vehicles', { branchOfficesId: id, includeInactive: false, pageSize: 100, pageNumber: 0 });
+    const n = v.j && v.j.content ? v.j.content.length + (v.j.lastPage === false ? '+' : '') : 'HTTP ' + v.status;
+    extra = ` · ativa: ${b.j ? b.j.active : '?'} · grupo: ${b.j ? b.j.companyGroupName || '' : '?'} · veículos: ${n}   <-- FORA da lista do loader`; }
+  console.log(`   ${id} · ${F[id].nome} · ${F[id].usuarios} usuário(s)${extra}`);
+}
