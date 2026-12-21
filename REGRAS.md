@@ -105,7 +105,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 6. Cards do Resumo Gerencial: dois com os componentes do número principal + Melhor e Pior unidade vs remunerado.
 7. Sem card dentro de tabela e sem card dentro de card.
 8. Nome longo corta com reticências e fica inteiro na dica.
-9. Conteúdo do card sempre alinhado à esquerda, nunca centralizado. Card de indicador traz no pé a variação: `MoM` (último mês contra o anterior) e `Evol.` (último mês contra o primeiro do recorte), em %, só a seta pintada. Esse é o padrão de cards de todo Resumo Gerencial. Em painel que é foto do dia (Gestão à Vista): MoM = hoje contra o fechamento do mês anterior, Evol. = hoje contra o fechamento do primeiro mês do ano com foto; a meta vai na dica do card.
+9. Conteúdo do card sempre alinhado à esquerda, nunca centralizado. Card de indicador traz no pé a variação: `MoM` (último mês contra o anterior) e `Evol.` (último mês contra o primeiro do recorte), **lado a lado numa linha só, em % inteiro (sem casa decimal)**, só a seta pintada; se não cabe, a letra da linha encolhe, não quebra. Esse é o padrão de cards de todo Resumo Gerencial. No Gestão à Vista (foto do dia) o pé é `MoM` (hoje contra o fechamento do mês anterior) e `YTD` (acumulado do ano); o card principal e os cards das visões de indicador levam `MoM · YTD · Evol.`; a meta vai na dica do card.
 10. O mesmo valor não aparece duas vezes no card (ex.: o % ao lado do número e de novo embaixo).
 
 ## 8. Tabelas
@@ -121,6 +121,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 9. Unidade e Projeto são sempre duas colunas, e Unidade e Placa também (nunca `Unidade · Placa` numa célula). Papel, situação e observação são coluna, nunca etiqueta colada no nome. Tabela agrupada (unidade com vários pacotes): o nome do grupo vai só na 1ª linha, em coluna própria, sem `rowspan`.
 10. Linhas na altura padrão; não esticar linha para ocupar altura.
 11. Ranking e bottom sempre do pior para o melhor.
+16. Visão que é uma tabela com totais (Custos do Gestão à Vista) não repete os totais em cards: o total é a linha totalizadora da tabela, presa no pé.
 12. Diferença se escreve **Δ** (Δ, Δ %, Δ pp, Δ YTD). ▲▼ só como seta de subiu/desceu ao lado de número.
 13. Ordenável pelo cabeçalho, com o estado mantido no redesenho. Tabela com `rowspan` leva `data-no-sort`.
 14. Célula editável: fundo laranja 7%, borda tracejada.

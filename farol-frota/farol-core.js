@@ -94,6 +94,8 @@ const brlFull=v=>v==null||!isFinite(v)?'—':(v<0?'-':'')+Math.round(Math.abs(v)
 const pct1=v=>v==null||!isFinite(v)?'—':Math.round(v).toLocaleString('pt-BR')+'%';
 // variações (Δ %) sem casa decimal (Renan, 22/08/2026) — aderências seguem no pct1
 const pct0=v=>v==null||!isFinite(v)?'—':Math.round(v).toLocaleString('pt-BR')+'%';
+// Preventivas com 1 casa (Renan, 21/12/2026): com poucas vencidas em centenas de placas o inteiro arredondava para 100%
+const pctD=v=>v==null||!isFinite(v)?'—':(Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 const clsPctMeta=(p,g=99.95,y=95)=>p==null?'mut':p>=g?'cg':p>=y?'cy':'cr';
 const avgA=a=>{const v=a.filter(x=>x!=null&&isFinite(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:null;};
 const sumA=a=>a.reduce((s,x)=>s+(isFinite(x)?x:0),0);
@@ -166,7 +168,7 @@ async function farolLoad(opts){
         const j=at[_n(o['Placa'])]||{};
         return {...o,'DIAS P/ Próxima':o['Dias Próxima'],'KM / HR P/ Próxima':o['Km/Hr Próxima_1'],'N° OS Aberta':o['OS Aberta'],
           'Unidade':o['Filial']||j.fil||'','Projeto':j.proj||'',
-          'Aderência':_n(o['Status'])==='VENCIDO'?0:1};
+          'Aderência':/^VENCID/.test(_n(o['Status']))?0:1};   /* o Ginfo escreve "VENCIDA" (bug real, 21/12/2026: com 'VENCIDO' exato nenhuma preventiva contava como vencida e a aderência saía 100% em tudo) */
       }));
     },
     alinh:()=>G['alinhamentos']&&toT(G['alinhamentos'].data),
@@ -635,16 +637,16 @@ function _seg(v){return _n(v).replace(/_+$/,'').trim();}
 
 // ═══════════════ COMPONENTES DE UI ═══════════════
 function secBox(id,titulo,sub){return `<div class="tbl-section" id="sec-${id}"><div class="tbl-title">${titulo}</div><div class="tbl-sub">${sub||''}</div><div class="sec-body" id="body-${id}"></div></div>`;}
-function heroAder(p,meta,extra){
+function heroAder(p,meta,extra,fmt){
   const cls=p==null?'mut':p>=meta?'cg':p>=meta-7?'cy':'cr';
-  return `<div class="mini-hero"><div class="mh-label">ADERÊNCIA</div><div class="mh-val ${cls}">${pct1(p)}</div><div class="mh-meta">Meta: ${meta}%${extra||''}</div></div>`;
+  return `<div class="mini-hero"><div class="mh-label">ADERÊNCIA</div><div class="mh-val ${cls}">${(fmt||pct1)(p)}</div><div class="mh-meta">Meta: ${meta}%${extra||''}</div></div>`;
 }
 // aderência por projeto como deltas pequenos (rótulo + valor), padrão visão-financeira
-function projDeltas(titulo,pairs){
+function projDeltas(titulo,pairs,fmt){
   const ps=pairs.filter(x=>x&&x[1]!=null);
   if(!ps.length)return '';
   return `<div class="hero-deltas" style="margin:2px 0 16px;flex-wrap:wrap">`+
-    ps.map(([lb,v])=>`<div class="hero-delta"><span>${escF(lb)}</span><b class="${clsPctMeta(v)}">${pct1(v)}</b></div>`).join('')+`</div>`;
+    ps.map(([lb,v])=>`<div class="hero-delta"><span>${escF(lb)}</span><b class="${clsPctMeta(v)}">${(fmt||pct1)(v)}</b></div>`).join('')+`</div>`;
 }
 let _chartSeq=0;
 function mkBar(holder,labels,values,meta,fmt){
@@ -746,18 +748,10 @@ function renderCustos(el,cod){
   const dOrc=Math.abs(tot.rea)-Math.abs(tot.orc), dRem=Math.abs(tot.rea)-Math.abs(tot.rem);
   const pOrc=Math.abs(tot.orc)>0?dOrc/Math.abs(tot.orc)*100:null, pRem=Math.abs(tot.rem)>0?dRem/Math.abs(tot.rem)*100:null;
   const dcls=v=>v==null?'mut':v>0?'cr':'cg';
-  const dSin=v=>v==null||!isFinite(v)?'—':(v>0?'+':v<0?'-':'')+brl(Math.abs(v)), pSin=v=>v==null||!isFinite(v)?'':(v>0?'+':'')+pct0(v);
   const vigTx=DATA.custosVigTxt?' · '+DATA.custosVigTxt:'';
-  let h=`<div class="hero" style="margin-bottom:16px"><div class="hero-main" style="padding:0 0 4px">
-    <div class="hero-label">Realizado${vigTx}</div>
-    <div class="hero-value">${brl(tot.rea)}</div>
-    <div class="hero-deltas">
-      <div class="hero-delta"><span>Remunerado</span><b>${brl(tot.rem)}</b></div>
-      <div class="hero-delta"><span>Orçado</span><b>${brl(tot.orc)}</b></div>
-      <div class="hero-delta"><span>Δ vs Orç.</span><b class="${dcls(dOrc)}">${dSin(dOrc)}</b><small>${pSin(pOrc)}</small></div>
-      <div class="hero-delta"><span>Δ vs Rem.</span><b class="${dcls(dRem)}">${dSin(dRem)}</b><small>${pSin(pRem)}</small></div>
-    </div>
-  </div></div>`;
+  /* sem cards em cima: o total do recorte é a linha totalizadora no pé da tabela (Renan, 21/12/2026: "Tire os cards e
+     deixe a linha totalizadora na tabela") */
+  let h='';
   // tabela agrupada: geral → por UNIDADE; unidade → por PROJETO (a Carta
   // filtrada em cada projeto)
   const base=cod?byCod(DATA.custosProj,cod):rs, key=cod?'n3':'cod';
@@ -782,8 +776,11 @@ function renderCustos(el,cod){
       <td class="num ${dcls(dO)}">${brlFull(dO)}</td><td class="num ${dcls(dR)}">${brlFull(dR)}</td>
       <td class="num ${dcls(dO)}">${pct0(Math.abs(t.orc)>0?dO/Math.abs(t.orc)*100:null)}</td><td class="num ${dcls(dR)}">${pct0(Math.abs(t.rem)>0?dR/Math.abs(t.rem)*100:null)}</td></tr>`;
   });
+  h+=`<tr class="tot-row tot-geral"><td><b>${cod?'Total da unidade':'Total geral'}</b></td><td></td><td class="num">${brlFull(tot.orc)}</td><td class="num">${brlFull(tot.rem)}</td><td class="num">${brlFull(tot.rea)}</td>
+      <td class="num ${dcls(dOrc)}">${brlFull(dOrc)}</td><td class="num ${dcls(dRem)}">${brlFull(dRem)}</td>
+      <td class="num ${dcls(dOrc)}">${pct0(pOrc)}</td><td class="num ${dcls(dRem)}">${pct0(pRem)}</td></tr>`;
   h+='</tbody></table>';
-  if(cod) h+='<div class="tbl-sub" style="margin-top:8px">Cada projeto é a Carta de Custos filtrada no projeto; o número do alto é a unidade inteira. A soma dos projetos pode não bater com ele: o Rem (tend.) usa a proporção de cada recorte.</div>';
+  if(cod) h+='<div class="tbl-sub" style="margin-top:8px">Cada projeto é a Carta de Custos filtrada no projeto; o Total da unidade é a unidade inteira. A soma dos projetos pode não bater com ela: o Rem (tend.) usa a proporção de cada recorte.</div>';
   el.innerHTML=wrapT(h+aviso);
 }
 
@@ -858,9 +855,9 @@ function renderCIFV(el,cod){
   const cnt=(lb,v,txt)=>`<div class="hero-delta"><span>${lb}</span><b class="${v>0?'cr':'mut'}">${txt}</b></div>`;
   const extra=cnt('Não realizadas',nNao,String(nNao))+cnt('Rejeitadas',nRej,String(nRej))+
     cnt('Desconto Manutenção',dM,dM>0?brl(dM):'—')+cnt('Desconto Lavagem',dL,dL>0?brl(dL):'—')+cnt('Desconto Total',tot,tot>0?brl(tot):'—');
-  let pd=projDeltas('Aderência por projeto',projs.map(pj=>{const q=rs.filter(r=>r.proj===pj);return [pj,avgA(q.map(r=>r.ad))*100];}));
-  pd=pd?pd.replace(/<\/div>$/,`<div class="hero-delta" style="margin-left:18px"></div>${extra}</div>`)
-       :`<div class="hero-deltas" style="margin:2px 0 16px;flex-wrap:wrap">${extra}</div>`;
+  /* sem os cards por projeto: Aderência e os cinco contadores lado a lado, numa linha (Renan, 21/12/2026: "Tire esses cards, e
+     deixe o restante um do lado do outro") */
+  const pd=`<div class="hero-deltas" style="margin:2px 0 16px;flex-wrap:wrap">${extra}</div>`;
   let h=heroAder(p,100)+pd;
   h+=`<div class="blk-t">Descontos ${tot>0?`<span class="cr">· ${brl(tot)}</span>`:''}</div>`+
       wrapT('<table>'+th(...thUP(cod,'Veículo'),'Projeto','Status','Manutenção R$','Lavagem R$','Total R$')+'<tbody>'+
@@ -883,7 +880,7 @@ function renderPrev(el,cod){
   const projs=[...new Set(rs.map(r=>r.proj))].filter(Boolean).sort();
   const ord={'VENCIDA':0,'EM ATENCAO':1,'EM ATENÇÃO':1,'NO PRAZO':2};
   const worst=rs.slice().sort((a,b)=>(ord[_n(a.st)]??3)-(ord[_n(b.st)]??3)||(a.dias??999)-(b.dias??999));
-  let h=heroAder(p,100)+projDeltas('Aderência por projeto',projs.map(pj=>{const q=rs.filter(r=>r.proj===pj);return [pj,avgA(q.map(r=>r.ad))*100];}));
+  let h=heroAder(p,100,'',pctD)+projDeltas('Aderência por projeto',projs.map(pj=>{const q=rs.filter(r=>r.proj===pj);return [pj,avgA(q.map(r=>r.ad))*100];}),pctD);
   h+=`<div class="blk-t">Bottom | Placas</div>`+
       wrapT('<table>'+th(...thUP(cod),'Projeto','Marca','Modelo','OS','Status','Dias','Km')+'<tbody>'+
         worst.map(r=>{

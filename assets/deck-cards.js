@@ -230,5 +230,14 @@
     _fObs=new MutationObserver(agendaFarol); agendaFarol();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ligaFarol); else ligaFarol();
-  window.DeckCards={monta,auto,fileira,farois};
+  /* MoM · YTD · Evol. no pé dos cards ficam SEMPRE lado a lado, numa linha (Renan, 21/12/2026: "Deve ser do lado"): se a
+     linha não cabe na largura do card, a letra dela encolhe, a mesma em todos os cards do grupo (seletor). */
+  function linhaCabe(sel,min){
+    const els=[...document.querySelectorAll(sel)].filter(e=>e.offsetParent); if(!els.length) return;
+    els.forEach(e=>{ e.style.fontSize=''; });
+    let fs=parseFloat(getComputedStyle(els[0]).fontSize)||10.5; min=min||8.5;
+    const sobra=()=>els.some(e=>e.scrollWidth>e.clientWidth+0.5);
+    while(sobra()&&fs>min){ fs=Math.round((fs-0.25)*100)/100; els.forEach(e=>{ e.style.fontSize=fs+'px'; }); }
+  }
+  window.DeckCards={monta,auto,fileira,farois,linhaCabe};
 })();

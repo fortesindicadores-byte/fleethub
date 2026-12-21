@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612210855">
+<meta name="build" content="202612210913">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -357,6 +357,8 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 @media(min-width:861px){ .vw div[style*="overflow-x:auto"]{overflow:visible!important;} }
 .vw tbody tr:hover{background:var(--hover);}
 .vw tr.tot-row td{font-weight:800;color:var(--txt);border-top:1px solid var(--card-brd);background:var(--cabec);}
+/* total do recorte: última linha da tabela, presa no pé da rolagem (como o cabeçalho fica preso no topo) */
+.vw tr.tot-geral td{position:sticky;bottom:0;z-index:2;}
 .vw td.cr,.cr{color:var(--vermelho)!important;font-weight:700;}
 .vw td.cg,.cg{color:var(--verde)!important;font-weight:700;}
 .vw td.cy,.cy{color:var(--ambar)!important;font-weight:700;}
@@ -496,13 +498,15 @@ html.deck .kpis-farol .kfar .km{margin-top:8px;}
   html.deck #vw-resumo .quads>.quad:nth-child(even){grid-column:calc(var(--gav-k,1) + 1) / -1;}
 }
 /* MoM e Evol. no pé dos cards do Resumo (o mesmo desenho do Scorecard e do Frota de Elite) */
-html.deck #chips .kpi .km.kdl{margin-top:auto!important;padding-top:4px;display:flex;flex-wrap:wrap;gap:0 10px;font-size:10.5px;font-weight:500;line-height:1.3;color:var(--dk-txt2);text-transform:none;letter-spacing:0;}
+html.deck #chips .kpi .km.kdl{margin-top:auto!important;padding-top:4px;display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:visible;gap:0 7px;font-size:10.5px;font-weight:500;line-height:1.3;color:var(--dk-txt2);text-transform:none;letter-spacing:0;}
 html.deck #chips .kpi .km.kdl span{white-space:nowrap;}
 html.deck #chips .kpi .km.kdl i{font-style:normal;font-size:.82em;}
 html.deck #chips .kpi .km.kdl i.up{color:var(--verde);} html.deck #chips .kpi .km.kdl i.dn{color:var(--vermelho);}
 html.deck #chips .kpi.kfar .km.kdl{margin-top:auto!important;font-size:11px;}
 html.deck .kpis-farol .kfar{justify-content:flex-start!important;}
-@media(max-width:1500px){ html.deck #chips .kpi:not(.kfar) .km.kdl{flex-direction:column;gap:0;} }
+/* notebook: card estreito, menos margem dos lados para a linha caber inteira; no card principal os três podem quebrar */
+@media(max-width:1750px) and (min-width:861px){ html.deck #chips .kpi{padding-left:12px!important;padding-right:12px!important;} }
+@media(max-width:1500px) and (min-width:861px){ html.deck #chips .kpi{padding-left:10px!important;padding-right:10px!important;} html.deck #chips .kpi .km.kdl{gap:0 6px;} html.deck #chips .kpi.kfar .km.kdl{flex-wrap:wrap;} }
 /* layout novo: Ranking e Placas = tabela solta, sem card atrás, e sem o texto
    dos cortes embaixo (o corte de cada coluna fica na dica do cabeçalho) */
 html.deck #vw-ranking .rk-leg-cortes,html.deck #vw-ranking .rk-sub{display:none!important;}
@@ -528,7 +532,7 @@ html.deck #views .sec-body.uma-tab .blk-t{display:none;}
 </style>
 <link rel="stylesheet" href="../assets/deck.css?v=202612210851">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../assets/deck-cards.js?v=202612210851"></script>
+<script src="../assets/deck-cards.js?v=202612210913"></script>
 </head>
 <body>
 
@@ -605,7 +609,7 @@ html.deck #views .sec-body.uma-tab .blk-t{display:none;}
 
 <!-- a conta da Carta de Custos (visão Custos = Carta do mês corrente, 13/10/2026) -->
 <script src="../assets/carta-calc.js?v=202610131800"></script>
-<script src="../farol-frota/farol-core.js?v=202612210851"></script>
+<script src="../farol-frota/farol-core.js?v=202612210913"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════
    Gestão à Vista — o Farol no layout padrão do portal (Renan, 21/08/2026).
@@ -1415,32 +1419,48 @@ function leHist(){
         return {mes,dia:String(rows[0].dia).slice(0,10),u}; };
       const mom=fecha(await le(null,ini));
       let evol=null;
+      const prim=async de=>{ const r=await SB.from('gav_diario').select('dia').gte('dia',de).lt('dia',ini).order('dia',{ascending:true}).limit(1);
+        const d=((r.data||[]).map(x=>String(x.dia)).filter(x=>x>=de&&x<ini).sort()[0])||''; return d.slice(0,7); };
       if(mom){
-        const prim=async de=>{ const r=await SB.from('gav_diario').select('dia').gte('dia',de).lt('dia',ini).order('dia',{ascending:true}).limit(1);
-          const d=((r.data||[]).map(x=>String(x.dia)).filter(x=>x>=de&&x<ini).sort()[0])||''; return d.slice(0,7); };
         let m0=await prim(hoje.getFullYear()+'-01-01');
         if(!m0) m0=await prim(iso(new Date(hoje.getFullYear()-1,hoje.getMonth(),1)));
         if(m0&&m0!==mom.mes){ const [a,m]=m0.split('-').map(Number); evol=fecha(await le(m0+'-01',iso(new Date(a,m,1)))); }
         else evol=mom;
       }
-      HIST={mom,evol};
-    }catch(e){ console.warn('histórico do Gestão à Vista (gav_diario):',e&&e.message||e); HIST={mom:null,evol:null}; }
+      /* YTD: o fechamento de cada mês do ano (do 1º mês com foto até o mês anterior); o mês corrente entra com o valor de hoje */
+      let ano=[];
+      if(mom){ const y=hoje.getFullYear(), m1=await prim(y+'-01-01');
+        if(m1){ const lista=[]; for(let m=+m1.slice(5,7); m<=hoje.getMonth(); m++) lista.push(y+'-'+String(m).padStart(2,'0'));
+          ano=(await Promise.all(lista.map(mm=>mm===mom.mes?mom:(evol&&mm===evol.mes?evol:le(mm+'-01',iso(new Date(y,+mm.slice(5,7),1))).then(fecha))))).filter(Boolean); } }
+      HIST={mom,evol,ano};
+    }catch(e){ console.warn('histórico do Gestão à Vista (gav_diario):',e&&e.message||e); HIST={mom:null,evol:null,ano:[]}; }
     return HIST;
   })();
   return HIST_P;
 }
-function histVal(q,k,cods){
-  const H=HIST&&HIST[q]; if(!H) return null;
+function histValDe(H,k,cods){
+  if(!H) return null;
   const um=kk=>avgA(cods.map(c=>{ const u=H.u[c]; return u&&u[kk]!=null?u[kk]:null; }));
   return k==='farol'?avgA(['sv','se','cf','pv','al','os','dp'].map(um)):um(k);
 }
-function histHtml(k,v,cods){
+const histVal=(q,k,cods)=>histValDe(HIST&&HIST[q],k,cods);
+/* Pé do card (Renan, 21/12/2026: "Deve ser do lado. Não precisa ter casa da vírgula… troque Evol. por YTD. Apenas no card
+   principal, deixe MoM, YTD, Evol."): tudo numa linha, % inteiro. MoM = hoje contra o fechamento do mês anterior ·
+   YTD = o acumulado do ano (média dos fechamentos mensais do ano e de hoje) · Evol. (só no Farol da frota) = hoje contra
+   o fechamento do primeiro mês do ano com foto. */
+function histHtml(k,v,cods,principal){
   const pct=b=>v==null||b==null||!isFinite(v)||!isFinite(b)||Math.abs(b)<1e-9?null:(v-b)/Math.abs(b)*100;
   const dica=q=>{ const H=HIST&&HIST[q]; return H?'hoje contra o fechamento de '+vigLbl(H.mes)+' (foto de '+H.dia.slice(8,10)+'/'+H.dia.slice(5,7)+')':'sem foto anterior'; };
-  const um=(rot,q)=>{ const p=pct(histVal(q,k,cods)), z=p!=null&&Math.abs(p)<0.05;
-    return `<span title="${dica(q)}">${rot} ${p==null?'—':(z?'':`<i class="${p>0?'up':'dn'}">${p>0?'▲':'▼'}</i> `)+Math.abs(p).toFixed(1).replace('.',',')+'%'}</span>`; };
-  return `<div class="km kdl">${um('MoM','mom')}${um('Evol.','evol')}</div>`;
+  const um=(rot,q)=>{ const p=pct(histVal(q,k,cods)), r=p==null?null:Math.round(Math.abs(p));
+    return `<span title="${dica(q)}">${rot} ${p==null?'—':(r===0?'':`<i class="${p>0?'up':'dn'}">${p>0?'▲':'▼'}</i> `)+r+'%'}</span>`; };
+  const A=(HIST&&HIST.ano)||[], vs=A.map(M=>histValDe(M,k,cods)).filter(x=>x!=null&&isFinite(x));
+  if(v!=null&&isFinite(v)) vs.push(v);
+  const y=vs.length?avgA(vs):null;
+  const ytd=`<span title="${A.length?'acumulado do ano: média dos fechamentos de '+vigLbl(A[0].mes)+' em diante e de hoje':'acumulado do ano: só o valor de hoje (sem fechamento anterior no ano)'}">YTD ${y==null?'—':pct1(y)}</span>`;
+  return `<div class="km kdl${principal?' kdl3':''}">${um('MoM','mom')}${ytd}${principal?um('Evol.','evol'):''}</div>`;
 }
+function cabeKdl(){ if(!window.DeckCards||!DeckCards.linhaCabe) return; DeckCards.linhaCabe('#chips .kpi:not(.kfar) .kdl'); DeckCards.linhaCabe('#chips .kpi.kfar .kdl'); }
+window.addEventListener('resize',()=>{ clearTimeout(cabeKdl._t); cabeKdl._t=setTimeout(cabeKdl,150); });
 function renderChips(){
   if(!$('hero')||!$('chips')) return;
   const cod=codAtual();
@@ -1466,13 +1486,13 @@ function renderChips(){
   const DK=document.documentElement.classList.contains('deck');
   const codsH=cod?[cod]:codsFiltrados();
   const kpi=(lb,v,cls,meta,k,vH)=>`<div class="kpi" title="${meta}"><div class="kl">${lb}</div>`+
-    `<div class="kv ${cls}">${pct1(v)}</div>`+
+    `<div class="kv ${cls}">${k==='pv'?pctD(v):pct1(v)}</div>`+
     (DK&&k?histHtml(k,vH===undefined?v:vH,codsH):`<div class="km">${meta}</div>`)+`</div>`;
   /* Conformidade e FCA do recorte são somados; a foto diária é por unidade: o delta compara média com média */
   const pCh=cod?pC:avgA(codsH.map(c=>confDoEscopo(c))), pFh=cod?pF:avgA(codsH.map(c=>fcaDoEscopo(c)));
   $('chips').innerHTML=
     /* layout novo: o farol da frota é o 1º card da grade, nada de número fora de card */
-    (document.documentElement.classList.contains('deck')?`<div class="kpi kfar"><div class="kl">Farol da frota</div><div class="kv ${clsPctMeta(score,97,90)}">${pct1(score)}</div><div class="km">média das aderências</div>${histHtml('farol',score,codsH)}</div>`:'')+
+    (document.documentElement.classList.contains('deck')?`<div class="kpi kfar"><div class="kl">Farol da frota</div><div class="kv ${clsPctMeta(score,97,90)}">${pct1(score)}</div><div class="km">média das aderências</div>${histHtml('farol',score,codsH,true)}</div>`:'')+
     kpi('Stress Veíc.',stats.sv,clsPctMeta(stats.sv),'Meta: 100%','sv')+
     (temEmp?kpi('Stress Emp.',stats.se,clsPctMeta(stats.se),'Meta: 100%','se'):'')+
     kpi('CIFV',stats.cf,clsPctMeta(stats.cf),'Meta: 100%','cf')+
@@ -1496,6 +1516,7 @@ function renderChips(){
     $('chips').style.gridTemplateColumns=`minmax(0,1.35fr) repeat(${Math.ceil(n/2)},minmax(0,1fr))`;
     /* os quadros de baixo seguem as MESMAS colunas dos cards (Renan, 02/12/2026: "Sempre precisa estar alinhado a cards") */
     const vr=$('vw-resumo'); if(vr){ vr.style.setProperty('--gav-cols',$('chips').style.gridTemplateColumns); vr.style.setProperty('--gav-k',1+Math.floor(Math.ceil(n/2)/2)); }
+    cabeKdl(); requestAnimationFrame(cabeKdl);
   }
 }
 
@@ -1770,7 +1791,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612210855"></script>
+<script src="../assets/build-check.js?v=202612210913"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

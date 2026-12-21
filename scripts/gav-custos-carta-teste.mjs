@@ -196,7 +196,7 @@ await carta.close();
 const tabelaGav=pg=>pg.evaluate(()=>{
   const o={};let g='';
   document.querySelectorAll('#body-custos tbody tr').forEach(tr=>{
-    if(tr.classList.contains('tot-row')) return;
+    if(tr.classList.contains('tot-row')||tr.dataset.cmEco) return;
     /* 9 células = a linha traz a coluna do grupo (unidade ou projeto), preenchida só na 1ª linha do grupo; o lado antigo usava rowspan */
     const c=[...tr.cells]; if(c.length===9){const u=c[0].textContent.trim(); if(u) g=u; c.shift();}
     (o[g]=o[g]||{})[c[0].textContent.trim()]=[c[1].textContent,c[2].textContent,c[3].textContent];
@@ -228,8 +228,10 @@ const confere=(rot,gav,ref)=>{
   t(!Object.keys(T).includes('BLC'),'unidade sem nada no mês não aparece');
   const sub=await pg.evaluate(()=>document.getElementById('titSub').textContent);
   t(/Carta de Custos, mês corrente/.test(sub)&&sub.includes(`(${'__MES__'})`.replace('__MES__',MES_TXT)),'subtítulo diz que vem da Carta, mês corrente → '+sub.slice(0,110));
-  const hero=await pg.evaluate(()=>{const h=document.getElementById('hero-custos');return h?h.textContent.replace(/\s+/g,' '):'';});
-  t(hero.toUpperCase().includes('REALIZADO · '+MES_TXT),'hero com o mês: REALIZADO · '+MES_TXT+' → '+hero.slice(0,60));
+  /* sem cards em cima (Renan, 21/12/2026): o total do recorte é a última linha da tabela */
+  const tg=await pg.evaluate(()=>{const tr=document.querySelector('#body-custos tr.tot-geral'), cards=document.querySelectorAll('#hero-custos .dkc .c, #hero-custos .hero').length;
+    return {rot:tr?tr.cells[0].textContent.trim():'',ult:!!tr&&!tr.nextElementSibling,cards};});
+  t(tg.rot==='Total geral'&&tg.ult&&tg.cards===0,'sem cards em cima; a linha Total geral fecha a tabela → '+JSON.stringify(tg));
   const custos=pg.__gviz.filter(u=>u.includes(FAROL_ID)&&/sheet=Custos(&|$)/.test(u));
   t(custos.length===0,'nenhum pedido à aba "Custos" da planilha Farol Semanal ('+custos.length+')');
   const cu=await pg.evaluate(()=>unitStats('PIR').cu);
@@ -243,11 +245,10 @@ const confere=(rot,gav,ref)=>{
   await espera(pg);
   const T=await tabelaGav(pg);
   for(const pj of ['EMPURRADA','INSUMOS']) confere('PIR · projeto '+pj,T[pj],CP.PIR[pj]);
-  const hv=await pg.evaluate(()=>{const h=document.querySelector('#hero-custos .hero-value')||document.querySelector('#hero-custos .dkc .c .v');   /* layout novo: o número vira card */return h?h.textContent:'';});
+  const hv=await pg.evaluate(()=>{const tr=document.querySelector('#body-custos tr.tot-geral');return tr?tr.cells[0].textContent.trim()+'|'+tr.cells[4].textContent.trim():'';});
   const real=n(C.PIR&&C.PIR['Geral']&&C.PIR['Geral'][2]);
-  /* dinheiro no padrão do portal: sem "R$", mil e mi (o brl do farol-core, 21/12/2026) */
-  const brl=v=>{const a=Math.abs(v);if(a>=1e6)return (a/1e6).toFixed(2).replace('.',',')+' mi';if(a>=1e5)return Math.round(a/1e3).toLocaleString('pt-BR')+' mil';if(a>=1e3)return (a/1e3).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' mil';return Math.round(a).toLocaleString('pt-BR');};
-  t(hv.trim()===brl(real),`hero da unidade = Total Geral da Carta (${hv.trim()} × ${brl(real)})`);
+  const cheio=v=>Math.round(Math.abs(v)).toLocaleString('pt-BR');
+  t(hv==='Total da unidade|'+cheio(real),`linha Total da unidade = Total Geral da Carta (${hv} × ${cheio(real)})`);
   await pg.close();
 }
 await b.close(); srv.close(); devolve();

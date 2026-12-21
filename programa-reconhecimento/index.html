@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210523">
+<meta name="build" content="202612210913">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -544,7 +544,7 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
 <script src="../assets/gviz-cache.js?v=202612151500"></script>
 <link rel="stylesheet" href="../assets/deck.css?v=202612210851">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
-<script src="../assets/deck-cards.js?v=202612210851"></script>
+<script src="../assets/deck-cards.js?v=202612210913"></script>
 </head>
 <body>
 <div class="app">
@@ -1119,13 +1119,20 @@ function deltasDe(f){
     dMom:ant?vigLabel(L)+' contra '+vigLabel(ant):'', dEvol:ini?vigLabel(L)+' contra '+vigLabel(ini):'' };
 }
 function deltaHtml(f){
-  const d=deltasDe(f), um=(rot,v,dica)=>{ const z=v!=null&&Math.abs(v)<0.05;
-    return `<span title="${dica||''}">${rot} ${v==null?'—':(z?'':`<i class="${v>0?'up':'dn'}">${v>0?'▲':'▼'}</i> `)+Math.abs(v).toFixed(1).replace('.',',')+'%'}</span>`; };
+  /* % inteiro, MoM e Evol. lado a lado numa linha (Renan, 21/12/2026) */
+  const d=deltasDe(f), um=(rot,v,dica)=>{ const r=v==null?null:Math.round(Math.abs(v));
+    return `<span title="${dica||''}">${rot} ${v==null?'—':(r===0?'':`<i class="${v>0?'up':'dn'}">${v>0?'▲':'▼'}</i> `)+r+'%'}</span>`; };
   return `<div class="card-delta">${um('MoM',d&&d.mom,d&&d.dMom)}${um('Evol.',d&&d.evol,d&&d.dEvol)}</div>`;
 }
 
+/* MoM e Evol. sempre numa linha: a letra da linha encolhe se o card for estreito */
+function cabeDelta(){ if(!window.DeckCards||!DeckCards.linhaCabe) return;
+  DeckCards.linhaCabe('.el-top .kpi-card:not(.ind-dupla) .card-delta'); DeckCards.linhaCabe('.el-top>.dkc .card-delta'); }
+function agendaDelta(){ clearTimeout(cabeDelta._t); cabeDelta._t=setTimeout(cabeDelta,120); }
+window.addEventListener('resize',agendaDelta);
 /* ── Cards dos 11 indicadores (pontuação média · padrão scorecard) ── */
 function renderIndCards(data) {
+  agendaDelta();
   const box = document.getElementById('ind-cards'); if(!box) return;
   /* layout novo: o farol fica à direita do número (Renan, 03/12/2026) */
   const DK = document.documentElement.classList.contains('deck');
@@ -1764,7 +1771,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612210523"></script>
+<script src="../assets/build-check.js?v=202612210913"></script>
 <script>
 /* layout novo: o Score vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */
@@ -1800,13 +1807,13 @@ DeckCards.auto();
   html.deck .el-top .ind-dupla .ind-meia .ind-card-body{flex:1 1 auto;}
   html.deck .el-top .ind-dupla .card-label{white-space:nowrap;letter-spacing:0;font-size:clamp(10px,.72vw,11.5px);overflow:hidden;text-overflow:ellipsis;}
   html.deck .el-top .ind-dupla .card-value{font-size:clamp(15px,1.25vw,22px);}
-  html.deck .card-delta{margin-top:auto;display:flex;flex-wrap:wrap;gap:0 12px;font-size:11px;font-weight:500;line-height:1.3;color:var(--dk-txt2,var(--txt2));}
+  html.deck .card-delta{margin-top:auto;display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:visible;gap:0 9px;font-size:11px;font-weight:500;line-height:1.3;color:var(--dk-txt2,var(--txt2));}
   html.deck .card-delta span{white-space:nowrap;}
   html.deck .card-delta i{font-style:normal;font-size:.82em;}
   html.deck .card-delta i.up{color:var(--verde,#3BB33B);}html.deck .card-delta i.dn{color:var(--vermelho,#FF5252);}
+  /* o card duplo (Check T1/T2 · Check WH) tem meia largura por indicador: só nele MoM e Evol. ficam um embaixo do outro */
   html.deck .el-top .ind-dupla .card-delta{flex-direction:column;gap:0;font-size:clamp(9.6px,.7vw,10.5px);line-height:1.3;}
   html.deck .el-top>.dkc .s .card-delta{margin-top:6px;}
-  @media(max-width:1400px){ html.deck .el-top .kpi-card .card-delta{flex-direction:column;gap:0;} }
 }
 </style>
 </body>
