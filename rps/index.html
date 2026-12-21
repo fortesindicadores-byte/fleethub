@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210401">
+<meta name="build" content="202612210405">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1719,8 +1719,12 @@ table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(5
 table.rps-mx tr.h2 th{background:#2A2A2A;box-shadow:1px 0 0 #2A2A2A;color:#F2EFE8;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:calc(7.6px*var(--k));padding-top:calc(3px*var(--k));padding-bottom:calc(3px*var(--k));line-height:1.12}   /* cabeçalho mais baixo (Renan, 16/12/2026: "Pode diminuir um pouco a altura do cabeçalho") */
 body.escuro table.rps-mx tr.h2 th{background:#2A2A2A;box-shadow:1px 0 0 #2A2A2A}
 /* TUDO 9,5 PX NO GEROT (Renan, 17/12/2026: "deixe tudo 10px" → "Deixe tudo 9,5. Tudo, todas as fontes aqui"): cabeçalho, nomes, números, item do book, IC/IV e Score; encolhe junto só quando o ajuste precisa (IVs abertos) */
-/* letra maior (Renan, 17/12/2026, no notebook: "Pequenas demais"): 11,5 px no slide, encolhendo com o --k quando os IVs abertos não cabem */table.rps-mx,table.rps-mx th,table.rps-mx td,table.rps-mx tr.h2 th,table.rps-mx tr.h2 th small,table.rps-mx tr.score td{font-size:min(11px,calc(11px*var(--k)))!important}table.rps-mx.mdias,table.rps-mx.mdias th,table.rps-mx.mdias td,table.rps-mx.mdias tr.h2 th,table.rps-mx.mdias tr.h2 th small,table.rps-mx.mdias tr.score td{font-size:min(9.5px,calc(7.6px*var(--k)))!important}table.rps-mx td.ind i.nm,table.rps-mx td.ind i.tp,table.rps-mx tr.iv td.ind i.ivc,table.rps-mx td.ind .nome{font-size:1em!important}.rps-mxw .rps-leg{font-size:min(11px,calc(11px*var(--k)))!important}.rps-mxw .rps-leg *{font-size:inherit!important}
-/* cabeçalho meio ponto menor que o corpo (Renan, 21/12/2026: "Só a letra, diminua 0,5px no cabeçalho") */table.rps-mx tr.h2 th,table.rps-mx tr.h2 th small{font-size:min(10.5px,calc(11px*var(--k) - .5px))!important}table.rps-mx.mdias tr.h2 th,table.rps-mx.mdias tr.h2 th small{font-size:min(9px,calc(7.6px*var(--k) - .5px))!important}
+/* letra maior (Renan, 17/12/2026, no notebook: "Pequenas demais"): 11,5 px no slide, encolhendo com o --k quando os IVs abertos não cabem */table.rps-mx,table.rps-mx th,table.rps-mx td,table.rps-mx tr.h2 th,table.rps-mx tr.h2 th small,table.rps-mx tr.score td{font-size:min(11px,calc(11px*var(--k)),calc(12px/var(--pv,1)))!important}table.rps-mx.mdias,table.rps-mx.mdias th,table.rps-mx.mdias td,table.rps-mx.mdias tr.h2 th,table.rps-mx.mdias tr.h2 th small,table.rps-mx.mdias tr.score td{font-size:min(9.5px,calc(7.6px*var(--k)))!important}table.rps-mx td.ind i.nm,table.rps-mx td.ind i.tp,table.rps-mx tr.iv td.ind i.ivc,table.rps-mx td.ind .nome{font-size:1em!important}.rps-mxw .rps-leg{font-size:min(11px,calc(11px*var(--k)),calc(12px/var(--pv,1)))!important}.rps-mxw .rps-leg *{font-size:inherit!important}
+/* cabeçalho meio ponto menor que o corpo (Renan, 21/12/2026: "Só a letra, diminua 0,5px no cabeçalho") */table.rps-mx tr.h2 th,table.rps-mx tr.h2 th small{font-size:min(10.5px,calc(11px*var(--k) - .5px),calc(11.5px/var(--pv,1)))!important}table.rps-mx.mdias tr.h2 th,table.rps-mx.mdias tr.h2 th small{font-size:min(9px,calc(7.6px*var(--k) - .5px))!important}
+/* NA TELA GRANDE A LETRA DO GEROT NÃO PASSA DA DO MENU (Renan, 21/12/2026: "Na tela fica estranho isso. Fonte muito grande. Fonte maior que o menu lateral"):
+   --pv = quanto a prévia amplia o slide (o ajusta() grava no documento do slide; no PDF, no PPT e no Apresentar vale 1). A letra fica em no máximo
+   12 px de tela (cabeçalho 11,5) e a linha em 32 px de tela; no notebook (ampliação abaixo de 1,09) nada muda */
+table.rps-mx tbody tr:not(.h1),table.rps-mx tr.h2{height:min(calc(24px*var(--k)),calc(32px/var(--pv,1)))!important}
 /* com a semana aberta o cabeçalho tem duas linhas (dia e data) e ficava colado em cima e embaixo (Renan, 21/12/2026): mais respiro só no cabeçalho; o Score não muda */table.rps-mx tr.h2:has(th.dia small) th{padding-top:calc(6.5px*var(--k));padding-bottom:calc(6.5px*var(--k))}
 /* no escuro o Score um degrau mais claro que o fundo; o cabeçalho laranja foi testado e desfeito (Renan, 17/12/2026: "Mantenha a cor que estava no fundo do cabeçalho") */
 body.escuro table.rps-mx tr.score td{background:#303033!important;box-shadow:1px 0 0 #303033!important}body.escuro table.rps-mx tr.score{background:#303033!important}
@@ -2349,7 +2353,8 @@ function mostraShow(){ const d=$('showF').contentDocument; if(d) d.querySelector
 function escala(){ const e=Math.min(innerWidth/1280,innerHeight/720); $('showF').style.transform=`scale(${e})`; fio($('showF'),e); }
 /* o slide é encolhido por transform; o filete de 1 px vira fração de pixel e some em algumas linhas: compensa a escala (Renan, 28/11/2026) */
 /* filetes com 1,5 pixel de tela: com 1 px, o que cai entre dois pixels fica com metade da cor em cada um e some (Renan, 29/11/2026: "em alguns lugares parece que a linha não aparece direito"). Conta a escala da prévia e a do Windows (devicePixelRatio) */
-function fio(f,e){ try{ const d=f.contentDocument; if(d&&d.documentElement) d.documentElement.style.setProperty('--fio',(1.25/((e||1)*(window.devicePixelRatio||1))).toFixed(3)+'px'); }catch(x){} }
+function fio(f,e){ try{ const d=f.contentDocument; if(d&&d.documentElement&&f.id!=='showF') d.documentElement.style.setProperty('--pv',document.body.classList.contains('apr')?'1':String(Math.max(.2,e||1).toFixed(4))); }catch(x){}
+  try{ const d=f.contentDocument; if(d&&d.documentElement) d.documentElement.style.setProperty('--fio',(1.25/((e||1)*(window.devicePixelRatio||1))).toFixed(3)+'px'); }catch(x){} }
 function sairShow(){ if(!SHOW) return; SHOW=false; $('show').classList.remove('on'); POS=SP; mostra(); desenhaSeq();
   if(document.fullscreenElement||document.webkitFullscreenElement){ try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} } }
 function passo(d){ SP=Math.max(0,Math.min(DECK.length-1,SP+d)); mostraShow(); }
@@ -2512,6 +2517,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612210401"></script>
+<script src="../assets/build-check.js?v=202612210405"></script>
 </body>
 </html>
