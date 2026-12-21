@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612210350">
+<meta name="build" content="202612210411">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -474,9 +474,10 @@ body.claro .palco .pe-dir .bt:hover{background:rgba(28,27,25,.08);color:#1C1B19;
   .palco .pe-dir{top:5px;}
   .palco .pe-dir .bt{height:26px;}
   .palco .pe-dir .bt.ico{width:26px;}
-  /* sem o "‹ 5 de 13 ›" embaixo (Renan, 21/12/2026: "Ele estraga a distribuição das margens"): a lateral e as setas do teclado passam os slides */
-  .palco-pe{min-height:0;height:0;margin:0;}
-  .palco-pe .nav,.palco-pe #cont{display:none;}
+  /* a navegação "‹ 5 de 13 ›" fica embaixo (Renan, 21/12/2026: "slides da árvore até o FCA precisam da seta abaixo pra passar": a lateral
+     lista o bloco, não cada slide dele). Com as ações em cima (36 px) e a navegação embaixo (3 + 26 + 8), o slide fica no meio da altura */
+  .palco-pe{min-height:26px;margin-top:3px;}
+  .palco-pe .nav{width:24px;height:24px;}
 }
 
 /* ── layout novo do portal na casca (Renan, 01/12/2026): fundo liso, sem moldura nem grão, lateral sólida sem espelho ── */
@@ -1648,6 +1649,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612180903"></script>
 <script src="../assets/modo-tv.js?v=202612161700"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612210350"></script>
+<script src="../assets/build-check.js?v=202612210411"></script>
 </body>
 </html>
