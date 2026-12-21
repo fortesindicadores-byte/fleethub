@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612210913">
+<meta name="build" content="202612210922">
 <title>Gestão à Vista</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -504,6 +504,14 @@ html.deck #chips .kpi .km.kdl i{font-style:normal;font-size:.82em;}
 html.deck #chips .kpi .km.kdl i.up{color:var(--verde);} html.deck #chips .kpi .km.kdl i.dn{color:var(--vermelho);}
 html.deck #chips .kpi.kfar .km.kdl{margin-top:auto!important;font-size:11px;}
 html.deck .kpis-farol .kfar{justify-content:flex-start!important;}
+/* a mesma linha no pé dos cards de todas as visões */
+html.deck .vw-hero .dkc .c>.kdl{margin-top:auto;padding-top:6px;display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:visible;gap:0 10px;font-size:11px;font-weight:500;line-height:1.3;color:var(--dk-txt2);flex-shrink:0;}
+html.deck .vw-hero .dkc .c>.kdl i{font-style:normal;font-size:.82em;color:var(--dk-txt3);}
+html.deck .vw-hero .dkc .c>.kdl i.up{color:var(--verde);} html.deck .vw-hero .dkc .c>.kdl i.dn{color:var(--vermelho);}
+html.deck .vw-hero .dkc.dois>.c.dd>.kdl{padding-top:2px;}
+html.deck .vw-hero.sem-evol .dkc .c>.kdl span:nth-child(3){display:none;}
+/* fileira em duas linhas de cards baixos: um pouco mais alta, para a linha do pé caber em cada card */
+html.deck .vw-hero .dkc.dkv.dois{height:calc(var(--dk-card-h) + 34px);}
 /* notebook: card estreito, menos margem dos lados para a linha caber inteira; no card principal os três podem quebrar */
 @media(max-width:1750px) and (min-width:861px){ html.deck #chips .kpi{padding-left:12px!important;padding-right:12px!important;} }
 @media(max-width:1500px) and (min-width:861px){ html.deck #chips .kpi{padding-left:10px!important;padding-right:10px!important;} html.deck #chips .kpi .km.kdl{gap:0 6px;} html.deck #chips .kpi.kfar .km.kdl{flex-wrap:wrap;} }
@@ -1433,6 +1441,11 @@ function leHist(){
         if(m1){ const lista=[]; for(let m=+m1.slice(5,7); m<=hoje.getMonth(); m++) lista.push(y+'-'+String(m).padStart(2,'0'));
           ano=(await Promise.all(lista.map(mm=>mm===mom.mes?mom:(evol&&mm===evol.mes?evol:le(mm+'-01',iso(new Date(y,+mm.slice(5,7),1))).then(fecha))))).filter(Boolean); } }
       HIST={mom,evol,ano};
+      /* o valor de cada card das visões na foto (dados.cards), da última foto de cada mês de referência */
+      try{ await Promise.all([...new Set([mom,evol,...ano].filter(Boolean))].map(async H=>{ const [a,m]=H.mes.split('-').map(Number);
+        const r=await SB.from('gav_diario').select('dia,unidade,cards:dados->cards').gte('dia',H.mes+'-01').lt('dia',iso(new Date(a,m,1))).order('dia',{ascending:false}).limit(48);
+        (r.data||[]).filter(x=>x&&x.cards&&String(x.dia).slice(0,7)===H.mes).sort((x,y)=>String(y.dia).localeCompare(String(x.dia)))
+          .forEach(x=>{ const o=H.u[x.unidade]=H.u[x.unidade]||{}; if(!o.cards) o.cards=x.cards; }); })); }catch(e){}
     }catch(e){ console.warn('histórico do Gestão à Vista (gav_diario):',e&&e.message||e); HIST={mom:null,evol:null,ano:[]}; }
     return HIST;
   })();
@@ -1456,11 +1469,81 @@ function histHtml(k,v,cods,principal){
   const A=(HIST&&HIST.ano)||[], vs=A.map(M=>histValDe(M,k,cods)).filter(x=>x!=null&&isFinite(x));
   if(v!=null&&isFinite(v)) vs.push(v);
   const y=vs.length?avgA(vs):null;
-  const ytd=`<span title="${A.length?'acumulado do ano: média dos fechamentos de '+vigLbl(A[0].mes)+' em diante e de hoje':'acumulado do ano: só o valor de hoje (sem fechamento anterior no ano)'}">YTD ${y==null?'—':pct1(y)}</span>`;
-  return `<div class="km kdl${principal?' kdl3':''}">${um('MoM','mom')}${ytd}${principal?um('Evol.','evol'):''}</div>`;
+  const ytd=`<span title="${A.length?'acumulado do ano: média dos fechamentos de '+vigLbl(A[0].mes)+' em diante e de hoje':'acumulado do ano: só o valor de hoje (sem fechamento anterior no ano)'}">YTD ${y==null?'—':(k==='pv'?pctD(y):pct1(y))}</span>`;
+  const sp=um('MoM','mom')+ytd+(principal?um('Evol.','evol'):'');
+  return principal==='spans'?sp:`<div class="km kdl${principal?' kdl3':''}">${sp}</div>`;
+}
+/* ── MoM · YTD · Evol. no pé de TODO card das visões (Renan, 21/12/2026: "Aqui cabe MoM, YTD e Evol." · "Em todas visões
+   que tiverem cards") ──
+   Card principal de visão que é indicador do farol (VW_K): a história é a do indicador na foto diária (desde nov/26).
+   Os outros cards (por projeto, contadores, descontos): a foto diária passou a guardar o valor de cada card
+   (dados.cards, chave "visão|rótulo", por unidade e '*' = todas as unidades) em 21/12/2026; antes disso não há base
+   e o card mostra traço no MoM e no Evol. */
+const VW_K={stressv:'sv',stresse:'se',prev:'pv',cifv:'cf',alinh:'al',os:'os',disp:'dp',conf:'conf','pneus-afer':'af','pneus-mm':'mm','pneus-cal':'ca'};
+const normK=t=>String(t||'').replace(/\s+/g,' ').trim().toLowerCase();
+function numDe(t){
+  t=String(t||'').replace(/\s+/g,' ').trim(); const m=t.match(/([+\-−]?)\s*(\d[\d.]*(?:,\d+)?)\s*(%|mil\b|mi\b|bi\b)?/); if(!m) return null;
+  let v=parseFloat(m[2].replace(/\./g,'').replace(',','.')); if(!isFinite(v)) return null;
+  const suf=m[3]||''; if(suf==='mil') v*=1e3; else if(suf==='mi') v*=1e6; else if(suf==='bi') v*=1e9;
+  if(m[1]==='-'||m[1]==='−') v=-v;
+  return {v,p:suf==='%',suf,dec:(m[2].split(',')[1]||'').length};
+}
+function blocosHero(raiz){
+  const out=[];
+  raiz.querySelectorAll('.mini-hero,.hero-main').forEach(el=>{ const l=el.querySelector('.mh-label,.hero-label'), v=el.querySelector('.mh-val,.hero-value'); if(l&&v) out.push([normK(l.textContent),v.textContent]); });
+  raiz.querySelectorAll('.hero-delta,.ch-min').forEach(d=>{ const sp=d.querySelector('span'), b=d.querySelector('b'); if(!sp||!b) return;
+    const c=b.cloneNode(true); c.querySelectorAll('small').forEach(x=>x.remove()); out.push([normK(sp.textContent),c.textContent]); });
+  return out;
+}
+/* valor de cada card de cada visão para um recorte (cod = unidade; null = todas): é o que o robô da foto diária grava */
+async function cardsDe(cod){
+  const o={};
+  for(const v of VIEWS){
+    if(!v.r||v.id==='resumo'||v.id==='ranking'||v.id==='custos') continue;
+    const el=document.createElement('div');
+    try{ const r=v.r(el,cod); if(r&&r.then) await r; }catch(e){ continue; }
+    blocosHero(el).forEach(([k,t])=>{ const n=numDe(t); if(n&&k) o[v.id+'|'+k]=n.p?[n.v,1]:[n.v]; });
+  }
+  return o;
+}
+function cardSpans(key,rot,cur,U){
+  const pega=H=>{ const u=H&&U&&H.u[U], c=u&&u.cards&&u.cards[key]; return c&&c[0]!=null&&isFinite(+c[0])?+c[0]:null; };
+  /* sentido: aderência (%) sobe = bom; desconto, rejeitada, vencida, indisponível, pendente… sobe = ruim; o resto sem cor */
+  const ruim=/descont|rejeit|n[ãa]o realiz|indispon|fora d|vencid|vencend|pendent|em aberto|sem |cr[íi]tic|parad|aferir/i.test(rot), bom=!ruim&&cur&&cur.p;
+  const pct=b=>!cur||b==null||Math.abs(b)<1e-9?null:(cur.v-b)/Math.abs(b)*100;
+  const dica=q=>{ const H=HIST&&HIST[q]; return H&&pega(H)!=null?'hoje contra o fechamento de '+vigLbl(H.mes):'sem foto deste card no fechamento anterior (a foto dos cards começou em 21/12/2026)'; };
+  const um=(r0,q)=>{ const p=pct(pega(HIST&&HIST[q])), r=p==null?null:Math.round(Math.abs(p)), cl=p==null||(!ruim&&!bom)?'':((p>0)===!!bom?'up':'dn');
+    return `<span title="${dica(q)}">${r0} ${p==null?'—':(r===0?'':`<i class="${cl}">${p>0?'▲':'▼'}</i> `)+r+'%'}</span>`; };
+  const A=(HIST&&HIST.ano)||[], vs=A.map(pega).filter(x=>x!=null); if(cur) vs.push(cur.v);
+  const y=vs.length?avgA(vs):null;
+  const fy=y==null||!cur?'—':(cur.suf&&cur.suf!=='%'?brl(y):y.toLocaleString('pt-BR',{minimumFractionDigits:cur.dec,maximumFractionDigits:cur.dec})+(cur.p?'%':''));
+  return um('MoM','mom')+`<span title="acumulado do ano: média dos fechamentos mensais e de hoje">YTD ${fy}</span>`+um('Evol.','evol');
+}
+function peCards(id,hx,temMain){
+  if(!document.documentElement.classList.contains('deck')||id==='resumo') return;
+  const cs=[...hx.querySelectorAll('.dkc .c')]; if(!cs.length) return;
+  const cod=codAtual(), cods=cod?[cod]:codsFiltrados(), U=cod||(MODO==='admin'&&!selCods().length?'*':null), K=VW_K[id];
+  cs.forEach((c,i)=>{
+    const t=c.querySelector('.t'), v=c.querySelector('.v'); if(!t||!v) return;
+    c.querySelectorAll(':scope > .kdl').forEach(x=>x.remove());
+    const s=c.querySelector(':scope > .s');   /* a meta sozinha vai para a dica do card; a linha do pé é MoM · YTD · Evol. */
+    if(s&&/^\s*Meta:?\s*[≤≥]?\s*[\d.,]+\s*%?\s*$/i.test(s.textContent)){ c.title=s.textContent.trim(); s.remove(); }
+    let sp;
+    if(i===0&&temMain&&K){ const cur=K==='conf'?avgA(cods.map(x=>confDoEscopo(x))):avgA(cods.map(x=>unitStats(x)[K])); sp=histHtml(K,cur,cods,'spans'); }
+    else sp=cardSpans(id+'|'+normK(t.textContent),t.textContent,numDe(v.textContent),U);
+    c.insertAdjacentHTML('beforeend','<div class="kdl">'+sp+'</div>');
+  });
+  cabeVisao(id); requestAnimationFrame(()=>cabeVisao(id));
+}
+/* a linha cabe inteira num card largo; em fileira de cards estreitos (muitos cards, notebook) ficam MoM e YTD, como no Resumo */
+function cabeVisao(id){
+  const hx=$('hero-'+id); if(!hx||!window.DeckCards||!DeckCards.linhaCabe) return;
+  const sel='#hero-'+id+' .dkc .c>.kdl', sobra=()=>[...hx.querySelectorAll('.dkc .c>.kdl')].some(k=>k.offsetParent&&k.scrollWidth>k.clientWidth+1);
+  hx.classList.remove('sem-evol'); DeckCards.linhaCabe(sel);
+  if(sobra()){ hx.classList.add('sem-evol'); DeckCards.linhaCabe(sel); }
 }
 function cabeKdl(){ if(!window.DeckCards||!DeckCards.linhaCabe) return; DeckCards.linhaCabe('#chips .kpi:not(.kfar) .kdl'); DeckCards.linhaCabe('#chips .kpi.kfar .kdl'); }
-window.addEventListener('resize',()=>{ clearTimeout(cabeKdl._t); cabeKdl._t=setTimeout(cabeKdl,150); });
+window.addEventListener('resize',()=>{ clearTimeout(cabeKdl._t); cabeKdl._t=setTimeout(()=>{ cabeKdl(); if(typeof VW!=='undefined') cabeVisao(VW); },150); });
 function renderChips(){
   if(!$('hero')||!$('chips')) return;
   const cod=codAtual();
@@ -1596,7 +1679,9 @@ function soltaHero(id){
      blocos do hero depois dela sobem para os cards (senão o número do Contrato ficava solto, fora de card) */
   const prox=()=>{ let n=host.firstElementChild; while(n&&n.classList.contains('chips')) n=n.nextElementSibling; return n; };
   for(let n=prox(); isHero(n); n=prox()) hx.appendChild(n);
-  if(window.DeckCards) DeckCards.fileira(hx);   /* layout novo: número e deltas em cards (Renan, 01/12/2026: "sem cards fora") */
+  const temMain=!!hx.querySelector('.mini-hero,.hero-main');
+  if(window.DeckCards) DeckCards.fileira(hx);
+  try{ peCards(id,hx,temMain); }catch(e){ console.warn('pé dos cards',id,e); }   /* layout novo: número e deltas em cards (Renan, 01/12/2026: "sem cards fora") */
   hx.style.display=hx.children.length?'':'none';
 }
 // aperta as tabelas da visão até caberem (sem rolagem lateral)
@@ -1692,7 +1777,7 @@ async function boot(){
     await Promise.all([farolLoad({semPneus:true}), loadConf(), loadConfDet(), loadFCA(), loadContrato()]);
     try{ if(typeof SwrCache!=='undefined') SwrCache.put('gav_data',{DATA:Object.assign({},DATA),CONF,CONF_VIG,CONF_ATT,FCAR,CONFD,CONFD_VIG,CONFD_ATT,CTR,CTR_VIGKM,CTR_VIGCOB}); }catch(e){}
     montaNav(); pintaTudo(new Date(),false);
-    if(document.documentElement.classList.contains('deck')) leHist().then(()=>{ try{ renderChips(); }catch(e){} });
+    if(document.documentElement.classList.contains('deck')) leHist().then(()=>{ try{ renderChips(); if(VW!=='resumo'){ PINTADA[VW]=false; pinta(VW); } }catch(e){} });
     const emBreve=window.requestIdleCallback||(f=>setTimeout(f,300));
     emBreve(()=>{ const p=garantePneus(); if(p) p.then(()=>{
       PINTADA={}; renderChips(); pinta(VW);
@@ -1791,7 +1876,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>GavApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612210913"></script>
+<script src="../assets/build-check.js?v=202612210922"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

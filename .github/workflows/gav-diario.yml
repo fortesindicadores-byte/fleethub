@@ -17,6 +17,10 @@ on:
       so:
         description: "Só estes indicadores, só onde o dia ainda não tem valor (ex.: svs,svd,cfn)"
         default: ""
+      forcar:
+        description: "Com 'so': regrava os indicadores listados mesmo onde o dia já tem valor"
+        type: boolean
+        default: false
       seco:
         description: "Só imprimir, sem gravar"
         type: boolean
@@ -53,5 +57,6 @@ jobs:
           GAV_SECO: ${{ github.event.inputs.seco == 'true' && '1' || '' }}
           GAV_HIST: ${{ github.event.inputs.hist == 'true' && '1' || '' }}
           GAV_SO: ${{ github.event.inputs.so }}
+          GAV_FORCAR: ${{ github.event.inputs.forcar == 'true' && '1' || '' }}
           DE: ${{ github.event.inputs.dia }}
           ATE: ${{ github.event.inputs.ate }}

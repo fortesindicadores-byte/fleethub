@@ -26,6 +26,9 @@ const SECO = process.env.GAV_SECO === '1';
    por vírgula) só esses indicadores entram, e só onde a foto do dia ainda não tem valor: nada já gravado é sobrescrito. */
 const HIST = process.env.GAV_HIST === '1' && /^\d{4}-\d{2}-\d{2}$/.test(process.env.GAV_DIA || '');
 const SO = (process.env.GAV_SO || '').split(',').map(x => x.trim()).filter(Boolean);
+/* GAV_FORCAR=1 com GAV_SO: regrava os indicadores listados mesmo onde o dia já tem valor (conserto de regra, ex.: as
+   preventivas que não contavam o status VENCIDA até 21/12/2026) */
+const FORCAR = process.env.GAV_FORCAR === '1';
 const RAIZ = path.resolve(new URL('..', import.meta.url).pathname);
 const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const srv = createServer((req, res) => { const f = path.join(RAIZ, decodeURIComponent(req.url.split('?')[0]));
@@ -226,6 +229,12 @@ const FOTO = async () => {
     if (s.ca != null) put('ca', s.ca, clsPctMeta(s.ca, 90, 75), BOT.ca);
     if (Object.keys(ind).length) out.ANG = { score: null, ind };
   } catch (e) {}
+  /* o valor de cada card de cada visão (MoM · YTD · Evol. no pé dos cards do Gestão à Vista, Renan, 21/12/2026): por unidade
+     e '*' = todas as unidades (a visão do admin sem filtro); a conta é a da própria tela (cardsDe) */
+  try { if (typeof cardsDe === 'function') {
+    for (const c of Object.keys(out)) { try { out[c].cards = await cardsDe(c); } catch (e) {} }
+    try { out['*'] = { score: null, ind: {}, cards: await cardsDe(null) }; } catch (e) {}
+  } } catch (e) {}
   return out;
 };
 const foto = await pg.evaluate(FOTO);
@@ -272,7 +281,8 @@ if (SO.length) {   // só os indicadores pedidos, só onde o dia ainda não tem 
   const ant = Object.fromEntries((rx.ok ? await rx.json() : []).map(x => [x.unidade, x.dados || {}]));
   let n = 0;
   linhas = linhas.map(l => { const d = JSON.parse(JSON.stringify(ant[l.unidade] || { score: null, ind: {} })); d.ind = d.ind || {};
-    SO.forEach(k => { const nv = l.dados.ind && l.dados.ind[k]; if (nv && nv.v != null && (!d.ind[k] || d.ind[k].v == null)) { d.ind[k] = nv; n++; } });
+    SO.forEach(k => { const nv = l.dados.ind && l.dados.ind[k]; if (nv && nv.v != null && (FORCAR || !d.ind[k] || d.ind[k].v == null)) { d.ind[k] = nv; n++; } });
+    if (FORCAR && SO.includes('pv') && d.score != null) { const ks = ['sv', 'se', 'cf', 'pv', 'al', 'os', 'dp', 'af', 'mm', 'ca'], vs = ks.map(k => d.ind[k] && d.ind[k].v).filter(v => v != null && isFinite(v)); if (vs.length) d.score = Math.round(vs.reduce((a, b) => a + b, 0) / vs.length * 10) / 10; }
     return { ...l, dados: d }; });
   console.log(`só ${SO.join(',')}: ${n} valor(es) novo(s) em ${dia}${HIST ? ' (exportação do Ginfo do dia)' : ''}`);
 }
