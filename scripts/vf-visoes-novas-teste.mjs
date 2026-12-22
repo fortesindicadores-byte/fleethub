@@ -132,7 +132,7 @@ console.log('1 · números');
   ok('Visão Matricial: pacotes do pior para o melhor pelo Total e o Total no fim', MzP.linhas.slice(0, -1).map(l => l.c[0]).join('|') === 'Pneus|Combustíveis|Manutenções|Seguros e licenças' && MzP.linhas.slice(-1)[0].c[0] === 'Total', MzP.linhas.map(l => l.c[0]).join('|'));
   ok('Visão Matricial: pacote soma as contas (Combustíveis do GRL = 10,0k + 500)', MzP.linhas[1].c[2] === '10.500', MzP.linhas[1].c.join('|'));
   ok('Visão Matricial: calor também na linha de pacote, coluna Total em cinza escuro', /235, ?0, ?0/.test(MzP.linhas[1].bg[2]) && /mzT/.test(MzP.linhas[1].k[4]), MzP.linhas[1].bg.join('|'));
-  ok('Visão Matricial: cabeçalho do Gerot e sem espelho atrás', (process.env.ESTILO==='deck' ? MzP.th === 'rgb(42, 42, 42)' : MzP.th === 'rgb(21, 24, 29)') && /rgba\(0, 0, 0, 0\)|transparent/.test(MzP.card), MzP.th + ' ' + MzP.card);
+  ok('Visão Matricial: cabeçalho do Gerot e sem espelho atrás', (process.env.ESTILO==='deck' ? MzP.th === 'rgb(28, 33, 40)' : MzP.th === 'rgb(21, 24, 29)') && /rgba\(0, 0, 0, 0\)|transparent/.test(MzP.card), MzP.th + ' ' + MzP.card);
   await page.evaluate(() => setMzNivel('conta')); await page.waitForTimeout(100);
   const Mz = await lerMz();
   ok('Visão Matricial · Conta: só contas, sem as linhas de pacote', Mz.head[0] === 'CONTA' && !Mz.linhas.some(l => l.c[0] === 'Manutenções'), Mz.linhas.map(l => l.c[0]).join('|'));

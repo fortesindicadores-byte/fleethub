@@ -27,8 +27,8 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 
 ## 1. Casca do portal (layout novo, "deck")
 
-1. Fundo liso: escuro `#1B1B1B`, claro `#F3F2EE`. Sem moldura, sem grão, sem vidro.
-2. Lateral sólida com filete: escuro `#232323`, claro `#E8E7E1`. Largura 281 px (262 px até 1680 px de largura de janela).
+1. Fundo liso: escuro `#0B1116` (azul escuro), claro `#F3F2EE`. Sem moldura, sem grão, sem vidro.
+2. Lateral sólida com filete: escuro `#070B0F` (azul mais escuro que o fundo), claro `#E8E7E1`. Largura 281 px (262 px até 1680 px de largura de janela).
 3. Título da página 26 px. Subtítulo laranja, 11,5 px, letras espaçadas. Título e subtítulo não quebram linha. **Subtítulo curto**: só o que diz de quando é o dado (mês, hora da exportação). Descrição da visão e "Tela carregada" vão na dica, não no texto.
 4. Marca d'água do símbolo Fleethub à direita. Uma só (nunca duas sobrepostas).
 5. Tudo quadrado: cards, nós, botões, caixas, tabelas. Sem cantos arredondados (só bolinha, avatar e farol são redondos).
@@ -41,7 +41,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 
 1. Laranja da marca `#F97316`. No tema claro, `#FF551F` (o `laranja-claro.js` troca sozinho).
 2. Resultado: verde `#3BB33B` / vermelho `#FF5252` no escuro; `#00B300` / `#FF0000` no claro. Âmbar `#F4A100` (claro `#E9A400`; dentro de tabela no claro `#B37D00`).
-3. Cabeçalho e linha de total de tabela: `#2A2A2A` no escuro, `#E1DFD9` no claro. Nos slides da RPS/RPM o cabeçalho do Gerot é `#2A2A2A` nos dois temas.
+3. Cabeçalho e linha de total de tabela: `#1C2128` no escuro, `#E1DFD9` no claro. Nos slides da RPS/RPM o cabeçalho do Gerot é `#1C2128` no escuro e `#2A2A2A` no claro.
 4. Card: translúcido. Escuro `rgba(255,255,255,.045)`, claro `rgba(28,27,25,.05)`, filete de 1 px, sem sombra. Todos os cards da mesma cor (nada de card "de destaque" mais escuro ou mais claro).
 5. Custo: gastou mais que a referência = vermelho. Receita: abaixo da referência = vermelho. Custo da DRE vem negativo: inverter o sinal antes de comparar.
 6. Faixas de aderência: abaixo de 70% vermelho, 70 a 85% âmbar, 85% ou mais verde. Nota/score: abaixo de 75 vermelho, 75 a 84,9 amarelo, 85 ou mais verde (cada painel com régua própria mantém a sua).
@@ -174,7 +174,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 3. Navegação: a lateral lista os slides e as setas do teclado passam. Na RPM a navegação "‹ 5 de 13 ›" fica na margem de baixo, acima da linha de aviso (nunca por cima dela).
 4. Slides no estilo branco: sem card atrás, linhas finas separando blocos, sem cantos, fundo liso e marca d'água.
 5. Slides de resumo no arranjo do Financeiro: card do resultado à esquerda, gráficos à direita; todo resumo tem YTD.
-6. Cabeçalho de tabela de slide `#2A2A2A`, sem linha vertical. Status e prazo = texto + farol redondo.
+6. Cabeçalho de tabela de slide `#1C2128` no escuro e `#2A2A2A` no claro, sem linha vertical. Status e prazo = texto + farol redondo.
 7. Gerot: linhas, cabeçalho e Score com a mesma altura; com a semana aberta só o cabeçalho cresce, o Score nunca. Dia = só a letra colorida; semana = só o fundo.
 8. Gerot: numeração do book do DPO/VPO; cada linha classificada IC ou IV (IC = resultado; IV = causa, embaixo do IC). **A linha do IC é inteira em negrito; as dos IVs não têm negrito nenhum.** A meta do tempo do checklist e do tempo médio da conformidade é da unidade (Personalizar indicadores).
 9. Filtros da reunião moram no cabeçalho do slide, com o Ano junto do período (RPS: `2026 · S51 · 14/12 a 20/12`; RPM: `Outubro / 2026`, o mês abre a Vigência e o ano abre o Ano).
@@ -182,7 +182,8 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar. As divisórias de capítulo (entrecapas) e o Encerramento só entram no PDF, no PPT e no Salvar reunião; na tela (lateral, prévia, Apresentar) não aparecem.
 12. Logo e marca: só arquivo oficial que ele mandar. Não desenhar logo.
 13. Calendário de Manutenção e DTO: o item se arrasta para o dia (do "Sem dia definido" ou de outro dia). Todo dia do calendário mostra dia e mês (`22/12`), nunca uns só com o dia e outros com dia e mês. Na tela grande a letra do calendário não passa de 12 px reais (item 11,5).
-14. Todo cabeçalho de grade nos slides (tabela ou calendário) usa o fundo dos cabeçalhos, `#2A2A2A` nos dois temas, com a letra clara.
+14. Todo cabeçalho de grade nos slides (tabela ou calendário) usa o fundo dos cabeçalhos (`#1C2128` no escuro, `#2A2A2A` no claro), com a letra clara.
+15. No tema escuro o slide tem o fundo da página (`#0B1116`); o menu ao lado é `#070B0F`.
 
 ## 13. Responsivo
 

@@ -9,7 +9,7 @@
    - gráficos em card igual ao dos números; tabelas sem espelho atrás, cabeçalho e total no mesmo cinza;
    - toggles quadrados, translúcidos, do MESMO tamanho no grupo, ativo laranja por dentro do filete, sem anel de foco;
    - o símbolo Fleethub como marca d'água à direita. */
-html.deck{--dk-bg:#1B1B1B;--dk-side:#232323;--dk-card:rgba(255,255,255,.045);--dk-brd:rgba(255,255,255,.10);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cab:#2A2A2A;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;
+html.deck{--dk-bg:#0B1116;--dk-side:#070B0F;--dk-card:rgba(255,255,255,.045);--dk-brd:rgba(255,255,255,.10);--dk-txt:#F2EFE8;--dk-txt2:#B8B4AC;--dk-txt3:#8C8880;--dk-cab:#1C2128;--dk-ruim:#E57A5C;--dk-bom:#8DBF82;
   --dk-card-h:clamp(150px,19.5vh,200px);}
 html.deck body.claro{--dk-bg:#F3F2EE;--dk-side:#E8E7E1;--dk-card:rgba(28,27,25,.045);--dk-brd:rgba(15,23,42,.12);--dk-txt:#1C1B19;--dk-txt2:#4F4C47;--dk-txt3:#86827A;--dk-cab:#E1DFD9;--dk-ruim:#C4553A;--dk-bom:#3E8E4A;}
 html.deck body{background:var(--dk-bg);} html.deck body::after{display:none;}

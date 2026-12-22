@@ -243,41 +243,10 @@
   /* ── 5b) menu lateral dos painéis no desenho do menu do hub (Renan, 01/12/2026: "menus dentro dos painéis podem ter a
         mesma ideia do principal… o menu lateral em qualquer visão pode ser uns 5px mais largo"): ícones em laranja, letra e
         rótulo de seção como no hub, e 5 px a mais de largura. Só no computador (no celular a lateral vira fileira). ── */
-  /* CÓPIA PARA O RENAN VER (21/12/2026: "Traga o fundo do menu lateral dessa cor azul escura das capas, um link cópia" → "Faça o contrário no menu azul. Faça o fundo azul"):
-     ?menu=azul deixa o FUNDO DA PÁGINA no azul escuro das capas (#0B1116), no tema escuro; o menu lateral fica como é. Vale nesta aba (sessionStorage)
-     enquanto se navega; ?menu=padrao desliga. Sem o parâmetro nada muda. No tema claro a página não muda (o texto é escuro). */
-  function menuAzul(){
-    var q=null; try{ q=new URLSearchParams(location.search).get('menu'); }catch(e){}
-    /* ?menu=azul2 = a mesma cópia com as cores do menu e da área dos dados INVERTIDAS (Renan, 22/12/2026: "uma versão apenas desse painel, invertendo
-       as cores do fundo do menu lateral com a parte dos dados"): menu #0B1116, fundo #070B0F. Vale só na página aberta com o parâmetro (não fica na aba). */
-    var inv=q==='azul2';
-    try{ if(q==='azul') sessionStorage.setItem('gem_menu','azul'); else if(q&&!inv) sessionStorage.removeItem('gem_menu'); }catch(e){}
-    var on=q==='azul'||inv; if(!on&&!q){ try{ on=sessionStorage.getItem('gem_menu')==='azul'; }catch(e){} }
-    if(!on||window.top!==window.self) return;
-    d.documentElement.classList.add('fundo-azul');
-    var st=d.createElement('style'); st.id='fundo-azul';
-    st.textContent='@media(min-width:861px){'+
-      'html.fundo-azul body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116;--nv-bg:#0B1116;--fundo:#0B1116;--dk-side:#070B0F;--nv-side:#070B0F;--dk-cab:#1C2128;--cabec:#1C2128}'+
-      /* cabeçalho e total das tabelas na cor do menu (Renan, 21/12/2026: "Fundo dos cabeçalhos em geral das tabelas do fundo escuro, mesma cor de fundo do menu lateral") */
-      'html.fundo-azul.deck body:not(.claro){--cabec:#1C2128}html.fundo-azul body:not(.claro) .dr-t th,html.fundo-azul body:not(.claro) .pi-t thead th,html.fundo-azul body:not(.claro) .pi-t tr.score td{background:#1C2128!important}'+
-      /* o menu é um azul mais escuro que o do fundo e o cabeçalho das tabelas um grafite azulado mais claro que os dois (Renan, 22/12/2026: cabeçalho no cinza do menu "ficou escuro demais"; menu: "um tom do azul mais escuro do que o azul do principal") */
-      'html.fundo-azul body:not(.claro) .side,html.fundo-azul body:not(.claro) .hside,html.fundo-azul body:not(.claro) .adm-side{background:#070B0F!important}'+
-    '}';
-    var troca=function(t){ return inv?t.replace(/#0B1116/g,'#@@').replace(/#070B0F/g,'#0B1116').replace(/#@@/g,'#070B0F'):t; };
-    st.textContent=troca(st.textContent);
-    (d.head||d.documentElement).appendChild(st);
-    /* o slide das reuniões (RPS, RPM, painel Gerot) e a árvore embutida moram num iframe com fundo próprio: sem isto o azul ficava só numa
-       moldura fina em volta do slide (Renan, 21/12/2026: "Tá de sacanagem"). O documento do slide é refeito a cada desenho, por isso a conferência periódica. */
-    var CSSF='body.escuro table.rps-mx tr.h2 th,body.escuro table.rps-mx tr.score td,body.escuro table.rps-ac th,body.escuro .cal .h{background:#1C2128!important;box-shadow:1px 0 0 #1C2128!important}body.escuro table.rps-mx tr.score,body.escuro table.rps-mx tr.h2{background:#1C2128!important}'+
-      'body.escuro .cont{background:#0B1116!important}html.deck body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116}body.escuro.painel-gerot,html.painel-gerot body.escuro{background:#0B1116!important}';
-    CSSF=troca(CSSF);
-    function pinta(){
-      var fs=d.querySelectorAll('#tela iframe,#telaQ iframe,iframe[src*="arvores/"]');
-      for(var i=0;i<fs.length;i++){ try{ var fd=fs[i].contentDocument; if(!fd||!fd.body||fd.getElementById('fundo-azul')) continue;
-        var s2=fd.createElement('style'); s2.id='fundo-azul'; s2.textContent=CSSF; (fd.head||fd.body).appendChild(s2); }catch(e){} }
-    }
-    pinta(); setInterval(pinta,300);
-  }
+  /* O AZUL VIROU O PADRÃO DO TEMA ESCURO (Renan, 22/12/2026: "mude tudo pra versão menu mais escuro (#070B0F) e a área dos dados no azul #0B1116"):
+     as cores moram na fonte (deck.css, hub, Árvores, Visão Financeira, RPS, RPM, apres-slides): menu #070B0F, fundo #0B1116, cabeçalho de tabela #1C2128.
+     As cópias ?menu=azul e ?menu=azul2 saíram; aqui só se limpa a chave que a cópia deixava na aba. */
+  function menuAzul(){ try{ sessionStorage.removeItem('gem_menu'); }catch(e){} }
   function menuComoHub(){
     if(!d.querySelector('.side')) return;
     var st=d.createElement('style'); st.id='menu-como-hub';

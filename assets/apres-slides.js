@@ -495,7 +495,7 @@
     /* estilo=deck = o LAYOUT NOVO do portal nos slides (Renan, 01/12/2026: "Já quero também a apresentação no novo layout. Tudo. Árvores das apresentações, cards, fundo"):
        fundo liso (#F3F2EE claro, #1B1B1B escuro), cards quadrados quase transparentes com filete, nós da árvore translúcidos e o símbolo Fleethub ao fundo */
     'body.est-deck{--dk-card:rgba(28,27,25,.045);--dk-no:rgba(28,27,25,.055);--dk-brd:rgba(15,23,42,.12)}body.est-deck.escuro{--dk-card:rgba(255,255,255,.045);--dk-no:rgba(255,255,255,.045);--dk-brd:rgba(255,255,255,.10)}',
-    'body.est-deck .cont{background:#F3F2EE}body.est-deck.escuro .cont{background:#1B1B1B}',
+    'body.est-deck .cont{background:#F3F2EE}body.est-deck.escuro .cont{background:#0B1116}',
     'body.est-deck .cont::before{content:"";position:absolute;left:0;right:0;top:67px;bottom:0;pointer-events:none;z-index:0;opacity:.06;background:url(img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 40px center / auto 80%}',
     'body.est-deck.escuro .cont::before{filter:invert(1);opacity:.055}html.h2c body.est-deck.escuro .cont::before{display:none}',
     'body.est-deck .cont .miolo{z-index:1}',
@@ -503,7 +503,7 @@
     'body.est-deck .cont .tn,body.est-deck.escuro .cont .tn,body.est-deck.escuro .cont .col.m .tn{background:var(--dk-no);border:1px solid var(--dk-brd);border-radius:0;box-shadow:none}',
     /* ?estilo=branco = a versão oficial das reuniões, sem card (Renan, 26/11/2026). Do layout novo ela leva SÓ o fundo liso e o símbolo
        Fleethub ao fundo (Renan, 02/12/2026: "Os padrões de tabela, as cores de fundo, o símbolo no fundo, podem ser os novos. Restante, não mude") */
-    'body.branco .cont{background:#F3F2EE}body.branco.escuro .cont{background:#1B1B1B}',
+    'body.branco .cont{background:#F3F2EE}body.branco.escuro .cont{background:#0B1116}',
     'body.branco .cont::before{content:"";position:absolute;left:0;right:0;top:67px;bottom:0;pointer-events:none;z-index:0;opacity:.06;background:url(img/fleethub/fleet-hub-simbolo-preto.svg) no-repeat right 40px center / auto 80%}',
     'body.branco.escuro .cont::before{filter:invert(1);opacity:.055}html.h2c body.branco.escuro .cont::before{display:none}body.branco .cont .miolo{z-index:1}',
     'body.est-limpo .cont .card{background:transparent!important;border-color:transparent!important;box-shadow:none!important}',

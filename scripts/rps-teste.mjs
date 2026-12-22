@@ -259,7 +259,7 @@ console.log('1 · MCC (T1 + T2), semana de 22/11/2026');
   t(ex.ncard === 2 && ex.kbg === 0 && ex.kh <= 48, 'sem cards: o resumo é uma linha de texto (até duas), sem caixa, e a altura fica para a tabela', [ex.ncard, ex.kbg, ex.kh, ex.tops]);
   t(ex.btv && /Verificar ações já abertas \(\d+\)/.test(ex.bt), 'botão "Verificar ações já abertas" no lugar da lista', ex.bt);
   t(ex.vis >= 1, 'a tabela das placas aparece com linhas', ex.vis);
-  t((ex.thc === 'rgb(225, 223, 217)' || ex.thc === 'rgb(42, 42, 42)') && ex.ali, 'tabela das placas no padrão: cabeçalho no tom dos cabeçalhos do portal e alinhado com o conteúdo', [ex.thc, ex.ali]);
+  t((ex.thc === 'rgb(225, 223, 217)' || ex.thc === 'rgb(28, 33, 40)') && ex.ali, 'tabela das placas no padrão: cabeçalho no tom dos cabeçalhos do portal e alinhado com o conteúdo', [ex.thc, ex.ali]);
   const ob = await pg.evaluate(() => ({ mm: ordBot('mm', [{ Placa: 'A', 'Sulco (mm)': 1.8, _s: 'cr' }, { Placa: 'B', 'Sulco (mm)': 2.5, _s: 'cy' }, { Placa: 'C', 'Sulco (mm)': 0, _s: 'cr' }, { Placa: 'D', 'Sulco (mm)': 1.2, _s: 'cr' }, { Placa: 'E', 'Sulco (mm)': 2.1, _s: 'cy' }]).map(r => r.Placa).join(''),
     ca: ordBot('ca', [{ Placa: 'A', 'Desvio da pressão (%)': -12, _s: 'cy' }, { Placa: 'B', 'Desvio da pressão (%)': -35, _s: 'cr' }, { Placa: 'C', 'Desvio da pressão (%)': 28, _s: 'cr' }]).map(r => r.Placa).join(''),
     pv: ordBot('pv', [{ Placa: 'A', 'Dias p/ próxima': 3, _s: 'cy' }, { Placa: 'B', 'Dias p/ próxima': -20, _s: 'cr' }, { Placa: 'C', 'Dias p/ próxima': -45, _s: 'cr' }]).map(r => r.Placa).join(''),
@@ -536,7 +536,7 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
     return { bg: cs.backgroundColor, raio: cs.borderRadius, sombra: cs.boxShadow, borda: cs.borderTopWidth, corNum: [...s.querySelectorAll('.rps-kp b')].map(b => getComputedStyle(b).color), stBg: st ? getComputedStyle(st).backgroundColor : null, stFar: !!(st && st.querySelector('i')), altAg: Math.max(...ag.map(r => r.offsetHeight)), minAg: Math.min(...ag.map(r => r.offsetHeight)), th: getComputedStyle(s.querySelector('table.tor-ag th')).backgroundColor }; });
   t(/rgba\(.*, 0\.0\d+\)/.test(kp.bg) && kp.raio === '0px' && kp.sombra === 'none' && new Set(kp.corNum).size === 1, 'cards da chamada no padrão: translúcidos, quadrados, sem sombra, número na cor do texto', kp);
   t(kp.stBg === 'rgba(0, 0, 0, 0)' && kp.stFar, 'status da chamada em texto com farol, sem pílula colorida', kp);
-  t(kp.altAg === kp.minAg && kp.th === 'rgb(42, 42, 42)', 'agenda sem quebra de linha (todas as linhas da mesma altura) e cabeçalho no padrão de tabela', kp);
+  t(kp.altAg === kp.minAg && (kp.th === 'rgb(42, 42, 42)' || kp.th === 'rgb(28, 33, 40)'), 'agenda sem quebra de linha (todas as linhas da mesma altura) e cabeçalho no padrão de tabela', kp);
   if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-chamada.png') });
   await vaiItem(pg, 'gerot'); await pg.waitForTimeout(250);
   // clicar no número do item abre os requisitos do processo (DPO no T2, VPO no T1), com o guia do VPO como "como evidenciar"

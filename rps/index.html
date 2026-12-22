@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612220923">
+<meta name="build" content="202612221149">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 <script src="../assets/gerot-base.js?v=202612211437"></script>
 <script src="../assets/swr-cache.js?v=202611271500"></script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
-<script src="../assets/apres-slides.js?v=202612180953"></script>
+<script src="../assets/apres-slides.js?v=202612221149"></script>
 <script src="../assets/reuniao-salva.js?v=202612171149"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/fca-auto.js?v=202612211437"></script>
@@ -475,7 +475,7 @@ body.apr .palco-pe .pe-dir{display:none;}
 .dr-t{width:100%;border-collapse:collapse;font-size:11.5px;}
 /* tabela no padrão do portal (Renan, 16/12/2026): cabeçalho no tom dos cabeçalhos do layout novo, texto à esquerda e número à direita
    (o cabeçalho alinhado com o conteúdo), filete fino entre as linhas e o mesmo vão entre as colunas (vaoDr) */
-.dr-t th{position:sticky;top:0;background:#2A2A2A;color:var(--txt2);text-align:left;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:8px 12px;white-space:nowrap;border-bottom:1px solid var(--card-brd);}
+.dr-t th{position:sticky;top:0;background:#1C2128;color:var(--txt2);text-align:left;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:8px 12px;white-space:nowrap;border-bottom:1px solid var(--card-brd);}
 body.claro .dr-t th{background:#E1DFD9;}.dr-t th.n,.dr-t td.n{text-align:right;}
 .dr-t td{padding:6px 12px;border-bottom:1px solid var(--linha);white-space:nowrap;text-align:left;color:var(--txt);}.dr-t td:first-child{font-weight:600;}
 /* status do bottom: texto preto e só o farol redondo colorido (Renan, 28/11/2026) */
@@ -541,7 +541,7 @@ html:not(.painel-gerot) .s-item[onclick="carregar(true)"],.s-item[onclick="resta
 }
 
 /* ── layout novo do portal na casca (Renan, 01/12/2026): fundo liso, sem moldura nem grão, lateral sólida sem espelho ── */
-:root{--nv-bg:#1B1B1B;--nv-side:#232323;--nv-brd:rgba(255,255,255,.10);}
+:root{--nv-bg:#0B1116;--nv-side:#070B0F;--nv-brd:rgba(255,255,255,.10);}
 body.claro{--nv-bg:#F3F2EE;--nv-side:#E8E7E1;--nv-brd:rgba(15,23,42,.12);}
 body{background:var(--nv-bg)!important;} body::after{display:none!important;}
 .app::before{display:none!important;}
@@ -592,7 +592,7 @@ body.claro .dr-modo button:not(.on){background:rgba(28,27,25,.045);}
 .cx.cx-pi{width:min(1000px,96vw);max-height:92vh;display:flex;flex-direction:column;}
 .pi-w{flex:1 1 auto;min-height:0;overflow:auto;border:1px solid var(--card-brd);margin-top:12px;}.pi-wx{flex:0 0 auto;max-height:26vh;margin-top:0;}.cx-pi{color-scheme:dark;}body.claro .cx-pi{color-scheme:light;}.cx-pi>.dr-lk{align-self:flex-start;}
 .pi-t{width:100%;border-collapse:collapse;font-size:12px;}
-.pi-t thead th{position:sticky;top:0;z-index:1;background:#2A2A2A;color:#F2EFE8;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:8px 12px;white-space:nowrap;}
+.pi-t thead th{position:sticky;top:0;z-index:1;background:#1C2128;color:#F2EFE8;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:8px 12px;white-space:nowrap;}
 body.claro .pi-t thead th{background:#E1DFD9;color:#1C1B19;}
 .pi-t th.c,.pi-t td.c{text-align:center;width:84px;}.pi-t th.pi-tpc{width:44px;}
 .pi-t td{padding:6px 12px;border-bottom:1px solid var(--linha);color:var(--txt);vertical-align:middle;}
@@ -1682,8 +1682,8 @@ table.rps-mx td.ind i.nm,table.rps-mx td.ind i.tp,table.rps-mx td.ind .nome{font
 table.rps-mx tr.h2 th,table.rps-mx.mdias tr.h2 th{font-size:10.5px!important;font-weight:700!important;letter-spacing:.5px;background:#E1DFD9!important;box-shadow:1px 0 0 #E1DFD9!important;color:#1C1B19!important;padding-top:9px!important;padding-bottom:9px!important}
 table.rps-mx tr.h2 th small{font-size:10px!important;color:inherit!important}
 table.rps-mx tr.score td{background:#E1DFD9!important;box-shadow:1px 0 0 #E1DFD9!important;color:#1C1B19!important;font-weight:800!important}
-body.escuro table.rps-mx tr.h2 th{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A!important;color:#F2EFE8!important}
-body.escuro table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A!important;color:#F2EFE8!important}
+body.escuro table.rps-mx tr.h2 th{background:#1C2128!important;box-shadow:1px 0 0 #1C2128!important;color:#F2EFE8!important}
+body.escuro table.rps-mx tr.score td{background:#1C2128!important;box-shadow:1px 0 0 #1C2128!important;color:#F2EFE8!important}
 table.rps-mx tbody tr:not(.h1),table.rps-mx tr.h2{height:auto!important}
 table.rps-mx tbody tr:not(.h2):not(.score) td{padding-top:8px!important;padding-bottom:8px!important}
 table.rps-mx tr.score td{padding-top:8px!important;padding-bottom:8px!important}
@@ -1781,7 +1781,7 @@ table.rps-mx th.dia,table.rps-mx td.v{width:calc(50px*var(--k));min-width:calc(5
    do texto; filete --linha entre as linhas; nome do indicador em peso 600; sem o cinza no bloco do acumulado; e o Score como a linha Total
    (fundo do cabeçalho, texto forte, variação na cor de sempre). As cores das semanas e dos dias não mudam. */
 table.rps-mx tr.h2 th{background:#2A2A2A;box-shadow:1px 0 0 #2A2A2A;color:#F2EFE8;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:calc(7.6px*var(--k));padding-top:calc(3px*var(--k));padding-bottom:calc(3px*var(--k));line-height:1.12}   /* cabeçalho mais baixo (Renan, 16/12/2026: "Pode diminuir um pouco a altura do cabeçalho") */
-body.escuro table.rps-mx tr.h2 th{background:#2A2A2A;box-shadow:1px 0 0 #2A2A2A}
+body.escuro table.rps-mx tr.h2 th{background:#1C2128;box-shadow:1px 0 0 #1C2128}
 /* TUDO 9,5 PX NO GEROT (Renan, 17/12/2026: "deixe tudo 10px" → "Deixe tudo 9,5. Tudo, todas as fontes aqui"): cabeçalho, nomes, números, item do book, IC/IV e Score; encolhe junto só quando o ajuste precisa (IVs abertos) */
 /* letra maior (Renan, 17/12/2026, no notebook: "Pequenas demais"): 11,5 px no slide, encolhendo com o --k quando os IVs abertos não cabem */table.rps-mx,table.rps-mx th,table.rps-mx td,table.rps-mx tr.h2 th,table.rps-mx tr.h2 th small,table.rps-mx tr.score td{font-size:min(11px,calc(11px*var(--k)),calc(12px/var(--pv,1)))!important}table.rps-mx.mdias,table.rps-mx.mdias th,table.rps-mx.mdias td,table.rps-mx.mdias tr.h2 th,table.rps-mx.mdias tr.h2 th small,table.rps-mx.mdias tr.score td{font-size:min(9.5px,calc(7.6px*var(--k)))!important}table.rps-mx td.ind i.nm,table.rps-mx td.ind i.tp,table.rps-mx tr.iv td.ind i.ivc,table.rps-mx td.ind .nome{font-size:1em!important}.rps-mxw .rps-leg{font-size:min(11px,calc(11px*var(--k)),calc(12px/var(--pv,1)))!important}.rps-mxw .rps-leg *{font-size:inherit!important}
 /* cabeçalho meio ponto menor que o corpo (Renan, 21/12/2026: "Só a letra, diminua 0,5px no cabeçalho") */table.rps-mx tr.h2 th,table.rps-mx tr.h2 th small{font-size:min(10.5px,calc(11px*var(--k) - .5px),calc(11.5px/var(--pv,1)))!important}table.rps-mx.mdias tr.h2 th,table.rps-mx.mdias tr.h2 th small{font-size:min(9px,calc(7.6px*var(--k) - .5px))!important}
@@ -1801,7 +1801,7 @@ html.h2c table.rps-mx tbody tr:not(.score) td{box-shadow:none;border-bottom:1px 
 table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A;color:#F2EFE8!important;font-weight:700}table.rps-mx tr.score,table.rps-mx tr.h2{background:#2A2A2A}table.rps-mx tr.score td.ind{font-weight:800}
 /* a linha Score com a altura do cabeçalho (Renan, 17/12/2026: "Linha do score ainda muito alta. mantenha igual a altura do cabeçalho") */
 /* o Score não cresce quando a semana abre (Renan, 18/12/2026: "Linha do score, não aumente"): a altura fica nas linhas dos indicadores e a tabela não estica */table.rps-mx{height:auto!important}table.rps-mx tbody tr:not(.h1),table.rps-mx tr.h2{height:calc(24px*var(--k))}table.rps-mx tbody tr:not(.h2):not(.score) td{padding-top:calc(2.5px*var(--k));padding-bottom:calc(2.5px*var(--k));line-height:1.15}/* linhas mais justas para a letra ficar em 11 px com os IVs abertos (Renan, 18/12/2026: "Ficou pequeno") *//* cabeçalho nunca mais baixo que uma linha; cresce só se o texto pedir *//* Score com a altura fixa de uma linha de indicador; o cabeçalho segue o texto e cresce quando a semana abre (Renan, 18/12/2026: "o cabeçalho pode ajustar tamanho. A linha score que não") */table.rps-mx tr.score td{padding-top:calc(3px*var(--k))!important;padding-bottom:calc(3px*var(--k))!important;line-height:1.12!important}
-body.escuro table.rps-mx tr.score td{background:#2A2A2A!important;box-shadow:1px 0 0 #2A2A2A}
+body.escuro table.rps-mx tr.score td{background:#1C2128!important;box-shadow:1px 0 0 #1C2128}
 /* no tema claro o cabeçalho e o Score ficam com o MESMO fundo do tema escuro (Renan, 16/12/2026: "visão clara, cabeçalho e totalizador mantenha a mesma cor de fundo da visão escura") */
 table.rps-mx tr.score td.n.cg,table.rps-mx tr.score td.v.cg{color:#3BB33B!important}table.rps-mx tr.score td.v.cy{color:#F4A100!important}table.rps-mx tr.score td.n.cr,table.rps-mx tr.score td.v.cr{color:#FF5252!important}
 body.escuro table.rps-mx tr.score td.n.cg,body.escuro table.rps-mx tr.score td.v.cg{color:#3BB33B!important}body.escuro table.rps-mx tr.score td.v.cy{color:#F4A100!important}body.escuro table.rps-mx tr.score td.n.cr,body.escuro table.rps-mx tr.score td.v.cr{color:#FF5252!important}
@@ -1846,6 +1846,10 @@ table.rps-ac td small{display:block;color:var(--txt3);font-size:.88em;margin-top
 .cal{display:grid;grid-template-columns:calc(62px*var(--k)) repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr));min-height:0;border-top:var(--fio,1px) solid var(--fil)}
 /* cabeçalho do calendário com o fundo dos cabeçalhos de tabela dos slides, #2A2A2A nos dois temas (Renan, 21/12/2026) */
 .cal .h{font-size:min(calc(10.5px*var(--k)),calc(10.5px/var(--pv,1)));font-weight:700;letter-spacing:.5px;text-transform:uppercase;background:#2A2A2A;box-shadow:1px 0 0 #2A2A2A;color:#F2EFE8;padding:calc(7px*var(--k)) 0 calc(7px*var(--k)) calc(8px*var(--k))}
+/* TEMA ESCURO AZUL (Renan, 22/12/2026: "mude tudo pra versão menu mais escuro (#070B0F) e a área dos dados no azul #0B1116"): no escuro o cabeçalho
+   e o Score do Gerot, o cabeçalho das tabelas dos slides e o do calendário ficam no grafite azulado #1C2128; no claro seguem #2A2A2A. */
+body.escuro table.rps-mx tr.h2 th,body.escuro table.rps-mx tr.score td,body.escuro table.rps-ac th,body.escuro .cal .h{background:#1C2128!important;box-shadow:1px 0 0 #1C2128!important}
+body.escuro table.rps-mx tr.score,body.escuro table.rps-mx tr.h2{background:#1C2128!important}
 .cal .sw{display:flex;flex-direction:column;gap:2px;padding:calc(7px*var(--k)) 0 calc(7px*var(--k)) calc(8px*var(--k));border-bottom:var(--fio,1px) solid var(--fil)}
 .cal .sw b{font-size:min(calc(12px*var(--k)),calc(12px/var(--pv,1)));font-weight:800;color:var(--txt)}.cal .sw span{font-size:calc(9.5px*var(--k));color:var(--txt3)}.cal .sw.at b{color:#F97316}
 .cal .cc{display:flex;flex-direction:column;gap:calc(3px*var(--k));padding:calc(5px*var(--k)) calc(6px*var(--k)) calc(4px*var(--k)) calc(8px*var(--k));border-bottom:var(--fio,1px) solid var(--fil);border-left:var(--fio,1px) solid var(--fil);min-width:0;overflow:hidden;cursor:pointer}
@@ -2600,9 +2604,9 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 
 initApp();
 </script>
-<script src="../assets/mobile.js?v=202612221138"></script>
+<script src="../assets/mobile.js?v=202612221149"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612220923"></script>
+<script src="../assets/build-check.js?v=202612221149"></script>
 </body>
 </html>
