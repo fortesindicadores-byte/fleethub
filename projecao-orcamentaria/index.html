@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612221452">
+<meta name="build" content="202612221456">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Projeção Orçamentária · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -532,6 +532,7 @@ html.deck #po-tab tr.sub td{background:var(--dk-cab);}
     <button class="s-item" data-vw="av"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg> AV</button>
     <button class="s-item" data-vw="rskm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> R$/km</button>
     <button class="s-item" data-vw="km"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Km</button>
+    <button class="s-item" data-vw="rec"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Receita Líquida</button>
 
     <div class="s-sec">Atalhos</div>
     <div id="pdf-slot"></div>
@@ -754,7 +755,7 @@ function base(key){
   const temMes=vk=>Object.values(c).some(x=>x.v[vk])||!!rc[vk];
   const meses=BASE12.filter(temMes), kmMeses=BASE12.filter(vk=>km[vk]>0);
   const b={n:meses.length||0, meses, kmMeses, kmB:kmMeses.reduce((s,vk)=>s+km[vk],0),
-    ativa:!/\|MOBILIZA/.test(key)&&BASE12.slice(-3).some(vk=>Object.values(c).some(x=>x.v[vk])||km[vk]>0)};   // Mobilização é gasto de entrada de operação: não se repete
+    ativa:!/\|MOBILIZA/.test(key)&&BASE12.slice(-3).some(vk=>Object.values(c).some(x=>x.v[vk])||km[vk]>0||!!rc[vk])};   // Mobilização é gasto de entrada de operação: não se repete
   b.kmMed=kmMeses.length?b.kmB/kmMeses.length:0;
   return _memo['b|'+key]=b;
 }
@@ -830,18 +831,18 @@ function montaFiltros(){
 const fNom=v=>!v||Math.abs(v)<0.5?'—':(Math.abs(v)>=1e6?(v/1e6).toFixed(2).replace('.',',')+' mi':Math.round(v).toLocaleString('pt-BR'));
 const fPct=v=>v==null||!isFinite(v)?'—':(v*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 const fKm=v=>v==null||!isFinite(v)?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const TIT={nominal:'Nominal',av:'AV',rskm:'R$/km',km:'Km'};
+const TIT={nominal:'Nominal',av:'AV',rskm:'R$/km',km:'Km',rec:'Receita Líquida'};
 let VW='nominal';
 function atualizar(){
   if(!CARREGADO) return;
-  const ano=sel('ms-ano')[0]||ANOS[0], us=sel('ms-uni'), pjs=sel('ms-proj'), ps=sel('ms-pac'), cs=sel('ms-cta'), km=VW==='km';
-  /* Pacote e Conta não existem na visão Km: os dois filtros somem nela */
-  ['ms-pac','ms-cta'].forEach(id=>{ document.getElementById(id).style.display=km?'none':''; });
+  const ano=sel('ms-ano')[0]||ANOS[0], us=sel('ms-uni'), pjs=sel('ms-proj'), ps=sel('ms-pac'), cs=sel('ms-cta'), km=VW==='km', rc=VW==='rec', simples=km||rc;
+  /* Pacote e Conta não existem nas visões Km e Receita Líquida: os dois filtros somem nelas */
+  ['ms-pac','ms-cta'].forEach(id=>{ document.getElementById(id).style.display=simples?'none':''; });
   const vks=MES3.map((_,i)=>ano+'-'+String(i+1).padStart(2,'0'));
   const passa=k=>(!us.length||us.includes(KEYS[k].uni))&&(!pjs.length||pjs.includes(KEYS[k].proj));
   const ord=(a,b)=>KEYS[a].uni.localeCompare(KEYS[b].uni)||KEYS[a].proj.localeCompare(KEYS[b].proj);
   const linhas=[];
-  if(km) Object.keys(KEYS).filter(passa).sort(ord).forEach(key=>{ const vals=vks.map(vk=>kmV(key,vk)); if(vals.every(v=>v<0.5)) return; linhas.push({key,uni:KEYS[key].uni,proj:KEYS[key].proj,pac:'',conta:'',vals}); });
+  if(simples) Object.keys(KEYS).filter(passa).sort(ord).forEach(key=>{ const vals=vks.map(vk=>km?kmV(key,vk):recV(key,vk)); if(vals.every(v=>Math.abs(v)<0.5)) return; linhas.push({key,uni:KEYS[key].uni,proj:KEYS[key].proj,pac:'',conta:'',vals}); });
   else Object.keys(COST).filter(passa).sort(ord).forEach(key=>{ const c=COST[key];
     ordPor(Object.keys(c),CTA_ORD).map(conta=>({conta,pac:c[conta].pac})).filter(x=>(!ps.length||ps.includes(x.pac))&&(!cs.length||cs.includes(x.conta)))
       .sort((a,b)=>PAC_ORD.indexOf(a.pac)-PAC_ORD.indexOf(b.pac))
@@ -849,12 +850,12 @@ function atualizar(){
   /* denominadores por unidade × projeto: receita líquida (AV) e km rodado (R$/km) */
   const ks=[...new Set(linhas.map(l=>l.key))], den={};
   ks.forEach(k=>{ den[k]=vks.map(vk=>VW==='av'?recV(k,vk):VW==='rskm'?kmV(k,vk):1); });
-  const soma=a=>a.reduce((s,v)=>s+v,0), NT=km?2:4;
-  const cel=(num,d,cls)=>{ let t; if(VW==='nominal') t=fNom(num); else if(km) t=num>=0.5?Math.round(num).toLocaleString('pt-BR'):'—'; else if(VW==='av') t=d>0?fPct(num/d):'—'; else t=d>0?fKm(num/d):'—'; return `<td class="num${cls?' '+cls:''}">${t}</td>`; };
+  const soma=a=>a.reduce((s,v)=>s+v,0), NT=simples?2:4;
+  const cel=(num,d,cls)=>{ let t; if(VW==='nominal'||rc) t=fNom(num); else if(km) t=num>=0.5?Math.round(num).toLocaleString('pt-BR'):'—'; else if(VW==='av') t=d>0?fPct(num/d):'—'; else t=d>0?fKm(num/d):'—'; return `<td class="num${cls?' '+cls:''}">${t}</td>`; };
   /* linha de total (da unidade ou geral): no R$/km só entra no numerador o projeto que tem km no mês (Armazém não tem km) */
   const tot=(ls,rot,cls)=>{ const kk=[...new Set(ls.map(l=>l.key))], n=vks.map((_,i)=>soma(ls.filter(l=>VW!=='rskm'||den[l.key][i]>0).map(l=>l.vals[i]))), d=vks.map((_,i)=>soma(kk.map(k=>den[k][i])));
     return `<tr class="${cls}"><td class="tx" colspan="${NT}">${esc(rot)}</td>`+cel(soma(n),soma(d),'ac')+n.map((v,i)=>cel(v,d[i])).join('')+'</tr>'; };
-  const hd='<tr><th class="tx">Unidade</th><th class="tx">Projeto</th>'+(km?'':'<th class="tx">Pacote</th><th class="tx">Conta</th>')+'<th class="ac" title="Soma dos 12 meses do ano (realizado + projeção)">Acum</th>'+
+  const hd='<tr><th class="tx">Unidade</th><th class="tx">Projeto</th>'+(simples?'':'<th class="tx">Pacote</th><th class="tx">Conta</th>')+'<th class="ac" title="Soma dos 12 meses do ano (realizado + projeção)">Acum</th>'+
     vks.map(vk=>`<th title="${vk<=ULT?'Realizado':'Projeção'}">${vigLbl(vk)}</th>`).join('')+'</tr>';
   const multi=new Set(linhas.map(l=>l.uni)).size>1;
   let corpo='';
@@ -862,7 +863,7 @@ function atualizar(){
     const nu=!a||a.uni!==l.uni, np=nu||a.proj!==l.proj, nc=np||a.pac!==l.pac;           // começa unidade, projeto, pacote
     const fu=!n||n.uni!==l.uni, fp=fu||n.proj!==l.proj, fc=fp||n.pac!==l.pac;           // termina (fecha o filete do grupo)
     corpo+=`<tr><td class="tx g vl${fu?' fim':''}">${nu?esc(l.uni):''}</td><td class="tx g c-proj vl${fp?' fim':''}" title="${esc(l.proj)}">${np?esc(l.proj):''}</td>`+
-      (km?'':`<td class="tx g c-pac vl${fc?' fim':''}" title="${esc(l.pac)}">${nc?esc(l.pac):''}</td><td class="tx c-cta vl" title="${esc(l.conta)}">${esc(l.conta)}</td>`)+
+      (simples?'':`<td class="tx g c-pac vl${fc?' fim':''}" title="${esc(l.pac)}">${nc?esc(l.pac):''}</td><td class="tx c-cta vl" title="${esc(l.conta)}">${esc(l.conta)}</td>`)+
       cel(soma(l.vals),soma(d),'ac vl')+l.vals.map((v,j)=>cel(v,d[j])).join('')+'</tr>';
     if(fu&&multi) corpo+=tot(linhas.filter(x=>x.uni===l.uni),'Total '+l.uni,'sub'); });
   document.getElementById('po-head').innerHTML=hd;
@@ -870,7 +871,8 @@ function atualizar(){
   /* subtítulo curto: de quando é o dado; o método fica na dica */
   const pri=vks.find(vk=>vk>ULT), sub=!pri?ano+' · realizado':(vks[0]>ULT?ano+' · projeção · base '+vigLbl(BASE12[0])+' a '+vigLbl(ULT):ano+' · realizado até '+vigLbl(ULT)+' · projeção de '+vigLbl(pri)+' em diante');
   const ts=document.getElementById('titSub'); ts.textContent=sub+(AVISOS.includes('km')?' · sem a Dispersão de km':'');
-  ts.title=km?'Mês fechado = km rodado da Dispersão de km. Projeção: o km do mesmo mês do ano anterior (sem ele, a média mensal dos 12 meses até '+vigLbl(ULT)+'); projeto sem custo e sem km nos últimos 3 meses não é projetado.'
+  ts.title=rc?'Mês fechado = receita líquida realizada do DRE. Projeção: receita por km dos 12 meses até '+vigLbl(ULT)+' × km do mesmo mês do ano anterior; projeto sem km = média mensal dos 12 meses; projeto sem movimento nos últimos 3 meses e Mobilização não são projetados.'
+    :km?'Mês fechado = km rodado da Dispersão de km. Projeção: o km do mesmo mês do ano anterior (sem ele, a média mensal dos 12 meses até '+vigLbl(ULT)+'); projeto sem custo e sem km nos últimos 3 meses não é projetado.'
     :'Mês fechado = realizado do DRE. Projeção: R$/km dos 12 meses até '+vigLbl(ULT)+' × km do mesmo mês do ano anterior; IPVA e Seguros = mesmo mês do ano anterior; projeto sem km = média mensal dos 12 meses; projeto sem custo nos últimos 3 meses e Mobilização não são projetados.'+(FONTE_PNEU?' Pneus Novos e Recapagens: '+FONTE_PNEU+'.':'');
   encaixaTab();
   if(window.agendaTopo) try{ agendaTopo(); }catch(e){}
@@ -987,5 +989,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612221452"></script>
+<script src="../assets/build-check.js?v=202612221456"></script>
 </body></html>

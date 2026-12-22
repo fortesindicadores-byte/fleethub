@@ -54,6 +54,7 @@ for (const [w, h, tema] of (process.env.TAM ? [process.env.TAM.split(',')] : [[1
   await pg.screenshot({ path: `${SHOT}/po-${w}-${tema}.png` });
   await pg.evaluate(() => setVw('av')); await pg.waitForTimeout(300); o.av = await le();
   await pg.evaluate(() => setVw('rskm')); await pg.waitForTimeout(300); o.rskm = await le();
+  await pg.evaluate(() => setVw('rec')); await pg.waitForTimeout(300); o.rec = await le();
   await pg.evaluate(() => setVw('km')); await pg.waitForTimeout(300); o.km = await le(); await pg.screenshot({ path: `${SHOT}/po-${w}-${tema}-km.png` });
   await pg.evaluate(() => { setVw('nominal'); const w = document.getElementById('ms-ano'); w._sel = new Set(['2026']); w._render(''); atualizar(); }); await pg.waitForTimeout(300); o.a2026 = await le();
   await pg.evaluate(() => { const w = document.getElementById('ms-uni'); w._sel = new Set(['PIR']); w._render(''); cascata(); atualizar(); }); await pg.waitForTimeout(300); o.pir = await le();
@@ -64,7 +65,7 @@ for (const [w, h, tema] of (process.env.TAM ? [process.env.TAM.split(',')] : [[1
 let ok = 0, falha = 0; const t = (n, c) => { if (c) ok++; else { falha++; console.log('  FALHA:', n); } };
 for (const [k, o] of Object.entries(out)) {
   t(k + ' sem erro de página', !o.errs.length);
-  for (const v of ['nominal', 'av', 'rskm', 'km', 'a2026', 'pir']) { t(`${k} ${v} sem rolagem lateral na tabela (${o[v].tabW}/${o[v].wrapW} ${o[v].cls})`, !o[v].sx); t(`${k} ${v} sem rolagem de página`, !o[v].bodySx && !o[v].bodySy); t(`${k} ${v} filtros numa linha`, o[v].topH < 110); }
+  for (const v of ['nominal', 'av', 'rskm', 'km', 'rec', 'a2026', 'pir']) { t(`${k} ${v} sem rolagem lateral na tabela (${o[v].tabW}/${o[v].wrapW} ${o[v].cls})`, !o[v].sx); t(`${k} ${v} sem rolagem de página`, !o[v].bodySx && !o[v].bodySy); t(`${k} ${v} filtros numa linha`, o[v].topH < 110); }
   t(k + ' abre no ano a projetar (2027)', o.nominal.anoSel[0] === '2027' && /proje/.test(o.nominal.sub));
   t(k + ' 17 colunas: Unidade, Projeto, Pacote, Conta, Acum e os 12 meses', o.nominal.hd.length === 17 && o.nominal.hd[4] === 'Acum' && o.nominal.hd[5] === 'JAN/27');
   t(k + ' linha Total no fim', o.nominal.tot[0] === 'Total' && /mi$/.test(o.nominal.tot[1]));
@@ -78,6 +79,8 @@ for (const [k, o] of Object.entries(out)) {
   t(k + ' IPVA projetado só no mês do ano anterior', o.nominal.l1[5] === '50.000' && o.nominal.l1[6] === '—');
   t(k + ' AV em %', /%$/.test(o.av.tot[1]));
   t(k + ' Km: Unidade, Projeto, Acum e os 12 meses, sem Pacote e Conta', o.km.hd.length === 15 && o.km.hd[2] === 'Acum' && o.km.tit === 'Km' && o.km.filtros.join() === 'none,none' && o.nominal.filtros.join() !== 'none,none');
+  t(k + ' Receita Líquida: Unidade, Projeto, Acum e os 12 meses, com total geral e por unidade', o.rec.hd.length === 15 && o.rec.tit === 'Receita Líquida' && o.rec.filtros.join() === 'none,none' && o.rec.tot[0] === 'Total' && /mi$/.test(o.rec.tot[1]) && o.rec.subs.includes('Total PIR'));
+  t(k + ' Receita Líquida: Armazém sem km sai pela média mensal (200.000)', o.rec.l0 && o.rec.l0[3] === '200.000');
   t(k + ' Km: total e totalizadores por unidade', o.km.tot[0] === 'Total' && o.km.subs.includes('Total CGR') && !/APOIO/.test(JSON.stringify(o.km.l0 || '')));
   t(k + ' 2026: realizado até NOV/26 e dezembro projetado', /realizado até NOV\/26 · projeção de DEZ\/26/.test(o.a2026.sub));
   t(k + ' filtro Unidade recorta as linhas e o filtro Projeto', o.pir.n < o.a2026.n && o.projOpts.join() === 'EMPURRADA,ROTA');
