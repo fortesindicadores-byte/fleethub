@@ -67,9 +67,9 @@ async function forma(tab, cols) {
   (j.table.cols || []).forEach((c, i) => {
     const n = rows.filter(x => x.c && x.c[i] && x.c[i].v != null && x.c[i].v !== '').length;
     let extra = '';
-    if (cols && cols.includes(i) && c.type === 'string') {
+    if (cols && cols.includes(i) && (c.type === 'string' || /estrutura/i.test(c.label || ''))) {
       const ds = [...new Set(rows.map(x => x.c && x.c[i] && x.c[i].v != null ? String(x.c[i].v).slice(0, 60) : '').filter(Boolean))];
-      extra = ` · ${ds.length} distintos: ` + ds.slice(0, 80).join(' | ');
+      extra = ` · ${ds.length} distintos: ` + ds.slice(0, 120).join(' | ');
     }
     if (c.type === 'date' || c.type === 'datetime') {
       const ds = [...new Set(rows.map(x => x.c && x.c[i] && x.c[i].v != null ? String(x.c[i].v) : '').filter(Boolean))];
