@@ -248,8 +248,11 @@
      enquanto se navega; ?menu=padrao desliga. Sem o parâmetro nada muda. No tema claro a página não muda (o texto é escuro). */
   function menuAzul(){
     var q=null; try{ q=new URLSearchParams(location.search).get('menu'); }catch(e){}
-    try{ if(q==='azul') sessionStorage.setItem('gem_menu','azul'); else if(q) sessionStorage.removeItem('gem_menu'); }catch(e){}
-    var on=q==='azul'; if(!on&&!q){ try{ on=sessionStorage.getItem('gem_menu')==='azul'; }catch(e){} }
+    /* ?menu=azul2 = a mesma cópia com as cores do menu e da área dos dados INVERTIDAS (Renan, 22/12/2026: "uma versão apenas desse painel, invertendo
+       as cores do fundo do menu lateral com a parte dos dados"): menu #0B1116, fundo #070B0F. Vale só na página aberta com o parâmetro (não fica na aba). */
+    var inv=q==='azul2';
+    try{ if(q==='azul') sessionStorage.setItem('gem_menu','azul'); else if(q&&!inv) sessionStorage.removeItem('gem_menu'); }catch(e){}
+    var on=q==='azul'||inv; if(!on&&!q){ try{ on=sessionStorage.getItem('gem_menu')==='azul'; }catch(e){} }
     if(!on||window.top!==window.self) return;
     d.documentElement.classList.add('fundo-azul');
     var st=d.createElement('style'); st.id='fundo-azul';
@@ -260,11 +263,14 @@
       /* o menu é um azul mais escuro que o do fundo e o cabeçalho das tabelas um grafite azulado mais claro que os dois (Renan, 22/12/2026: cabeçalho no cinza do menu "ficou escuro demais"; menu: "um tom do azul mais escuro do que o azul do principal") */
       'html.fundo-azul body:not(.claro) .side,html.fundo-azul body:not(.claro) .hside,html.fundo-azul body:not(.claro) .adm-side{background:#070B0F!important}'+
     '}';
+    var troca=function(t){ return inv?t.replace(/#0B1116/g,'#@@').replace(/#070B0F/g,'#0B1116').replace(/#@@/g,'#070B0F'):t; };
+    st.textContent=troca(st.textContent);
     (d.head||d.documentElement).appendChild(st);
     /* o slide das reuniões (RPS, RPM, painel Gerot) e a árvore embutida moram num iframe com fundo próprio: sem isto o azul ficava só numa
        moldura fina em volta do slide (Renan, 21/12/2026: "Tá de sacanagem"). O documento do slide é refeito a cada desenho, por isso a conferência periódica. */
     var CSSF='body.escuro table.rps-mx tr.h2 th,body.escuro table.rps-mx tr.score td,body.escuro table.rps-ac th,body.escuro .cal .h{background:#1C2128!important;box-shadow:1px 0 0 #1C2128!important}body.escuro table.rps-mx tr.score,body.escuro table.rps-mx tr.h2{background:#1C2128!important}'+
       'body.escuro .cont{background:#0B1116!important}html.deck body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116}body.escuro.painel-gerot,html.painel-gerot body.escuro{background:#0B1116!important}';
+    CSSF=troca(CSSF);
     function pinta(){
       var fs=d.querySelectorAll('#tela iframe,#telaQ iframe,iframe[src*="arvores/"]');
       for(var i=0;i<fs.length;i++){ try{ var fd=fs[i].contentDocument; if(!fd||!fd.body||fd.getElementById('fundo-azul')) continue;
