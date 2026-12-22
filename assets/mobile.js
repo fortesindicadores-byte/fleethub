@@ -254,16 +254,16 @@
     d.documentElement.classList.add('fundo-azul');
     var st=d.createElement('style'); st.id='fundo-azul';
     st.textContent='@media(min-width:861px){'+
-      'html.fundo-azul body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116;--nv-bg:#0B1116;--fundo:#0B1116;--dk-side:#141414;--nv-side:#141414;--dk-cab:#141414;--cabec:#141414}'+
+      'html.fundo-azul body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116;--nv-bg:#0B1116;--fundo:#0B1116;--dk-side:#070B0F;--nv-side:#070B0F;--dk-cab:#1C2128;--cabec:#1C2128}'+
       /* cabeçalho e total das tabelas na cor do menu (Renan, 21/12/2026: "Fundo dos cabeçalhos em geral das tabelas do fundo escuro, mesma cor de fundo do menu lateral") */
-      'html.fundo-azul.deck body:not(.claro){--cabec:#141414}html.fundo-azul body:not(.claro) .dr-t th,html.fundo-azul body:not(.claro) .pi-t thead th,html.fundo-azul body:not(.claro) .pi-t tr.score td{background:#141414!important}'+
-      /* o menu usa um cinza mais escuro que o do fundo antigo (Renan, 21/12/2026: "o cinza do menu, use o cinza que atualmente é o do fundo" → "Eu faria o fundo do menu lateral um pouco mais escuro": #1B1B1B → #141414) */
-      'html.fundo-azul body:not(.claro) .side,html.fundo-azul body:not(.claro) .hside,html.fundo-azul body:not(.claro) .adm-side{background:#141414!important}'+
+      'html.fundo-azul.deck body:not(.claro){--cabec:#1C2128}html.fundo-azul body:not(.claro) .dr-t th,html.fundo-azul body:not(.claro) .pi-t thead th,html.fundo-azul body:not(.claro) .pi-t tr.score td{background:#1C2128!important}'+
+      /* o menu é um azul mais escuro que o do fundo e o cabeçalho das tabelas um grafite azulado mais claro que os dois (Renan, 22/12/2026: cabeçalho no cinza do menu "ficou escuro demais"; menu: "um tom do azul mais escuro do que o azul do principal") */
+      'html.fundo-azul body:not(.claro) .side,html.fundo-azul body:not(.claro) .hside,html.fundo-azul body:not(.claro) .adm-side{background:#070B0F!important}'+
     '}';
     (d.head||d.documentElement).appendChild(st);
     /* o slide das reuniões (RPS, RPM, painel Gerot) e a árvore embutida moram num iframe com fundo próprio: sem isto o azul ficava só numa
        moldura fina em volta do slide (Renan, 21/12/2026: "Tá de sacanagem"). O documento do slide é refeito a cada desenho, por isso a conferência periódica. */
-    var CSSF='body.escuro table.rps-mx tr.h2 th,body.escuro table.rps-mx tr.score td,body.escuro table.rps-ac th,body.escuro .cal .h{background:#141414!important;box-shadow:1px 0 0 #141414!important}body.escuro table.rps-mx tr.score,body.escuro table.rps-mx tr.h2{background:#141414!important}'+
+    var CSSF='body.escuro table.rps-mx tr.h2 th,body.escuro table.rps-mx tr.score td,body.escuro table.rps-ac th,body.escuro .cal .h{background:#1C2128!important;box-shadow:1px 0 0 #1C2128!important}body.escuro table.rps-mx tr.score,body.escuro table.rps-mx tr.h2{background:#1C2128!important}'+
       'body.escuro .cont{background:#0B1116!important}html.deck body:not(.claro){background:#0B1116!important;--dk-bg:#0B1116}body.escuro.painel-gerot,html.painel-gerot body.escuro{background:#0B1116!important}';
     function pinta(){
       var fs=d.querySelectorAll('#tela iframe,#telaQ iframe,iframe[src*="arvores/"]');

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612211610">
+<meta name="build" content="202612220923">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1562,7 +1562,7 @@ function sPlano(inst){
     g+=`<div class="sw${i?'':' at'}"><b>S${semN(dom)}</b></div>`;
     semDias(dom).forEach(d=>{ const es=pm.filter(r=>r.dia===d).sort(ordPm).map(calPm).concat(dt.filter(r=>r.data===d).sort((a,b)=>String(a.hora||'').localeCompare(String(b.hora||''))).map(calDto));
       const vis=es.length>CAL_MAX?es.slice(0,CAL_MAX-1):es;
-      g+=`<div class="cc${d===hj?' hj':''}" data-dia="${d}"><i class="dn">${+d.slice(8)}${d.slice(8)==='01'||d===VIG?'/'+d.slice(5,7):''}</i>${vis.join('')}${es.length>vis.length?`<span class="cal-m">+ ${es.length-vis.length}</span>`:''}</div>`; }); }
+      g+=`<div class="cc${d===hj?' hj':''}" data-dia="${d}"><i class="dn">${d.slice(8)}/${d.slice(5,7)}</i>${vis.join('')}${es.length>vis.length?`<span class="cal-m">+ ${es.length-vis.length}</span>`:''}</div>`; }); }
   const pmC=pm.filter(r=>noCal(r.dia)), dtC=dt.filter(r=>noCal(r.data)), nPv=pmC.filter(r=>r.tipo==='Preventiva').length, nCo=pmC.filter(r=>r.tipo==='Corretiva').length;
   const daSem=w=>{ const f=somaD(w,6), a=pm.filter(r=>r.dia&&r.dia>=w&&r.dia<=f), b=dt.filter(r=>r.data&&r.data>=w&&r.data<=f); return {n:a.length+b.length,ok:a.filter(pmFeita).length+b.filter(dtoFeito).length}; };
   const at=daSem(VIG), an=daSem(somaD(VIG,-7));
@@ -2600,9 +2600,9 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 
 initApp();
 </script>
-<script src="../assets/mobile.js?v=202612211604"></script>
+<script src="../assets/mobile.js?v=202612220923"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612211610"></script>
+<script src="../assets/build-check.js?v=202612220923"></script>
 </body>
 </html>

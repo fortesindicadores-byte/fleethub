@@ -181,7 +181,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 10. Apresentar, PDF e PPT saem do mesmo desenho, no tema da tela. No Apresentar o cursor é o normal (mãozinha no que é clicável); o círculo do ponteiro só com a tecla P.
 11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar. As divisórias de capítulo (entrecapas) e o Encerramento só entram no PDF, no PPT e no Salvar reunião; na tela (lateral, prévia, Apresentar) não aparecem.
 12. Logo e marca: só arquivo oficial que ele mandar. Não desenhar logo.
-13. Calendário de Manutenção e DTO: o item se arrasta para o dia (do "Sem dia definido" ou de outro dia). Na tela grande a letra do calendário não passa de 12 px reais (item 11,5).
+13. Calendário de Manutenção e DTO: o item se arrasta para o dia (do "Sem dia definido" ou de outro dia). Todo dia do calendário mostra dia e mês (`22/12`), nunca uns só com o dia e outros com dia e mês. Na tela grande a letra do calendário não passa de 12 px reais (item 11,5).
 14. Todo cabeçalho de grade nos slides (tabela ou calendário) usa o fundo dos cabeçalhos, `#2A2A2A` nos dois temas, com a letra clara.
 
 ## 13. Responsivo
