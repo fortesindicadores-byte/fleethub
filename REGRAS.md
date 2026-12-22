@@ -18,7 +18,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 6. **Medir antes de afirmar.** Hipótese sobre dado ou causa se confere com os dados reais antes de virar resposta.
 7. **Conferir na tela antes de publicar**, no Chromium, em 1366×768, 1600×900, 1920×1080 e na tela dele (1934×940), nos dois temas.
 8. **Tudo que ele vai rodar (SQL, script, comando) vai colado no chat**, inteiro. Caminho de arquivo não conta.
-9. **Arquivo para ele baixar** (planilha, PDF, deck) vai no chat e no OneDrive (pasta Arquivos do Claude), com o link de download direto. Documento do repositório (regras, guias, código) NÃO vai para o OneDrive.
+9. **Arquivo para ele baixar** (planilha, PDF, deck) vai no chat e no OneDrive (pasta Arquivos do Claude), com o link de download direto. **Material é sempre PDF anexado no chat, na própria resposta, toda vez**: quando fica pronto, quando muda e quando ele aprova. Dizer que "está no chat" sem anexar de novo não conta. Documento do repositório (regras, guias, código) NÃO vai para o OneDrive.
 10. **Nada de dado real no repositório** (placa, CPF, nome, valor, e-mail). Log do Actions é público: só contagem e forma. Sonda nova imprime só os campos escolhidos um a um, nunca o item inteiro de uma lista (uma lista de usuários traz nomes).
 11. **Publicar direto no main e avisar.** Conferir o "pages build and deployment" antes de dizer que está no ar. Subir o `<meta name="build">` da página.
 12. **Responder em português, direto, sem travessão.** Quando ele pergunta "por quê", responder o porquê antes de mexer.
