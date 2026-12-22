@@ -218,6 +218,8 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 4. Valem as regras do portal: sem cantos arredondados, sem traço colorido na lateral de caixa, cards do mesmo tamanho, dinheiro sem "R$" (a unidade vai no rótulo ou no cabeçalho), texto direto, sem parágrafo explicativo solto.
 5. Material calendarizado: uma página com os 12 meses (linha por item, barra no mês), separando o que tem mês definido do que é proposta a confirmar.
 6. O script com os dados reais fica fora do repositório; o PDF vai no chat e no OneDrive. Guardar no OneDrive todo material entregue, para existir depois.
+7. **Pediu um slide, entrega só o slide**: um PDF de uma página com ele, não o material inteiro gerado de novo.
+8. Linha de total em material: soma toda coluna numérica, inclusive cada mês do calendário, e a grade vertical dos meses não passa por cima do fundo do total.
 
 ---
 

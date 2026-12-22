@@ -1,5 +1,5 @@
 // GERADO por scripts/app-catalogo.mjs a partir do CLUSTERS do hub — não editar à mão.
-// 67 painéis em 9 grupos. Regerar quando o hub mudar.
+// 68 painéis em 9 grupos. Regerar quando o hub mudar.
 window.GEM_CATALOGO = {
  "ordem": [
   "Administração",
@@ -376,6 +376,20 @@ window.GEM_CATALOGO = {
    "vig": "ms-vig",
    "gav": false,
    "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/><path d=\"M9 14l2 2 4-4\"/></svg>"
+  },
+  {
+   "id": "projecao-orcamentaria",
+   "nome": "Projeção Orçamentária",
+   "desc": "O custo da frota projetado mês a mês por unidade, projeto, pacote e conta: nominal, AV e R$/km, a partir do realizado e da base histórica.",
+   "href": "projecao-orcamentaria/",
+   "cluster": "Financeiro",
+   "adm": false,
+   "dono": true,
+   "modo": "web",
+   "rdz": "",
+   "vig": "ms-vig",
+   "gav": false,
+   "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/></svg>"
   },
   {
    "id": "eficiencia-ativacao",
