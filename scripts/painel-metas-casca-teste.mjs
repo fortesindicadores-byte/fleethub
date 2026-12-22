@@ -182,7 +182,7 @@ const leNumeros = () => {
   out.ind = (typeof chI !== 'undefined' && chI)
     ? { labels: chI.data.labels.map(String), pts: chI.data.datasets[0].data.map(v => n1(v)) }
     : (() => { const ks = [...document.querySelectorAll('#ind-cards .kpi, .dkc > .kpi.dk-kp')];
-        return { labels: ks.map(k => k.querySelector('.klbl').textContent), pts: ks.map(k => { const t = k.querySelector('.kval').firstChild.textContent.trim(); return t === '—' ? n1(0) : t; }) }; })();
+        return { labels: ks.map(k => k.getAttribute('title') || k.querySelector('.klbl').textContent), pts: ks.map(k => { const t = k.querySelector('.kval').firstChild.textContent.trim(); return t === '—' ? n1(0) : t; }) }; })();
   out.vigs = [...document.querySelectorAll('#ms-vig .ms-opt input[data-v]')].map(i => i.dataset.v + (i.checked ? '*' : '')).join(',');
   return out;
 };

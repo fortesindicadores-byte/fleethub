@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612211437">
+<meta name="build" content="202612221130">
 <title>Painel de Metas</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -245,6 +245,7 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 .pm-kpis .kval{font-size:clamp(20px,3.2vh,28px);font-weight:800;line-height:1;}
 .pm-kpis .kval small{font-size:11px;font-weight:600;color:var(--txt3);margin-left:4px;}
 .pm-kpis .kmeta{font-size:10.5px;color:var(--txt2);line-height:1.45;}
+.pm-kpis .klbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
 .pm-kpis .kmeta span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #vw-resumo .pm-mensal{flex:1 1 auto;min-height:200px;}
 #vw-resumo .hlbl{font-size:10.5px;letter-spacing:1px;}
@@ -712,6 +713,9 @@ function chartMensal(){
     {type:'line',label:'Meta 80%',data:metaLine,borderColor:remC,borderWidth:2,borderDash:[6,4],tension:0,fill:false,pointRadius:4,pointBackgroundColor:remC,order:1}
   ]},plugins:[barLabels],options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:22}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.type==='line'?'Meta '+META_PONTOS:n1(c.raw)+' pts'}}},scales:{x:{grid,ticks:tick},y:{min:0,max:100,grid,ticks:{...tick}}}}});
 }
+/* nome curto do indicador SÓ no card do Resumo (Renan, 22/12/2026: "Textos muito grandes" = nomes longos demais; os cinco nomes são os que ele passou); o nome inteiro fica na dica e na tabela Indicadores */
+const IND_CURTO=[[/custos? de ve[ií]culos/i,'Custo Frota'],[/ranking.*frota/i,'Performance Frota'],[/dispers[aã]o/i,'Dispersão de Km'],[/dpo.*vpo|vpo.*dpo/i,'Frota Sustentável'],[/consolida[cç][aã]o.*fca/i,'Gestão FCAs']];
+function indCurto(n){const m=IND_CURTO.find(x=>x[0].test(String(n||'')));return m?m[1]:n;}
 function cardsIndicador(){
   const selVig=getMsValues('ms-vig');
   const vigs=selVig.length?VIGS.filter(d=>selVig.includes(vigLbl(d))):vigsAno();
@@ -724,7 +728,7 @@ function cardsIndicador(){
   const el=document.getElementById('ind-cards');
   el.style.setProperty('--n',Math.max(1,items.length));
   el.innerHTML=items.map(x=>`<div class="kpi" title="${x.ind}">
-    <div class="klbl kl">${x.ind}</div>
+    <div class="klbl kl">${indCurto(x.ind)}</div>
     <div class="kval kv" style="color:${cor(x)}">${x.tem?n1(x.pts||0):'—'}<small>de ${n1(x.peso)}</small></div>
     <div class="kmeta km">${x.tem?`<span>Real ${n1(x.real)} · Meta ${n1(x.meta)}</span><span>Ating. ${pctI(x.atg)}</span>`:'<span>sem dado no recorte</span>'}</div>
   </div>`).join('');
@@ -982,7 +986,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612211437"></script>
+<script src="../assets/build-check.js?v=202612221130"></script>
 <style>/* layout novo: os cards dos indicadores entram na fileira da Pontuação Total; Real · Meta e Ating. em duas linhas */
 html.deck #vw-resumo .dkc .kpi .km span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html.deck #vw-resumo .dkc .kpi .kv small{font-size:.45em;font-weight:600;color:var(--dk-txt3);margin-left:4px;}</style>
