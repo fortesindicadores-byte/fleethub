@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612221456">
+<meta name="build" content="202612221507">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Projeção Orçamentária · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -592,13 +592,10 @@ html.deck #po-tab tr.sub td{background:var(--dk-cab);}
    Fontes = as dos painéis: aba Frota e Receita Líquida do DRE (o gviz-cache.js serve do banco, com o realizado da
    API da TI) e o km rodado da Dispersão de km (+ Seara), como o painel R$/KM.
    Mês FECHADO com realizado = o realizado. Mês sem realizado (e o mês em andamento) = projeção:
-     · conta variável: R$/km dos últimos 12 meses fechados (unidade × projeto × conta) × km projetado do mês;
-     · km projetado: km rodado do mesmo mês do ano anterior (sem ele, a média mensal dos 12 meses);
+     · cada série (conta, receita líquida, km) = nível dos 12 meses fechados × índice sazonal do mês (ver SAZONALIDADE);
      · IPVA e Seguros: o valor do mesmo mês do ano anterior;
-     · projeto sem km (Armazém, Insumos antes de out/26): a média mensal dos 12 meses;
-     · projeto sem custo nos últimos 3 meses fechados não é projetado (inativo);
-     · Mobilização (gasto de entrada de operação) não é projetada;
-     · receita líquida (base do AV): a mesma conta das variáveis.
+     · projeto sem movimento nos últimos 3 meses fechados não é projetado (inativo);
+     · Mobilização (gasto de entrada de operação) não é projetada.
    Pneus Novos e Recapagens: quando a previsão do painel Pneus (Prolog) responde, ela entra no lugar do histórico. ═══ */
 const set=(id,v)=>{const e=document.getElementById(id); if(e)e.textContent=v;};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -722,18 +719,20 @@ async function leSeara(){
       const vk=yr+'-'+String(mi+1).padStart(2,'0'); if(vk<SEARA_MIN_VK) return; add(KM,SEARA_KEY,vk,v); if(!KEYS[SEARA_KEY]) KEYS[SEARA_KEY]={uni:'ANG',proj:'DISTRIBUIÇÃO URBANA'}; });
   }catch(e){ console.warn('km da Seara indisponível:',e&&e.message); }
 }
-async function ehDono(){
-  try{ const r=await sb.auth.getSession(); const em=String((r.data&&r.data.session&&r.data.session.user&&r.data.session.user.email)||'').toLowerCase(); if(!em) return false;
+/* admins do portal (Renan, 22/12/2026: "Terminando, libere para os admins"); o dono entra pelo hash do e-mail mesmo se o perfil não responder */
+async function ehAdmin(){
+  try{ const r=await sb.auth.getSession(), u=r.data&&r.data.session&&r.data.session.user; if(!u) return false;
+    try{ const q=await sb.from('fca_profiles').select('is_admin').eq('user_id',u.id).maybeSingle(); if(q.data&&q.data.is_admin) return true; }catch(e){}
+    const em=String(u.email||'').toLowerCase(); if(!em) return false;
     const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(em)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===DONO_HASH;
   }catch(e){ return false; }
 }
 async function carregar(){
   set('titSub','Carregando…');
   try{
-    /* só o dono do portal enquanto valida */
-    if(!(await ehDono())){ document.getElementById('po-head').innerHTML=''; document.getElementById('po-body').innerHTML='<tr><td class="loading">A Projeção Orçamentária está em validação e, por enquanto, só o dono do portal vê.</td></tr>'; set('titSub','Acesso restrito'); return; }
+    if(!(await ehAdmin())){ document.getElementById('po-head').innerHTML=''; document.getElementById('po-body').innerHTML='<tr><td class="loading">A Projeção Orçamentária é restrita aos administradores do portal.</td></tr>'; set('titSub','Acesso restrito'); return; }
     if(window.GvizCache&&GvizCache.renova){ try{ await GvizCache.renova(); }catch(e){} }
-    COST={}; REC={}; KM={}; KEYS={}; AVISOS=[]; _memo={};
+    COST={}; REC={}; KM={}; KEYS={}; AVISOS=[]; _memo={}; _GR=null;
     const [fr,re,km]=await Promise.all([gvTab(DRE_ID,'Frota'),gvTab(DRE_ID,'Receita Líquida').catch(e=>{AVISOS.push('receita');return null;}),gvTab(KM_ID,KM_TAB).catch(e=>{AVISOS.push('km');return null;}),leSeara()]);
     leDre(fr,false); if(re) leDre(re,true); if(km) leKm(km.rows);
     /* último mês FECHADO com realizado: o mês em andamento tem realizado parcial e é projetado */
@@ -748,7 +747,7 @@ async function carregar(){
 }
 
 /* ── projeção ── */
-let _memo={};
+let _memo={}, _GR=null;
 function base(key){
   if(_memo['b|'+key]) return _memo['b|'+key];
   const km=KM[key]||{}, c=COST[key]||{}, rc=REC[key]||{};
@@ -756,32 +755,57 @@ function base(key){
   const meses=BASE12.filter(temMes), kmMeses=BASE12.filter(vk=>km[vk]>0);
   const b={n:meses.length||0, meses, kmMeses, kmB:kmMeses.reduce((s,vk)=>s+km[vk],0),
     ativa:!/\|MOBILIZA/.test(key)&&BASE12.slice(-3).some(vk=>Object.values(c).some(x=>x.v[vk])||km[vk]>0||!!rc[vk])};   // Mobilização é gasto de entrada de operação: não se repete
-  b.kmMed=kmMeses.length?b.kmB/kmMeses.length:0;
   return _memo['b|'+key]=b;
 }
+/* SAZONALIDADE (Renan, 22/12/2026: "Pense que o maior volume é dezembro pra tudo… 100% frota ativa"). No histórico dezembro fica
+   13% a 20% acima da média de jan a nov no km, ~30% no custo e ~40% na receita; a conta de antes (R$/km médio do ano × km) achatava
+   isso para 7% a 11%. Agora cada série é projetada por NÍVEL × ÍNDICE DO MÊS:
+     · índice do mês = quanto o mês fica acima ou abaixo da média móvel de 12 meses centrada nele (tira a tendência de crescimento),
+       média das duas últimas ocorrências de cada mês, normalizado para média 1; calculado na soma das unidades por PROJETO e série
+       (pacote do custo, receita líquida ou km); projeto com menos de 2 anos de história usa o índice da rede; sem isso, 1;
+     · nível = a soma dos 12 meses fechados da série ÷ a soma dos índices desses meses (com os 12 meses, é a média mensal). */
+function grupos(){
+  if(_GR) return _GR; const G={}, ad=(g,vk,v)=>{ if(vk>ULT||!v) return; (G[g]=G[g]||{})[vk]=(G[g][vk]||0)+v; };
+  Object.keys(COST).forEach(k=>{ const p=up(KEYS[k].proj); Object.values(COST[k]).forEach(x=>Object.entries(x.v).forEach(([vk,v])=>{ ad(p+'|'+x.pac,vk,v); ad('*|'+x.pac,vk,v); })); });
+  Object.keys(REC).forEach(k=>{ const p=up(KEYS[k].proj); Object.entries(REC[k]).forEach(([vk,v])=>{ ad(p+'|REC',vk,v); ad('*|REC',vk,v); }); });
+  Object.keys(KM).forEach(k=>{ if(!KEYS[k]) return; const p=up(KEYS[k].proj); Object.entries(KM[k]).forEach(([vk,v])=>{ ad(p+'|KM',vk,v); ad('*|KM',vk,v); }); });
+  return _GR=G;
+}
+function indiceDe(g){
+  const id='ix|'+g; if(_memo[id]!==undefined) return _memo[id];
+  const v=grupos()[g]; let r=null;
+  if(v){ const ks=Object.keys(v).sort(), seq=[]; for(let vk=ks[0];vk<=ULT;vk=somaMes(vk,1)) seq.push(vk);
+    const x=seq.map(vk=>v[vk]||0), obs=[...Array(12)].map(()=>[]);
+    for(let t=6;t<x.length-6;t++){ let ma=0.5*x[t-6]+0.5*x[t+6]; for(let u=t-5;u<=t+5;u++) ma+=x[u]; ma/=12;
+      if(Math.abs(ma)>1e-6&&x[t]/ma>0) obs[+seq[t].slice(5)-1].push(x[t]/ma); }
+    if(obs.every(o=>o.length)){ r=obs.map(o=>{ const u=o.slice(-2); return u.reduce((a,b)=>a+b,0)/u.length; }).map(q=>Math.min(2.5,Math.max(0.4,q)));
+      const m=r.reduce((a,b)=>a+b,0)/12; r=r.map(q=>q/m); } }
+  return _memo[id]=r;
+}
+const UM12=Array(12).fill(1);
+function indice(key,tipo){ return indiceDe(up(KEYS[key].proj)+'|'+tipo)||indiceDe('*|'+tipo)||UM12; }
 /* o mesmo mês do ano mais recente que já fechou */
 function ly(vk,fn){ const mm=vk.slice(4), y=+vk.slice(0,4); for(let a=y-1;a>=y-4;a--){ const k=a+mm; if(k<=ULT){ const v=fn(k); if(v!=null) return v; } } return null; }
+const nivel=(v,meses,ix,vk)=>{ const d=meses.reduce((s,k)=>s+ix[+k.slice(5)-1],0); return d>0?meses.reduce((s,k)=>s+(v[k]||0),0)/d*ix[+vk.slice(5)-1]:0; };
 function kmV(key,vk){
   const km=KM[key]||{}; if(vk<=ULT) return km[vk]||0;
-  const b=base(key); if(!b.ativa) return 0;
-  const v=ly(vk,k=>km[k]>0?km[k]:null); return v!=null?v:b.kmMed;
+  const b=base(key); if(!b.ativa||!b.kmMeses.length) return 0;
+  return nivel(km,b.kmMeses,indice(key,'KM'),vk);
 }
-function serie(key,v,vk,fixa){          // v = {vk: valor} realizado da conta (ou da receita)
+function serie(key,v,vk,fixa,tipo){          // v = {vk: valor} realizado da conta (ou da receita); tipo = pacote ou 'REC'
   if(vk<=ULT) return v[vk]||0;
   const b=base(key); if(!b.ativa||!b.n) return 0;
   if(fixa){ const x=ly(vk,k=>(k>=b.meses[0]||v[k]!=null)?(v[k]||0):null); if(x!=null) return x; }
-  const kp=kmV(key,vk);
-  if(!fixa&&b.kmB>0&&kp>0){ const km=KM[key]||{}; return b.kmMeses.reduce((s,k)=>s+(v[k]||0),0)/b.kmB*kp; }
-  return b.meses.reduce((s,k)=>s+(v[k]||0),0)/b.n;
+  return nivel(v,b.meses,fixa?UM12:indice(key,tipo),vk);
 }
 function custoV(key,conta,vk){
   const id=key+'|'+conta+'|'+vk; if(_memo[id]!==undefined) return _memo[id];
   let r;
   if(vk>ULT&&PNEU&&PNEU[key]&&PNEU[key][conta]&&PNEU[key][conta][vk]!==undefined) r=PNEU[key][conta][vk];
-  else r=serie(key,COST[key][conta].v,vk,FIXAS.has(conta));
+  else r=serie(key,COST[key][conta].v,vk,FIXAS.has(conta),COST[key][conta].pac);
   return _memo[id]=r;
 }
-function recV(key,vk){ const id='r|'+key+'|'+vk; if(_memo[id]!==undefined) return _memo[id]; return _memo[id]=serie(key,REC[key]||{},vk,false); }
+function recV(key,vk){ const id='r|'+key+'|'+vk; if(_memo[id]!==undefined) return _memo[id]; return _memo[id]=serie(key,REC[key]||{},vk,false,'REC'); }
 
 /* ── filtros (o Ano é de escolha única: a matriz tem os 12 meses de um ano) ── */
 function syncBadge(wrap){ const cnt=wrap.querySelector('.ms-cnt'), n=(wrap._sel&&!wrap._um)?wrap._sel.size:0; if(cnt){ cnt.textContent=n; cnt.style.display=n?'inline-block':'none'; } }
@@ -871,9 +895,9 @@ function atualizar(){
   /* subtítulo curto: de quando é o dado; o método fica na dica */
   const pri=vks.find(vk=>vk>ULT), sub=!pri?ano+' · realizado':(vks[0]>ULT?ano+' · projeção · base '+vigLbl(BASE12[0])+' a '+vigLbl(ULT):ano+' · realizado até '+vigLbl(ULT)+' · projeção de '+vigLbl(pri)+' em diante');
   const ts=document.getElementById('titSub'); ts.textContent=sub+(AVISOS.includes('km')?' · sem a Dispersão de km':'');
-  ts.title=rc?'Mês fechado = receita líquida realizada do DRE. Projeção: receita por km dos 12 meses até '+vigLbl(ULT)+' × km do mesmo mês do ano anterior; projeto sem km = média mensal dos 12 meses; projeto sem movimento nos últimos 3 meses e Mobilização não são projetados.'
-    :km?'Mês fechado = km rodado da Dispersão de km. Projeção: o km do mesmo mês do ano anterior (sem ele, a média mensal dos 12 meses até '+vigLbl(ULT)+'); projeto sem custo e sem km nos últimos 3 meses não é projetado.'
-    :'Mês fechado = realizado do DRE. Projeção: R$/km dos 12 meses até '+vigLbl(ULT)+' × km do mesmo mês do ano anterior; IPVA e Seguros = mesmo mês do ano anterior; projeto sem km = média mensal dos 12 meses; projeto sem custo nos últimos 3 meses e Mobilização não são projetados.'+(FONTE_PNEU?' Pneus Novos e Recapagens: '+FONTE_PNEU+'.':'');
+  ts.title=rc?'Mês fechado = receita líquida realizada do DRE. Projeção: média dos 12 meses até '+vigLbl(ULT)+' × sazonalidade do mês (peso de cada mês no histórico do projeto); projeto sem movimento nos últimos 3 meses e Mobilização não são projetados.'
+    :km?'Mês fechado = km rodado da Dispersão de km. Projeção: média dos 12 meses até '+vigLbl(ULT)+' × sazonalidade do mês (peso de cada mês no histórico do projeto); projeto sem movimento nos últimos 3 meses não é projetado.'
+    :'Mês fechado = realizado do DRE. Projeção: média dos 12 meses até '+vigLbl(ULT)+' × sazonalidade do mês (peso de cada mês no histórico do projeto e do pacote); IPVA e Seguros = mesmo mês do ano anterior; projeto sem movimento nos últimos 3 meses e Mobilização não são projetados.'+(FONTE_PNEU?' Pneus Novos e Recapagens: '+FONTE_PNEU+'.':'');
   encaixaTab();
   if(window.agendaTopo) try{ agendaTopo(); }catch(e){}
 }
@@ -989,5 +1013,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612221456"></script>
+<script src="../assets/build-check.js?v=202612221507"></script>
 </body></html>

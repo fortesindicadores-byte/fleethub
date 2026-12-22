@@ -32,7 +32,7 @@ for (const [w, h, tema] of (process.env.TAM ? [process.env.TAM.split(',')] : [[1
     const R = Date, T0 = new R('2026-12-22T15:00:00Z').getTime(), d0 = R.now(); class D extends R { constructor(...a) { if (a.length) super(...a); else super(T0 + (R.now() - d0)); } static now() { return T0 + (R.now() - d0); } } window.Date = D; }, [tema === 'light' ? 'light' : 'dark']);
   await ctx.route('**/*', async r => { const u = r.request().url();
     if (u.startsWith('http://localhost')) return r.continue();
-    if (u.includes('supabase-js')) return r.fulfill({ contentType: 'text/javascript', body: `window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{email:${JSON.stringify(process.env.OUTRO ? 'x@y.z' : EM)}}}}})},from:()=>({select:()=>({order:()=>({range:async()=>({data:[],error:{message:'x'}})})})})})};` });
+    if (u.includes('supabase-js')) return r.fulfill({ contentType: 'text/javascript', body: `window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{email:${JSON.stringify(process.env.OUTRO ? 'x@y.z' : EM)}}}}})},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})}),order:()=>({range:async()=>({data:[],error:{message:'x'}})})})})})};` });
     if (u.includes('docs.google.com')) { const s = decodeURIComponent(u); const j = s.includes('sheet=Frota') ? gv(HD, fr) : s.includes('Receita') ? gv(HD, re) : s.includes('Dispers') ? gv(Array(40).fill(''), km) : s.includes('gid=1982300845') ? gv(Array(12).fill(''), []) : gv([], []);
       const mh = s.match(/responseHandler:([\w.]+)/); return r.fulfill({ contentType: 'text/javascript', body: (mh ? mh[1] : 'google.visualization.Query.setResponse') + '(' + JSON.stringify(j) + ');' }); }
     return r.abort(); });
