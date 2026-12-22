@@ -209,6 +209,15 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 8. Ação cancelada não entra na aderência (nem como não iniciada).
 9. O Gerot só mostra o que a unidade TEM: indicador de outro tier (Empurrada em quem não é Empurrada), de equipamento que ela não tem (empilhadeira) ou sem nenhuma leitura dela não vira linha vazia; a linha não aparece. Vale no Gerot, nos KPIs da TOR e na lista de indicadores do DTO.
 
+## 16. Materiais (PDF e deck para mandar a alguém)
+
+1. **O padrão de material é o layout Fleethub dos slides do Plano de Trabalho**, não o branco do DriverPro: folha 1920 × 1080, fundo escuro `#1B1B1B`, kicker laranja espaçado em caixa alta, título 62 px, cards quadrados translúcidos com filete, tabela solta com cabeçalho laranja espaçado e total no tom `#2A2A2A`, símbolo Fleethub de marca d'água à direita, logo Fleet Hub embaixo à esquerda, número da página à direita. Montserrat.
+2. **Usar sempre o gerador pronto**: `docs/material-fleethub/material.mjs` (capa, slide, numeros, card, tabela, nota) e `node scripts/material-render.mjs entrada.html saida.pdf`. Não desenhar layout novo para material.
+3. O layout branco do DriverPro (`docs/driverpro-apresentacao/`, `docs/analise-freightech/deck-base.mjs`) é só dos materiais do programa DriverPro e dos que já nasceram nele.
+4. Valem as regras do portal: sem cantos arredondados, sem traço colorido na lateral de caixa, cards do mesmo tamanho, dinheiro sem "R$" (a unidade vai no rótulo ou no cabeçalho), texto direto, sem parágrafo explicativo solto.
+5. Material calendarizado: uma página com os 12 meses (linha por item, barra no mês), separando o que tem mês definido do que é proposta a confirmar.
+6. O script com os dados reais fica fora do repositório; o PDF vai no chat e no OneDrive. Guardar no OneDrive todo material entregue, para existir depois.
+
 ---
 
 ## CHECKLIST ANTES DE PUBLICAR UMA TELA
@@ -224,4 +233,5 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 - [ ] Nenhuma letra do miolo maior que a do menu?
 - [ ] Medido em 1366×768, 1600×900, 1920×1080 e 1934×940, claro e escuro, sem rolagem e sem nada fora do lugar?
 - [ ] Teste do painel verde, build subido, deploy conferido?
+- [ ] Material (PDF/deck): feito pelo gerador `docs/material-fleethub/material.mjs`, no layout Fleethub escuro?
 - [ ] Regra nova dele registrada neste arquivo?
