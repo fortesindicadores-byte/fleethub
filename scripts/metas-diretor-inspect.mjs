@@ -78,6 +78,25 @@ async function forma(tab, cols) {
     console.log(`  [${i}] ${c.label || c.id || ''} <${c.type}> · ${n} preenchidas${extra}`);
   });
 }
+// FORMA=2: como os indicadores 4 (EBITDA) e 5 (Perdas) somam as abas-fonte, só em RAZÕES (indicador ÷ soma da aba), sem valor.
+async function le(q) { const r = await fetch(`https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?${q}&tqx=out:json`); const j = parse(await r.text()); return (j.table.rows || []).map(x => (x.c || []).map(c => c ? c.v : null)); }
+const mesDe = v => { const m = String(v || '').match(/Date\((\d+),(\d+)/); return m ? m[1] + '-' + String(+m[2] + 1).padStart(2, '0') : null; };
+const rz = (a, b) => b ? +(a / b).toFixed(4) : null;
+if (process.env.FORMA === '2') {
+  const [i4, i5, eb, pe] = await Promise.all([le('gid=1055877945'), le('gid=523073816'), le('sheet=Ebitda'), le('sheet=Perdas')]);
+  const soma = (rows, f) => { const m = {}; rows.forEach(r => { const k = mesDe(r[0]); if (!k || (f && !f(r))) return; const o = m[k] || (m[k] = { orc: 0, rem: 0, real: 0, n: 0 }); o.orc += +r[7] || 0; o.rem += +r[8] || 0; o.real += +r[9] || 0; o.n++; }); return m; };
+  const e350 = soma(eb, r => +r[1] === 350), e499 = soma(eb, r => +r[1] === 499), pT = soma(pe);
+  console.log('\nINDICADOR 4 (EBITDA) ÷ aba Ebitda');
+  i4.forEach(r => { const k = mesDe(r[0]); if (!k) return; const a = e350[k] || {}, b = e499[k] || {};
+    console.log(`  ${k} · real÷350 ${rz(+r[2], a.real)} · real÷499 ${rz(+r[2], b.real)} · meta÷orç350 ${rz(+r[1], a.orc)} · meta÷rem350 ${rz(+r[1], a.rem)} · meta÷orç499 ${rz(+r[1], b.orc)} · meta÷rem499 ${rz(+r[1], b.rem)} · linhas ${a.n || 0}/${b.n || 0}`); });
+  console.log('\nINDICADOR 5 (Perdas) ÷ aba Perdas');
+  i5.forEach(r => { const k = mesDe(r[1]), ly = mesDe(r[0]); if (!k) return; const a = pT[k] || {}, l = pT[ly] || {};
+    console.log(`  ${k} · real÷real ${rz(+r[3], a.real)} · meta÷real do ano anterior ${rz(+r[2], l.real)} · meta÷orç ${rz(+r[2], a.orc)} · meta÷rem ${rz(+r[2], a.rem)} · linhas ${a.n || 0} (ano anterior ${l.n || 0})`); });
+  const fat = (rows, k, f) => { const m = {}; let T = 0; rows.forEach(r => { if (mesDe(r[0]) !== k || (f && !f(r))) return; const u = String(r[2] || ''); m[u] = (m[u] || 0) + (+r[9] || 0); T += +r[9] || 0; }); return Object.keys(m).sort().map(u => u + ' ' + rz(m[u], T)).join(' · '); };
+  console.log('\nFatia de cada unidade no realizado de 2026-10 · Ebitda 350: ' + fat(eb, '2026-10', r => +r[1] === 350));
+  console.log('Fatia de cada unidade no realizado de 2026-10 · Perdas: ' + fat(pe, '2026-10'));
+  console.log('\nFIM.'); process.exit(0);
+}
 if (process.env.FORMA) {
   const escolha = {};
   (process.env.FORMA_TXT || '').split(';').filter(Boolean).forEach(p => { const [a, c] = p.split(':'); escolha[a] = (c || '').split(',').map(Number); });
