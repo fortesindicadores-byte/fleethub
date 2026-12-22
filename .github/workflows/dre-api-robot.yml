@@ -15,6 +15,10 @@ on:
         description: 'AAAA-MM separados por vírgula (vazio = mês anterior e corrente)'
         required: false
         default: ''
+      so_dre:
+        description: 'true = só o passo do DRE (pula manutenção, requisições e razão)'
+        required: false
+        default: ''
   schedule:
     - cron: '40 10 * * *'
     - cron: '40 17 * * *'
@@ -45,10 +49,10 @@ jobs:
           node scripts/dre-api-robot.mjs
       # Manutenção pela API (razão das contas de manutenção → ca_manutencao): mesmo relógio do DRE
       - name: SheetJS
-        if: always()
+        if: always() && github.event.inputs.so_dre != 'true'
         run: npm i --no-audit --no-fund --no-save xlsx@0.18.5
       - name: Manutenção pela API
-        if: always()
+        if: always() && github.event.inputs.so_dre != 'true'
         env:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
           MODO: ${{ github.event_name == 'schedule' && 'gravar' || github.event.inputs.modo }}
@@ -56,14 +60,14 @@ jobs:
         run: node scripts/manut-api-robot.mjs
       # Carta pela API (requisições de frota: RC → OC → NF por item → req_api_item): mesmo relógio
       - name: Requisições pela API
-        if: always()
+        if: always() && github.event.inputs.so_dre != 'true'
         env:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
           MODO: ${{ github.event_name == 'schedule' && 'gravar' || github.event.inputs.modo }}
         run: node scripts/req-api-robot.mjs
       # Carta · API: Pneus Novos (baixa de estoque), Recapagens e Lavação não passam pela RC; saem do razão
       - name: Pneus, recapagens e lavação pelo razão (Carta · API)
-        if: always()
+        if: always() && github.event.inputs.so_dre != 'true'
         env:
           GEM_SUPABASE_SERVICE_KEY: ${{ secrets.GEM_SUPABASE_SERVICE_KEY }}
           MODO: ${{ github.event_name == 'schedule' && 'gravar' || github.event.inputs.modo }}

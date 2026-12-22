@@ -334,10 +334,31 @@ function renderTable(){
   tbl.innerHTML=html;
 }
 
+/* REALIZADO DE EBITDA E DE PERDAS PELA API DA TI (Renan, 22/12/2026: "O realizado painel de metas do diretor, falando de Ebitda e Perdas, pode
+   automatizar também. Restante está tudo lá no sheets"). O DRE API Robot grava por mês o total da estrutura 499 (EBITDA) e da 237 (Perdas
+   Operacionais) em dre_api_indicador. A ABA VENCE: mês com Real na aba fica como está; mês FECHADO sem Real na aba usa o do banco. A meta segue
+   a da aba (EBITDA: remunerado; Perdas: realizado do ano anterior); sem meta na aba, o EBITDA usa o remunerado do DRE importado. Mês sem meta
+   não entra. Banco sem resposta, sem a tabela ou sem login = só a aba, como antes. */
+const SUPA_URL='https://lozwipoeacpvplgkrxkq.supabase.co',SUPA_KEY='sb_publishable_ggKEEebc5zjgQDVsF92Upw_6uoLmKe9';
+const IND_BANCO={2:'ebitda',5:'perdas'};
+let AUTO=[];
+function supaAuth(){try{const s=JSON.parse(localStorage.getItem('sb-lozwipoeacpvplgkrxkq-auth-token')||'null');if(s&&s.access_token&&(!s.expires_at||s.expires_at*1000>Date.now()+30000))return s.access_token;}catch(e){}return SUPA_KEY;}
+async function indBanco(){
+  try{
+    if(window.GvizCache&&GvizCache.renova){try{await GvizCache.renova();}catch(e){}}
+    const c=new AbortController();const tm=setTimeout(()=>c.abort(),8000);
+    const r=await fetch(SUPA_URL+'/rest/v1/dre_api_indicador?select=ano,mes,indicador,realizado,remunerado&order=ano,mes',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+supaAuth()},signal:c.signal});
+    clearTimeout(tm);if(!r.ok)return {};
+    const m={};(await r.json()).forEach(x=>{m[x.indicador+'|'+x.ano+'-'+String(x.mes).padStart(2,'0')]=x;});return m;
+  }catch(e){console.warn('dre_api_indicador:',e&&e.message);return {};}
+}
+// mês corrente em Brasília (AAAA-MM): o mês em aberto não entra pelo banco
+const mesHojeBR=()=>{const d=new Date(Date.now()-3*3600e3);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');};
 async function carregar(){
   document.getElementById('status').textContent='Carregando…';
   try{
-    const [regRows,...tabRows]=await Promise.all([gviz(SRC.regras),...INDS.map(i=>gviz(gvUrl(i.gid)))]);
+    const [regRows,BANCO,...tabRows]=await Promise.all([gviz(SRC.regras),indBanco(),...INDS.map(i=>gviz(gvUrl(i.gid)))]);
+    AUTO=[];const hojeYM=mesHojeBR();
     // Regras → estrutura por Nº
     const REG={};
     regRows.forEach(r=>{const no=r[0];if(no==null||isNaN(+no)||+no<1)return;REG[+no]={nome:String(r[1]||'').trim(),peso:(+r[2]||0)*100,desc:String(r[3]||''),un:String(r[4]||'').trim(),regra:String(r[8]||'')};});
@@ -346,9 +367,16 @@ async function carregar(){
       const rows=tabRows[idx]||[],meta=REG[cfg.no]||{};
       rows.forEach(r=>{
         const vigD=parseD(r[cfg.vc]);if(!vigD)return;
-        const real=r[cfg.rc]!=null?+r[cfg.rc]:null;
+        let real=r[cfg.rc]!=null?+r[cfg.rc]:null;
+        let mMeta=r[cfg.mc]!=null?+r[cfg.mc]:null;
+        if(real==null&&IND_BANCO[cfg.no]){   // sem Real na aba: o do banco, em mês fechado e com meta
+          const ym=vigD.getFullYear()+'-'+String(vigD.getMonth()+1).padStart(2,'0'),b=BANCO[IND_BANCO[cfg.no]+'|'+ym];
+          if(b&&ym<hojeYM&&b.realizado!=null){
+            if(mMeta==null&&cfg.no===2&&b.remunerado!=null)mMeta=+b.remunerado;
+            if(mMeta!=null){real=+b.realizado;AUTO.push({no:cfg.no,vig:vigLbl(vigD)});}
+          }
+        }
         if(real==null)return;                 // só meses com Real realizado
-        const mMeta=r[cfg.mc]!=null?+r[cfg.mc]:null;
         const frac=scoreFrac(cfg.kind,mMeta,real);
         const pesoPts=meta.peso||0;
         ALL.push({vigD,vig:vigLbl(vigD),no:cfg.no,indicador:meta.nome||('Indicador '+cfg.no),peso:pesoPts,
@@ -372,6 +400,7 @@ async function carregar(){
     buildMsFilter('ms-vig',vigItems.filter(anoOk));
     atualizar();
     const now=new Date();document.getElementById('status').textContent=`${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+    const st=document.getElementById('status');st.title=AUTO.length?('Realizado pela API da TI (DRE): '+[2,5].map(n=>{const v=AUTO.filter(x=>x.no===n).map(x=>x.vig);return v.length?((n===2?'EBITDA ':'Perdas ')+v.join(', ')):'';}).filter(Boolean).join(' · ')):'';
   }catch(e){console.error(e);document.getElementById('status').textContent='Erro ao carregar';}
 }
 
