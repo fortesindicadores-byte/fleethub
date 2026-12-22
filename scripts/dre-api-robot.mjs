@@ -7,7 +7,7 @@
 // O log leva só contagens e percentuais, nunca valores (o log do Actions é público).
 //   MODO=ensaio (padrão) só lê e compara · MODO=gravar grava e monta as abas
 //   MESES=2026-11,2026-12 (padrão: o mês anterior e o corrente em Brasília) · DESDE=2026-10
-import { monta, projetosDe, up, vigDe, NOME } from './dre-api-mapa.mjs';
+import { monta, projetosDe, up, vigDe, NOME, indicadoresDir } from './dre-api-mapa.mjs';
 
 const SB = 'https://lozwipoeacpvplgkrxkq.supabase.co';
 const KEY = process.env.GEM_SUPABASE_SERVICE_KEY || '';
@@ -82,7 +82,7 @@ async function pede(caminho, nome) {
 }
 
 // ── de-paras: projeto (Bússola) e unidade (como as abas escrevem) ──────────────
-const bus = await tudo('dre_gerencial', 'handle_projeto,projeto,unidade,ano,mes,cod_dre,nivel,realizado', '', 'id');
+const bus = await tudo('dre_gerencial', 'handle_projeto,projeto,unidade,ano,mes,cod_dre,nivel,realizado,remunerado', '', 'id');
 const FIX = { RONDONOPOLIS: 'RONDONÓPOLIS', CUIABA: 'CUIABÁ', PIRAI: 'PIRAÍ', GOIANIA: 'GOIÂNIA' };
 const unidadeDe = {};
 for (const s of ['sh_dre_frota', 'sh_dre_receita', 'sh_dre_ebitda']) {
@@ -137,6 +137,18 @@ for (const ym of lista) {
       for (const [ab, o] of Object.entries(res)) log(`   × Bússola ${ab}: ${o.iguais} de ${o.casas} casas iguais · total ${pct(o.api, o.bus)}`);
     } else log('   (sem export da Bússola neste mês para conferir)');
 
+    // indicadores do Painel de Metas da Diretoria: EBITDA (499) e Perdas Operacionais (237), total do recorte
+    const dir = indicadoresDir(real, PROJ, unidadeDe);
+    const somaM = m => Math.round([...m.values()].reduce((s, v) => s + v, 0) * 100) / 100;
+    const busDe = (cod, campo) => { const m = new Map(); for (const r of bm) if (String(r.cod_dre) === cod) m.set(up(r.projeto), (m.get(up(r.projeto)) || 0) + (Number(r[campo]) || 0)); return m; };
+    for (const [nome, cod, mapa] of [['EBITDA 499', '499', dir.ebitda], ['Perdas 237', '237', dir.perdas]]) {
+      const b = busDe(cod, 'realizado');
+      if (!b.size) { log(`   Diretoria · ${nome}: ${mapa.size} projetos (sem Bússola no mês para conferir)`); continue; }
+      let ig = 0, cs = 0;
+      for (const k of new Set([...mapa.keys(), ...b.keys()])) { const x = mapa.get(k) || 0, y = b.get(k) || 0; if (Math.abs(x) < 0.005 && Math.abs(y) < 0.005) continue; cs++; if (Math.abs(x - y) < 2) ig++; }
+      log(`   Diretoria · ${nome} × Bússola: ${ig} de ${cs} projetos iguais · total ${pct(somaM(mapa), somaM(b))}`);
+    }
+
     if (MODO !== 'gravar') continue;
     const agora = new Date().toISOString();
     await apaga('dre_api_gerencial', `vigencia=eq.${encodeURIComponent(vig)}`);
@@ -151,6 +163,14 @@ for (const ym of lista) {
     })));
     await grava('dre_api_carga', [{ vigencia: vig, ano, mes, lancamentos: real.length, linhas: linhas.length, carregado_em: agora, erro: null,
       resumo: { por_aba: porAba, fora: fora.length, sem_projeto: semProj } }], 'vigencia');
+    // total do mês dos dois indicadores da Diretoria (tabela dre_api_indicador; sem ela no banco, só avisa)
+    try {
+      const remDe = cod => { const m = busDe(cod, 'remunerado'); const s = somaM(m); return m.size && Math.abs(s) > 0.005 ? s : null; };
+      await grava('dre_api_indicador', [
+        { vigencia: vig, ano, mes, indicador: 'ebitda', cod_dre: '499', realizado: somaM(dir.ebitda), remunerado: remDe('499'), projetos: dir.ebitda.size, carregado_em: agora },
+        { vigencia: vig, ano, mes, indicador: 'perdas', cod_dre: '237', realizado: somaM(dir.perdas), remunerado: remDe('237'), projetos: dir.perdas.size, carregado_em: agora },
+      ], 'ano,mes,indicador');
+    } catch (e) { log(`::warning::indicadores da Diretoria não gravados (rodar scripts/dre-api-indicador.sql?): ${e.message.slice(0, 160)}`); }
     log(`   gravado`);
   } catch (e) {
     falhas++;

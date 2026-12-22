@@ -110,5 +110,38 @@ export function monta(itens, projetos, unidadeDe, { ajustado = true } = {}) {
   return { linhas, pool, semProj, fora: [...fora].sort() };
 }
 
+// ── Indicadores do Painel de Metas da Diretoria (Renan, 22/12/2026) ──────────────────────
+// As abas-fonte do workbook Metas Diretor são o export da Bússola por estrutura:
+//   Resultado Operacional = ( = ) EBITDA (499), realizado; a meta é o REMUNERADO da mesma estrutura
+//   Perdas Operacionais   = ( - ) Perdas Operacionais (237), realizado; a meta é o realizado do ano anterior
+// A 237 no balancete (medido em out e nov/26 contra o export, estrutura a estrutura, em proporção):
+//   vales físico e financeiro · avarias com a carga · sinistros (com o reembolso de sinistros) ·
+//   perdas com estoque · perdas operacionais · multas de trânsito e outras multas.
+// Ficam FORA: reclamatória trabalhista (.005, contingências), provisão para processos (.017, estrutura 555),
+// emissões errôneas (.026, é dedução da receita) e multas e juros sobre impostos.
+export const PERDAS = new Set([
+  '4.1.04.01.003', '4.1.04.01.004',                                    // 241 vales físico e financeiro
+  '4.1.04.01.001', '4.1.04.01.002', '4.1.04.01.034', '4.1.04.01.011', '6.1.01.01.005',   // 246 sinistros e avarias
+  '4.1.04.01.009', '4.1.04.01.019', '4.1.04.01.020', '4.1.04.01.021', '4.1.04.01.022', '4.1.04.01.023',
+  '4.1.04.01.024', '4.1.04.01.025', '4.1.04.01.030', '4.1.04.01.032',  // 250 perda com estoque
+  '4.1.04.01.006', '4.1.02.02.025', '6.1.01.02.013',                   // 251 perdas operacionais
+  '5.2.01.03.002', '5.2.01.03.011',                                    // 490 multas de trânsito · 492 outras multas
+]);
+// → { ebitda: Map(NÍVEL 3 → realizado da 499), perdas: Map(NÍVEL 3 → realizado da 237) }, no recorte das abas
+export function indicadoresDir(itens, projetos, unidadeDe) {
+  const eb = new Map(monta(itens, projetos, unidadeDe, { ajustado: false }).linhas.filter(l => l.aba === 'dre_ebitda').map(l => [l.nivel_3, l.realizado]));
+  const pe = new Map();
+  for (const x of itens) {
+    if (x.cenario && !/realizado/i.test(x.cenario)) continue;
+    const e = String(x.estrutura_balancete_conta || '');
+    if (!PERDAS.has(e)) continue;
+    const v = Number(String(x.valor).replace(',', '.')) || 0;
+    const n3 = up(projetos[String(x.handle_projeto)] || '');
+    if (!v || !n3 || !unidadeDe[n3]) continue;
+    pe.set(n3, (pe.get(n3) || 0) + v);
+  }
+  return { ebitda: eb, perdas: pe };
+}
+
 export const vigDe = (ano, mes) => String(mes).padStart(2, '0') + '/' + ano;
 export const mesPt = m => MES[m - 1];
