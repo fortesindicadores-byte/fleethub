@@ -2,6 +2,15 @@ name: Metas Diretor Inspect (dump abas)
 
 on:
   workflow_dispatch:
+    inputs:
+      forma:
+        description: '1 = só a forma das abas (sem valores)'
+        required: false
+        default: ''
+      forma_txt:
+        description: 'aba:colunas de texto a listar (ex.: Perdas:2,3;Ebitda:1)'
+        required: false
+        default: ''
 
 jobs:
   inspect:
@@ -13,4 +22,7 @@ jobs:
         with:
           node-version: '20'
       - name: Dump das abas do workbook Metas Diretor
+        env:
+          FORMA: ${{ inputs.forma }}
+          FORMA_TXT: ${{ inputs.forma_txt }}
         run: node scripts/metas-diretor-inspect.mjs

@@ -55,6 +55,35 @@ async function dump(tab) {
   }
 }
 
+// FORMA=1: só a forma das abas-fonte (colunas, tipos, quantas células preenchidas), sem valor nenhum.
+// FORMA_TXT=<aba>:<i,j>: valores distintos SÓ das colunas de texto escolhidas (nomes de conta e de estrutura).
+async function forma(tab, cols) {
+  const r = await fetch(`https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?${tab.q}&tqx=out:json`);
+  if (!r.ok) { console.log(tab.name, 'HTTP', r.status); return; }
+  let j; try { j = parse(await r.text()); } catch (e) { console.log(tab.name, 'erro de leitura'); return; }
+  if (j.status !== 'ok') { console.log(tab.name, 'status', j.status); return; }
+  const rows = j.table.rows || [];
+  console.log(`\nABA ${tab.name} · ${rows.length} linhas`);
+  (j.table.cols || []).forEach((c, i) => {
+    const n = rows.filter(x => x.c && x.c[i] && x.c[i].v != null && x.c[i].v !== '').length;
+    let extra = '';
+    if (cols && cols.includes(i) && c.type === 'string') {
+      const ds = [...new Set(rows.map(x => x.c && x.c[i] && x.c[i].v != null ? String(x.c[i].v).slice(0, 60) : '').filter(Boolean))];
+      extra = ` · ${ds.length} distintos: ` + ds.slice(0, 80).join(' | ');
+    }
+    if (c.type === 'date' || c.type === 'datetime') {
+      const ds = [...new Set(rows.map(x => x.c && x.c[i] && x.c[i].v != null ? String(x.c[i].v) : '').filter(Boolean))];
+      extra = ` · ${ds.length} datas distintas · ${ds.slice(0, 3).join(' ')} … ${ds.slice(-2).join(' ')}`;
+    }
+    console.log(`  [${i}] ${c.label || c.id || ''} <${c.type}> · ${n} preenchidas${extra}`);
+  });
+}
+if (process.env.FORMA) {
+  const escolha = {};
+  (process.env.FORMA_TXT || '').split(';').filter(Boolean).forEach(p => { const [a, c] = p.split(':'); escolha[a] = (c || '').split(',').map(Number); });
+  for (const t of TABS) await forma(t, escolha[t.name]);
+  console.log('\nFIM.'); process.exit(0);
+}
 for (const t of TABS) {
   await dump(t);
 }
