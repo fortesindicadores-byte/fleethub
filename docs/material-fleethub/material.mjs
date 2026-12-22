@@ -84,6 +84,8 @@ table.et tr.tot td{background:var(--cab);color:var(--t1);font-weight:700;border-
 table.et.cal th.c,table.et.cal td.c{text-align:center;padding-left:0;padding-right:0}
 table.et.cal td{vertical-align:middle;padding-top:calc(13px*var(--k));padding-bottom:calc(13px*var(--k))}
 table.et.cal td.c{border-left:1px solid var(--fil)}
+/* linha de total do calendário: sem a grade dos meses por cima do fundo, e o total de cada mês cabendo na coluna */
+table.et.cal tr.tot td.c{border-left:0;font-size:calc(15px*var(--k));white-space:nowrap}
 table.et.cal td.c0 small{display:block;font-size:calc(15px*var(--k));font-weight:500;color:var(--t3)}
 .b{display:block;height:calc(26px*var(--k));margin:0 4px} .b.e{margin-left:0} .b.d{margin-right:0}
 .b.ok{background:var(--lar)} .b.prop{background:repeating-linear-gradient(135deg,var(--lar) 0 6px,transparent 6px 12px);box-shadow:inset 0 0 0 1.5px var(--lar)}
