@@ -128,6 +128,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 13. Ordenável pelo cabeçalho, com o estado mantido no redesenho. Tabela com `rowspan` leva `data-no-sort`.
 14. Célula editável: fundo laranja 7%, borda tracejada.
 15. Tabela com mais de 1.000 linhas no banco: ler paginado, nunca com um `select` só.
+17. Matriz agrupada (Projeção Orçamentária: Unidade · Projeto · Pacote · Conta nas linhas): linha fina vertical CONTÍNUA (não pontilhada) depois de cada coluna de grupo e do Acum; o grupo não tem filete por dentro (a célula de Unidade, Projeto e Pacote só fecha quando o grupo acaba); totalizador de cada unidade no tom do cabeçalho, sem linha vertical por cima, e o Total geral preso no pé.
 
 ## 9. Gráficos
 
