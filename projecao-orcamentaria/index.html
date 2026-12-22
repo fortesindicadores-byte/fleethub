@@ -528,11 +528,11 @@ html.deck #po-tab tr.sub td{background:var(--dk-cab);}
     </div>
 
     <div class="s-sec">Visões</div>
-    <button class="s-item on" data-vw="nominal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Nominal</button>
+    <button class="s-item on" data-vw="rec"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Receita Líquida</button>
+    <button class="s-item" data-vw="nominal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Custo Nominal</button>
     <button class="s-item" data-vw="av"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg> AV</button>
-    <button class="s-item" data-vw="rskm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> R$/km</button>
     <button class="s-item" data-vw="km"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Km</button>
-    <button class="s-item" data-vw="rec"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Receita Líquida</button>
+    <button class="s-item" data-vw="rskm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> R$/km</button>
 
     <div class="s-sec">Atalhos</div>
     <div id="pdf-slot"></div>
@@ -557,7 +557,7 @@ html.deck #po-tab tr.sub td{background:var(--dk-cab);}
   <main class="board">
     <div class="top">
       <div class="tit-wrap">
-        <h1 id="tit">Nominal</h1>
+        <h1 id="tit">Receita Líquida</h1>
         <div class="tit-sub" id="titSub">Carregando…</div>
       </div>
       <div class="filtros">
@@ -855,8 +855,8 @@ function montaFiltros(){
 const fNom=v=>!v||Math.abs(v)<0.5?'—':(Math.abs(v)>=1e6?(v/1e6).toFixed(2).replace('.',',')+' mi':Math.round(v).toLocaleString('pt-BR'));
 const fPct=v=>v==null||!isFinite(v)?'—':(v*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 const fKm=v=>v==null||!isFinite(v)?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const TIT={nominal:'Nominal',av:'AV',rskm:'R$/km',km:'Km',rec:'Receita Líquida'};
-let VW='nominal';
+const TIT={rec:'Receita Líquida',nominal:'Custo Nominal',av:'AV',km:'Km',rskm:'R$/km'};
+let VW='rec';
 function atualizar(){
   if(!CARREGADO) return;
   const ano=sel('ms-ano')[0]||ANOS[0], us=sel('ms-uni'), pjs=sel('ms-proj'), ps=sel('ms-pac'), cs=sel('ms-cta'), km=VW==='km', rc=VW==='rec', simples=km||rc;

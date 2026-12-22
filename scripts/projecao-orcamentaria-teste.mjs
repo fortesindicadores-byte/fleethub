@@ -50,6 +50,8 @@ for (const [w, h, tema] of (process.env.TAM ? [process.env.TAM.split(',')] : [[1
       tabW: t.scrollWidth, wrapW: w.clientWidth, sx: w.scrollWidth > w.clientWidth + 1, bodySx: document.documentElement.scrollWidth > innerWidth + 1, bodySy: document.documentElement.scrollHeight > innerHeight + 1,
       fs: getComputedStyle(t.querySelector('tbody td')).fontSize, thBg: getComputedStyle(t.querySelector('thead th')).backgroundColor, card: getComputedStyle(t.closest('.card')).backgroundColor,
       topH: document.querySelector('.top').getBoundingClientRect().height, anoSel: [...document.getElementById('ms-ano')._sel] }; });
+  const abre = await pg.evaluate(() => ({ tit: document.getElementById('tit').textContent, menu: [...document.querySelectorAll('.s-item[data-vw]')].map(b => b.textContent.trim()).join(' · ') }));
+  await pg.evaluate(() => setVw('nominal')); await pg.waitForTimeout(300);
   const o = { nominal: await le() };
   await pg.screenshot({ path: `${SHOT}/po-${w}-${tema}.png` });
   await pg.evaluate(() => setVw('av')); await pg.waitForTimeout(300); o.av = await le();
@@ -68,6 +70,7 @@ for (const [k, o] of Object.entries(out)) {
   for (const v of ['nominal', 'av', 'rskm', 'km', 'rec', 'a2026', 'pir']) { t(`${k} ${v} sem rolagem lateral na tabela (${o[v].tabW}/${o[v].wrapW} ${o[v].cls})`, !o[v].sx); t(`${k} ${v} sem rolagem de página`, !o[v].bodySx && !o[v].bodySy); t(`${k} ${v} filtros numa linha`, o[v].topH < 110); }
   t(k + ' abre no ano a projetar (2027)', o.nominal.anoSel[0] === '2027' && /proje/.test(o.nominal.sub));
   t(k + ' 17 colunas: Unidade, Projeto, Pacote, Conta, Acum e os 12 meses', o.nominal.hd.length === 17 && o.nominal.hd[4] === 'Acum' && o.nominal.hd[5] === 'JAN/27');
+  t(k + ' menu na ordem e abre na 1ª (' + abre.menu + ')', abre.tit === 'Receita Líquida' && abre.menu === 'Receita Líquida · Custo Nominal · AV · Km · R$/km');
   t(k + ' linha Total no fim', o.nominal.tot[0] === 'Total' && /mi$/.test(o.nominal.tot[1]));
   t(k + ' totalizador de cada unidade (' + o.nominal.subs.join(' · ') + ')', o.nominal.subs.length === 5 && o.nominal.subs.includes('Total CGR') && o.nominal.subs.includes('Total PIR'));
   t(k + ' totalizador no tom do cabeçalho', o.nominal.subBg === o.nominal.thBg);

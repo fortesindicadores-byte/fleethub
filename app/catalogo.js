@@ -380,7 +380,7 @@ window.GEM_CATALOGO = {
   {
    "id": "projecao-orcamentaria",
    "nome": "Projeção Orçamentária",
-   "desc": "O custo da frota projetado mês a mês por unidade, projeto, pacote e conta: nominal, AV e R$/km, a partir do realizado e da base histórica.",
+   "desc": "O custo da frota projetado mês a mês por unidade, projeto, pacote e conta: receita, custo, AV, km e R$/km, a partir do realizado e da base histórica.",
    "href": "projecao-orcamentaria/",
    "cluster": "Financeiro",
    "adm": true,
