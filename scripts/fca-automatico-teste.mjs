@@ -565,7 +565,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) for (const tema of ['dark', 'l
       af('a Tabela do Admin desenha um bloco por fato (tbody.fg) com Unidade · Projeto · Vigência · Fato mesclados', !R.sem && R.fg.length > 0 && R.fg.every(b => b.rs === b.n), JSON.stringify((R.fg || []).slice(0, 2)).slice(0, 300));
       af('GRL Manutenções: ações na ordem da causa (1.1, 1.2, 2.1…), causa numerada e mesclada sobre as ações dela, placas embaixo da causa', !!grl && grl.acoes.join(' ') === grl.acoes.slice().sort((a, b) => { const p = s => s.split('.').filter(Boolean).map(Number); const x = p(a), y = p(b); return x[0] - y[0] || x[1] - y[1]; }).join(' ') && grl.causas[0].n === '1.' && grl.causas.reduce((s, c) => s + c.rs, 0) === grl.n && grl.causas[0].of > 0, JSON.stringify(grl).slice(0, 300));
       af('o fato vem curto ("▲ R$ X (Y%)") e com o YTD no pé', !!grl && /^▲ R\$ [\d.]+ \(\d+%\)$/.test(grl.tot) && grl.ytd, JSON.stringify({ tot: grl && grl.tot, ytd: grl && grl.ytd }));
-      af('a tabela não é reordenada pelo cabeçalho (rowspan), o fato escrito à mão continua com o bloco dele', R.ns && R.fg.some(b => b.txt[0] === 'CGR' && b.n === 1), '');
+      af('a tabela ordena pelo cabeçalho em BLOCOS (o fato inteiro anda junto), o fato escrito à mão continua com o bloco dele', !R.ns && R.fg.some(b => b.txt[0] === 'CGR' && b.n === 1), '');
     }
     af(`${w}×${h} ${tema}: sem barra horizontal na tabela nem na página`, R.barra === false && !R.pag, JSON.stringify({ barra: R.barra, pag: R.pag }));
     af(`${w}×${h} ${tema}: sem erro de página`, !errs.length, errs.join(' | ').slice(0, 300));
