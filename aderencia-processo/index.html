@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612230809">
+<meta name="build" content="202612230902">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -484,7 +484,7 @@ i.fd.g{background:#3BB33B} i.fd.y{background:#EAB308} i.fd.o{background:#F97316}
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202612151500"></script>
-<link rel="stylesheet" href="../assets/deck.css?v=202612230809">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612230902">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612210913"></script>
 </head><body>
@@ -595,7 +595,7 @@ i.fd.g{background:#3BB33B} i.fd.y{background:#EAB308} i.fd.o{background:#F97316}
    todos que dependem da unidade cumprir o processo que existe aqui no hub").
    Tudo o que a UNIDADE lança no portal e pode deixar de lançar: o FCA (prazo e preenchimento), a Indisponibilidade
    (o dia preenchido e o evento completo), a Carta de Custos (RC, OC e NF), o Plano de Ação (prazo) e as reuniões
-   (RPM e RPS salvas). Cada indicador é itens cumpridos ÷ itens devidos, por unidade (sigla) e mês; o período soma
+   (RPM e RPS salvas). Cada indicador é itens cumpridos ÷ itens devidos, por unidade (CBA e MCC por tier) e mês; o período soma
    os itens. Aprovação da Carta é do coordenador e fica fora; Ginfo/Gerot são do Scorecard. ═══ */
 const set=(id,v)=>{const e=document.getElementById(id); if(e)e.textContent=v;};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -613,7 +613,7 @@ const IND=[
   {k:'fcaF', lbl:'Preenchimento FCA', peso:1, fonte:'FCA', item:'linhas',
    txt:'Linhas do FCA (Custos e RPM) da vigência com causa e ação preenchidas, a mesma conta e o mesmo mês da visão Preenchimento FCA do FCA · Admin. Mês recém-fechado fica com traço até o FCA dele ser gerado.'},
   {k:'dispD', lbl:'Preenchimento Indisp.', peso:1, fonte:'Indisponibilidade', item:'dias úteis',
-   txt:'Dias úteis em que a unidade criou ou mexeu em evento, ou confirmou "Sem alterações hoje" (a mesma régua da visão Aderência da Indisponibilidade). Hoje só conta se já foi preenchido.'},
+   txt:'Dias úteis em que a unidade criou ou mexeu em evento, ou confirmou "Sem alterações hoje" (a mesma régua da visão Aderência da Indisponibilidade). Hoje só conta se já foi preenchido. Em CBA e MCC o dia preenchido vale para todos os tiers.'},
   {k:'dispQ', lbl:'Previsão de retorno', peso:1, fonte:'Indisponibilidade', item:'eventos',
    txt:'Eventos de indisponibilidade do mês já fechados, ou abertos com previsão de retorno em dia. Aberto sem previsão, ou com a previsão vencida e o veículo ainda parado, conta contra.'},
   {k:'carta', lbl:'Carta de Custos', peso:1, fonte:'Carta de Custos', item:'documentos',
@@ -630,6 +630,8 @@ const vkDeTxt=v=>{ const s=String(v||'').trim().toLowerCase();
   m=s.match(/^(\d{2})\/(\d{4})/); if(m) return m[2]+'-'+m[1];
   return null; };
 const SIGLA=c=>{ let s=String(c||'').trim().toUpperCase().split(/\s+/)[0]; if(s==='GOI')s='GNA'; return s; };
+/* a unidade aparece por TIER, igual ao FCA · Admin (Renan, 23/12/2026: "Tier no Aderência aos Processos também") */
+const UNI=c=>{ const s=String(c||'').trim().toUpperCase().replace(/\s+/g,' '); return s==='GOI'?'GNA':s; };
 const temTxt=v=>!!String(v||'').trim();
 const fechada=st=>/conclu|cancel/i.test(String(st||''));
 
@@ -642,7 +644,7 @@ async function tudo(tab,sel,ajuste){
   return out;
 }
 
-/* C[sigla][vk][ind] = {n, ok} */
+/* C[unidade][vk][ind] = {n, ok} */
 let C={}, FONTES={}, VKS=[], UNIS=[], CARREGADO=false;
 function add(u,vk,k,n,ok){ if(!u||!vk||vk<INICIO||!n) return;
   const a=(((C[u]=C[u]||{})[vk]=C[u][vk]||{})[k]=C[u][vk][k]||{n:0,ok:0}); a.n+=n; a.ok+=ok; }
@@ -658,7 +660,7 @@ async function carregar(){
       const rs=await tudo('fca','id,unidade,vigencia,origem,causa,acao,prazo,status');
       rs.forEach(r=>{ if(!/custos|rpm/i.test(String(r.origem||''))) return;
         /* a vigência é a do FCA, igual ao FCA · Admin (Renan, 23/12/2026: "Alinhar vigência do FCA"; antes contava no mês seguinte) */
-        const u=SIGLA(r.unidade), vk=vkDeTxt(r.vigencia); if(!vk) return;
+        const u=UNI(r.unidade), vk=vkDeTxt(r.vigencia); if(!vk) return;
         add(u,vk,'fcaF',1,(temTxt(r.causa)&&temTxt(r.acao))?1:0);
         if(!temTxt(r.acao)||/cancel/i.test(String(r.status||''))) return;
         const p=r.prazo?String(r.prazo).slice(0,10):null;
@@ -668,7 +670,7 @@ async function carregar(){
     ler('Carta de Custos',async()=>{
       const rs=await tudo('carta_custos','id,unidade,vigencia,rc,oc,nf,origem');
       rs.forEach(r=>{ if(temTxt(r.origem)) return; const vk=vkDeTxt(r.vigencia); if(!vk||vk>vkHoje) return;
-        add(SIGLA(r.unidade),vk,'carta',3,(temTxt(r.rc)?1:0)+(temTxt(r.oc)?1:0)+(temTxt(r.nf)?1:0)); });
+        add(UNI(r.unidade),vk,'carta',3,(temTxt(r.rc)?1:0)+(temTxt(r.oc)?1:0)+(temTxt(r.nf)?1:0)); });
       return rs.length; }),
     ler('Indisponibilidade',async()=>{
       const [ev,ck]=await Promise.all([
@@ -682,13 +684,14 @@ async function carregar(){
              evento fechado conta; aberto precisa de previsão, e previsão vencida com o veículo ainda parado conta contra */
           const pv=String(e.previsao_retorno||'').slice(0,10);
           const ok=temTxt(e.data_retorno)||(pv&&pv>=hoje);
-          add(u,dp.slice(0,7),'dispQ',1,ok?1:0); } });
+          add(UNI(e.unidade),dp.slice(0,7),'dispQ',1,ok?1:0); } });
       ck.forEach(c=>marca(SIGLA(c.unidade),String(c.data).slice(0,10)));
       // dias úteis de DISP_INICIO até hoje; hoje só conta se já foi preenchido
       const dias=[]; const d=new Date(DISP_INICIO+'T12:00:00'), fim=new Date(hoje+'T12:00:00');
       while(d<=fim){ const w=d.getDay(); if(w>=1&&w<=5) dias.push(d.toISOString().slice(0,10)); d.setDate(d.getDate()+1); }
-      const unis=new Set([...Object.keys(toque), ...ev.map(e=>SIGLA(e.unidade))]);
-      unis.forEach(u=>{ const t=toque[u]||new Set();
+      /* o dia é preenchido na tela pela sigla (a mesma régua da visão Aderência da Indisponibilidade): vale para cada tier dela */
+      const unis=new Set([...ev,...ck].map(e=>UNI(e.unidade)));
+      unis.forEach(u=>{ const t=toque[SIGLA(u)]||new Set();
         dias.forEach(dd=>{ const feito=t.has(dd); if(dd===hoje&&!feito) return; add(u,dd.slice(0,7),'dispD',1,feito?1:0); }); });
       return ev.length+ck.length; })
   ]);
@@ -899,7 +902,7 @@ let _rt; addEventListener('resize',()=>{ clearTimeout(_rt); _rt=setTimeout(chart
 renderMeto();
 if(sb) carregar(); else set('titSub','Sem conexão com o banco');
 </script>
-<script src="../assets/mobile.js?v=202612230809"></script>
+<script src="../assets/mobile.js?v=202612230902"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
@@ -915,7 +918,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612230809"></script>
+<script src="../assets/build-check.js?v=202612230902"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
