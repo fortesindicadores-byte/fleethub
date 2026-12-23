@@ -95,17 +95,41 @@ export function grupoSug(conta, conjunto, produto, familia) {
 }
 
 const d10 = s => s ? String(s).slice(0, 10) : null;
+/* RC AINDA SEM OC (Renan, 23/12/2026: "RCs mesmo sem aprovação já aparecem na carta?"): a API manda a RC sem projeto e sem
+   conta até a OC sair. O projeto vem da placa (a requisição mais nova dela que já tem projeto; senão o cadastro de Ativos do
+   Ginfo) e a conta, do que o mesmo produto, a família e o conjunto costumam receber; sem histórico, Manutenção de Veículos.
+   conta_financ fica vazia: é o sinal de conta sugerida. Quando a OC sai, projeto e conta passam a ser os do Benner. */
+const maisComum = m => [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+export function aprende(brutos, ativos = {}) {
+  const pl = new Map(), co = new Map();
+  const soma = (k, c) => { if (!k) return; if (!co.has(k)) co.set(k, new Map()); const m = co.get(k); m.set(c, (m.get(c) || 0) + 1); };
+  for (const r of brutos) {
+    const p = merc(r.placa), d = String(r.data_inclusao_req_pai || '');
+    if (p && r.nome_projeto && unidadeDe(r.nome_projeto) && (!pl.has(p) || pl.get(p).d < d)) pl.set(p, { d, nv3: r.nome_projeto });
+    if (r.nome_conta_financ && contaDe(r.nome_conta_financ)) { const c = contaDe(r.nome_conta_financ);
+      soma('p|' + NK(r.nome_prod_req), c); soma('f|' + NK(r.nome_familia_prod_req), c); soma('c|' + NK(r.desc_conjunto), c); }
+  }
+  const doAtivo = (p, sig) => { const g = NK(ativos[p]); if (!g || g === 'FRETEIRO') return null; const b = sig === 'UDC' ? 'GRL' : sig;
+    const pj = b === 'ANG' ? 'DISTRIBUIÇÃO URBANA' : /VAN/.test(g) ? 'ROTA (VAN)' : g === 'AS' || /AUTO/.test(g) ? 'AUTO SERVIÇO' : /ARMAZ|APOIO/.test(g) ? 'APOIO' : /LATA|INSUMO/.test(g) ? 'INSUMOS' : /EMPURR/.test(g) ? 'EMPURRADA' : /ROTA/.test(g) ? 'ROTA' : null;
+    return pj ? `${pj} - ${b}` : null; };
+  return r => {
+    const p = merc(r.placa), nv3 = (pl.get(p) || {}).nv3 || doAtivo(p, FIL[r.handle_filial]);
+    const t = k => k.length > 2 && co.has(k) ? maisComum(co.get(k)) : null;
+    return { nv3, conta: t('p|' + NK(r.nome_prod_req)) || t('f|' + NK(r.nome_familia_prod_req)) || t('c|' + NK(r.desc_conjunto)) || 'Manutenção de Veículos e Equip.' };
+  };
+}
 // o item da API → a linha de req_api_item (null = fica fora; o motivo em por)
-export function itemDe(r, por) {
+export function itemDe(r, por, sug) {
   const fora = m => { por[m] = (por[m] || 0) + 1; return null; };
   if (/^(CANCELADA|RECUSADA)$/.test(NK(r.status_req)) || NK(r.status_req_pai) === 'CANCELADA') return fora('cancelada ou recusada');
-  const u = unidadeDe(r.nome_projeto); if (!u) return fora(r.nome_projeto ? 'projeto fora da operação' : 'sem projeto');
-  const conta = contaDe(r.nome_conta_financ); if (!conta) return fora('conta fora do pacote');
+  const semOC = !r.num_oc && !r.nome_projeto, sg = semOC && sug ? sug(r) : null, nv3 = r.nome_projeto || (sg && sg.nv3) || null;
+  const u = unidadeDe(nv3); if (!u) return fora(nv3 ? 'projeto fora da operação' : 'sem projeto');
+  const conta = contaDe(r.nome_conta_financ) || (sg && !r.nome_conta_financ ? sg.conta : null); if (!conta) return fora('conta fora do pacote');
   const dnf = d10(r.dt_entrada_receb_fisico_pai), drc = d10(r.data_inclusao_req_pai);
   const valor_oc = r.val_tt_item_oc != null ? +r.val_tt_item_oc : null;
   return {
     handle_req: +r.handle_req, unidade: u.unidade, handle_filial: r.handle_filial != null ? +r.handle_filial : null,
-    projeto: u.projeto, projeto_nv3: r.nome_projeto || null, vigencia: (dnf || drc || '').slice(0, 7), conta, conta_financ: r.nome_conta_financ || null,
+    projeto: u.projeto, projeto_nv3: nv3, vigencia: (dnf || drc || '').slice(0, 7), conta, conta_financ: r.nome_conta_financ || null,
     rc: r.num_req_pai != null ? String(r.num_req_pai) : null, data_rc: drc, status_rc: r.status_req_pai || null, status_item: r.status_req || null,
     placa: r.placa || null, placa_m: r.placa ? merc(r.placa) : null, conjunto: r.desc_conjunto || null, produto: r.nome_prod_item_oc || r.nome_prod_req || null,
     familia: r.nome_familia_prod_req || null, qtd: r.qtd_item_oc != null ? +r.qtd_item_oc : (r.qtd_item_req != null ? +r.qtd_item_req : null),
@@ -150,21 +174,30 @@ async function main() {
   }
 
   const ok = [], falhou = [], por = {}; let lidos = 0, itens = []; const bruto = [];
-  const sit = {};   // situação da RC × tem OC × entra na Carta (só contagens)
+  const brutos = [], sit = {};   // situação da RC × tem OC × entra na Carta (só contagens)
   for (const fil of Object.keys(FIL)) {
     const a = await busca(fil);
     if (!a) { falhou.push(FIL[fil]); continue; }
-    ok.push(+fil); lidos += a.length;
+    ok.push(+fil); lidos += a.length; a.forEach(r => { r.__fil = +fil; });
     if (process.env.REQ_DIAG) a.forEach(r => { const t = {}; const x = itemDe(r, t); bruto.push({ rc: r.num_req_pai, motivo: x ? 'entra' : Object.keys(t)[0], proj: r.nome_projeto || '', conta: r.nome_conta_financ || '', r }); });
-    const xs = a.map(r => itemDe(r, por)).filter(Boolean);
-    a.forEach(r => { const m = {}, x = itemDe(r, m), k = [r.status_req_pai || '(vazio)', r.status_req || '(vazio)', r.num_oc ? 'com OC' : 'sem OC', x ? 'entra' : Object.keys(m)[0]].join(' / '); sit[k] = (sit[k] || 0) + 1; });
+    brutos.push(...a);
+  }
+  // cadastro de Ativos do Ginfo: placa → projeto (só para a RC sem OC de placa sem histórico)
+  const ativos = {};
+  if (KEY) try { const r = await fetch(`${SB}/rest/v1/ginfo_snapshot?select=data&chave=eq.ativos`, { headers: H }), j = await r.json(); ((j[0] || {}).data || []).forEach(x => { if (x.Placa) ativos[merc(x.Placa)] = x.Projeto; }); } catch (e) { log('Ativos do Ginfo sem resposta: ' + e.message); }
+  // gravando, a RC sem OC só entra com REQ_SEMOC=1 (ligar depois do ensaio com a API de volta; em 23/12/2026 o login dela dava 500)
+  const sug = SECO || process.env.REQ_SEMOC === '1' ? aprende(brutos, ativos) : null;
+  for (const fil of ok) {
+    const a = brutos.filter(r => r.__fil === fil);
+    const xs = a.map(r => itemDe(r, por, sug)).filter(Boolean);
+    a.forEach(r => { const m = {}, x = itemDe(r, m, sug), k = [r.status_req_pai || '(vazio)', r.status_req || '(vazio)', r.num_oc ? 'com OC' : 'sem OC', x ? 'entra' : Object.keys(m)[0]].join(' / '); sit[k] = (sit[k] || 0) + 1; });
     log(`  ${FIL[fil]}: ${a.length} itens na API · ${xs.length} entram`);
     itens.push(...xs);
   }
   itens = dedup(itens);
   const porU = {}; itens.forEach(x => { const k = x.unidade + ' ' + x.vigencia; porU[k] = (porU[k] || 0) + 1; });
   log(`lidos ${lidos} · entram ${itens.length} (sem repetição) · fora: ${Object.entries(por).map(([k, v]) => `${k} ${v}`).join(' · ') || 'nada'}`);
-  log(`com NF: ${itens.filter(x => x.nf).length} · sem NF: ${itens.filter(x => !x.nf).length} · sem placa: ${itens.filter(x => !x.placa).length}`);
+  log(`sem OC (projeto pela placa e conta sugerida): ${itens.filter(x => !x.oc).length} · com NF: ${itens.filter(x => x.nf).length} · sem NF: ${itens.filter(x => !x.nf).length} · sem placa: ${itens.filter(x => !x.placa).length}`);
   log('por unidade e mês: ' + Object.keys(porU).sort().map(k => `${k} ${porU[k]}`).join(' · '));
   log('situação da RC / do item / OC / na Carta: ' + Object.entries(sit).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`).join(' | '));
   if (falhou.length) log(`::warning::filiais sem resposta: ${falhou.join(', ')}`);

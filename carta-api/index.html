@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612231159">
+<meta name="build" content="202612231202">
 <title>Carta de Custos · API</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1291,7 +1291,7 @@ function apiRow(it){
     descricao:desc,descricaoOrig:desc,valor,valorTotal:valor,aprovado:it.rc?it.status_rc!=='Cadastrada':!!it.oc,   // OC sem RC: a etapa da RC não existe (N/A)
     
     aprovado_oc:!!it.oc&&!/^(Cadastrada|Cancelada)$/.test(it.status_oc||''),dataRc:it.data_rc||'',dataNf:it.data_nf||'',
-    statusOc:it.status_oc||''};
+    statusOc:it.status_oc||'',contaSug:!it.conta_financ};   // RC sem OC: o Benner ainda não disse a conta, o robô sugere
 }
 /* RETROATIVO (Renan, 23/12/2026: "Custo da carta sem NF no mês deve passar automaticamente no outro mês. Ele deve aparecer
    com uma coluna antes da quantidade e do valor… Retroativo" · "Todo custo que vier do mês anterior, gestor deve justificar
@@ -1353,7 +1353,7 @@ function abrirAjuste(id){
     +i('Unidade',UNIT_BASE(r.unidade)||r.unidade)+i('Projeto',r.projeto)+i('Placa',r.equipamento)+i('Valor',fmtValorBR(r.valorTotal))
     +i('Fornecedor',r.fornecedor,'w2');
   const ct=a.conta||r.contaOrig;
-  $('aj-conta').innerHTML=PACOTES.filter(p=>!PAC_AUTO.has(p)).map(p=>`<optgroup label="${esc(p)}">${CONTAS[p].map(c=>`<option value="${esc(c)}"${c===ct?' selected':''}>${esc(c)}${c===r.contaOrig?' (original)':''}</option>`).join('')}</optgroup>`).join('');
+  $('aj-conta').innerHTML=PACOTES.filter(p=>!PAC_AUTO.has(p)).map(p=>`<optgroup label="${esc(p)}">${CONTAS[p].map(c=>`<option value="${esc(c)}"${c===ct?' selected':''}>${esc(c)}${c===r.contaOrig?(r.contaSug?' (sugerida)':' (original)'):''}</option>`).join('')}</optgroup>`).join('');
   $('aj-justbox').style.display=r.retro?'':'none'; $('aj-textos').classList.toggle('dois',!!r.retro);
   $('aj-just').value=r.just||'';
   $('aj-justrot').textContent=`Justificativa do retroativo (RC de ${vigLabel(mesRC(r)).toUpperCase()})`;
@@ -2468,6 +2468,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612231159"></script>
+<script src="../assets/build-check.js?v=202612231202"></script>
 </body>
 </html>
