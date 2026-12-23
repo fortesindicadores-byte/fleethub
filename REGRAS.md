@@ -81,7 +81,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 3. **Ano é o primeiro filtro** de todo painel. Vigência lista só os meses dos anos marcados.
 4. Vigência: da mais recente para a mais antiga, só meses com realizado, abrindo no último mês com realizado e acompanhando o dado novo (`_vigAuto`).
 5. Todo filtro é multi-select com busca, "Todos" e contagem laranja. As opções de um filtro seguem o que está marcado nos outros.
-6. Unidade aparece só pela SIGLA (CBA, MCC), sem tier. O projeto separa o tier. Na tela, ANG aparece ANH e GNA aparece GOI.
+6. Unidade aparece só pela SIGLA (CBA, MCC), sem tier. O projeto separa o tier. Na tela, ANG aparece ANH e GNA aparece GOI. Exceção: FCA · Admin e Aderência ao Processo mostram CBA e MCC por tier (CBA T1, CBA T1 WH, CBA T2, MCC T1, MCC T2).
 7. Filtro que só vale numa visão aparece só nela.
 8. **Os filtros ficam na linha do título**: o centro dos filtros é o centro do título (não o do bloco título + subtítulo). O que fica ao lado deles (tema, ações) alinha ao mesmo centro.
 9. Busca de tela não aceita preenchimento automático do navegador.
