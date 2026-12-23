@@ -212,8 +212,8 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. Regra de negócio se mede com os dados reais antes de mudar.
 8. Ação cancelada não entra na aderência (nem como não iniciada).
 9. O Gerot só mostra o que a unidade TEM: indicador de outro tier (Empurrada em quem não é Empurrada), de equipamento que ela não tem (empilhadeira) ou sem nenhuma leitura dela não vira linha vazia; a linha não aparece. Vale no Gerot, nos KPIs da TOR e na lista de indicadores do DTO.
-11. Filtro não relê o que já leu: mês lido fica guardado (`CartaCalc.porMes`) e só o que falta vai ao banco; as leituras saem juntas. Fonte secundária (DRE) nunca segura a tela: ela aparece e o resto entra depois. Pedido ao banco tem prazo.
 10. O mesmo indicador em dois painéis usa a mesma vigência e a mesma conta (FCA · Admin × Aderência ao Processo).
+11. Filtro não relê o que já leu: mês lido fica guardado (`CartaCalc.porMes`) e só o que falta vai ao banco; as leituras saem juntas. Fonte secundária (DRE) nunca segura a tela: ela aparece e o resto entra depois. Pedido ao banco tem prazo.
 
 ## 16. Materiais (PDF e deck para mandar a alguém)
 
