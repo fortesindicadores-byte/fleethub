@@ -166,7 +166,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 5. Lista de itens em caixa (participantes, agenda): uma linha por item, com os campos e o remover, sem marcador na frente (o "–" fica só no slide); nunca texto livre com "|".
 6. Caixa grande o bastante para ver tudo sem rolar na tela dele. A caixa não ganha barra de rolagem por excesso de conteúdo: esconde o excedente com "+ N".
 7. Esc fecha. O número da causa e da ação é travado.
-9. **Tamanho padrão da caixa de edição: 1180 px**, margem interna de 28 px, campos separados (18 a 24 px). Nada de caixa pequena com tudo junto.
+9. **Tamanho da caixa**: a do FCA é 1180 px; a de lançamento (Carta de Custos e Carta · API) é 940 px. Pediu caixa maior: ela cresce na LARGURA e na ALTURA, na mesma proporção, com os campos nos MESMOS lugares; nunca só para os lados e nunca rearranjando.
 10. Carta · API: o rateio é entre GRUPOS na mesma placa (freio e embreagem na mesma nota), nunca entre placas. O que não foi para outro grupo fica no primeiro.
 8. Carta de Custos: digitar a placa escolhe sozinho o projeto do ativo (Ginfo); continua dando para trocar.
 

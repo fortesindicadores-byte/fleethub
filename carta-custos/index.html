@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612230809">
+<meta name="build" content="202612230813">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -469,16 +469,16 @@ table.dre td.forte{font-weight:800;color:var(--txt);}
 
 /* caixa de lançamento */
 .mbg{display:none;position:fixed;inset:0;background:rgba(6,9,14,.66);backdrop-filter:blur(3px);
-  z-index:900;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;}
+  z-index:900;align-items:flex-start;justify-content:center;padding:26px 16px;overflow:auto;}
 .mbg.open{display:flex;}
-.mbox{background:var(--pop);border:1px solid var(--card-brd);border-radius:14px;width:100%;max-width:1180px;
+.mbox{background:var(--pop);border:1px solid var(--card-brd);border-radius:14px;width:min(940px,100%);max-width:none;
   box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;}
-.mhead{display:flex;align-items:center;gap:12px;padding:20px 28px 16px;border-bottom:1px solid var(--linha);}
+.mhead{display:flex;align-items:center;gap:12px;padding:22px 32px 18px;border-bottom:1px solid var(--linha);}
 .mhead h3{flex:1;font-size:14.5px;font-weight:800;color:var(--txt);}
 .mx{background:transparent;border:0;color:var(--txt3);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;}
 .mx:hover{color:var(--vermelho);}
-.mbody{padding:24px 28px;display:flex;flex-direction:column;gap:18px;}
-.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px;}
+.mbody{flex:1;padding:28px 32px;display:flex;flex-direction:column;gap:clamp(18px,4vh,36px);}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,4vh,36px) 24px;}
 .mgrid-4{grid-template-columns:repeat(4,minmax(0,1fr));}
 .mf{display:flex;flex-direction:column;gap:5px;min-width:0;}
 .mf-wide{width:100%;}
@@ -503,10 +503,11 @@ body.claro .ac-pop{box-shadow:0 18px 44px rgba(15,23,42,.20), 0 3px 10px rgba(15
 .ac-opt{padding:6px 10px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--txt);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ac-opt:hover,.ac-opt.on{background:var(--hover);}
 .mhint{font-size:11px;color:var(--txt3);line-height:1.5;}
-.mfoot{display:flex;align-items:center;gap:10px;padding:16px 28px 20px;border-top:1px solid var(--linha);}
+.mfoot{display:flex;align-items:center;gap:10px;padding:18px 32px 22px;border-top:1px solid var(--linha);}
 .mfoot-r{margin-left:auto;display:flex;gap:8px;}
 .mfoot button{font-family:inherit;font-size:11px;font-weight:800;text-transform:uppercase;
   letter-spacing:.6px;padding:9px 18px;border-radius:7px;cursor:pointer;border:1px solid transparent;}
+#mbg .mf input:not([type=checkbox]),#mbg .mf select{height:42px;}
 .msave{background:var(--laranja);color:#2A1405;}
 .msave:hover{filter:brightness(1.08);}
 .mcancel{background:transparent;border-color:var(--card-brd);color:var(--txt2);}
@@ -2146,6 +2147,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612230809"></script>
+<script src="../assets/build-check.js?v=202612230813"></script>
 </body>
 </html>

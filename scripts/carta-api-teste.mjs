@@ -95,7 +95,7 @@ const linhas=pg=>pg.evaluate(()=>{setVw('lanc');return [...document.querySelecto
   if(process.env.SHOT_DIR) await pg.screenshot({path:process.env.SHOT_DIR+'/carta-api-caixa.png'});
   const ops=await pg.evaluate(()=>[...$('aj-grupo').options].map(o=>o.value)); t(ops.includes('Diversos')&&ops.includes('Freios'),'grupos da conta na lista → '+ops.length);
   await pg.evaluate(()=>{ $('aj-grupo').value='Freios'; $('aj-desc').value='JUNTA DO CABEÇOTE'; ajLinha('Embreagem',300); });
-  const resto=await pg.evaluate(()=>$('aj-vl0').value); t(resto==='300,00','resto no grupo principal 300 → '+resto);
+  const resto=await pg.evaluate(()=>document.querySelector('#aj-rat .resto').textContent); t(resto==='Fica em Freios: 300,00','resto no grupo principal 300 → '+resto);
   await pg.evaluate(()=>ajSalva()); await pg.waitForTimeout(600);
   const up=await pg.evaluate(()=>window.__up.filter(x=>x[0]==='req_api_ajuste').pop());
   t(up&&up[1].handle_req===4&&up[1].grupo==='Freios'&&up[1].descricao==='JUNTA DO CABEÇOTE'&&up[1].rateio.length===1&&up[1].rateio[0].valor===300&&up[1].rateio[0].grupo==='Embreagem'&&!('placa' in up[1].rateio[0]),'grava grupo, descrição e rateio em req_api_ajuste → '+JSON.stringify(up&&up[1]));
@@ -108,7 +108,7 @@ const linhas=pg=>pg.evaluate(()=>{setVw('lanc');return [...document.querySelecto
   await pg.evaluate(()=>{window.__al=[];fecharAjuste();abrirAjuste('1');ajLinha($('aj-grupo').value,10);ajSalva();});
   t(await pg.evaluate(()=>(window.__al||[]).some(m=>/duas vezes/.test(m))),'grupo repetido recusado');
   const lg=await pg.evaluate(()=>{const b=document.querySelector('#mbgA .mbox').getBoundingClientRect(),m=$('mbgA');return [Math.round(b.width),m.scrollHeight<=m.clientHeight+1];});
-  t(lg[0]===1180&&lg[1],'caixa de 1180 px, sem rolagem → '+JSON.stringify(lg));
+  t(lg[0]===940&&lg[1],'caixa de 940 px, sem rolagem → '+JSON.stringify(lg));
   await pg.evaluate(()=>fecharAjuste());
   // voltar ao sugerido
   await pg.evaluate(()=>{abrirAjuste('4');return ajVolta();}); await pg.waitForTimeout(600);
