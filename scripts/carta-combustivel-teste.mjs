@@ -103,8 +103,12 @@ const R2=x=>Math.round(x*100)/100;
   const lanc=await pg.evaluate(()=>[...document.querySelectorAll('#tbl-lanc tbody tr.clicavel')].length);
   t(lanc===2,'Lançamentos continua só com os lançados à mão ('+lanc+')');
   await pg.evaluate(()=>setVw('graficos')); await pg.waitForTimeout(200);
-  t(await pg.evaluate(()=>document.querySelector('#vw-graficos').classList.contains('on')&&!document.querySelector('#vw-resumo .gr3')),'gráficos ficam na visão Gráficos, fora do Resumo');
-  const placas=await pg.evaluate(()=>[...document.querySelectorAll('#tb-placa tbody td.conta')].map(x=>x.textContent));
+  const gt=await pg.evaluate(()=>{ const le=id=>{const l=[...document.querySelectorAll('#'+id+' tbody tr')].map(tr=>[...tr.children].map(td=>td.textContent));const n=l.slice(0,-1).map(x=>+x[1].replace(/\./g,''));return {h:[...document.querySelectorAll('#'+id+' th')].map(x=>x.textContent.replace(/[^\p{L}% ]/gu,'').trim()).join('|'),n,t:+l[l.length-1][1].replace(/\./g,''),ord:n.every((v,i)=>!i||n[i-1]>=v)}};
+    const o={}; for(const g of ['grupo','equipamento','fornecedor']){ document.querySelector('#gt-dims [data-g="'+g+'"]').click(); o[g]=[le('tb-qtd'),le('tb-val')]; } const w=[...document.querySelectorAll('#gt-dims .dimb')].map(b=>Math.round(b.getBoundingClientRect().width)); document.querySelector('#gt-dims [data-g="grupo"]').click(); return {o,w,nome:document.querySelector('[data-vw="graficos"]').textContent.trim()}; });
+  t(gt.o.grupo[0].h==='Grupo|Quantidade|%'&&gt.o.grupo[1].h==='Grupo|Valor|%'&&gt.o.equipamento[0].h.startsWith('Placa')&&Object.values(gt.o).every(x=>x.every(y=>y.ord&&Math.abs(y.n.reduce((a,b)=>a+b,0)-y.t)<=y.n.length)),'duas tabelas (Quantidade e Valor) por Grupo, Placa e Fornecedor, do maior para o menor, total = soma → '+JSON.stringify(gt.o.grupo.map(x=>[x.h,x.t])));
+  t(new Set(gt.w).size===1&&gt.nome==='Custos','toggles do mesmo tamanho e visão chamada Custos → '+gt.w+' '+gt.nome);
+  t(await pg.evaluate(()=>document.querySelector('#vw-graficos').classList.contains('on')&&!document.querySelector('#vw-resumo .gr3')),'tabelas ficam na visão Custos, fora do Resumo');
+  const placas=await pg.evaluate(()=>{document.querySelector('#gt-dims [data-g="equipamento"]').click();return 1;})&&await pg.evaluate(()=>[...document.querySelectorAll('#tb-val tbody td.conta')].map(x=>x.textContent));
   t(placas.includes('JBD7A17'),'tabela por placa inclui o combustível → '+placas.slice(0,5).join(', '));
   await pg.close();
 }
@@ -142,9 +146,9 @@ for(const [w,h] of [[1366,768],[1600,900],[1920,1080]]) for(const tema of ['escu
     return {vs:v.scrollHeight-v.clientHeight,bs:document.documentElement.scrollHeight-innerHeight,hs:v.scrollWidth-v.clientWidth,ts:tw.scrollHeight-tw.clientHeight};});
   t(r.vs<=1&&r.bs<=1&&r.hs<=1&&r.ts<=1,`${w}x${h} ${tema}: Resumo só com a tabela, sem rolagem (v ${r.vs} · pág ${r.bs} · h ${r.hs} · tabela ${r.ts})`);
   await pg.evaluate(()=>setVw('graficos')); await pg.waitForTimeout(250);
-  const g=await pg.evaluate(()=>{const v=document.querySelector('#vw-graficos'),g=v.querySelector('.gr3');
+  const g=await pg.evaluate(()=>{const v=document.querySelector('#vw-graficos'),g=v.querySelector('.gt2');
     return {vs:v.scrollHeight-v.clientHeight,bs:document.documentElement.scrollHeight-innerHeight,gh:g.getBoundingClientRect().height,vh:v.getBoundingClientRect().height};});
-  t(g.vs<=1&&g.bs<=1&&g.gh>=g.vh*0.9,`${w}x${h} ${tema}: Gráficos ocupam a visão (${Math.round(g.gh)} de ${Math.round(g.vh)}px) sem rolagem`);
+  t(g.vs<=1&&g.bs<=1&&g.gh>=g.vh*0.85,`${w}x${h} ${tema}: Custos ocupa a visão (${Math.round(g.gh)} de ${Math.round(g.vh)}px) sem rolagem`);
   if(SHOT) await pg.screenshot({path:`${SHOT}/comb-graficos-${w}-${tema}.png`});
   await pg.evaluate(()=>setVw('resumo'));
   if(SHOT) await pg.screenshot({path:`${SHOT}/comb-resumo-${w}-${tema}.png`});

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612230813">
+<meta name="build" content="202612230837">
 <title>Carta de Custos · API</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -356,7 +356,10 @@ table.dre thead th.num{text-align:right;}
 #vw-resumo .tsec{flex:1 1 0;min-height:0;}
 #vw-resumo .twrap{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;}
 #tbl-conta{height:100%;}
-#vw-graficos .gr3{flex:1 1 0;min-height:0;}
+#vw-graficos .gt2{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;}
+#vw-graficos .gt-c{display:flex;flex-direction:column;min-width:0;min-height:0;}
+#vw-graficos .gt-top{flex:0 0 auto;display:flex;justify-content:flex-end;margin-bottom:12px;}
+@media(max-width:860px){#vw-graficos .gt2{grid-template-columns:1fr;}}
 /* layout novo: linhas na altura padrão das tabelas dos painéis, sem esticar para ocupar a visão
    (Renan, 03/12/2026: "deixe com as linhas no padrão de altura das outras tabelas dos painéis") */
 html.deck #tbl-conta{height:auto;}
@@ -554,7 +557,7 @@ body.claro input[type=date]{color-scheme:light;}
 .mbox input,.mbox select,.mbox textarea,.mbox button:not(.mx){border-radius:0!important;}
 .mbox .mf textarea{font-family:inherit!important;font-size:12.5px!important;background:var(--side)!important;color:var(--txt)!important;border:1px solid var(--card-brd)!important;}
 .mbox .mf input:focus,.mbox .mf select:focus,.mbox .mf textarea:focus{outline:none;border-color:var(--laranja)!important;}
-#vw-graficos .gcard{display:flex;flex-direction:column;min-height:0}#vw-graficos .gtab{flex:1 1 0;min-height:0;overflow:auto}#vw-graficos .gtab td.conta{max-width:260px;overflow:hidden;text-overflow:ellipsis}#vw-graficos .gtab tr.total td{position:sticky;bottom:0}
+#vw-graficos .gcard{display:flex;flex-direction:column;min-height:0}#vw-graficos .gtab{flex:1 1 0;min-height:0;overflow:auto}#vw-graficos .gtab td.conta{max-width:420px;overflow:hidden;text-overflow:ellipsis}#vw-graficos .gtab tr.total td{position:sticky;bottom:0}
 </style>
 <link rel="stylesheet" href="../assets/deck.css?v=202612230809">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
@@ -580,8 +583,8 @@ body.claro input[type=date]{color-scheme:light;}
       Resumo Gerencial
     </button>
     <button class="s-item" data-vw="graficos">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h4V9H3zM10 17h4V4h-4zM17 17h4v-5h-4z"/></svg>
-      Gráficos
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M12 10v9"/></svg>
+      Custos
     </button>
     <button class="s-item" data-vw="lanc">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -722,12 +725,14 @@ body.claro input[type=date]{color-scheme:light;}
         </div>
       </section>
 
-      <!-- ══ 1b · GRÁFICOS ══ -->
+      <!-- ══ 1b · CUSTOS (Quantidade e Valor por Grupo · Placa · Fornecedor) ══ -->
       <section class="vw" id="vw-graficos">
-        <div class="gr3">
-          <div class="card gcard"><div class="gtit">Custo por Grupo</div><div class="gsub">do maior para o menor · qtde de lançamentos e % do total</div><div class="twrap gtab" id="tb-grupo"></div></div>
-          <div class="card gcard"><div class="gtit">Custo por Placa</div><div class="gsub">do maior para o menor · qtde de lançamentos e % do total</div><div class="twrap gtab" id="tb-placa"></div></div>
-          <div class="card gcard"><div class="gtit">Custo por Fornecedor</div><div class="gsub">do maior para o menor · qtde de lançamentos e % do total</div><div class="twrap gtab" id="tb-forn"></div></div>
+        <div class="gt-top"><div class="dims" id="gt-dims">
+          <button class="dimb on" data-g="grupo">Grupo</button><button class="dimb" data-g="equipamento">Placa</button><button class="dimb" data-g="fornecedor">Fornecedor</button>
+        </div></div>
+        <div class="gt2">
+          <div class="gt-c"><div class="gtit">Quantidade</div><div class="twrap gtab" id="tb-qtd"></div></div>
+          <div class="gt-c"><div class="gtit">Valor</div><div class="twrap gtab" id="tb-val"></div></div>
         </div>
       </section>
 
@@ -1180,7 +1185,7 @@ function onFiltroUniVig(){
   _filtroT=setTimeout(()=>{ _filtroT=null; loadRows(); }, 260);
 }
 function marcarCarregando(on){
-  document.querySelectorAll('.twrap,.gr3').forEach(e=>e.classList.toggle('carregando',on));
+  document.querySelectorAll('.twrap').forEach(e=>e.classList.toggle('carregando',on));
   if(on) set('lanc-sub','Carregando…');
 }
 async function onFiltroProj(){ await loadDRE(); render(); renderPlacas(); renderConsol(); }
@@ -1833,20 +1838,23 @@ function barChart(id,pairs,max){
 }
 function renderCharts(rows){
   const cr=rows.filter(counts).concat(contratoPreviaComoLanc().filter(passaExtras), curComb());
-  /* tabelas no padrão do portal no lugar das barras (Renan, 18/12/2026: "não ficaria mais bonito com nossas tabelas padrão? Com quantidade e % do total?") */
-  tabGrp('tb-grupo',cr,'grupo','Grupo',false);
-  tabGrp('tb-placa',cr,'equipamento','Placa',true);
-  tabGrp('tb-forn',cr,'fornecedor','Fornecedor',true);
+  /* duas tabelas, Quantidade e Valor, cada uma do maior para o menor, com o mesmo toggle Grupo · Placa · Fornecedor em cima
+     (Renan, 23/12/2026: "crie 2 tabelas: 1. Quantidade e % 2. Valor e %. Acima, toggles de Grupo, Placa e Fornecedor") */
+  tabGrp('tb-qtd',cr,'n','Quantidade'); tabGrp('tb-val',cr,'v','Valor');
 }
-function tabGrp(id,rows,key,rot,semVazio){
+let GT='grupo';
+const GT_ROT={grupo:'Grupo',equipamento:'Placa',fornecedor:'Fornecedor'};
+document.getElementById('gt-dims').addEventListener('click',e=>{ const b=e.target.closest('.dimb'); if(!b) return; GT=b.dataset.g;
+  document.querySelectorAll('#gt-dims .dimb').forEach(x=>x.classList.toggle('on',x===b)); renderCharts(curRows()); });
+function tabGrp(id,rows,med,rot){
   const el=$(id); if(!el) return;
-  const m=new Map(); rows.forEach(r=>{ const k=r[key]||'—'; if(semVazio&&k==='—') return; const o=m.get(k)||{v:0,n:0}; o.v+=r.valor||0; o.n++; m.set(k,o); });
-  const ls=[...m.entries()].sort((a,b)=>b[1].v-a[1].v), tv=ls.reduce((t,x)=>t+x[1].v,0), tn=ls.reduce((t,x)=>t+x[1].n,0);
-  const pc=v=>tv?(v/tv*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
-  if(!ls.length){ el.innerHTML='<div style="padding:18px;color:var(--txt3);font-size:12px">Sem lançamentos no recorte.</div>'; return; }
-  el.innerHTML=`<table class="dre"><thead><tr><th>${rot}</th><th class="num">Qtde</th><th class="num">Valor</th><th class="num">% do total</th></tr></thead><tbody>`
-    +ls.map(([k,o])=>`<tr><td class="conta" title="${esc(k)}">${esc(k)}</td><td class="num">${o.n.toLocaleString('pt-BR')}</td><td class="num">${fmt(o.v)}</td><td class="num">${pc(o.v)}</td></tr>`).join('')
-    +`<tr class="total"><td class="conta">Total</td><td class="num">${tn.toLocaleString('pt-BR')}</td><td class="num">${fmt(tv)}</td><td class="num">100,0%</td></tr></tbody></table>`;
+  const m=new Map(); rows.forEach(r=>{ const k=r[GT]||'—'; if(GT!=='grupo'&&k==='—') return; const o=m.get(k)||{v:0,n:0}; o.v+=r.valor||0; o.n++; m.set(k,o); });
+  const ls=[...m.entries()].sort((a,b)=>b[1][med]-a[1][med]||b[1].v-a[1].v), t=ls.reduce((s,x)=>s+x[1][med],0);
+  const pc=v=>t?(v/t*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—', nu=v=>Math.round(v).toLocaleString('pt-BR');
+  if(!ls.length){ el.innerHTML='<div style="padding:18px 0;color:var(--txt3);font-size:12px">Sem lançamentos no recorte.</div>'; return; }
+  el.innerHTML=`<table class="dre"><thead><tr><th>${GT_ROT[GT]}</th><th class="num">${rot}</th><th class="num">%</th></tr></thead><tbody>`
+    +ls.map(([k,o])=>`<tr><td class="conta" title="${esc(k)}">${esc(k)}</td><td class="num">${nu(o[med])}</td><td class="num">${pc(o[med])}</td></tr>`).join('')
+    +`<tr class="total"><td class="conta">Total</td><td class="num">${nu(t)}</td><td class="num">100,0%</td></tr></tbody></table>`;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -2241,7 +2249,7 @@ function renderConsol(){
 }
 
 /* ── navegação entre as visões ── */
-const TIT={resumo:'Resumo Gerencial',graficos:'Gráficos',lanc:'Lançamentos',ader:'Aderência ao Processo',placas:'Placas Contrato',consol:'Consolidado Contrato'};
+const TIT={resumo:'Resumo Gerencial',graficos:'Custos por Grupo, Placa e Fornecedor',lanc:'Lançamentos',ader:'Aderência ao Processo',placas:'Placas Contrato',consol:'Consolidado Contrato'};
 function setVw(v){
   VW=v;
   document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
@@ -2341,6 +2349,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612230813"></script>
+<script src="../assets/build-check.js?v=202612230837"></script>
 </body>
 </html>
