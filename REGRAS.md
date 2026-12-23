@@ -43,7 +43,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 2. Resultado: verde `#3BB33B` / vermelho `#FF5252` no escuro; `#00B300` / `#FF0000` no claro. Âmbar `#F4A100` (claro `#E9A400`; dentro de tabela no claro `#B37D00`).
 3. Cabeçalho e linha de total de tabela: `#1C2128` no escuro, `#E1DFD9` no claro. Nos slides da RPS/RPM o cabeçalho do Gerot é `#1C2128` no escuro e `#2A2A2A` no claro.
 4. Card: translúcido. Escuro `rgba(255,255,255,.045)`, claro `rgba(28,27,25,.05)`, filete de 1 px, sem sombra. Todos os cards da mesma cor (nada de card "de destaque" mais escuro ou mais claro).
-5. Custo: gastou mais que a referência = vermelho. Receita: abaixo da referência = vermelho. Custo da DRE vem negativo: inverter o sinal antes de comparar.
+5. Custo: gastou mais que a referência = vermelho. Em escala de cor de custo (ranking de grupo, placa, fornecedor), o que mais gasta é vermelho e o que menos gasta é verde, em % de quantidade e de valor. Receita: abaixo da referência = vermelho. Custo da DRE vem negativo: inverter o sinal antes de comparar.
 6. Faixas de aderência: abaixo de 70% vermelho, 70 a 85% âmbar, 85% ou mais verde. Nota/score: abaixo de 75 vermelho, 75 a 84,9 amarelo, 85 ou mais verde (cada painel com régua própria mantém a sua).
 7. Sem texto laranja em link, legenda ou explicação. Laranja é do subtítulo, do ícone do menu, do toggle ativo e do destaque do gráfico.
 8. Verde e vermelho só para resultado. Série neutra de gráfico é cinza.
