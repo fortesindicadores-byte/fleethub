@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612231137">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Acessos · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -309,6 +309,8 @@ body.claro .cal-c.vaz{background:repeating-linear-gradient(45deg,
 .tsec{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 16px 12px;}
 .pill{display:inline-block;min-width:30px;text-align:center;padding:2px 8px;border-radius:6px;
   font-weight:800;font-size:11px;color:#2A1405;background:var(--laranja);}
+/* no layout novo a etiqueta não tem fundo: a letra vai na cor do texto (Renan, 23/12/2026: "Invisível na visão escura") */
+html.deck table td .pill{color:var(--txt);}
 .mut{color:var(--txt3);}
 .farol{width:11px;height:11px;border-radius:50%;display:inline-block;vertical-align:middle;}
 .farol.on{background:var(--verde);box-shadow:0 0 8px color-mix(in srgb,var(--verde) 60%,transparent);}
@@ -837,7 +839,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612231137"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

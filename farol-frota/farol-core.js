@@ -1061,7 +1061,7 @@ function renderRanking(el,extras){
       // faixas da Média (Renan, 21/10/2026): 90–100 verde · 80–89,9 amarelo · < 80 vermelho
       const sc=u.score==null?'mut':u.score>=90?'#3BB33B':u.score>=80?'#EAB308':'#FF6666';
       return `<tr><td class="mut">${i+1}</td><td><b>${u.cod}</b></td>
-      <td class="num">${u.score==null?'—':`<span class="pill" style="background:${sc}">${pct1(u.score)}</span>`}</td>
+      <td class="num">${u.score==null?'—':`<span class="pill" style="background:${sc};--c:${u.score>=90?'var(--verde,#3BB33B)':u.score>=80?'var(--ambar,#EAB308)':'var(--vermelho,#FF6666)'}">${pct1(u.score)}</span>`}</td>
       ${cell(u.sv,clsPctMeta(u.sv))}${cell(u.se,clsPctMeta(u.se))}${cell(u.cf,clsPctMeta(u.cf))}${cell(u.pv,clsPctMeta(u.pv))}
       ${cell(u.al,u.al==null?'mut':u.al>=80?'cg':'cr')}${cell(u.os,u.os==null?'mut':u.os>=90?'cg':u.os>=70?'cy':'cr')}${cell(u.ck,u.ck==null?'mut':u.ck>=100?'cg':'cr')}${cell(u.dp,dispCls(u.dp))}${cell(u.af,clsPctMeta(u.af,95,85))}${cell(u.mm,clsPctMeta(u.mm,90,75))}${cell(u.ca,clsPctMeta(u.ca,90,75))}
       <td class="num ${cCu(u.cu)}">${u.cu==null?'—':(u.cu>0?'+':'')+pct0(u.cu)}</td>${extras.map(x=>{const r=x.of(u.cod);return `<td class="num ${r.cls}">${r.v}</td>`;}).join('')}</tr>`;}).join('')+'</tbody></table>')+legenda+

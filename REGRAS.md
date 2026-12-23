@@ -119,7 +119,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 5. Mesmo vão entre as colunas (`tabela-vao.js`); coluna com a largura do maior dado.
 6. Linha Total no tom do cabeçalho, somando toda coluna numérica.
 7. Título que repete o nome da visão fica escondido. Texto explicativo vai EMBAIXO da tabela, nunca em cima. Em cima só os botões de troca, à direita.
-8. Pílula e etiqueta dentro de tabela viram texto (cor só na letra) ou farol redondo com texto preto.
+8. Pílula e etiqueta dentro de tabela viram texto (cor só na letra) ou farol redondo com texto preto. Sem fundo, a letra nunca fica na cor escura que ia sobre o fundo (some no tema escuro): cor do texto ou a do resultado.
 9. Unidade e Projeto são sempre duas colunas, e Unidade e Placa também (nunca `Unidade · Placa` numa célula). Papel, situação e observação são coluna, nunca etiqueta colada no nome. Tabela agrupada (unidade com vários pacotes): o nome do grupo vai só na 1ª linha, em coluna própria, sem `rowspan`.
 10. Linhas na altura padrão; não esticar linha para ocupar altura.
 11. Ranking e bottom sempre do pior para o melhor.
