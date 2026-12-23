@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612230809">
+<meta name="build" content="202612231110">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Remuneração · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1497,7 +1497,7 @@ function renderRel(){
   const {cols,out}=relLinhas();
   const idRot=a=>REL_AGR.find(x=>x[0]===a)[1];
   const cel=(v,un)=>v==null?'—':un==='R$/km'?br(v,v<1?3:2):un==='qtd'?br(v,1):br(v,0);
-  $('rel-prev').innerHTML=`<table class="dre" data-no-sort><thead><tr>${REL.agr.map(a=>`<th>${idRot(a)}</th>`).join('')}${cols.map(c=>`<th class="num">${esc(c.rot)} (${c.un==='qtd'?'qtd':c.un})</th>`).join('')}</tr></thead>
+  $('rel-prev').innerHTML=`<table class="dre"><thead><tr>${REL.agr.map(a=>`<th>${idRot(a)}</th>`).join('')}${cols.map(c=>`<th class="num">${esc(c.rot)} (${c.un==='qtd'?'qtd':c.un})</th>`).join('')}</tr></thead>
     <tbody>${out.slice(0,60).map(l=>`<tr>${l.id.map((x,i)=>`<td class="${i?'':'conta uni'}">${esc(REL.agr[i]==='mes'?rotVig(x):x)}</td>`).join('')}${l.vals.map((v,i)=>`<td class="num">${cel(v,cols[i].un)}</td>`).join('')}</tr>`).join('')
       ||'<tr><td class="mut" style="padding:24px;text-align:center">Marque ao menos uma coluna e um agrupamento</td></tr>'}</tbody></table>`;
   const vis=relCorta(REL.agr.length);
@@ -1523,7 +1523,7 @@ async function renderRelEq(){
   let ps; try{ ps=await relDadosEq((f,t)=>{ if(tok===_relTok) set('rel-st',`lendo ${f} de ${t} tabelas do FT…`); }); }
   catch(e){ if(tok===_relTok){ $('rel-prev').innerHTML=`<div class="aviso err" style="margin:12px">Não consegui ler o FT: ${esc(e.message||e)}</div>`; set('rel-st','—'); } return; }
   if(tok!==_relTok) return;
-  $('rel-prev').innerHTML=`<table class="dre" data-no-sort><thead><tr><th>Quinzena</th>${cols.map(c=>`<th class="${c.f==='texto'?'':'num'}">${esc(relRotEq(c))}</th>`).join('')}</tr></thead>
+  $('rel-prev').innerHTML=`<table class="dre"><thead><tr><th>Quinzena</th>${cols.map(c=>`<th class="${c.f==='texto'?'':'num'}">${esc(relRotEq(c))}</th>`).join('')}</tr></thead>
     <tbody>${ps.slice(0,60).map(p=>`<tr><td class="conta uni">${esc(p.per)}</td>${cols.map(c=>`<td class="${c.f==='texto'?'':'num'}">${celEq(p,c)}</td>`).join('')}</tr>`).join('')
       ||'<tr><td class="mut" style="padding:24px;text-align:center">Nenhum equipamento no recorte</td></tr>'}</tbody></table>`;
   const vis=relCorta(1), tc=1+cols.length, vs=vigsSel();
@@ -1637,7 +1637,7 @@ async function ftPinta(){
   const linhas=tabs.map((x,i)=>{ const vv=x.vigs.filter(l=>ps.has(perK(l))), lin=vv.reduce((s,l)=>s+(l.linhas||0),0), nm=cols[i].filter(c=>ftMarcado(x.k,c)).length;
     if(nm){ tl+=lin; tc+=nm; }
     return `<tr><td class="conta uni">${esc(CANAL_ROT[x.c]||x.c)}</td><td>${esc(x.n)}</td><td class="num">${br(vv.length)}</td><td class="num">${br(lin)}</td><td class="num">${br(nm)} de ${br(cols[i].length)}</td></tr>`; });
-  $('ft-res').innerHTML=`<table class="dre" data-no-sort><thead><tr><th>Canal</th><th>Tabela</th><th class="num">Quinzenas com dado</th><th class="num">Linhas</th><th class="num">Campos</th></tr></thead>
+  $('ft-res').innerHTML=`<table class="dre"><thead><tr><th>Canal</th><th>Tabela</th><th class="num">Quinzenas com dado</th><th class="num">Linhas</th><th class="num">Campos</th></tr></thead>
     <tbody>${linhas.join('')}</tbody><tfoot><tr class="total"><td class="conta uni">Total</td><td>${br(tabs.length)} tabela(s)</td><td class="num">${br(pers.length)}</td><td class="num">${br(tl)}</td><td class="num">${br(tc)}</td></tr></tfoot></table>`;
   set('ft-st',`${tabs.length} tabela(s) · ${pers.length} quinzena(s) · ${br(tl)} linhas`);
 }
@@ -2007,7 +2007,7 @@ initApp();
 <script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/sortable-table.js?v=202612111230"></script>
+<script src="../assets/sortable-table.js?v=202612231110"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
 <script src="../assets/xlsx-tabela.js"></script>
@@ -2021,7 +2021,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612230809"></script>
+<script src="../assets/build-check.js?v=202612231110"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

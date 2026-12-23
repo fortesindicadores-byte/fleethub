@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612230809">
+<meta name="build" content="202612231110">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Parâmetros Seara · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -576,7 +576,7 @@ function renderTab(){
   if(!ROWS.length){ $('tab').innerHTML='<div class="vazio-l">Ainda sem parâmetros. O robô Consumo Auto grava a semente a partir da aba Base Remunerado na 1ª carga, ou crie a 1ª vigência em Nova vigência.</div>'; return; }
   const vig=vigentes();
   const th=CAMPOS.map(c=>`<th class="num">${c[1]}</th>`).join('');
-  $('tab').innerHTML='<table class="dre" data-no-sort><thead><tr><th>Modelo</th><th>Vale<br>desde</th>'+th+'<th>Situação</th><th></th></tr></thead><tbody>'
+  $('tab').innerHTML='<table class="dre"><thead><tr><th>Modelo</th><th>Vale<br>desde</th>'+th+'<th>Situação</th><th></th></tr></thead><tbody>'
     + ROWS.map(r=>{
         const sit=r.ativo===false?'<span class="chip in">Desativada</span>':vig.has(r.id)?'<span class="chip at">Vigente</span>':'<span class="chip">Anterior</span>';
         return `<tr class="${r.ativo===false?'off':''}" data-id="${r.id}"><td class="uni"${r.obs?` title="${esc(r.obs)}"`:''}>${esc(r.modelo)}</td><td>${esc(mesCurto(r.vigencia_inicio))}</td>`
@@ -664,7 +664,7 @@ async function leBases(){
   if(error){ $('bases').innerHTML=`<div class="vazio-l">consumo_auto_base: ${esc(error.message)}</div>`; heroBases(); return; }
   BASES=cs||[]; heroBases();
   if(!BASES.length){ $('bases').innerHTML='<div class="vazio-l">O robô ainda não gravou nada (workflow Consumo Auto, modo gravar).</div>'; return; }
-  $('bases').innerHTML='<table class="dre" data-no-sort><thead><tr><th>Aba</th><th class="num">Linhas</th><th>Dados até</th><th>Última carga</th><th>Situação</th><th>Comparação com a aba do Sheets</th></tr></thead><tbody>'
+  $('bases').innerHTML='<table class="dre"><thead><tr><th>Aba</th><th class="num">Linhas</th><th>Dados até</th><th>Última carga</th><th>Situação</th><th>Comparação com a aba do Sheets</th></tr></thead><tbody>'
     + BASES.map(c=>`<tr><td class="uni" title="${esc(c.tabela)}">${esc(NOME_BASE[c.slug]||c.slug)}</td><td class="num">${(c.linhas||0).toLocaleString('pt-BR')}</td><td>${ate(c)}</td><td>${esc(dtHora(c.carregado_em))}</td>`
       + `<td>${c.erro?`<span class="pill err" title="${esc(c.erro)}"><i class="dot r"></i>Falhou · painéis na aba do Sheets</span>`:'<span class="pill ok"><i class="dot v"></i>Painéis lendo o automático</span>'}</td><td class="txt">${esc(res(c))}</td></tr>`).join('')
     + '</tbody></table>';
@@ -734,9 +734,10 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 initApp();
 </script>
 <script src="../assets/mobile.js?v=202612230809"></script>
+<script src="../assets/sortable-table.js?v=202612231110"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612230809"></script>
+<script src="../assets/build-check.js?v=202612231110"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

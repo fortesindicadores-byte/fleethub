@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612230809">
+<meta name="build" content="202612231110">
 <title>Km/L · Eficiência de Combustível</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -624,7 +624,7 @@ table.dre tr.total td.imp-cell{font-size:12px;}
         </div>
         <div class="mx-grid">
           <div class="card tsec">
-            <div class="twrap"><table class="dre" id="tbl-mix" data-no-sort>
+            <div class="twrap"><table class="dre" id="tbl-mix">
               <thead><tr>
                 <th>UNIDADE</th><th>PROJETO</th><th class="num">PLACAS</th>
                 <th class="num">REM FT</th><th class="num">REM KM</th><th class="num">REAL</th>
@@ -641,7 +641,7 @@ table.dre tr.total td.imp-cell{font-size:12px;}
                 <button class="dimb" data-mixdim="modelo" onclick="setMixDim('modelo')">Modelo</button>
               </div>
             </div>
-            <div class="twrap"><table class="dre" id="tbl-mix2" data-no-sort>
+            <div class="twrap"><table class="dre" id="tbl-mix2">
               <thead><tr>
                 <th id="th-mix2">TIPO</th><th class="num">% PLACAS</th><th class="num">% KM</th>
                 <th class="num">KM/L REM</th><th class="num">REAL</th><th class="num sep-l">MÉDIA SIMPLES</th>
@@ -682,7 +682,7 @@ table.dre tr.total td.imp-cell{font-size:12px;}
               <button class="dimb" data-ativdim="tipo" onclick="setAtivDim('tipo')">Tipo veíc.</button>
             </div>
           </div>
-          <div class="twrap"><table class="dre" id="tbl-ativ" data-no-sort>
+          <div class="twrap"><table class="dre" id="tbl-ativ">
             <thead><tr>
               <th id="th-ativ">MODELO</th><th class="num">PLACAS</th><th class="num">ATIVAS</th><th class="num">% DAS ATIVAS</th>
               <th class="num">% KM</th><th class="num">% LITROS</th><th class="num sep-l">KM/L REM</th><th class="num">KM/L REAL</th>
@@ -2134,7 +2134,7 @@ aplicaTema(localStorage.getItem('bi_theme')||'dark');
 <script src="../../assets/mobile.js?v=202612230809"></script>
 <script src="../../assets/modo-tv.js?v=202612211605"></script>
 <script src="../../assets/ctrlk.js"></script>
-<script src="../../assets/sortable-table.js?v=202612111230"></script>
+<script src="../../assets/sortable-table.js?v=202612231110"></script>
 <script src="../../assets/excel-export.js"></script>
 <script src="../../assets/pdf-export.js"></script>
 <script>
@@ -2147,7 +2147,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612230809"></script>
+<script src="../../assets/build-check.js?v=202612231110"></script>
 <script>DeckCards.auto(); togglesTopo();</script>
 </body>
 </html>

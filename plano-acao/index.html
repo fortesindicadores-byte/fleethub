@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612230809">
+<meta name="build" content="202612231110">
 <title>Plano de Ação · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -780,7 +780,7 @@ body.light-mode .kcard-fato{color:#000000!important;}
 <script src="../assets/dispersao-km.js?v=202611181300"></script>
 <script src="../assets/balanco-massa.js"></script>
 <script src="../assets/fca-auto.js?v=202612211437"></script>
-<script src="../assets/fca-tabela.js?v=202611271945"></script>
+<script src="../assets/fca-tabela.js?v=202612231110"></script>
 <script src="../assets/fca-caixa.js?v=202610170015"></script>
 <style>
 /* ── Plano de Ação: nova ação e aviso ── */
@@ -1971,7 +1971,7 @@ function relatorioHTMLpre(vis){
     ||((isAutoAcao(x.a)?0:1)-(isAutoAcao(y.a)?0:1)));
   const pz=a=>{ if(!a.prazo) return '<span class="pa-dim">—</span>'; const st=prazoState({status:a.status,prazo:a.prazo});
     const cor=st==='Vencida'?'var(--vermelho)':'var(--verde)'; return `<span class="pa-far" style="background:${cor}"></span>${String(a.prazo).slice(0,10).split('-').reverse().join('/')}`; };
-  return `<div class="twrap"><table class="dre rel pa-tab" data-no-sort><thead><tr><th>Origem</th><th>Projeto</th><th>Vig.</th><th>Ação</th><th>Resp.</th><th>Prazo</th><th>Status</th></tr></thead><tbody>${
+  return `<div class="twrap"><table class="dre rel pa-tab"><thead><tr><th>Origem</th><th>Projeto</th><th>Vig.</th><th>Ação</th><th>Resp.</th><th>Prazo</th><th>Status</th></tr></thead><tbody>${
     rows.map(({f,a})=>`<tr data-id="${esc(a.id)}"><td class="pa-o">${esc(f.origem||'')}</td><td>${esc(projLabel(f.proj)||'Geral')}</td><td class="pa-v">${esc(f.vig||'')}</td>
       <td class="pa-a">${esc(acaoTxt(a.acao))}</td><td class="pa-r">${esc(a.resp||'—')}</td><td class="pa-p">${pz(a)}</td><td>${chipStatusRel(a.status||DEFAULT_STATUS)}</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -2388,8 +2388,8 @@ initApp();
 <script>FcaBusca.init(function(){ if(typeof aplicar==='function'&&_FATOS) aplicar(); });</script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/sortable-table.js?v=202612111230"></script>
-<script src="../assets/build-check.js?v=202612230809"></script>
+<script src="../assets/sortable-table.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612231110"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

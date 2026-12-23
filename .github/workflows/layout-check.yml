@@ -10,6 +10,10 @@ on:
         description: 'painéis separados por vírgula (vazio = todos)'
         required: false
         default: ''
+      modo:
+        description: 'layout (nada sai do lugar) ou ordena (toda coluna de tabela ordena no clique)'
+        required: false
+        default: 'layout'
       vp:
         description: 'janelas (LxA separadas por vírgula)'
         required: false
@@ -38,4 +42,6 @@ jobs:
           REAL: '1'
           ARQS: ${{ github.event.inputs.arqs }}
           VP: ${{ github.event.inputs.vp }}
-        run: node scripts/layout-adapta-teste.mjs || true
+          MODO: ${{ github.event.inputs.modo }}
+        run: |
+          if [ "$MODO" = "ordena" ]; then VP= node scripts/ordena-teste.mjs || true; else node scripts/layout-adapta-teste.mjs || true; fi

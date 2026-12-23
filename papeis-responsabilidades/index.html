@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612230809">
+<meta name="build" content="202612231110">
 <title>Papéis e Responsabilidades</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -283,7 +283,7 @@ table.dre tr.add:hover{background:transparent;}
       </div>
 
       <div class="card tsec"><div class="twrap">
-        <table class="dre" data-no-sort>
+        <table class="dre">
           <thead><tr><th>Bloco</th><th>Descrição</th><th>Dono</th></tr></thead>
           <tbody id="tb"></tbody>
         </table>
@@ -344,7 +344,7 @@ function render(){
     const op=[ADEF].concat(ns).map(n=>`<option value="${esc(n)}"${n===o?' selected':''}>${esc(n)}</option>`).join('')+'<option value="__novo">+ Outro nome…</option>';
     return `<tr data-i="${i}" style="--oc:${c.c};--oc-bg:${c.bg};--oc-bd:${c.bd}"><td class="bloco"><div class="ed" contenteditable="plaintext-only" data-c="0" data-ph="Bloco">${esc(b)}</div></td>`+
       `<td class="desc"><div class="ed" contenteditable="plaintext-only" data-c="1" data-ph="Descrição da responsabilidade">${esc(d)}</div></td>`+
-      `<td class="dono"><select class="dn${o===ADEF||!o?' adef':''}" data-c="2" title="Dono">${op}</select><span class="gr" title="Arrastar para mudar a ordem">⠿</span><button class="rm" title="Excluir linha" data-rm="${i}">×</button></td></tr>`;
+      `<td class="dono" data-sort="${esc(o)}"><select class="dn${o===ADEF||!o?' adef':''}" data-c="2" title="Dono">${op}</select><span class="gr" title="Arrastar para mudar a ordem">⠿</span><button class="rm" title="Excluir linha" data-rm="${i}">×</button></td></tr>`;
   }).join('')+`<tr class="add"><td colspan="3"><button class="addb" onclick="addLin()">+ linha</button></td></tr>`;
 }
 function marca(st,msg){ const e=$('salvo'); if(!e) return; e.textContent=msg; e.className='salvo '+st; }
@@ -368,7 +368,7 @@ $('tb').addEventListener('dragover',e=>{ if(_de<0) return; const tr=e.target.clo
   const r=tr.getBoundingClientRect(); tr.classList.add(e.clientY<r.top+r.height/2?'sob-cima':'sob-baixo'); });
 $('tb').addEventListener('drop',e=>{ if(_de<0) return; const tr=e.target.closest('tr[data-i]'); if(!tr) return; e.preventDefault();
   const r=tr.getBoundingClientRect(); let p=+tr.dataset.i+(e.clientY<r.top+r.height/2?0:1); const de=_de; _de=-1;
-  const [lin]=LIN.splice(de,1); if(p>de) p--; LIN.splice(p,0,lin); render(); if(p!==de) grava(); });
+  const [lin]=LIN.splice(de,1); if(p>de) p--; LIN.splice(p,0,lin); if(window.SortableTables) SortableTables.limpa($('tb').closest('table')); render(); if(p!==de) grava(); });
 $('tb').addEventListener('dragend',()=>{ _de=-1; _limpaSob(); document.querySelectorAll('#tb tr[draggable]').forEach(t=>{ t.draggable=false; t.classList.remove('arrasta'); }); });
 $('tb').addEventListener('click',e=>{ const b=e.target.closest('[data-rm]'); if(!b) return; const i=+b.dataset.rm, n=LIN[i][0]||'esta linha';
   if(!confirm('Excluir "'+n+'"?')) return; LIN.splice(i,1); render(); grava(); });
@@ -402,8 +402,8 @@ aplicaTema((function(){ try{ return localStorage.getItem('bi_theme'); }catch(e){
 <script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/sortable-table.js?v=202612111230"></script>
+<script src="../assets/sortable-table.js?v=202612231110"></script>
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612230809"></script>
+<script src="../assets/build-check.js?v=202612231110"></script>
 </body>
 </html>

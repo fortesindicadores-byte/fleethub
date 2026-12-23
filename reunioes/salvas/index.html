@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612230809">
+<meta name="build" content="202612231110">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Reuniões salvas · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -540,7 +540,7 @@ function render(){
   if(!ROWS.length){ $('tab').innerHTML='<div class="vazio-l">Nenhuma reunião salva ainda. Na <a href="../../apresentacoes/">RPM</a> ou na <a href="../../rps/">RPS de Frota</a>, o botão <b>Salvar</b> guarda o PDF aqui.</div>'; return; }
   if(!rs.length){ $('tab').innerHTML='<div class="vazio-l">Nada com esses filtros.</div>'; return; }
   const multi=new Set(ROWS.map(r=>r.sigla)).size>1||ADMIN;
-  $('tab').innerHTML='<table class="dre" data-no-sort><thead><tr><th>Reunião</th>'+(multi?'<th>Unidade</th>':'')+'<th>Período</th><th>Título</th><th>Salva em</th><th>Por</th><th class="num">Slides</th><th class="num">Tamanho</th><th></th></tr></thead><tbody>'
+  $('tab').innerHTML='<table class="dre"><thead><tr><th>Reunião</th>'+(multi?'<th>Unidade</th>':'')+'<th>Período</th><th>Título</th><th>Salva em</th><th>Por</th><th class="num">Slides</th><th class="num">Tamanho</th><th></th></tr></thead><tbody>'
     + rs.map((r,i)=>`<tr class="rs" data-i="${i}"><td><span class="tp ${r.tipo.toLowerCase()}">${esc(tipoRot(r.tipo))}</span></td>${multi?`<td class="uni" title="${esc(NOMEB[r.sigla]||'')}">${esc(r.sigla)}</td>`:''}<td>${esc(ReuniaoSalva.periodoTxt(r))}</td><td class="tit" title="${esc(r.titulo||'')}">${r.titulo?esc(r.titulo):'<i>sem título</i>'}</td><td>${esc(dtHora(r.updated_at))}</td><td>${esc(r.updated_nome||'—')}</td><td class="num">${r.paginas==null?'—':r.paginas}</td><td class="num">${kb(r.tamanho)}</td>`
       + `<td><div class="acs"><button class="ib ok" title="Abrir o PDF" data-ac="abre">${ICO_ABRE}</button><button class="ib" title="Baixar" data-ac="baixa">${ICO_BAIXA}</button><button class="ib" title="Mudar o título" data-ac="tit">${ICO_LAPIS}</button><button class="ib del" title="Apagar do portal" data-ac="del">${ICO_DEL}</button></div></td></tr>`).join('')
     + '</tbody></table>';
@@ -621,9 +621,10 @@ initApp();
 </script>
 <script src="../../assets/reuniao-salva.js?v=202612171149"></script>
 <script src="../../assets/mobile.js?v=202612230809"></script>
+<script src="../../assets/sortable-table.js?v=202612231110"></script>
 <script src="../../assets/modo-tv.js?v=202612211605"></script>
 <script src="../../assets/ctrlk.js"></script>
-<script src="../../assets/build-check.js?v=202612230809"></script>
+<script src="../../assets/build-check.js?v=202612231110"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612230809">
+<meta name="build" content="202612231110">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Anomalias de Combustível · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -887,7 +887,7 @@ function desenhaHist(){
   const a0=ANOM.find(a=>a.placa===h.placa);
   set('h-sub',`${a0?`${a0.uni} · ${a0.projeto==='SEARA'?'Seara (Anhanguera)':a0.projeto}${a0.modelo?' · '+a0.modelo:''} · `:''}${br(h.erp.length)} abastecimento(s) no ERP em 2026 · ${br(nApi)} de diesel nas APIs${sis.length?' ('+sis.join(', ')+')':''}${h.semTabOs?' · falta rodar o SQL das correções por abastecimento':''}`);
   if(!meses.length){ $('h-tab').innerHTML='<div class="vazio-l">Nenhum abastecimento desta placa em 2026.</div>'; return; }
-  let html='<table class="dre hist" id="tb-hist" data-no-sort><colgroup><col style="width:8.5%"><col style="width:7%"><col style="width:10%"><col style="width:14.5%"><col style="width:8%"><col style="width:6.5%"><col style="width:8%"><col style="width:7%"><col style="width:8%"><col style="width:7.5%"><col style="width:15%"></colgroup><thead><tr><th>Data</th><th>OS</th><th>Combustível</th><th>Posto</th><th class="num">Hodômetro</th><th class="num">Km (ERP)</th><th class="num">Km corrigido</th><th class="num">Litros (ERP)</th><th class="num">Litros corrigidos</th><th class="num">Valor (R$)</th><th>Nas APIs (mesmo dia)</th></tr></thead><tbody>';
+  let html='<table class="dre hist" id="tb-hist"><colgroup><col style="width:8.5%"><col style="width:7%"><col style="width:10%"><col style="width:14.5%"><col style="width:8%"><col style="width:6.5%"><col style="width:8%"><col style="width:7%"><col style="width:8%"><col style="width:7.5%"><col style="width:15%"></colgroup><thead><tr><th>Data</th><th>OS</th><th>Combustível</th><th>Posto</th><th class="num">Hodômetro</th><th class="num">Km (ERP)</th><th class="num">Km corrigido</th><th class="num">Litros (ERP)</th><th class="num">Litros corrigidos</th><th class="num">Valor (R$)</th><th>Nas APIs (mesmo dia)</th></tr></thead><tbody>';
   meses.forEach(ym=>{
     const rs=h.erp.filter(r=>r.d.slice(0,7)===ym), so=h.soApi.filter(a=>a.d.slice(0,7)===ym), ds=rs.filter(r=>r.diesel);
     const km=ds.reduce((s,r)=>s+r.kmEf,0), lit=ds.reduce((s,r)=>s+r.litEf,0), kmE=ds.reduce((s,r)=>s+r.kmCalc,0), litE=ds.reduce((s,r)=>s+(+r.litros||0),0);
@@ -988,7 +988,7 @@ initApp();
 <script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/sortable-table.js?v=202612111230"></script>
+<script src="../assets/sortable-table.js?v=202612231110"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
 <script>
@@ -1001,7 +1001,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612230809"></script>
+<script src="../assets/build-check.js?v=202612231110"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

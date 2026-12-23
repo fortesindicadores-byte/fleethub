@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612230809">
+<meta name="build" content="202612231110">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Gestão de Pneus · Fleet Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1102,7 +1102,7 @@ html.deck #vw-pressao .dkc .v,html.deck #vw-pressao .dkc .kpi .kv{font-size:32px
           </div>
           <div class="card tsec pr-uni">
             <div class="card-title gtit">Calibragem por Unidade</div>
-            <div class="twrap"><table class="dre" id="tblCalibUnidade" data-no-sort>
+            <div class="twrap"><table class="dre" id="tblCalibUnidade">
               <thead><tr><th>UNIDADE</th><th class="num">AFERIDOS</th><th class="num">PRESSÃO OK</th><th class="num">BAIXA</th><th class="num">ALTA</th><th class="num">% OK</th></tr></thead>
               <tbody id="tbodyCalibUnidade"></tbody>
             </table></div>
@@ -5130,7 +5130,7 @@ try{ if(localStorage.getItem('pneus_mini')==='1'){ document.querySelector('.side
 <script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/sortable-table.js"></script>
+<script src="../assets/sortable-table.js?v=202612231110"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
 <script>
@@ -5143,7 +5143,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612230809"></script>
+<script src="../assets/build-check.js?v=202612231110"></script>
 <script>
 /* no layout novo o número grande e os cards dos painéis de Pneus entram na fileira de cards do padrão (Renan, 03/12/2026:
    "Cards fora do padrão"): as classes próprias da página ganham as do padrão (fin-hero/hval/hdel, kpis/kpi/kl/kv/km) */

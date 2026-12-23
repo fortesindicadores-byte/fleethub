@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612230809">
+<meta name="build" content="202612231110">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Remoção de Placas · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -566,7 +566,7 @@ function tabela(rs,pend){
   const cab=pend
     ?'<th>Placa</th><th>Unidade</th><th>Modelo</th><th>Motivo</th><th>Pedido por</th><th>Pedido em</th><th></th>'
     :'<th>Placa</th><th>Unidade</th><th>Situação</th><th>Motivo</th><th>Pedido por</th><th>Pedido em</th><th>Decidido por</th><th>Decidido em</th><th>Observação</th><th></th>';
-  return `<table class="dre" data-no-sort><thead><tr>${cab}</tr></thead><tbody>`+rs.map(r=>{
+  return `<table class="dre"><thead><tr>${cab}</tr></thead><tbody>`+rs.map(r=>{
     const mod=(r.dados&&r.dados.modelo)||MODELO[r.placa]||'';
     return pend
       ?`<tr><td class="uni">${esc(r.placa)}</td><td>${esc(SIG(r.unidade))}</td><td>${esc(mod)||'—'}</td><td class="mot">${esc(r.motivo||'')}</td><td>${esc(r.solicitado_nome||'—')}</td><td>${dtH(r.solicitado_em)}</td><td>${acoes(r)}</td></tr>`
@@ -646,9 +646,10 @@ try{ aplicaTema(localStorage.getItem('bi_theme')||'dark'); }catch(e){ aplicaTema
 initApp();
 </script>
 <script src="../assets/mobile.js?v=202612230809"></script>
+<script src="../assets/sortable-table.js?v=202612231110"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612230809"></script>
+<script src="../assets/build-check.js?v=202612231110"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

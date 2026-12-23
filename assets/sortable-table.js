@@ -22,13 +22,16 @@
     let s = String(raw==null?'':raw).trim();
     if(!s || s==='—' || s==='-' || s==='–' || /^sem dados$/i.test(s)) return {type:'str', value:null};
 
-    // data dd/mm/yyyy ou dd/mm/yy
-    let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+    // data dd/mm/yyyy ou dd/mm/yy, com ou sem a hora ("23/12/2026 09:15", "23/12 09:15")
+    let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:[ ,]+(\d{1,2}):(\d{2})(?::\d{2})?)?$/);
     if(m){
       let y = +m[3]; if(y < 100) y += 2000;
-      const d = new Date(y, +m[2]-1, +m[1]);
+      const d = new Date(y, +m[2]-1, +m[1], +(m[4]||0), +(m[5]||0));
       if(!isNaN(d)) return {type:'date', value:d.getTime()};
     }
+    // posição do ranking: 1º, 2º…
+    m = s.match(/^(\d+)[ºª°]$/);
+    if(m) return {type:'num', value:+m[1]};
     // mês/ano tipo "jun/26", "Jun/2026"
     m = s.match(/^([a-zçã]{3})[a-zçã]*\/(\d{2,4})$/i);
     if(m && MESES[normTxt(m[1]).slice(0,3)]!=null){
@@ -42,8 +45,9 @@
     // número (aceita R$, %, pp, anos/dias, ▲▼, parênteses p/ negativo)
     let t = s.replace(/^[▲▼\s]+/,'').replace(/^R\$\s*/i,'').trim();
     t = t.replace(/\s*(pp|anos?|dias?|km\/l|km|(?<!mi)l|%)\s*$/i,'').trim();
+    t = t.replace(/^\u2212/,'-');                       // sinal de menos tipográfico
     const neg = /^-/.test(t) || /^\(.*\)$/.test(t);
-    t = t.replace(/^[-+]/,'').replace(/^\(|\)$/g,'').trim();
+    t = t.replace(/^[-+]\s*/,'').replace(/^\(|\)$/g,'').trim();
     let num = null;
     // número abreviado do portal: 158.10k · 468k · 1,25 mi · 1.09 mi · 2 bi
     // (bug real, 11/12/2026: "158.10k" virava texto e a coluna Δ BRL ordenava
@@ -75,10 +79,41 @@
     return c * dir;
   }
 
+  // grade de um grupo de linhas: para cada linha, a célula que ocupa cada coluna (respeita rowspan e colspan)
+  function grade(rows){
+    const g = [];
+    Array.from(rows).forEach((tr,i)=>{
+      g[i] = g[i] || [];
+      let c = 0;
+      Array.from(tr.cells).forEach(cel=>{
+        while(g[i][c]) c++;
+        const rs = cel.rowSpan||1, cs = cel.colSpan||1;
+        for(let y=0;y<rs && i+y<rows.length;y++){ g[i+y] = g[i+y] || []; for(let x=0;x<cs;x++) g[i+y][c+x] = cel; }
+        c += cs;
+      });
+    });
+    return g;
+  }
+
   function headerColIndex(th){
+    const thead = th.closest('thead');
+    if(thead && thead.rows.length>1){
+      const g = grade(thead.rows), i = (g[g.length-1]||[]).indexOf(th);
+      if(i>=0) return i;
+    }
     let idx = 0, sib = th.previousElementSibling;
     while(sib){ idx += parseInt(sib.getAttribute('colspan')||'1',10); sib = sib.previousElementSibling; }
     return idx;
+  }
+
+  // todo <th> que chega à última linha do cabeçalho: inclui o que vem de cima com rowspan (Unid. e Projeto sobre os meses)
+  function headerCells(table){
+    const hr = getHeaderRow(table); if(!hr) return [];
+    if(table.tHead && table.tHead.rows.length>1){
+      const g = grade(table.tHead.rows), ult = g[g.length-1]||[];
+      return Array.from(new Set(ult)).filter(c=>c && c.tagName==='TH');
+    }
+    return Array.from(hr.children).filter(c=>c.tagName==='TH');
   }
 
   // linha de cabeçalho "de verdade": última <tr> do <thead>, ou — se não
@@ -103,7 +138,32 @@
     return false;
   }
 
+  function chaveDe(cell){
+    return parseKey(cell ? (cell.dataset && cell.dataset.sort!=null ? cell.dataset.sort : cell.textContent) : '');
+  }
+
+  // tabela em blocos (FCA: um <tbody class="fg"> por fato, com células mescladas): o BLOCO anda inteiro.
+  // A chave do bloco é o menor valor da coluna (crescente) ou o maior (decrescente) entre as linhas dele.
+  function emBlocos(table){
+    const bs = Array.from(table.tBodies);
+    return bs.length>0 && bs.every(b=>b.classList.contains('fg'));
+  }
+  function applySortBlocos(table, colIdx, dir){
+    const bs = Array.from(table.tBodies).map(b=>{
+      const cels = Array.from(new Set(grade(b.rows).map(l=>l[colIdx]).filter(Boolean)));
+      const ks = cels.map(chaveDe).sort((x,y)=>compareForSort(x,y,dir));
+      return {b, key: ks[0] || {type:'str', value:null}};
+    });
+    bs.sort((x,y)=>compareForSort(x.key,y.key,dir));
+    table.__stSorting = true;
+    const frag = document.createDocumentFragment();
+    bs.forEach(x=>frag.appendChild(x.b));
+    table.appendChild(frag);
+    queueMicrotask(()=>{ table.__stSorting = false; });
+  }
+
   function applySort(table, colIdx, dir){
+    if(emBlocos(table)) return applySortBlocos(table, colIdx, dir);
     const tbody = table.tBodies[table.tBodies.length-1];
     if(!tbody) return;
     const headerRow = getHeaderRow(table);
@@ -117,38 +177,56 @@
     // data-sort na célula manda no lugar do texto: serve para colunas cujo
     // rótulo não ordena sozinho — "Vencida · 12d" (ordena por dias de atraso)
     // ou um chip de etapa (ordena pelo fluxo, não pelo alfabeto).
-    const withKey = dataRows.map(r=>{
-      const cell = r.children[colIdx];
-      const raw = cell ? (cell.dataset && cell.dataset.sort!=null ? cell.dataset.sort : cell.textContent) : '';
-      return {r, key: parseKey(raw)};
-    });
-    withKey.sort((a,b)=>compareForSort(a.key,b.key,dir));
+    const ordena = rs => rs.map(r=>({r, key: chaveDe(r.children[colIdx])}))
+      .sort((a,b)=>compareForSort(a.key,b.key,dir)).map(x=>x.r);
 
     table.__stSorting = true;
     const frag = document.createDocumentFragment();
-    withKey.forEach(x=>frag.appendChild(x.r));
-    placeholderRows.forEach(r=>frag.appendChild(r));
+    // linha de título no meio do corpo (mês, área): ordena DENTRO de cada grupo, sem tirar o título do lugar
+    const primeira = allRows.find(r=>r!==headerRow);
+    if(dataRows.length && placeholderRows.length && primeira===placeholderRows[0]){
+      let grp = [];
+      const solta = ()=>{ ordena(grp).forEach(r=>frag.appendChild(r)); grp = []; };
+      allRows.forEach(r=>{
+        if(r===headerRow || totalRows.includes(r)) return;
+        if(placeholderRows.includes(r)){ solta(); frag.appendChild(r); } else grp.push(r);
+      });
+      solta();
+    } else {
+      ordena(dataRows).forEach(r=>frag.appendChild(r));
+      placeholderRows.forEach(r=>frag.appendChild(r));
+    }
     totalRows.forEach(r=>frag.appendChild(r));
     tbody.appendChild(frag);
     queueMicrotask(()=>{ table.__stSorting = false; });
   }
 
-  function clearActive(headerRow, exceptTh){
-    Array.from(headerRow.children).forEach(c=>{
+  // A ordem escolhida sobrevive quando o painel recria a <table> inteira (salvar uma ação, trocar filtro):
+  // fica guardada pela assinatura dela (id + rótulos do cabeçalho + posição entre as iguais).
+  const GUARDA = {};
+  function assinatura(table){
+    const de = t => (t.id||'')+'|'+headerCells(t).map(c=>c.textContent.trim()).join('|');
+    const s = de(table);
+    const iguais = Array.from(document.querySelectorAll('table')).filter(t=>t===table || (t.className===table.className && de(t)===s));
+    return s+'#'+iguais.indexOf(table);
+  }
+
+  function clearActive(table, exceptTh){
+    headerCells(table).forEach(c=>{
       if(c!==exceptTh) c.classList.remove('st-active','st-asc','st-desc');
     });
   }
 
   function onHeaderClick(table, th){
-    const headerRow = th.parentElement;
     const wasAsc = th.classList.contains('st-active') && th.classList.contains('st-asc');
     const dir = wasAsc ? -1 : 1;
-    clearActive(headerRow, th);
+    clearActive(table, th);
     th.classList.add('st-active');
     th.classList.toggle('st-asc', dir===1);
     th.classList.toggle('st-desc', dir===-1);
     const colIdx = headerColIndex(th);
     table.__stActive = {colIdx, dir, text: th.textContent.trim()};
+    GUARDA[assinatura(table)] = {colIdx, dir};
     applySort(table, colIdx, dir);
   }
 
@@ -239,17 +317,15 @@
       const obs = new MutationObserver(()=>{
         if(table.__stSorting) return;
         alinhaCabecalhos(table);
-        const hr = getHeaderRow(table);
-        if(hr) Array.from(hr.children).forEach(th=>{ if(th.tagName==='TH') wireHeader(table, th); });
+        headerCells(table).forEach(th=>wireHeader(table, th));
         if(table.__stActive){
-          const hr2 = getHeaderRow(table);
-          const cells = hr2 ? Array.from(hr2.children).filter(c=>c.tagName==='TH') : [];
-          let target = cells[table.__stActive.colIdx];
+          const cells = headerCells(table);
+          let target = cells.find(c=>headerColIndex(c)===table.__stActive.colIdx);
           if(!target || target.textContent.trim()!==table.__stActive.text){
             target = cells.find(c=>c.textContent.trim()===table.__stActive.text);
           }
           if(target){
-            clearActive(hr2, target);
+            clearActive(table, target);
             target.classList.add('st-active', table.__stActive.dir===1?'st-asc':'st-desc');
             applySort(table, headerColIndex(target), table.__stActive.dir);
           } else {
@@ -262,9 +338,24 @@
     const headerRow = getHeaderRow(table);
     if(!headerRow) return;                // sem cabeçalho ainda: o observador religa
     table.classList.add('st-enabled');
-    Array.from(headerRow.children).forEach(th=>{
-      if(th.tagName==='TH') wireHeader(table, th);
-    });
+    headerCells(table).forEach(th=>wireHeader(table, th));
+    if(!table.__stActive && Object.keys(GUARDA).length){
+      const g = GUARDA[assinatura(table)];
+      const th = g && headerCells(table).find(c=>headerColIndex(c)===g.colIdx);
+      if(th && th.dataset.stWired){
+        table.__stActive = {colIdx:g.colIdx, dir:g.dir, text:th.textContent.trim()};
+        th.classList.add('st-active', g.dir===1?'st-asc':'st-desc');
+        applySort(table, g.colIdx, g.dir);
+      }
+    }
+  }
+
+  // volta à ordem do painel (quem arrasta linhas à mão chama antes de redesenhar)
+  function limpa(table){
+    if(!table) return;
+    delete GUARDA[assinatura(table)];
+    table.__stActive = null;
+    clearActive(table, null);
   }
 
   // tabela sem sort também precisa realinhar depois do re-render
@@ -305,5 +396,5 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.SortableTables = { scan };
+  window.SortableTables = { scan, limpa };
 })();

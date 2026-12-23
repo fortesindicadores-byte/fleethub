@@ -94,7 +94,7 @@
       if (!porK[k]) { porK[k] = { k, rows: [] }; grupos.push(porK[k]); } porK[k].rows.push({ r, i }); });
     const prazoBR = p => p ? String(p).slice(0, 10).split('-').reverse().join('/') : '—';
     const nCol = o.uni ? 9 : 8;
-    let h = `<div class="rel-section"><div class="rel-wrap"><table class="rel fg-rel" data-no-sort><thead><tr>` +
+    let h = `<div class="rel-section"><div class="rel-wrap"><table class="rel fg-rel"><thead><tr>` +
       (o.uni ? '<th class="c-uni" title="Unidade">Unid.</th>' : '') + '<th class="c-proj">Projeto</th><th class="c-vig" title="Vigência">Vig.</th>' +
       '<th class="c-fato">Fato</th><th class="c-txt">Causa</th><th class="c-txt">Ação</th>' +
       '<th class="c-resp" title="Responsável">Resp.</th><th class="c-prazo">Prazo</th><th class="c-st">Status</th></tr></thead>';
