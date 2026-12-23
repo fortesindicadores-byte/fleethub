@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612230837">
+<meta name="build" content="202612230847">
 <title>Carta de Custos · API</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1852,8 +1852,13 @@ function tabGrp(id,rows,med,rot){
   const ls=[...m.entries()].sort((a,b)=>b[1][med]-a[1][med]||b[1].v-a[1].v), t=ls.reduce((s,x)=>s+x[1][med],0);
   const pc=v=>t?(v/t*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—', nu=v=>Math.round(v).toLocaleString('pt-BR');
   if(!ls.length){ el.innerHTML='<div style="padding:18px 0;color:var(--txt3);font-size:12px">Sem lançamentos no recorte.</div>'; return; }
-  el.innerHTML=`<table class="dre"><thead><tr><th>${GT_ROT[GT]}</th><th class="num">${rot}</th><th class="num">%</th></tr></thead><tbody>`
-    +ls.map(([k,o])=>`<tr><td class="conta" title="${esc(k)}">${esc(k)}</td><td class="num">${nu(o[med])}</td><td class="num">${pc(o[med])}</td></tr>`).join('')
+  /* % com a letra em escala verde → amarelo → vermelho, do maior para o menor, como a condicional do Excel (menor · mediana · maior)
+     (Renan, 23/12/2026: "pintar no % do verde - amarelo - vermelho, de mais pra menos… pintando apenas fonte") */
+  const vs=ls.map(x=>x[1][med]), mx=vs[0], mn=vs[vs.length-1], h=vs.length>>1, md=vs.length%2?vs[h]:(vs[h-1]+vs[h])/2;
+  const cor=v=>{ if(mx===mn) return ''; const alto=v>=md, f=Math.round((alto?(mx>md?(v-md)/(mx-md):1):(md>mn?(md-v)/(md-mn):1))*100);
+    return ` style="color:color-mix(in srgb,var(${alto?'--verde':'--vermelho'}) ${f}%,var(--ambar))!important;font-weight:600"`; };
+  el.innerHTML=`<table class="dre" data-vao="0" style="table-layout:fixed;width:100%"><colgroup><col style="width:52%"><col style="width:26%"><col style="width:22%"></colgroup><thead><tr><th>${GT_ROT[GT]}</th><th class="num">${rot}</th><th class="num">%</th></tr></thead><tbody>`
+    +ls.map(([k,o])=>`<tr><td class="conta" title="${esc(k)}">${esc(k)}</td><td class="num">${nu(o[med])}</td><td class="num"${cor(o[med])}>${pc(o[med])}</td></tr>`).join('')
     +`<tr class="total"><td class="conta">Total</td><td class="num">${nu(t)}</td><td class="num">100,0%</td></tr></tbody></table>`;
 }
 
@@ -2349,6 +2354,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612230837"></script>
+<script src="../assets/build-check.js?v=202612230847"></script>
 </body>
 </html>
