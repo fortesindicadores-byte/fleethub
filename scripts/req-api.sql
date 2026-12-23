@@ -5,7 +5,7 @@
 --                  gravada pelo robô scripts/req-api-robot.mjs. O mês (vigencia) é a data de
 --                  ENTRADA DA NF (Renan, 17/12/2026: "Data de entrada da NF"); item ainda sem
 --                  NF fica no mês da RC e não sobe para o Real.
--- req_api_ajuste : o que a unidade edita — só o grupo e o rateio de uma placa em duas linhas.
+-- req_api_ajuste : o que a unidade edita — o grupo, a descrição e o rateio do valor entre grupos na mesma placa.
 -- req_api_carga  : uma linha por rodada do robô.
 --
 -- Leitura: admin ou quem tem a unidade (fca_has_unit). Escrita do item: só o robô (service_role).
@@ -50,7 +50,7 @@ create table if not exists public.req_api_ajuste (
   handle_req   bigint primary key,
   unidade      text not null,
   grupo        text,
-  rateio       jsonb,                          -- [{"placa":"ABC1D23","valor":300}] = a parte que vai para a outra placa (o resto fica na placa da RC)
+  rateio       jsonb,                          -- [{"grupo":"Freios","valor":300}] = a parte de cada grupo a mais (o resto fica no grupo principal)
   updated_at   timestamptz not null default now(),
   updated_by   uuid references auth.users(id) on delete set null,
   updated_nome text

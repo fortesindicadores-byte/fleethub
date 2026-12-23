@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612221149">
+<meta name="build" content="202612230757">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -471,14 +471,14 @@ table.dre td.forte{font-weight:800;color:var(--txt);}
 .mbg{display:none;position:fixed;inset:0;background:rgba(6,9,14,.66);backdrop-filter:blur(3px);
   z-index:900;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;}
 .mbg.open{display:flex;}
-.mbox{background:var(--pop);border:1px solid var(--card-brd);border-radius:14px;width:100%;max-width:760px;
+.mbox{background:var(--pop);border:1px solid var(--card-brd);border-radius:14px;width:100%;max-width:1180px;
   box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;}
-.mhead{display:flex;align-items:center;gap:12px;padding:16px 20px 12px;border-bottom:1px solid var(--linha);}
+.mhead{display:flex;align-items:center;gap:12px;padding:20px 28px 16px;border-bottom:1px solid var(--linha);}
 .mhead h3{flex:1;font-size:14.5px;font-weight:800;color:var(--txt);}
 .mx{background:transparent;border:0;color:var(--txt3);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;}
 .mx:hover{color:var(--vermelho);}
-.mbody{padding:16px 20px;display:flex;flex-direction:column;gap:12px;}
-.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.mbody{padding:24px 28px;display:flex;flex-direction:column;gap:18px;}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px;}
 .mgrid-4{grid-template-columns:repeat(4,minmax(0,1fr));}
 .mf{display:flex;flex-direction:column;gap:5px;min-width:0;}
 .mf-wide{width:100%;}
@@ -503,7 +503,7 @@ body.claro .ac-pop{box-shadow:0 18px 44px rgba(15,23,42,.20), 0 3px 10px rgba(15
 .ac-opt{padding:6px 10px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--txt);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ac-opt:hover,.ac-opt.on{background:var(--hover);}
 .mhint{font-size:11px;color:var(--txt3);line-height:1.5;}
-.mfoot{display:flex;align-items:center;gap:10px;padding:13px 20px 16px;border-top:1px solid var(--linha);}
+.mfoot{display:flex;align-items:center;gap:10px;padding:16px 28px 20px;border-top:1px solid var(--linha);}
 .mfoot-r{margin-left:auto;display:flex;gap:8px;}
 .mfoot button{font-family:inherit;font-size:11px;font-weight:800;text-transform:uppercase;
   letter-spacing:.6px;padding:9px 18px;border-radius:7px;cursor:pointer;border:1px solid transparent;}
@@ -1227,7 +1227,9 @@ function atualizaSub(){
   const uL=u.length===1?NOME_BASE(u[0]):u.length+' unidades';
   const vL=v.length===1?vigLabel(v[0]).toUpperCase():v.length+' vigências';
   const now=new Date();
-  set('titSub', `${uL} · ${vL} · atualizado ${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`);
+  // só unidade e vigência (Renan, 23/12/2026); a hora da leitura fica na dica
+  set('titSub', `${uL} · ${vL}`);
+  document.getElementById('titSub').title=`Tela carregada ${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
 }
 /* COMBUSTÍVEIS — realizado dos abastecimentos do ERP (Renan, 09/10/2026).
    As regras (só OS encerradas, só diesel e Arla, unidade pelo projeto da OS,
@@ -2144,6 +2146,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612221149"></script>
+<script src="../assets/build-check.js?v=202612230757"></script>
 </body>
 </html>

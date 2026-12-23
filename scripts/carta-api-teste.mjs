@@ -3,7 +3,7 @@ import http from 'http'; import fs from 'fs'; import path from 'path';
 /* a Carta · API está só com o dono do portal enquanto valida: o e-mail sai da própria página */
 const DONO=(fs.readFileSync(new URL('../carta-api/index.html', import.meta.url),'utf8').match(/const ADMIN_EMAIL='([^']+)'/)||[])[1]||'';
 // Carta de Custos · API (Renan, 17/12/2026: "Agora vamos para a API Requisições"). Os lançamentos
-// vêm de req_api_item (robô da API do Benner); a unidade só troca o grupo e rateia entre placas
+// vêm de req_api_item (robô da API do Benner); a unidade troca o grupo e rateia entre grupos na mesma placa
 // (req_api_ajuste). Banco dublado. CHART_JS e DATALABELS obrigatórios; SHOT_DIR salva prints.
 const CHART_JS=process.env.CHART_JS, DL=process.env.DATALABELS, SHOT=process.env.SHOT_DIR, ROOT=process.cwd();
 if(!CHART_JS||!DL){ console.error('defina CHART_JS e DATALABELS'); process.exit(2); }
@@ -56,7 +56,7 @@ const linhas=pg=>pg.evaluate(()=>{setVw('lanc');return [...document.querySelecto
 {
   const pg=await abre(1600,900,'escuro');
   const sub=await pg.evaluate(()=>$('titSub').textContent);
-  t(/API do Benner/.test(sub),'subtítulo diz API do Benner → '+sub);
+  t(/API do Benner/.test(await pg.evaluate(()=>$('titSub').title)),'a dica do subtítulo diz API do Benner');
   t(await pg.evaluate(()=>!document.getElementById('add-lanc-btn')||$('add-lanc-btn').offsetParent===null),'sem "+ lançar custo"');
   let L=await linhas(pg); t(L.length===5,'5 itens de RC na tabela (os de RC ficam, de qualquer conta) → '+L.length);
   const r1=await pg.evaluate(()=>ROWS.find(r=>r.id==='1')); t(r1&&r1.valor===1000&&r1.nf==='701'&&r1.oc==='4501'&&r1.fornecedor==='OFICINA TESTE','valor da OC, NF e fornecedor → '+JSON.stringify(r1&&{v:r1.valor,nf:r1.nf}));
@@ -83,7 +83,10 @@ const linhas=pg=>pg.evaluate(()=>{setVw('lanc');return [...document.querySelecto
   t(await pg.evaluate(()=>{const td=document.querySelector('#tbl-lanc tr.pend td');return !td||getComputedStyle(td).boxShadow==='none';}),'sem a faixa laranja nas pendentes');
   const tot=await pg.evaluate(()=>$('lanc-total').textContent); t(/4\.?880|4,88/.test(tot)||tot.length>0,'total no pé → '+tot);
   const pz=await pg.evaluate(()=>ROWS.filter(r=>r.razao).map(r=>r.pacote).join('|')); t(pz==='Pneus|Manutenção','pneus do razão no pacote Pneus, lavação em Manutenção → '+pz);
-  // ajuste: troca o grupo e rateia 300 para outra placa
+  const fs=await pg.evaluate(()=>{const n=()=>[...new Set([...document.querySelectorAll('#tbl-lanc tr[data-id]')].map(tr=>tr.lastElementChild.textContent.trim()))];selStatus.add('Não iniciado');render();const a=n();selStatus.clear();render();return [a,n().length,!!$('ms-status'),$('titSub').textContent];});
+  t(fs[0].length===1&&fs[0][0]==='Não iniciado'&&fs[1]===3&&fs[2],'filtro Status recorta a tabela → '+JSON.stringify(fs));
+  t(!/API|atualizado/.test(fs[3])&&fs[3].split('·').length===2,'subtítulo só com unidade e vigência → '+fs[3]);
+  // ajuste: troca o grupo e rateia 300 para outro grupo da mesma placa
   await pg.evaluate(()=>abrirAjuste('4'));
   t(await pg.evaluate(()=>$('mbgA').classList.contains('open')),'clicar na linha abre a caixa de ajuste');
   await pg.waitForTimeout(500);
@@ -91,17 +94,21 @@ const linhas=pg=>pg.evaluate(()=>{setVw('lanc');return [...document.querySelecto
   t(cx[0]&&cx[1]==='0px'&&cx[2]==='0px','caixa no padrão do layout novo (quadrada, campos quadrados) → '+JSON.stringify(cx));
   if(process.env.SHOT_DIR) await pg.screenshot({path:process.env.SHOT_DIR+'/carta-api-caixa.png'});
   const ops=await pg.evaluate(()=>[...$('aj-grupo').options].map(o=>o.value)); t(ops.includes('Diversos')&&ops.includes('Freios'),'grupos da conta na lista → '+ops.length);
-  await pg.evaluate(()=>{ $('aj-grupo').value='Freios'; $('aj-desc').value='JUNTA DO CABEÇOTE'; ajLinha('XYZ9A88',300); });
-  const resto=await pg.evaluate(()=>document.querySelector('#aj-rat .resto').textContent); t(/300,00/.test(resto),'resto da placa original 300 → '+resto);
+  await pg.evaluate(()=>{ $('aj-grupo').value='Freios'; $('aj-desc').value='JUNTA DO CABEÇOTE'; ajLinha('Embreagem',300); });
+  const resto=await pg.evaluate(()=>$('aj-vl0').value); t(resto==='300,00','resto no grupo principal 300 → '+resto);
   await pg.evaluate(()=>ajSalva()); await pg.waitForTimeout(600);
   const up=await pg.evaluate(()=>window.__up.filter(x=>x[0]==='req_api_ajuste').pop());
-  t(up&&up[1].handle_req===4&&up[1].grupo==='Freios'&&up[1].descricao==='JUNTA DO CABEÇOTE'&&up[1].rateio.length===1&&up[1].rateio[0].valor===300,'grava grupo, descrição e rateio em req_api_ajuste → '+JSON.stringify(up&&up[1]));
+  t(up&&up[1].handle_req===4&&up[1].grupo==='Freios'&&up[1].descricao==='JUNTA DO CABEÇOTE'&&up[1].rateio.length===1&&up[1].rateio[0].valor===300&&up[1].rateio[0].grupo==='Embreagem'&&!('placa' in up[1].rateio[0]),'grava grupo, descrição e rateio em req_api_ajuste → '+JSON.stringify(up&&up[1]));
   t(await pg.evaluate(()=>ROWS.find(r=>r.id==='4').descricao==='JUNTA DO CABEÇOTE'),'descrição editada aparece na linha');
   const sp=await pg.evaluate(()=>ROWS.filter(r=>r.id.split('#')[0]==='4').map(r=>[r.equipamento,r.valor,r.grupo]));
-  t(sp.length===2&&sp[0][1]===300&&sp[1][0]==='XYZ9A88'&&sp[1][1]===300&&sp.every(x=>x[2]==='Freios'),'linha repartida em duas placas, grupo novo → '+JSON.stringify(sp));
+  t(sp.length===2&&sp[0][1]===300&&sp[1][0]===sp[0][0]&&sp[1][1]===300&&sp[0][2]==='Freios'&&sp[1][2]==='Embreagem','linha repartida em dois grupos na mesma placa → '+JSON.stringify(sp));
   // rateio maior que o valor é recusado
-  await pg.evaluate(()=>{abrirAjuste('1');ajLinha('XYZ9A88',5000);ajSalva();});
+  await pg.evaluate(()=>{abrirAjuste('1');ajLinha('Embreagem',5000);ajSalva();});
   t(await pg.evaluate(()=>(window.__al||[]).some(m=>/passa do valor/.test(m))),'rateio acima do valor recusado');
+  await pg.evaluate(()=>{window.__al=[];fecharAjuste();abrirAjuste('1');ajLinha($('aj-grupo').value,10);ajSalva();});
+  t(await pg.evaluate(()=>(window.__al||[]).some(m=>/duas vezes/.test(m))),'grupo repetido recusado');
+  const lg=await pg.evaluate(()=>{const b=document.querySelector('#mbgA .mbox').getBoundingClientRect(),m=$('mbgA');return [Math.round(b.width),m.scrollHeight<=m.clientHeight+1];});
+  t(lg[0]===1180&&lg[1],'caixa de 1180 px, sem rolagem → '+JSON.stringify(lg));
   await pg.evaluate(()=>fecharAjuste());
   // voltar ao sugerido
   await pg.evaluate(()=>{abrirAjuste('4');return ajVolta();}); await pg.waitForTimeout(600);
