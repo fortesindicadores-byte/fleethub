@@ -81,6 +81,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 3. **Ano é o primeiro filtro** de todo painel. Vigência lista só os meses dos anos marcados.
 4. Vigência: da mais recente para a mais antiga, só meses com realizado, abrindo no último mês com realizado e acompanhando o dado novo (`_vigAuto`).
 5. Todo filtro é multi-select com busca, "Todos" e contagem laranja. As opções de um filtro seguem o que está marcado nos outros.
+11. Cartas: filtro **Posse** (Próprias · Locadas · Não identificada) depois do Placa, pelo campo Empresa locadora do Freightech (CONLOG ou vazio = própria).
 6. Unidade aparece só pela SIGLA (CBA, MCC), sem tier. O projeto separa o tier. Na tela, ANG aparece ANH e GNA aparece GOI. Exceção: FCA · Admin e Aderência ao Processo mostram CBA e MCC por tier (CBA T1, CBA T1 WH, CBA T2, MCC T1, MCC T2).
 7. Filtro que só vale numa visão aparece só nela.
 8. **Os filtros ficam na linha do título**: o centro dos filtros é o centro do título (não o do bloco título + subtítulo). O que fica ao lado deles (tema, ações) alinha ao mesmo centro.
@@ -168,6 +169,8 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. Esc fecha. O número da causa e da ação é travado.
 9. **Tamanho da caixa**: a do FCA é 1180 px; a de lançamento (Carta de Custos e Carta · API) é 940 px. Pediu caixa maior: ela cresce na LARGURA e na ALTURA, na mesma proporção, com os campos nos MESMOS lugares; nunca só para os lados e nunca rearranjando.
 10. Carta · API: o rateio é entre GRUPOS na mesma placa (freio e embreagem na mesma nota), nunca entre placas. O que não foi para outro grupo fica no primeiro.
+11. Carta · API, custo retroativo: custo sem NF passa sozinho para o mês seguinte até a NF entrar (OC cancelada não passa). Nas tabelas de Custos a coluna "Retroativo" fica antes de Quantidade e de Valor; em Lançamentos, o mês da RC com farol (vermelho = falta justificar). Todo retroativo exige a justificativa do gestor no mês (de dez/26 em diante).
+12. Carta · API: a conta se altera na caixa, à direita do Grupo. Toda conta alterada aparece na visão Contas Alteradas, com a conta antiga e a alterada.
 8. Carta de Custos: digitar a placa escolhe sozinho o projeto do ativo (Ginfo); continua dando para trocar.
 
 ## 12. Slides e reuniões (RPS e RPM)

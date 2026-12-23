@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612231122">
+<meta name="build" content="202612231159">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -550,7 +550,7 @@ body.claro input[type=date]{color-scheme:light;}
 <link rel="stylesheet" href="../assets/deck.css?v=202612230809">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202612151500"></script>
-<script src="../assets/carta-calc.js?v=202612231122"></script>
+<script src="../assets/carta-calc.js?v=202612231159"></script>
 </head>
 <body>
 
@@ -656,6 +656,11 @@ body.claro input[type=date]{color-scheme:light;}
         <div class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h3M11 12h7"/></svg>
           Placa<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
+        <div class="ms-wrap" id="ms-posse" style="display:none" title="Placa locada ou própria, pelo cadastro do Freightech"><button class="ms-btn" onclick="toggleMs('ms-posse')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h3M11 12h7"/></svg>
+          Posse<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
         </div>
         <div class="ms-wrap" id="ms-rc"><button class="ms-btn" onclick="toggleMs('ms-rc')">
@@ -972,6 +977,8 @@ const stRC=r=>{ if(!manual(r)) return null; const v=String(r.rc||'').trim();
   return r.aprovado?'Aprovada':'Aguardando aprovação'; };
 const stOC=r=>manual(r)?(String(r.oc||'').trim()?(r.aprovado_oc?'Aprovada':'Aguardando aprovação'):'Em branco'):null;
 const stNF=r=>manual(r)?(String(r.nf||'').trim()?'Lançada':'Em branco'):null;
+// LOCADA × PRÓPRIA (Renan, 23/12/2026: "Deve ter um filtro pra selecionar Locadas e Própias"): cadastro do Freightech (CC.posseDe)
+const selPosse=new Set(), OPS_POSSE=['Próprias','Locadas','Não identificada'];
 const filtroDoc=()=>!!(selRC.size||selOC.size||selNF.size);
 /* PACOTE (Renan, 07/10/2026: "Caso filtre o pacote pneus ou conta relacionada a
    pneus devem aparecer apenas os grupos de pneus para lançar"): Manutenção e
@@ -993,6 +1000,7 @@ const passaExtras=r=>(!selPac.size||selPac.has(pacDe(r)))
   && (!selGrupo.size||selGrupo.has(r.grupo||'—'))
   && (!selForn.size||selForn.has(r.fornecedor||'—'))
   && (!selPlaca.size||selPlaca.has(plDe(r)))
+  && (!selPosse.size||selPosse.has(CC.posseDe(r.equipamento)))
   && (!selConta.size||selConta.has(r.conta||'—'))
   && (!selData.size||selData.has(String(r.data||'').slice(0,10)||'—'))
   && (!selRC.size||selRC.has(stRC(r)))
@@ -1118,6 +1126,7 @@ function marcarCarregando(on){
   document.querySelectorAll('.twrap').forEach(e=>e.classList.toggle('carregando',on));
   if(on) set('lanc-sub','Carregando…');
 }
+function onFiltroPosse(){ render(); renderPlacas(); renderConsol(); }
 async function onFiltroProj(){ await loadDRE(); render(); renderPlacas(); renderConsol(); }
 function buildUniFilter(){ buildMs('ms-uni', BASES_PERM, b=>b, selUni, onFiltroUniVig, 'Todas'); }
 function buildVigFilter(){
@@ -1158,6 +1167,8 @@ function buildExtras(){
   buildMs('ms-grupo', ()=>g, v=>v, selGrupo, render, 'Todos');
   buildMs('ms-forn',  ()=>f, v=>v, selForn,  render, 'Todos');
   buildMs('ms-placa', ()=>pl, v=>v, selPlaca, render, 'Todas');
+  $('ms-posse').style.display=CC.temPosse()?'':'none';
+  buildMs('ms-posse', ()=>OPS_POSSE, v=>v, selPosse, onFiltroPosse, 'Todas');
   buildMs('ms-rc',    ()=>OPS_RC, v=>v, selRC, render, 'Todas');
   buildMs('ms-oc',    ()=>OPS_OC, v=>v, selOC, render, 'Todas');
   buildMs('ms-nf',    ()=>OPS_NF, v=>v, selNF, render, 'Todas');
@@ -1827,7 +1838,7 @@ async function loadContratos(){
   if(VW==='graficos') renderCharts(curRows());
 }
 // o recorte das duas visões novas é o do filtro do topo
-const contrDoFiltro=()=>CC.contrDoRecorte(CONTR,{units:curUnits(),vigs:curVigs(),projs:curProjs(),contratos:selContrato});
+const contrDoFiltro=()=>CC.contrDoRecorte(CONTR,{units:curUnits(),vigs:curVigs(),projs:curProjs(),contratos:selContrato}).filter(r=>!selPosse.size||selPosse.has(CC.posseDe(r.placa||r.placa_origem)));
 /* O FILTRO DE CONTRATO SÓ EXISTE SE HOUVER NÚMERO (15/09/2026): enquanto o
    scripts/contrato-numero.sql não for rodado, toda placa fica com contrato
    nulo e o filtro seria um botão com uma opção só, chamada "—". Nesse caso ele
@@ -2154,7 +2165,9 @@ async function init(){
   // lançamentos e contrato carregam JUNTOS: o contrato não depende do DRE nem
   // dos lançamentos, e esperar por eles só atrasava as visões novas
   loadContratos();
+  const pPosse=CC.lerPosse(sb);   // sem a função no banco o filtro não aparece
   await loadRows();
+  if(await pPosse) buildExtras();
 }
 init();
 </script>
@@ -2173,6 +2186,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612231122"></script>
+<script src="../assets/build-check.js?v=202612231159"></script>
 </body>
 </html>

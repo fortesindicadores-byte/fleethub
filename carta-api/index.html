@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612231122">
+<meta name="build" content="202612231159">
 <title>Carta de Custos · API</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -430,6 +430,8 @@ table.dre tr.clicavel{cursor:pointer;}
 /* Carta · API: sem faixa nem fundo nas pendentes (Renan, 17/12/2026: "tire esse risco do lado e pintando as linhas"); o Status diz */
 #tbl-lanc .stx{white-space:nowrap;font-weight:700;}
 #tbl-lanc .stx.g{color:var(--verde);} #tbl-lanc .stx.a{color:var(--ambar);} #tbl-lanc .stx.r{color:var(--vermelho);}
+#tbl-lanc td.rtv{white-space:nowrap;}
+#tbl-contas{font-size:11px;}#tbl-contas td,#tbl-contas thead th{padding:8px 7px;}#tbl-contas td.wrap{white-space:normal;line-height:1.3;}#tbl-contas td.forn{max-width:220px;}
 #tbl-lanc th.fd,#tbl-lanc td.fd{text-align:center;}
 #tbl-lanc .fdoc{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;cursor:help;}
 #tbl-lanc .fdoc.g{background:var(--verde);} #tbl-lanc .fdoc.a{background:var(--ambar);} #tbl-lanc .fdoc.r{background:var(--vermelho);}
@@ -562,7 +564,7 @@ body.claro input[type=date]{color-scheme:light;}
 <link rel="stylesheet" href="../assets/deck.css?v=202612230809">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202612151500"></script>
-<script src="../assets/carta-calc.js?v=202612231122"></script>
+<script src="../assets/carta-calc.js?v=202612231159"></script>
 </head>
 <body>
 
@@ -589,6 +591,10 @@ body.claro input[type=date]{color-scheme:light;}
     <button class="s-item" data-vw="lanc">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
       Lançamentos
+    </button>
+    <button class="s-item" data-vw="contas">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>
+      <span class="rot">Contas Alteradas</span>
     </button>
     <button class="s-item" data-vw="ader">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
@@ -670,6 +676,11 @@ body.claro input[type=date]{color-scheme:light;}
           Placa<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
         </div>
+        <div class="ms-wrap" id="ms-posse" style="display:none" title="Placa locada ou própria, pelo cadastro do Freightech"><button class="ms-btn" onclick="toggleMs('ms-posse')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h3M11 12h7"/></svg>
+          Posse<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+        </div>
         <div class="ms-wrap" id="ms-rc"><button class="ms-btn" onclick="toggleMs('ms-rc')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
           RC<span class="ms-cnt"></span></button>
@@ -747,6 +758,11 @@ body.claro input[type=date]{color-scheme:light;}
         </div>
       </section>
 
+      <!-- ══ 2a · CONTAS ALTERADAS (Renan, 23/12/2026: "Essas alterações devem gerar uma tabela igual o lançamentos (outra visão)") ══ -->
+      <section class="vw" id="vw-contas">
+        <div class="card tsec"><div class="twrap"><table class="dre" id="tbl-contas"></table></div></div>
+      </section>
+
       <!-- ══ 2b · ADERÊNCIA AO PROCESSO ══
            RC → aprovação → OC → aprovação → NF. Só os custos lançados à mão:
            o contrato da planilha entra com tudo pronto e inflaria a aderência. -->
@@ -810,6 +826,9 @@ body.claro input[type=date]{color-scheme:light;}
 .aj-info b{font-size:13px;font-weight:600;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .aj-info .w2{grid-column:span 2;}
 #mbgA .mf{gap:8px;}
+.aj-ct{grid-column:2/4;justify-self:end;width:min(100%,360px);}
+.aj-textos.dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+@media(max-width:860px){.aj-ct{grid-column:auto;width:100%;}.aj-textos.dois{grid-template-columns:1fr;}}
 #mbgA .mf input,#mbgA .mf select{height:42px;padding:0 12px;}
 #mbgA .mf textarea{height:clamp(56px,33vh - 155px,140px);padding:10px 12px;line-height:1.5;}
 .aj-rat{display:flex;flex-direction:column;gap:10px;}
@@ -834,8 +853,12 @@ body.claro input[type=date]{color-scheme:light;}
       <div class="aj-info" id="aj-info"></div>
       <div class="mgrid">
         <label class="mf"><span>Grupo</span><select id="aj-grupo" onchange="ajResto()"></select></label>
+        <label class="mf aj-ct"><span>Conta</span><select id="aj-conta" onchange="ajConta()"></select></label>
       </div>
-      <label class="mf mf-wide"><span>Descrição</span><textarea id="aj-desc" maxlength="300" style="resize:none"></textarea></label>
+      <div class="aj-textos" id="aj-textos">
+        <label class="mf mf-wide"><span>Descrição</span><textarea id="aj-desc" maxlength="300" style="resize:none"></textarea></label>
+        <label class="mf mf-wide" id="aj-justbox" style="display:none"><span id="aj-justrot">Justificativa do retroativo</span><textarea id="aj-just" maxlength="500" style="resize:none" placeholder="Por que a NF não entrou no mês da RC"></textarea></label>
+      </div>
       <div class="mf mf-wide" id="aj-ratbox"><span>Rateio entre grupos</span>
         <div class="aj-rat" id="aj-rat"></div>
         <button class="aj-add" id="aj-add" onclick="ajLinha()">+ dividir com outro grupo</button>
@@ -1044,6 +1067,8 @@ const stOC=r=>manual(r)?(String(r.oc||'').trim()?(r.aprovado_oc?'Aprovada':'Agua
 const stNF=r=>manual(r)?(String(r.nf||'').trim()?'Lançada':'Em branco'):null;
 // Status = a coluna da tabela (Renan, 23/12/2026: "nos filtros, adicione o Status")
 const selStatus=new Set(), OPS_ST=['Não iniciado','Em andamento','Concluído'];
+// LOCADA × PRÓPRIA (Renan, 23/12/2026: "Deve ter um filtro pra selecionar Locadas e Própias"): cadastro do Freightech (CC.posseDe)
+const selPosse=new Set(), OPS_POSSE=['Próprias','Locadas','Não identificada'];
 const filtroDoc=()=>!!(selRC.size||selOC.size||selNF.size||selStatus.size);
 /* PACOTE (Renan, 07/10/2026: "Caso filtre o pacote pneus ou conta relacionada a
    pneus devem aparecer apenas os grupos de pneus para lançar"): Manutenção e
@@ -1065,6 +1090,7 @@ const passaExtras=r=>(!selPac.size||selPac.has(pacDe(r)))
   && (!selGrupo.size||selGrupo.has(r.grupo||'—'))
   && (!selForn.size||selForn.has(r.fornecedor||'—'))
   && (!selPlaca.size||selPlaca.has(plDe(r)))
+  && (!selPosse.size||selPosse.has(CC.posseDe(r.equipamento)))
   && (!selConta.size||selConta.has(r.conta||'—'))
   && (!selData.size||selData.has(String(r.data||'').slice(0,10)||'—'))
   && (!selRC.size||selRC.has(stRC(r)))
@@ -1191,6 +1217,7 @@ function marcarCarregando(on){
   document.querySelectorAll('.twrap').forEach(e=>e.classList.toggle('carregando',on));
   if(on) set('lanc-sub','Carregando…');
 }
+function onFiltroPosse(){ render(); renderPlacas(); renderConsol(); }
 async function onFiltroProj(){ await loadDRE(); render(); renderPlacas(); renderConsol(); }
 function buildUniFilter(){ buildMs('ms-uni', BASES_PERM, b=>b, selUni, onFiltroUniVig, 'Todas'); }
 function buildVigFilter(){
@@ -1231,6 +1258,8 @@ function buildExtras(){
   buildMs('ms-grupo', ()=>g, v=>v, selGrupo, render, 'Todos');
   buildMs('ms-forn',  ()=>f, v=>v, selForn,  render, 'Todos');
   buildMs('ms-placa', ()=>pl, v=>v, selPlaca, render, 'Todas');
+  $('ms-posse').style.display=CC.temPosse()?'':'none';
+  buildMs('ms-posse', ()=>OPS_POSSE, v=>v, selPosse, onFiltroPosse, 'Todas');
   buildMs('ms-rc',    ()=>OPS_RC, v=>v, selRC, render, 'Todas');
   buildMs('ms-oc',    ()=>OPS_OC, v=>v, selOC, render, 'Todas');
   buildMs('ms-nf',    ()=>OPS_NF, v=>v, selNF, render, 'Todas');
@@ -1264,9 +1293,22 @@ function apiRow(it){
     aprovado_oc:!!it.oc&&!/^(Cadastrada|Cancelada)$/.test(it.status_oc||''),dataRc:it.data_rc||'',dataNf:it.data_nf||'',
     statusOc:it.status_oc||''};
 }
-// aplica o ajuste: grupo trocado e o valor repartido (a linha original fica com o resto)
-function comAjuste(r){
-  const a=AJ[r.id]; if(!a) return [r];
+/* RETROATIVO (Renan, 23/12/2026: "Custo da carta sem NF no mês deve passar automaticamente no outro mês. Ele deve aparecer
+   com uma coluna antes da quantidade e do valor… Retroativo" · "Todo custo que vier do mês anterior, gestor deve justificar
+   ele no mês seguinte"). O custo mora num mês só: o da entrada da NF; sem NF, o mês corrente (vai passando até a NF entrar).
+   Retroativo = a RC é de um mês anterior a esse. OC cancelada não passa: fica no mês da RC. A justificativa é por mês
+   (req_api_ajuste.justif) e vale de JUST_INI em diante. */
+const JUST_INI='2026-12';
+const passaMes=(it,cur)=>!it.nf&&it.vigencia<cur&&!/^cancelad/i.test(it.status_oc||'');
+const mesRC=r=>String(r.dataRc||'').slice(0,7);
+const ehRetro=r=>!r.razao&&!!mesRC(r)&&mesRC(r)<r.vigencia;
+const faltaJust=r=>!!r.retro&&r.vigencia>=JUST_INI&&!r.just;
+// aplica o ajuste: conta e grupo trocados e o valor repartido (a linha original fica com o resto)
+function comAjuste(r0){
+  const a=AJ[r0.id], r={...r0,retro:ehRetro(r0),contaOrig:r0.conta};
+  if(!a) return [r];
+  r.just=String((a.justif||{})[r.vigencia]||'').trim();
+  if(a.conta&&a.conta!==r.conta){ r.conta=a.conta; r.pacote=CC.pacoteDaConta(a.conta)||r.pacote; }
   const base={...r,grupo:a.grupo||r.grupo,descricao:a.descricao||r.descricao,ajustado:true};
   const rat=(Array.isArray(a.rateio)?a.rateio:[]).filter(x=>x&&(x.grupo||x.placa)&&+x.valor);
   if(!rat.length) return [base];
@@ -1289,13 +1331,16 @@ function razaoRow(z){
 async function lerApi(units,vigs){
   const soUni=rs=>{ const u=new Set(units); return rs.filter(r=>u.has(r.unidade)); };
   try{
-    const [its,ajs,raz]=await Promise.all([
-      CC.porMes('req',vigs,v=>CC.pgAll(sb,'req_api_item','*',[['handle_req']],q=>q.in('unidade',ALLOWED).eq('vigencia',v))).then(soUni),
+    const cur=CC.mesCorrenteBR();
+    const [its,pend,ajs,raz]=await Promise.all([
+      CC.porMes('req',vigs,v=>CC.pgAll(sb,'req_api_item','*',[['handle_req']],q=>q.in('unidade',ALLOWED).eq('vigencia',v))).then(soUni).then(rs=>rs.filter(x=>!passaMes(x,cur))),
+      vigs.includes(cur)?CC.porMes('reqpend',[cur],v=>CC.pgAll(sb,'req_api_item','*',[['handle_req']],q=>q.in('unidade',ALLOWED).is('nf',null).lt('vigencia',v))).then(soUni)
+        .then(rs=>rs.filter(x=>passaMes(x,cur)).map(x=>({...x,vigencia:cur}))):[],
       CC.pgAll(sb,'req_api_ajuste','*',[['handle_req']],q=>q.in('unidade',units)).catch(e=>{AJ_ERR.v=e.message||String(e);return [];}),
       CC.porMes('raz',vigs,v=>CC.pgAll(sb,'req_api_razao','*',[['id']],q=>q.in('unidade',ALLOWED).eq('vigencia',v))).then(soUni).catch(()=>[])
     ]);
     AJ={}; ajs.forEach(a=>{AJ[String(a.handle_req)]=a;});
-    return {data:its.map(apiRow).concat(raz.filter(z=>!z.rc).map(razaoRow)).flatMap(comAjuste),erro:null};
+    return {data:its.concat(pend).map(apiRow).concat(raz.filter(z=>!z.rc).map(razaoRow)).flatMap(comAjuste),erro:null};
   }catch(e){ return {data:[],erro:e}; }
 }
 const ajBase=id=>String(id||'').split('#')[0];
@@ -1306,25 +1351,45 @@ function abrirAjuste(id){
   const i=(k,v,c)=>`<div class="${c||''}"><span>${k}</span><b title="${esc(v||'—')}">${esc(v||'—')}</b></div>`;
   $('aj-info').innerHTML=i('Entrada da NF',dataBR(r.dataNf))+i('RC',r.rc+(r.dataRc?' · '+dataBR(r.dataRc):''))+i('OC',r.oc+(r.statusOc?' · '+r.statusOc:''))+i('NF',r.nf)
     +i('Unidade',UNIT_BASE(r.unidade)||r.unidade)+i('Projeto',r.projeto)+i('Placa',r.equipamento)+i('Valor',fmtValorBR(r.valorTotal))
-    +i('Fornecedor',r.fornecedor,'w2')+i('Conta',r.conta,'w2');
+    +i('Fornecedor',r.fornecedor,'w2');
+  const ct=a.conta||r.contaOrig;
+  $('aj-conta').innerHTML=PACOTES.filter(p=>!PAC_AUTO.has(p)).map(p=>`<optgroup label="${esc(p)}">${CONTAS[p].map(c=>`<option value="${esc(c)}"${c===ct?' selected':''}>${esc(c)}${c===r.contaOrig?' (original)':''}</option>`).join('')}</optgroup>`).join('');
+  $('aj-justbox').style.display=r.retro?'':'none'; $('aj-textos').classList.toggle('dois',!!r.retro);
+  $('aj-just').value=r.just||'';
+  $('aj-justrot').textContent=`Justificativa do retroativo (RC de ${vigLabel(mesRC(r)).toUpperCase()})`;
+  $('aj-justbox').title=Object.entries(a.justif||{}).filter(([v,x])=>v!==r.vigencia&&x).sort().map(([v,x])=>vigLabel(v).toUpperCase()+': '+x).join('\n');
   $('aj-desc').value=(a.descricao!=null&&a.descricao!=='')?a.descricao:r.descricaoOrig;
-  const gs=gruposDaConta(r.conta), g=a.grupo||r.grupoSug;
-  const ops=[...new Set([g,...gs].filter(Boolean))];
-  $('aj-grupo').innerHTML=ops.map(x=>`<option value="${esc(x)}"${x===g?' selected':''}>${esc(x)}${x===r.grupoSug?' (sugerido)':''}</option>`).join('');
+  const gs=gruposDaConta(ct), g=a.grupo||r.grupoSug;
+  ajGrupos(r,gs,g,ct===r.contaOrig);
   $('aj-rat').innerHTML='';
   (Array.isArray(a.rateio)?a.rateio:[]).forEach(x=>ajLinha(x.grupo||g,x.valor));
   $('aj-ratbox').style.display=gs.length>1?'':'none';   // Pneus Novos tem um grupo só
   ajResto();
-  $('aj-del').style.display=AJ[h]?'':'none';
+  $('aj-del').style.display=AJ[h]&&(a.grupo||a.descricao||a.conta||(a.rateio||[]).length)?'':'none';
   $('aj-del').textContent='Voltar ao original';
   $('aj-hint').textContent=AJ[h]&&AJ[h].updated_nome?`Ajustado por ${AJ[h].updated_nome} em ${new Date(AJ[h].updated_at).toLocaleString('pt-BR')}`:'';
   $('mbgA').classList.add('open');
 }
 function fecharAjuste(){ $('mbgA').classList.remove('open'); AJ_ABERTO=null; }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('mbgA').classList.contains('open')) fecharAjuste(); });
+function ajGrupos(r,gs,g,original){
+  const ops=[...new Set([original?g:(gs.includes(g)?g:''),...gs].filter(Boolean))];
+  $('aj-grupo').innerHTML=(ops.includes(g)?'':'<option value="">Escolha o grupo</option>')+ops.map(x=>`<option value="${esc(x)}"${x===g?' selected':''}>${esc(x)}${x===r.grupoSug?' (sugerido)':''}</option>`).join('');
+  if(GRUPO_FIXO[$('aj-conta').value]) $('aj-grupo').value=GRUPO_FIXO[$('aj-conta').value];
+}
+/* a conta mudou: os grupos são os da conta nova (o que não existe nela tem de ser escolhido de novo) */
+function ajConta(){
+  const r=ROWS.find(x=>x.id===AJ_ABERTO); if(!r) return;
+  const c=$('aj-conta').value, gs=gruposDaConta(c), orig=c===r.contaOrig;
+  ajGrupos(r,gs,$('aj-grupo').value||r.grupoSug,orig);
+  const rat=ajRateio(); $('aj-rat').innerHTML='';
+  if(gs.length>1) rat.forEach(x=>ajLinha(gs.includes(x.grupo)?x.grupo:'',x.valor));
+  $('aj-ratbox').style.display=gs.length>1?'':'none';
+  ajResto();
+}
 function ajLinha(grupo,valor){
   const r=ROWS.find(x=>x.id===AJ_ABERTO); if(!r) return;
-  const ops=[...new Set([grupo,...gruposDaConta(r.conta)].filter(Boolean))];
+  const ops=[...new Set([grupo,...gruposDaConta($('aj-conta').value)].filter(Boolean))];
   const d=document.createElement('div'); d.className='ln';
   d.innerHTML=`<select class="aj-gr"><option value="">Escolha o grupo</option>${ops.map(x=>`<option value="${esc(x)}"${x===grupo?' selected':''}>${esc(x)}</option>`).join('')}</select>`
     +`<input class="aj-vl" inputmode="decimal" placeholder="Valor" value="${valor?ajNumBR(valor):''}" oninput="ajResto()">`
@@ -1345,20 +1410,29 @@ async function ajSalva(){
   const r=ROWS.find(x=>x.id===AJ_ABERTO); if(!r) return;
   const rat=ajRateio();
   const grupo=$('aj-grupo').value, resto=+(r.valorTotal-rat.reduce((s,x)=>s+x.valor,0)).toFixed(2);
+  const conta=$('aj-conta').value, just=$('aj-just').value.trim(), ant=AJ[r.id]||{};
+  if(!grupo) return alert('Escolha o grupo da conta nova.');
+  if(r.retro&&r.vigencia>=JUST_INI&&!just) return alert('Este custo veio de um mês anterior. Escreva a justificativa para salvar.');
   if(rat.some(x=>!x.grupo||!(x.valor>0))) return alert('Cada grupo adicionado precisa de grupo e valor.');
   if(resto<0) return alert('A soma dos grupos passa do valor do lançamento.');
   if(rat.length&&!(resto>0)) return alert('O primeiro grupo ficou sem valor. Tire uma linha ou diminua os outros valores.');
   if(new Set([grupo,...rat.map(x=>x.grupo)]).size!==rat.length+1) return alert('O mesmo grupo aparece duas vezes. Junte os valores numa linha só.');
   const dsc=$('aj-desc').value.trim();
   const row={handle_req:r.handle,unidade:r.unidade,grupo:grupo===r.grupoSug?null:grupo,descricao:dsc&&dsc!==r.descricaoOrig?dsc:null,rateio:rat.length?rat:null};
+  // conta e justificativa só vão quando existem: sem as colunas no banco, o resto do ajuste continua gravando
+  if(conta!==r.contaOrig||ant.conta) row.conta=conta===r.contaOrig?null:conta;
+  if(r.retro&&just!==(r.just||'')){ const j={...(ant.justif||{})}; if(just) j[r.vigencia]=just; else delete j[r.vigencia]; row.justif=j; }
   const {error}=await sb.from('req_api_ajuste').upsert(row,{onConflict:'handle_req'});
-  if(error) return alert('Não gravou: '+error.message+(/req_api_ajuste|descricao/.test(error.message)?' (rodar o SQL da Carta · API)':''));
+  if(error) return alert('Não gravou: '+error.message+(/req_api_ajuste|descricao|conta|justif/.test(error.message)?' (rodar o SQL da Carta · API)':''));
   fecharAjuste(); loadRows();
 }
 async function ajVolta(){
   const h=AJ_ABERTO; if(!h||!AJ[h]) return;
-  if(!confirm('Voltar ao grupo e à descrição originais e tirar o rateio?')) return;
-  const {error}=await sb.from('req_api_ajuste').delete().eq('handle_req',+h);
+  if(!confirm('Voltar à conta, ao grupo e à descrição originais e tirar o rateio?')) return;
+  // a justificativa do retroativo fica: ela não é um ajuste do lançamento
+  const jus=AJ[h].justif&&Object.keys(AJ[h].justif).length;
+  const {error}=jus?await sb.from('req_api_ajuste').upsert({handle_req:+h,unidade:AJ[h].unidade,grupo:null,descricao:null,rateio:null,conta:null},{onConflict:'handle_req'})
+                   :await sb.from('req_api_ajuste').delete().eq('handle_req',+h);
   if(error) return alert('Não apagou: '+error.message);
   fecharAjuste(); loadRows();
 }
@@ -1515,6 +1589,12 @@ function farolDoc(tipo,v,na,aprov){
   const ok=tipo==='NF'||aprov, c=ok?'g':'a', dica=`${tipo} ${v}`+(tipo==='NF'?'':ok?' · aprovada':' · aguardando aprovação');
   return `<span class="fdoc ${c}" title="${esc(dica)}"></span><span class="vh">${esc(v)}</span>`;
 }
+// Retroativo na linha: o mês da RC e o farol da justificativa (vermelho = falta justificar)
+function retroHTML(r){
+  if(!r.retro) return '';
+  const m=vigLabel(mesRC(r)).toUpperCase(); if(r.vigencia<JUST_INI) return m;
+  return `<span class="fdoc ${r.just?'g':'r'}" title="${esc(r.just?'Justificado: '+r.just:'Falta a justificativa do gestor')}"></span> ${m}`;
+}
 function lancRowBox(r){
   const pend=!counts(r);
   /* UNIDADE É COLUNA, NÃO PÍLULA (Renan, 05/09/2026): a pílula laranja com
@@ -1535,6 +1615,7 @@ function lancRowBox(r){
     <td class="fd">${farolDoc('OC',r.oc,r.naOC,!!r.aprovado_oc)}</td>
     <td class="fd">${farolDoc('NF',r.naNF?'':r.nf,r.naNF,true)}</td>
     <td class="st">${statusHTML(r)}</td>
+    <td class="rtv">${retroHTML(r)}</td>
   </tr>`;
 }
 function abrirLanc(id){ return abrirAjuste(id); }
@@ -1714,7 +1795,7 @@ function geralTotals(){
 }
 // a tabela de Lançamentos (milhares de linhas) fora da tela é montada depois: a visão aberta aparece antes
 let _lancT=null;
-function render(){const rows=curRows();renderAcomp();renderCharts(rows);renderAderencia(rows);
+function render(){const rows=curRows();renderAcomp();renderCharts(rows);renderAderencia(rows);renderContas(rows);
   clearTimeout(_lancT); _lancT=null;
   if(VW==='lanc') renderLanc(rows); else { _lancRows=rows; _lancT=setTimeout(()=>{ _lancT=null; renderLanc(rows); },80); }}
 function aggBy(rows,key){const m=new Map();rows.forEach(r=>{const k=r[key]||'—';m.set(k,(m.get(k)||0)+r.valor);});return [...m.entries()].sort((a,b)=>b[1]-a[1]);}
@@ -1745,7 +1826,7 @@ function acompCells(orc,rem,real){
      outubro no dia 5 de setembro.
    O par unidade+vigência decide: se a planilha já cobriu, o ERP não entra. */
 const CONTA_CONTRATO=CC.CONTA_CONTRATO;
-function contratoPreviaLinhas(){ return CC.previaLinhas(contrDoFiltro(),ROWS.filter(r=>r.conta===CONTA_CONTRATO&&String(r.nf||'').trim()).map(r=>({origem:'contratos-planilha',unidade:r.unidade,vigencia:r.vigencia}))); }
+function contratoPreviaLinhas(){ return CC.previaLinhas(contrDoFiltro(),ROWS.filter(r=>(r.contaOrig||r.conta)===CONTA_CONTRATO&&String(r.nf||'').trim()).map(r=>({origem:'contratos-planilha',unidade:r.unidade,vigencia:r.vigencia}))); }
 function contratoPrevia(){ return CC.somaPrevia(contratoPreviaLinhas()); }
 /* A PRÉVIA TAMBÉM ENTRA NOS GRÁFICOS (Renan, 25/09/2026: "contratos está ali
    aparecendo e não está no top 10 grupo"). No mês fechado o contrato já chega
@@ -1786,6 +1867,16 @@ function renderAcomp(){
 let _lancRows=[];
 const normDoc=v=>String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
 function buscaLanc(){ renderLanc(_lancRows); }
+// um lançamento por linha (o rateio entre grupos não repete): a conta que veio e a conta que a unidade pôs
+function renderContas(rows){
+  const el=$('tbl-contas'); if(!el) return;
+  const ls=rows.filter(r=>!r.rateio&&r.contaOrig&&r.contaOrig!==r.conta), mu=curBases().length>1, nc=mu?13:12;
+  const dc=(v,na)=>esc(String(v||'').trim()||(na?'N/A':'—'));
+  el.innerHTML=`<thead><tr><th>Data</th>${mu?'<th>Unidade</th>':''}<th>Projeto</th><th>Ativo</th><th>Fornecedor</th><th>Grupo</th><th class="num">Valor</th><th>RC</th><th>OC</th><th>NF</th><th>Conta antiga</th><th>Conta alterada</th></tr></thead><tbody>`
+    +(ls.length?ls.map(r=>{ const a=AJ[r.id]||{}; return `<tr class="clicavel" data-id="${r.id}" onclick="abrirLanc('${r.id}')" title="${esc(a.updated_nome?'Alterada por '+a.updated_nome+' em '+new Date(a.updated_at).toLocaleString('pt-BR'):'Clique para abrir')}"><td>${esc(dataBR(r.data))}</td>${mu?`<td>${esc(UNIT_BASE(r.unidade)||'—')}</td>`:''}<td>${esc(r.projeto||'—')}</td><td>${esc(r.equipamento||'—')}</td><td class="wrap forn">${esc(r.fornecedor||'—')}</td><td>${esc(r.grupo||'—')}</td><td class="num">${fmtValorBR(r.valorTotal)}</td><td>${dc(r.rc,r.naRC||!!r.oc)}</td><td>${dc(r.oc,r.naOC)}</td><td>${dc(r.naNF?'':r.nf,r.naNF)}</td><td class="wrap">${esc(r.contaOrig)}</td><td class="wrap conta">${esc(r.conta)}</td></tr>`;}).join('')
+      :`<tr><td colspan="${nc-1}"><div class="vazio">Nenhuma conta alterada no recorte.</div></td></tr>`)
+    +`</tbody>`+(ls.length?`<tfoot><tr class="total"><td class="conta">Total</td>${'<td></td>'.repeat(mu?5:4)}<td class="num">${fmtValorBR(ls.reduce((s,r)=>s+(+r.valorTotal||0),0))}</td>${'<td></td>'.repeat(5)}</tr></tfoot>`:'');
+}
 function renderLanc(rows){
   _lancRows=rows;
   const q=normDoc(($('lanc-busca')||{}).value);
@@ -1793,17 +1884,17 @@ function renderLanc(rows){
   if(q) rows=rows.filter(r=>[r.rc,r.oc,r.nf].some(v=>normDoc(v).includes(q)));
   const single=singleCtx();
   const multiUni=curBases().length>1;
-  const th=`<thead><tr><th>Data</th>${multiUni?'<th>Unidade</th>':''}<th>Projeto</th><th>Equipamento</th><th>Fornecedor</th><th>Conta</th><th class="num">Valor</th><th>Grupo</th><th>Descrição</th><th class="fd" title="Verde: aprovada · âmbar: aguardando aprovação · vermelho: sem número. Passe o mouse para ver o número">RC</th><th class="fd" title="Verde: aprovada · âmbar: aguardando aprovação · vermelho: sem número">OC</th><th class="fd" title="Verde: lançada · vermelho: sem número">NF</th><th>Status</th></tr></thead><tbody>`;
+  const th=`<thead><tr><th>Data</th>${multiUni?'<th>Unidade</th>':''}<th>Projeto</th><th>Equipamento</th><th>Fornecedor</th><th>Conta</th><th class="num">Valor</th><th>Grupo</th><th>Descrição</th><th class="fd" title="Verde: aprovada · âmbar: aguardando aprovação · vermelho: sem número. Passe o mouse para ver o número">RC</th><th class="fd" title="Verde: aprovada · âmbar: aguardando aprovação · vermelho: sem número">OC</th><th class="fd" title="Verde: lançada · vermelho: sem número">NF</th><th>Status</th><th title="Custo de RC de um mês anterior: o mês da RC e o farol da justificativa (vermelho: falta justificar)">Retroativo</th></tr></thead><tbody>`;
   let h=th;
   set('lanc-sub', (q?rows.length+' de '+tudo:rows.length)+' lançamento(s) · '
     + (single ? 'clique na linha para ajustar grupo, descrição e rateio'
               : 'visão agregada (várias unidades/meses) · a caixa mostra a unidade e a vigência de cada lançamento')
     + ' · botão direito → exportar Excel');
-  if(!rows.length) h+=`<tr><td colspan="${multiUni?13:12}"><div class="vazio">${q?'Nenhum lançamento com RC, OC ou NF “'+esc(($('lanc-busca')||{}).value.trim())+'”.':(single?'Nenhum custo lançado neste mês.':'Nenhum custo lançado no filtro atual.')+' A API ainda não trouxe requisição.'}</div></td></tr>`;
+  if(!rows.length) h+=`<tr><td colspan="${multiUni?14:13}"><div class="vazio">${q?'Nenhum lançamento com RC, OC ou NF “'+esc(($('lanc-busca')||{}).value.trim())+'”.':(single?'Nenhum custo lançado neste mês.':'Nenhum custo lançado no filtro atual.')+' A API ainda não trouxe requisição.'}</div></td></tr>`;
   h+=rows.map(lancRowBox).join('');
   const tot=rows.reduce((s,r)=>s+(+r.valor||0),0);
   h+=`</tbody><tfoot><tr class="total"><td class="conta">Total</td>${'<td></td>'.repeat(multiUni?5:4)}`
-   + `<td class="num" id="lanc-total">${fmt(tot)}</td>${'<td></td>'.repeat(6)}</tr></tfoot>`;
+   + `<td class="num" id="lanc-total">${fmt(tot)}</td>${'<td></td>'.repeat(7)}</tr></tfoot>`;
   $('tbl-lanc').innerHTML=h;
 }
 
@@ -1853,26 +1944,33 @@ function renderCharts(rows){
   const cr=rows.filter(counts).concat(contratoPreviaComoLanc().filter(passaExtras), curComb());
   /* duas tabelas, Quantidade e Valor, cada uma do maior para o menor, com o mesmo toggle Grupo · Placa · Fornecedor em cima
      (Renan, 23/12/2026: "crie 2 tabelas: 1. Quantidade e % 2. Valor e %. Acima, toggles de Grupo, Placa e Fornecedor") */
-  tabGrp('tb-qtd',cr,'n','Quantidade'); tabGrp('tb-val',cr,'v','Valor');
+  const rt=rows.filter(r=>r.retro&&r.valor>0);
+  tabGrp('tb-qtd',cr,'n','Quantidade',rt); tabGrp('tb-val',cr,'v','Valor',rt);
 }
 let GT='grupo';
 const GT_ROT={grupo:'Grupo',equipamento:'Placa',fornecedor:'Fornecedor'};
 document.getElementById('gt-dims').addEventListener('click',e=>{ const b=e.target.closest('.dimb'); if(!b) return; GT=b.dataset.g;
   document.querySelectorAll('#gt-dims .dimb').forEach(x=>x.classList.toggle('on',x===b)); renderCharts(curRows()); });
-function tabGrp(id,rows,med,rot){
+/* Retroativo = os custos de RC de meses anteriores que estão neste mês: com a NF (já dentro da Quantidade e do Valor) e
+   ainda sem NF (entram quando a NF chegar). A dica da célula separa os dois. */
+function tabGrp(id,rows,med,rot,retro){
   const el=$(id); if(!el) return;
   const m=new Map(); rows.forEach(r=>{ const k=r[GT]||'—'; if(GT!=='grupo'&&k==='—') return; const o=m.get(k)||{v:0,n:0}; o.v+=r.valor||0; o.n++; m.set(k,o); });
-  const ls=[...m.entries()].sort((a,b)=>b[1][med]-a[1][med]||b[1].v-a[1].v), t=ls.reduce((s,x)=>s+x[1][med],0);
+  const R=new Map(), RT={v:0,n:0,vn:0,nn:0};
+  (retro||[]).forEach(r=>{ const k=r[GT]||'—'; if(GT!=='grupo'&&k==='—') return; const o=R.get(k)||{v:0,n:0,vn:0,nn:0}, nf=counts(r);
+    [o,RT].forEach(x=>{ x.v+=r.valor||0; x.n++; if(nf){ x.vn+=r.valor||0; x.nn++; } }); R.set(k,o); if(!m.has(k)) m.set(k,{v:0,n:0}); });
+  const ls=[...m.entries()].sort((a,b)=>b[1][med]-a[1][med]||b[1].v-a[1].v||((R.get(b[0])||{})[med]||0)-((R.get(a[0])||{})[med]||0)), t=ls.reduce((s,x)=>s+x[1][med],0);
   const pc=v=>t?(v/t*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—', nu=v=>Math.round(v).toLocaleString('pt-BR');
+  const nn=med+'n', rc=o=>!o||!o.n?'<td class="num"></td>':`<td class="num" title="${nu(o[nn])} com NF, já em ${rot} · ${nu(o[med]-o[nn])} ainda sem NF">${nu(o[med])}</td>`;
   if(!ls.length){ el.innerHTML='<div style="padding:18px 0;color:var(--txt3);font-size:12px">Sem lançamentos no recorte.</div>'; return; }
   /* % com a letra em escala vermelho → amarelo → verde, do MAIOR para o menor: é custo, gastar mais é vermelho (23/12/2026)
      (Renan, 23/12/2026: "pintar no % do verde - amarelo - vermelho, de mais pra menos… pintando apenas fonte") */
   const vs=ls.map(x=>x[1][med]), mx=vs[0], mn=vs[vs.length-1], h=vs.length>>1, md=vs.length%2?vs[h]:(vs[h-1]+vs[h])/2;
   const cor=v=>{ if(mx===mn) return ''; const alto=v>=md, f=Math.round((alto?(mx>md?(v-md)/(mx-md):1):(md>mn?(md-v)/(md-mn):1))*100);
     return ` style="color:color-mix(in srgb,var(${alto?'--vermelho':'--verde'}) ${f}%,var(--ambar))!important;font-weight:600"`; };
-  el.innerHTML=`<table class="dre" data-vao="0" style="table-layout:fixed;width:100%"><colgroup><col style="width:52%"><col style="width:26%"><col style="width:22%"></colgroup><thead><tr><th>${GT_ROT[GT]}</th><th class="num">${rot}</th><th class="num">%</th></tr></thead><tbody>`
-    +ls.map(([k,o])=>`<tr><td class="conta" title="${esc(k)}">${esc(k)}</td><td class="num">${nu(o[med])}</td><td class="num"${cor(o[med])}>${pc(o[med])}</td></tr>`).join('')
-    +`<tr class="total"><td class="conta">Total</td><td class="num">${nu(t)}</td><td class="num">100,0%</td></tr></tbody></table>`;
+  el.innerHTML=`<table class="dre" data-vao="0" style="table-layout:fixed;width:100%"><colgroup><col style="width:43%"><col style="width:20%"><col style="width:20%"><col style="width:17%"></colgroup><thead><tr><th>${GT_ROT[GT]}</th><th class="num" title="Custos de RC de meses anteriores que passaram para este mês">Retroativo</th><th class="num">${rot}</th><th class="num">%</th></tr></thead><tbody>`
+    +ls.map(([k,o])=>`<tr><td class="conta" title="${esc(k)}">${esc(k)}</td>${rc(R.get(k))}<td class="num">${nu(o[med])}</td><td class="num"${cor(o[med])}>${pc(o[med])}</td></tr>`).join('')
+    +`<tr class="total"><td class="conta">Total</td>${rc(RT)}<td class="num">${nu(t)}</td><td class="num">${t?'100,0%':'—'}</td></tr></tbody></table>`;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -2020,7 +2118,7 @@ async function loadContratos(){
   if(VW==='graficos') renderCharts(curRows());
 }
 // o recorte das duas visões novas é o do filtro do topo
-const contrDoFiltro=()=>CC.contrDoRecorte(CONTR,{units:curUnits(),vigs:curVigs(),projs:curProjs(),contratos:selContrato});
+const contrDoFiltro=()=>CC.contrDoRecorte(CONTR,{units:curUnits(),vigs:curVigs(),projs:curProjs(),contratos:selContrato}).filter(r=>!selPosse.size||selPosse.has(CC.posseDe(r.placa||r.placa_origem)));
 /* O FILTRO DE CONTRATO SÓ EXISTE SE HOUVER NÚMERO (15/09/2026): enquanto o
    scripts/contrato-numero.sql não for rodado, toda placa fica com contrato
    nulo e o filtro seria um botão com uma opção só, chamada "—". Nesse caso ele
@@ -2267,7 +2365,7 @@ function renderConsol(){
 }
 
 /* ── navegação entre as visões ── */
-const TIT={resumo:'Resumo Gerencial',graficos:'Custos por Grupo, Placa e Fornecedor',lanc:'Lançamentos',ader:'Aderência ao Processo',placas:'Placas Contrato',consol:'Consolidado Contrato'};
+const TIT={resumo:'Resumo Gerencial',graficos:'Custos por Grupo, Placa e Fornecedor',lanc:'Lançamentos',contas:'Contas Alteradas',ader:'Aderência ao Processo',placas:'Placas Contrato',consol:'Consolidado Contrato'};
 function setVw(v){
   VW=v;
   document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
@@ -2349,7 +2447,9 @@ async function init(){
   // lançamentos e contrato carregam JUNTOS: o contrato não depende do DRE nem
   // dos lançamentos, e esperar por eles só atrasava as visões novas
   loadContratos();
+  const pPosse=CC.lerPosse(sb);   // sem a função no banco o filtro não aparece
   await loadRows();
+  if(await pPosse) buildExtras();
 }
 init();
 </script>
@@ -2368,6 +2468,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612231122"></script>
+<script src="../assets/build-check.js?v=202612231159"></script>
 </body>
 </html>

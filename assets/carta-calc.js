@@ -440,6 +440,18 @@
     return {vig,porUnidade,porProjeto,erros};
   }
 
+  /* ── LOCADA × PRÓPRIA (Renan, 23/12/2026) ──
+     public.placa_posse() (scripts/req-api-2.sql): placa em Mercosul ou como está no Freightech → locadora; CONLOG = própria. */
+  let POSSE=null;
+  const mercPl=p=>{const x=String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^[A-Z]{3}\d{4}$/.test(x)?x.slice(0,4)+'ABCDEFGHIJ'[+x[4]]+x.slice(5):x;};
+  async function lerPosse(sb){
+    try{ const {data,error}=await sb.rpc('placa_posse'); if(error||!data||!Object.keys(data).length) return false;
+      POSSE={}; Object.entries(data).forEach(([k,v])=>{ POSSE[mercPl(k)]=v; }); return true;
+    }catch(e){ return false; }
+  }
+  const temPosse=()=>!!POSSE;
+  function posseDe(placa){ const l=POSSE&&POSSE[mercPl(placa)]; return !l?'Não identificada':/CONLOG/i.test(l)?'Próprias':'Locadas'; }
+
   window.CartaCalc={
     DEPARA,UNIT_BASE,UNIT_TIER,tierOfPrefix,getUniLabel,getNv3Prefix,unitMatchNv3,
     CONTAS,PACOTES,pacoteDaConta,pacDe,CONTAS_ALIAS,canonConta,counts,doBanco,
@@ -447,6 +459,7 @@
     pgAll,porMes,limpaMeses,lerLancamentos,
     PISCOFINS,COMB_RL_MIN,COMB_RL_MAX,semPisCofins,combProduto,combNv3,combJanela,montaComb,lerComb,
     CONTA_CONTRATO,DEGRAUS_CONTRATO,VW_INI,lerContratos,lerPlanilhaContrato,sobrepoeContrato,contrDoRecorte,previaLinhas,somaPrevia,
-    resumoPacotes,mesCorrenteBR,cartaMes
+    resumoPacotes,mesCorrenteBR,cartaMes,
+    mercPl,lerPosse,temPosse,posseDe
   };
 })();
