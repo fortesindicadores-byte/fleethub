@@ -48,7 +48,8 @@ async function abre(w,h,tema,semTabela){
   await pg.addInitScript(`try{localStorage.setItem('bi_theme',${JSON.stringify(tema)})}catch(e){};window.__semTabela=${!!semTabela};`+init);
   await pg.goto(`http://localhost:${port}/carta-api/`);
   await pg.waitForFunction(()=>window.$&&$('titSub')&&!/Carregando/.test($('titSub').textContent),null,{timeout:12000}).catch(()=>{});
-  await pg.evaluate(()=>{ if(!curVigs().includes('2026-10')){ selVig.clear(); selVig.add('2026-10'); if($('ms-vig')._render)$('ms-vig')._render(''); loadRows(); } });
+  // a página filtra a unidade também do lado de cá (os meses lidos ficam guardados para todas): o dublê é da MCC
+  await pg.evaluate(()=>{ selUni.clear(); selUni.add('MCC'); if(1){ selVig.clear(); selVig.add('2026-10'); if($('ms-vig')._render)$('ms-vig')._render(''); loadRows(); } });
   await pg.waitForTimeout(700);
   return pg;
 }

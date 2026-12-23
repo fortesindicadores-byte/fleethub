@@ -125,7 +125,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 11. Ranking e bottom sempre do pior para o melhor.
 16. Visão que é uma tabela com totais (Custos do Gestão à Vista) não repete os totais em cards: o total é a linha totalizadora da tabela, presa no pé.
 12. Diferença se escreve **Δ** (Δ, Δ %, Δ pp, Δ YTD). ▲▼ só como seta de subiu/desceu ao lado de número.
-13. Ordenável pelo cabeçalho, com o estado mantido no redesenho. Tabela com `rowspan` leva `data-no-sort`.
+13. **TODA tabela ordena clicando em QUALQUER cabeçalho**, com a ordem mantida no redesenho. Tabela em blocos (FCA, um `tbody.fg` por fato) ordena pelo bloco inteiro; tabela com linha de título no meio ordena dentro de cada grupo. `data-no-sort` só na matriz com subtotais (Projeção Orçamentária) e em tabela com ordenação própria. Página com tabela inclui o `sortable-table.js`. Conferir: `scripts/ordena-teste.mjs` (com dados reais: workflow Layout Check, `modo=ordena`).
 14. Célula editável: fundo laranja 7%, borda tracejada.
 15. Tabela com mais de 1.000 linhas no banco: ler paginado, nunca com um `select` só.
 17. Matriz agrupada (Projeção Orçamentária: Unidade · Projeto · Pacote · Conta nas linhas): linha fina vertical CONTÍNUA (não pontilhada) depois de cada coluna de grupo e do Acum; o grupo não tem filete por dentro (a célula de Unidade, Projeto e Pacote só fecha quando o grupo acaba); totalizador de cada unidade no tom do cabeçalho, sem linha vertical por cima, e o Total geral preso no pé.
@@ -212,6 +212,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. Regra de negócio se mede com os dados reais antes de mudar.
 8. Ação cancelada não entra na aderência (nem como não iniciada).
 9. O Gerot só mostra o que a unidade TEM: indicador de outro tier (Empurrada em quem não é Empurrada), de equipamento que ela não tem (empilhadeira) ou sem nenhuma leitura dela não vira linha vazia; a linha não aparece. Vale no Gerot, nos KPIs da TOR e na lista de indicadores do DTO.
+11. Filtro não relê o que já leu: mês lido fica guardado (`CartaCalc.porMes`) e só o que falta vai ao banco; as leituras saem juntas. Fonte secundária (DRE) nunca segura a tela: ela aparece e o resto entra depois. Pedido ao banco tem prazo.
 10. O mesmo indicador em dois painéis usa a mesma vigência e a mesma conta (FCA · Admin × Aderência ao Processo).
 
 ## 16. Materiais (PDF e deck para mandar a alguém)
@@ -234,7 +235,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 - [ ] Toggles e botões lado a lado do mesmo tamanho?
 - [ ] Filtros numa linha, no desenho da Visão Financeira, Ano primeiro?
 - [ ] Nenhum número fora de card; cards do mesmo tamanho; farol ao lado do número?
-- [ ] Tabela no padrão: solta, cabeçalho alinhado, sem rolagem horizontal, Total, texto explicativo embaixo, Δ?
+- [ ] Tabela no padrão: solta, ordena em todo cabeçalho, cabeçalho alinhado, sem rolagem horizontal, Total, texto explicativo embaixo, Δ?
 - [ ] Gráfico no padrão de barra, eixo ajustado, legenda neutra?
 - [ ] Mesma distância entre as linhas do menu; Voltar ao Hub no rodapé?
 - [ ] Nenhuma letra do miolo maior que a do menu?

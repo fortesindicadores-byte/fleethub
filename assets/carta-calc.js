@@ -40,7 +40,10 @@
   const tierOfPrefix=(base,p)=>{p=String(p||'').toUpperCase();if(/EMPURRAD/.test(p))return 'T1';if(base==='CBA'&&/APOIO/.test(p))return 'T1 WH';return 'T2';};
   const getUniLabel=v=>{if(!v)return '';v=String(v);const i=v.lastIndexOf('-');const s=i>=0?v.slice(i+1).trim():v.trim();return s.replace(/\s*\(INATIVO\)\s*/i,'').trim();};
   const getNv3Prefix=v=>v?String(v).split('-')[0].trim():'';
-  const unitMatchNv3=(unit,nv3)=>{const b=UNIT_BASE(unit),t=UNIT_TIER(unit);if(getUniLabel(nv3).toUpperCase().trim()!==b)return false;return !t||tierOfPrefix(b,getNv3Prefix(nv3).toUpperCase())===t;};
+  const _unitMatchNv3=(unit,nv3)=>{const b=UNIT_BASE(unit),t=UNIT_TIER(unit);if(getUniLabel(nv3).toUpperCase().trim()!==b)return false;return !t||tierOfPrefix(b,getNv3Prefix(nv3).toUpperCase())===t;};
+  // memória da resposta: a conta roda unidade × linha (milhões de vezes no ano), para poucas centenas de Níveis 3
+  const _um=new Map();
+  const unitMatchNv3=(unit,nv3)=>{const k=unit+'|'+nv3;let v=_um.get(k);if(v===undefined){v=_unitMatchNv3(unit,nv3);_um.set(k,v);}return v;};
 
   /* a ordem das chaves é a ordem dos blocos no Resumo e das opções do filtro
      Pacote — Combustíveis primeiro (Renan, 09/10/2026: "Combustível deve ser a
@@ -125,15 +128,28 @@
   // ── banco ──
   // o PostgREST corta a resposta em 1.000 linhas e ignora um limit maior;
   // a 1ª página traz a contagem e as outras saem TODAS de uma vez
+  /* PEDIDO COM PRAZO (23/12/2026): sem ele, um pedido que o banco não respondia deixava a tela apagada para sempre.
+     25 s, uma segunda tentativa, e aí o erro sobe. */
+  async function comPrazo(monta){
+    for(let i=0;;i++){
+      let q=monta(), t=null;
+      if(q.abortSignal&&typeof AbortController!=='undefined'){ const ac=new AbortController(); t=setTimeout(()=>ac.abort(),25000); q=q.abortSignal(ac.signal); }
+      let r; try{ r=await q; }catch(e){ r={error:e}; }
+      if(t) clearTimeout(t);
+      const travou=r.error&&/abort|network|failed to fetch|timeout/i.test(String(r.error.message||r.error));
+      if(!travou||i>=1) return r;
+    }
+  }
   async function pgAll(sb,tabela,select,ordem,ajuste){
     const passo=1000;
-    const q=()=>{ let x=sb.from(tabela).select(select,{count:'exact'});
+    // só a 1ª página pede a contagem: com 'exact' em todas, o banco contava a tabela uma vez por página
+    const q=conta=>{ let x=conta?sb.from(tabela).select(select,{count:'exact'}):sb.from(tabela).select(select);
       if(ajuste) x=ajuste(x);
       if(ordem) ordem.forEach(o=>{ x=x.order(o[0],{ascending:o[1]!==false}); }); return x; };
-    const p0=await q().range(0,passo-1);
+    const p0=await comPrazo(()=>q(true).range(0,passo-1));
     if(p0.error) throw p0.error;
     const total=p0.count||0, out=p0.data||[];
-    const resto=[]; for(let off=passo;off<total;off+=passo) resto.push(q().range(off,off+passo-1));
+    const resto=[]; for(let off=passo;off<total;off+=passo) resto.push(comPrazo(()=>q(false).range(off,off+passo-1)));
     for(const r of await Promise.all(resto)){ if(r.error) throw r.error; out.push(...(r.data||[])); }
     return out;
   }
@@ -141,15 +157,21 @@
      máximo 1.000 linhas por pedido, sem erro. Devolve {data, erro}: as linhas
      já no formato da tela (doBanco). */
   async function lerLancamentos(sb,units,vigs){
-    const data=[]; let erro=null;
-    for(let off=0;;off+=1000){
-      const r=await sb.from('carta_custos').select('*').in('unidade',units).in('vigencia',vigs)
-        .order('data',{ascending:false}).order('created_at',{ascending:false}).range(off,off+999);
-      if(r.error){ erro=r.error; break; }
-      data.push(...(r.data||[]));
-      if(!r.data||r.data.length<1000) break;
-    }
-    return {data:erro?[]:data.map(doBanco), erro};
+    try{
+      const data=await pgAll(sb,'carta_custos','*',[['data',false],['created_at',false],['id']],q=>q.in('unidade',units).in('vigencia',vigs));
+      return {data:data.map(doBanco), erro:null};
+    }catch(erro){ return {data:[],erro}; }
+  }
+  /* MÊS LIDO FICA GUARDADO (Renan, 23/12/2026: "Alguns painéis demorando com delay… mais de 1 min"): cada mês marcado
+     no filtro relia do banco TODOS os meses marcados. Agora cada mês é lido uma vez por tela aberta e o filtro só busca
+     o que falta. Vale para o que vem de robô (abastecimentos, requisições); "Atualizar dados" esvazia (limpaMeses). */
+  const _meses=new Map();
+  function limpaMeses(){ _meses.clear(); }
+  async function porMes(chave,vigs,le){
+    const ps=vigs.map(v=>{ const k=chave+'|'+v; let p=_meses.get(k);
+      if(!p){ p=le(v); _meses.set(k,p); p.catch(()=>{ if(_meses.get(k)===p) _meses.delete(k); }); }
+      return p; });
+    return (await Promise.all(ps)).flat();
   }
 
   /* ── COMBUSTÍVEIS — realizado dos abastecimentos do ERP (Renan, 09/10/2026)
@@ -226,9 +248,9 @@
   // lê e monta; erro do banco SOBE (quem chama decide como avisar)
   async function lerComb(sb,units,vigs){
     vigs=vigs.slice().sort();
-    const {ini,fim}=combJanela(vigs);
-    const lin=await pgAll(sb,'erp_abastecimentos','ordem_servico,data,placa_origem,placa,filial,projeto_os,litros,valor,tipo_combustivel',
-      [['data'],['ordem_servico']], q=>q.eq('encerrada','S').gte('data',ini).lt('data',fim));
+    const lin=await porMes('erp',vigs,v=>{ const {ini,fim}=combJanela([v]);
+      return pgAll(sb,'erp_abastecimentos','ordem_servico,data,placa_origem,placa,filial,projeto_os,litros,valor,tipo_combustivel',
+        [['data'],['ordem_servico']], q=>q.eq('encerrada','S').gte('data',ini).lt('data',fim)); });
     return montaComb(lin,units,vigs);
   }
 
@@ -422,7 +444,7 @@
     DEPARA,UNIT_BASE,UNIT_TIER,tierOfPrefix,getUniLabel,getNv3Prefix,unitMatchNv3,
     CONTAS,PACOTES,pacoteDaConta,pacDe,CONTAS_ALIAS,canonConta,counts,doBanco,
     SHEET_ID,TAB_FROTA,_normEb,ebIdx,_numBR,_MESN,_mesNum,parseVigD,mapTab,lerAba,frota,accDre,
-    pgAll,lerLancamentos,
+    pgAll,porMes,limpaMeses,lerLancamentos,
     PISCOFINS,COMB_RL_MIN,COMB_RL_MAX,semPisCofins,combProduto,combNv3,combJanela,montaComb,lerComb,
     CONTA_CONTRATO,DEGRAUS_CONTRATO,VW_INI,lerContratos,lerPlanilhaContrato,sobrepoeContrato,contrDoRecorte,previaLinhas,somaPrevia,
     resumoPacotes,mesCorrenteBR,cartaMes

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612231122">
 <title>Carta de Custos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -550,7 +550,7 @@ body.claro input[type=date]{color-scheme:light;}
 <link rel="stylesheet" href="../assets/deck.css?v=202612230809">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202612151500"></script>
-<script src="../assets/carta-calc.js?v=202610132000"></script>
+<script src="../assets/carta-calc.js?v=202612231122"></script>
 </head>
 <body>
 
@@ -593,7 +593,7 @@ body.claro input[type=date]{color-scheme:light;}
 
     <div class="s-sec">Atalhos</div>
     <div id="pdf-slot"></div>
-    <button class="s-item" onclick="loadRows()">
+    <button class="s-item" onclick="CC.limpaMeses();loadRows()">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
       Atualizar dados
     </button>
@@ -1031,16 +1031,19 @@ async function getFrota(){
 }
 let DRE={};
 function accDreForUnit(rows,m,unit,vigSet,years,projs){ CC.accDre(rows,m,unit,vigSet,years,projs,DRE); }
+let _dreVez=0;
 async function loadDRE(){
-  DRE={};
+  // conta num objeto à parte: duas leituras ao mesmo tempo somavam as duas no mesmo DRE
+  const alvo={}, vez=++_dreVez; DRE={};
   const units=curUnits(), vigs=curVigs(), projs=curProjs();
   if(!units.length||!vigs.length)return;
   try{
     const {header,rows}=await getFrota(); const m=mapTab(header);
     const vigSet=new Set(vigs);
     const years=new Set(vigs.map(v=>v.split('-')[0]));
-    units.forEach(u=>accDreForUnit(rows,m,u,vigSet,years,projs));
-  }catch(e){console.warn('DRE/Frota indisponível:',e); DRE={};}
+    units.forEach(u=>CC.accDre(rows,m,u,vigSet,years,projs,alvo));
+    if(vez===_dreVez) DRE=alvo;
+  }catch(e){console.warn('DRE/Frota indisponível:',e); if(vez===_dreVez) DRE={};}
 }
 const $=id=>document.getElementById(id);
 const set=(id,t)=>{const e=$(id);if(e)e.textContent=t;};
@@ -1215,16 +1218,22 @@ async function loadRows(){
      linhas por pedido, sem erro. Com todas as unidades e vigências no filtro
      a Carta mostrava "1000 lançamento(s)" — o teto, não o total — e o resto
      simplesmente não existia na tela. (A leitura é CC.lerLancamentos.) */
-  const {data,erro}=await CC.lerLancamentos(sb,units,vigs);
+  // as três leituras saem juntas (antes o DRE e o combustível esperavam os lançamentos)
+  const pDre=loadDRE();
+  const [{data,erro},comb]=await Promise.all([CC.lerLancamentos(sb,units,vigs), loadComb()]);
   if(seq!==_loadSeq) return;
+  COMB=comb.rows; COMB_ERR=comb.erro;
   if(erro){ console.error(erro); ROWS=[]; }
   else ROWS=data;
-  await Promise.all([loadDRE(), loadComb()]);
+  /* A TELA NÃO ESPERA O DRE (23/12/2026: o Renan ficou mais de 1 min com tudo apagado): já lido, ele responde na hora e
+     entra junto; na 1ª leitura, a tela aparece e o Orçado e o Remunerado do Resumo entram quando ele chegar. */
+  const dreJa=await Promise.race([pDre.then(()=>true),new Promise(r=>setTimeout(()=>r(false),FROTA?4000:300))]);
   if(seq!==_loadSeq) return;
-  refreshProjetos(); buildExtras();
+  if(!dreJa) pDre.then(()=>{ if(seq!==_loadSeq) return; refreshProjetos(); renderAcomp(); });
+  try{ refreshProjetos(); buildExtras();
   render();
   renderPlacas(); renderConsol();   // as visões novas seguem o mesmo filtro
-  marcarCarregando(false);
+  }finally{ marcarCarregando(false); }
   const now=new Date();
   atualizaSub();
 }
@@ -1244,11 +1253,10 @@ function atualizaSub(){
 let COMB=[], COMB_ERR='';
 const {PISCOFINS,COMB_RL_MIN,COMB_RL_MAX,semPisCofins,combProduto,combNv3}=CC;
 async function loadComb(){
-  COMB=[]; COMB_ERR='';
   const units=curUnits(), vigs=curVigs().slice().sort();
-  if(!sb||!units.length||!vigs.length) return;
-  try{ COMB=await CC.lerComb(sb,units,vigs); }
-  catch(e){ console.warn('Abastecimentos do ERP indisponíveis:',e); COMB_ERR=e.message||String(e); }
+  if(!sb||!units.length||!vigs.length) return {rows:[],erro:''};
+  try{ return {rows:await CC.lerComb(sb,units,vigs),erro:''}; }
+  catch(e){ console.warn('Abastecimentos do ERP indisponíveis:',e); return {rows:[],erro:e.message||String(e)}; }
 }
 const curComb=()=>{const ps=curProjs();return COMB.filter(r=>(!ps||ps.includes(r.projeto))&&passaExtras(r));};
 
@@ -1511,7 +1519,11 @@ function geralTotals(){
   pacsAtivos().forEach(pac=>CONTAS[pac].forEach(c=>{const d=DRE[c];if(d){orc+=d.orc;rem+=d.rem;hasO=true;}}));
   return {real,orc:hasO?orc:null,rem:hasO?rem:null};
 }
-function render(){const rows=curRows();renderAcomp();renderLanc(rows);renderCharts(rows);renderAderencia(rows);}
+// a tabela de Lançamentos (milhares de linhas) fora da tela é montada depois: a visão aberta aparece antes
+let _lancT=null;
+function render(){const rows=curRows();renderAcomp();renderCharts(rows);renderAderencia(rows);
+  clearTimeout(_lancT); _lancT=null;
+  if(VW==='lanc') renderLanc(rows); else { _lancRows=rows; _lancT=setTimeout(()=>{ _lancT=null; renderLanc(rows); },80); }}
 function aggBy(rows,key){const m=new Map();rows.forEach(r=>{const k=r[key]||'—';m.set(k,(m.get(k)||0)+r.valor);});return [...m.entries()].sort((a,b)=>b[1]-a[1]);}
 function atColor(p){
   if(p==null||!isFinite(p))return '';
@@ -2071,6 +2083,7 @@ function setVw(v){
   // canvas só mede certo depois de visível
   if(v==='graficos') setTimeout(()=>renderCharts(curRows()),30);
   if(v==='consol') setTimeout(renderConsol,30);
+  if(v==='lanc'&&_lancT){ clearTimeout(_lancT); _lancT=null; renderLanc(_lancRows); }
 }
 document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.addEventListener('click',()=>setVw(b.dataset.vw)));
 
@@ -2160,6 +2173,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612231122"></script>
 </body>
 </html>
