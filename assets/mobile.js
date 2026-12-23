@@ -371,7 +371,7 @@
       if(!grupo.length) return;
       var tw=tit.closest('.tit-wrap')||tit;
       top.classList.add('tc'); top.classList.remove('tc1','tc2','tc3','tc4','tcs');
-      grupo.forEach(function(g){ g.style.zoom=''; }); tw.style.zoom=''; tw.style.minWidth='';
+      grupo.forEach(function(g){ g.style.zoom=''; if(g.dataset.tcMg!=null){ g.style.marginTop=g.dataset.tcMg; delete g.dataset.tcMg; } }); tw.style.zoom=''; tw.style.minWidth='';
       if(tit.dataset.tcFs!=null){ tit.style.removeProperty('font-size'); if(tit.dataset.tcFs) tit.style.setProperty('font-size',tit.dataset.tcFs); delete tit.dataset.tcFs; }
       var larg=function(e){ var r=d.createRange(); r.selectNodeContents(e); return Math.ceil(r.getBoundingClientRect().width/(parseFloat(tw.style.zoom)||1))+2; };
       var cabe=function(){
@@ -407,6 +407,13 @@
         for(var t2=.75;t2>=.6;t2-=.05){ tw.style.zoom=t2.toFixed(2); tw.style.minWidth=larg(tit)+'px'; if(cabe()) return; }
         for(var z2=.65;z2>=.5;z2-=.05){ grupo.forEach(function(g){ g.style.zoom=z2.toFixed(2); }); if(cabe()) return; }
       })();
+      /* filtros no centro da LINHA DO TÍTULO, em todo painel do layout novo (Renan, 23/12/2026: "Todos os filtros devem estar alinhados aos títulos") */
+      if(d.documentElement.classList.contains('deck')){
+        var rt=d.createRange(); rt.selectNodeContents(tit); var rb=rt.getBoundingClientRect(), ct=(rb.top+rb.bottom)/2;
+        grupo.forEach(function(g){ var alvo=g.matches('.ms-wrap')?(g.querySelector('.ms-btn')||g):(g.querySelector('.ms-btn,.hfilter,button')||g), ra=alvo.getBoundingClientRect(); if(!rb.height||!ra.height) return;
+          var dy=ct-(ra.top+ra.bottom)/2; if(Math.abs(dy)<.6||Math.abs(dy)>40) return;
+          var z=parseFloat(g.style.zoom)||1; g.dataset.tcMg=g.style.marginTop||''; g.style.setProperty('margin-top',((parseFloat(getComputedStyle(g).marginTop)||0)+dy/z).toFixed(1)+'px'); });
+      }
       /* o que fica ao lado dos filtros (tema, ações) no mesmo centro deles (Renan, 02/12/2026: "Quando tiver filtros, alinhado aos filtros") */
       var bt=[]; grupo.forEach(function(g){ (g.matches('.filtros')?[].slice.call(g.querySelectorAll('.ms-btn,.hfilter,button')):[g]).forEach(function(e){ if(e.closest('.ms-panel,.farol-panel,[class*="-panel"],[role="listbox"]')) return; var r=e.getBoundingClientRect(); if(r.height) bt.push(r); }); });
       if(!bt.length) return;

@@ -20,9 +20,9 @@ html.deck .board{position:relative;}
 
 /* topo */
 html.deck .top{padding:24px 28px 14px;align-items:flex-start;}
-html.deck .top h1{font-size:26px;font-weight:600;letter-spacing:-.4px;color:var(--dk-txt);line-height:1.1;}
+html.deck .top h1{font-size:23px;font-weight:600;letter-spacing:-.4px;color:var(--dk-txt);line-height:1.1;}
 html.deck .tit-sub{font-size:11.5px;font-weight:500;letter-spacing:2px;color:var(--laranja);margin-top:12px;}
-html.deck .filtros{margin-top:14px;}
+html.deck .filtros{margin-top:-1px;}
 
 /* miolo + marca d'água */
 html.deck .cols:not(tr){padding:0 28px 28px;position:relative;}   /* :not(tr): o Gerot escreve <tr class="cols"> no cabeçalho da tabela */
@@ -166,7 +166,7 @@ html.deck .hdel .cg,html.deck .hdel b[style*=verde],html.deck .kpi .cg,html.deck
   html.deck .tit-wrap{flex:0 0 auto;}
   html.deck .top .filtros{flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:6px;}
   /* com filtros, o que fica ao lado deles (tema, ações) na mesma linha e no mesmo centro (Renan, 02/12/2026: "Quando tiver filtros, alinhado aos filtros") */
-  html.deck .top:has(>.filtros)>:not(.filtros):not(.tit-wrap):not(h1):not(.tit-sub){align-self:flex-start;margin-top:14px;}
+  html.deck .top:has(>.filtros)>:not(.filtros):not(.tit-wrap):not(h1):not(.tit-sub){align-self:flex-start;margin-top:-1px;}
   html.deck .top:has(>.filtros)>.tool.ico{height:27px;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;}
 }
 
@@ -196,7 +196,7 @@ html.deck :is(.tbl-section,.card.tsec):not(:is(.g-row,.gr2,.gr3,.orc-grid,.adh-t
    título, como nos outros painéis (Renan, 03/12/2026: "Porque filtros à esquerda? Porque não na mesma altura do título?") */
 @media(min-width:861px){
   html.deck .top:not(:has(>.filtros))>.tit-wrap+.hfilter,html.deck .top:not(:has(>.filtros))>.tit-wrap+.menu-wrap{margin-left:auto;}
-  html.deck .top:not(:has(>.filtros)):is(:has(>.hfilter),:has(>.menu-wrap))>:not(.tit-wrap):not(h1){align-self:flex-start;margin-top:14px;}   /* mesma altura da fileira da Visão Financeira (Renan, 18/12/2026) */
+  html.deck .top:not(:has(>.filtros)):is(:has(>.hfilter),:has(>.menu-wrap))>:not(.tit-wrap):not(h1){align-self:flex-start;margin-top:-1px;}   /* na linha do título (Renan, 23/12/2026: "Todos os filtros devem estar alinhados aos títulos"); o topoCabe acerta o centro */
   html.deck .top:not(:has(>.filtros)):is(:has(>.hfilter),:has(>.menu-wrap))>.tool.ico{height:27px;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;}
 }
 /* cards do Kanban no padrão do deck: quadrados, translúcidos, filete de 1 px, sem sombra (Renan, 03/12/2026: "Cadê padrão dos cards?") */

@@ -29,7 +29,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 
 1. Fundo liso: escuro `#0B1116` (azul escuro), claro `#F3F2EE`. Sem moldura, sem grão, sem vidro.
 2. Lateral sólida com filete: escuro `#070B0F` (azul mais escuro que o fundo), claro `#E8E7E1`. Largura 281 px (262 px até 1680 px de largura de janela).
-3. Título da página 26 px. Subtítulo laranja, 11,5 px, letras espaçadas. Título e subtítulo não quebram linha. **Subtítulo curto**: só o que diz de quando é o dado (mês, hora da exportação); na Carta de Custos e na Carta · API, só unidade e vigência filtradas. Descrição da visão e "Tela carregada" vão na dica, não no texto.
+3. Título da página 23 px. Subtítulo laranja, 11,5 px, letras espaçadas. Título e subtítulo não quebram linha. **Subtítulo curto**: só o que diz de quando é o dado (mês, hora da exportação); na Carta de Custos e na Carta · API, só unidade e vigência filtradas. Descrição da visão e "Tela carregada" vão na dica, não no texto.
 4. Marca d'água do símbolo Fleethub à direita. Uma só (nunca duas sobrepostas).
 5. Tudo quadrado: cards, nós, botões, caixas, tabelas. Sem cantos arredondados (só bolinha, avatar e farol são redondos).
 6. A página não rola em desktop. Cada área resolve o próprio espaço; quem rola é a tabela, por dentro.
@@ -83,7 +83,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 5. Todo filtro é multi-select com busca, "Todos" e contagem laranja. As opções de um filtro seguem o que está marcado nos outros.
 6. Unidade aparece só pela SIGLA (CBA, MCC), sem tier. O projeto separa o tier. Na tela, ANG aparece ANH e GNA aparece GOI.
 7. Filtro que só vale numa visão aparece só nela.
-8. O que fica ao lado dos filtros (tema, ações) alinha ao centro deles.
+8. **Os filtros ficam na linha do título**: o centro dos filtros é o centro do título (não o do bloco título + subtítulo). O que fica ao lado deles (tema, ações) alinha ao mesmo centro.
 9. Busca de tela não aceita preenchimento automático do navegador.
 10. Gestão à Vista: Unidade, Projeto e Placa no topo, valendo em toda visão (tabelas e cards). As placas listadas seguem o projeto marcado. Com filtro de projeto ou placa o pé do card fica sem MoM, YTD e Evol. (a foto diária é por unidade).
 

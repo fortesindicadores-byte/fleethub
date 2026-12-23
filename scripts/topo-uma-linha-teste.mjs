@@ -41,11 +41,15 @@ for (const a of arqs) {
       let tt = rg.getBoundingClientRect(); if (tcs) { const bw = tw.getBoundingClientRect(); tt = { width: tt.width, right: tt.right, bottom: bw.bottom }; if (bw.right > Math.min(...rs.map(r => r.left)) + 1) tt.right = bw.right; }
       const fl = Math.min(...rs.filter(r => r.top < tt.bottom).map(r => r.left));
       const cobre = tt.width > 0 && isFinite(fl) && tt.right > fl - 2;
-      return { n: itens.length, caiu, fora, linhas, cobre, fs: getComputedStyle(itens.find(e => e.classList.contains('ms-wrap')) ? top.querySelector('.ms-btn') || itens[0] : itens[0]).fontSize };
+      // filtros e tema na linha do título: mesmo centro, com folga de 2 px (Renan, 23/12/2026)
+      const rt = document.createRange(); rt.selectNodeContents(tit); const tb = rt.getBoundingClientRect(), ct = (tb.top + tb.bottom) / 2;
+      const bts = [...top.querySelectorAll('.ms-btn'), ...top.querySelectorAll(':scope > button')].filter(vis);
+      const torto = document.documentElement.classList.contains('deck') ? Math.max(0, ...bts.map(e => { const r = e.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - ct); })) : 0;
+      return { n: itens.length, torto, tfs: getComputedStyle(tit).fontSize, caiu, fora, linhas, cobre, fs: getComputedStyle(itens.find(e => e.classList.contains('ms-wrap')) ? top.querySelector('.ms-btn') || itens[0] : itens[0]).fontSize };
     }).catch(e => ({ erro: e.message.slice(0, 80) }));
     if (!m || m.semTit || m.semFiltro || m.erro) { if (w === VP[0][0]) console.log(`  (sem topo medível) ${a} ${m ? JSON.stringify(m) : ''}`); break; }
-    const bom = !m.caiu && !m.fora && !m.linhas && !m.cobre;
-    bom ? ok++ : (fail++, falhas.push(`${a} ${w}×${h}: ${m.caiu ? 'filtro abaixo do título ' : ''}${m.linhas ? 'duas linhas ' : ''}${m.fora ? 'sai da tela ' : ''}${m.cobre ? 'filtro por cima do título ' : ''}(${m.n} itens, ${m.fs})`));
+    const bom = m.torto <= 2 && !m.caiu && !m.fora && !m.linhas && !m.cobre;
+    bom ? ok++ : (fail++, falhas.push(`${a} ${w}×${h}: ${m.torto > 2 ? 'fora da linha do título ' + m.torto.toFixed(1) + ' px ' : ''}${m.caiu ? 'filtro abaixo do título ' : ''}${m.linhas ? 'duas linhas ' : ''}${m.fora ? 'sai da tela ' : ''}${m.cobre ? 'filtro por cima do título ' : ''}(${m.n} itens, ${m.fs})`));
   }
   await ctx.close();
 }

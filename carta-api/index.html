@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612230757">
+<meta name="build" content="202612230809">
 <title>Carta de Custos · API</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -556,7 +556,7 @@ body.claro input[type=date]{color-scheme:light;}
 .mbox .mf input:focus,.mbox .mf select:focus,.mbox .mf textarea:focus{outline:none;border-color:var(--laranja)!important;}
 #vw-graficos .gcard{display:flex;flex-direction:column;min-height:0}#vw-graficos .gtab{flex:1 1 0;min-height:0;overflow:auto}#vw-graficos .gtab td.conta{max-width:260px;overflow:hidden;text-overflow:ellipsis}#vw-graficos .gtab tr.total td{position:sticky;bottom:0}
 </style>
-<link rel="stylesheet" href="../assets/deck.css?v=202612221149">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
+<link rel="stylesheet" href="../assets/deck.css?v=202612230809">   <!-- layout novo do portal, o oficial (Renan, 01/12/2026: "faça todos os painéis da visão financeira no nosso padrão novo"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&_e!=='vidro'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202612151500"></script>
 <script src="../assets/carta-calc.js?v=202610132000"></script>
@@ -2330,7 +2330,7 @@ async function init(){
 }
 init();
 </script>
-<script src="../assets/mobile.js?v=202612221149"></script>
+<script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
@@ -2345,6 +2345,6 @@ initPdfExport({ btnContainer:'#pdf-slot', btnClass:'s-item', btnAoFim:true,
   viewAtual:()=>VW, irPara:setVw,
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema });
 </script>
-<script src="../assets/build-check.js?v=202612230757"></script>
+<script src="../assets/build-check.js?v=202612230809"></script>
 </body>
 </html>

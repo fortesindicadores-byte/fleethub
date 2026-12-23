@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612221149">
+<meta name="build" content="202612230809">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Árvores · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -479,10 +479,10 @@ html.deck body.claro .side{--hover:rgba(15,23,42,.07);border-right:1px solid var
 html.deck .board{position:relative;}
 html.emb .side,html.emb .board>.top,html.emb #ct-bc,html.emb .deck-foot{display:none!important;} html.emb .board{padding-top:6px!important;}
 html.deck .top{padding:24px 28px 6px;align-items:flex-start;}
-html.deck .top h1{font-size:26px;font-weight:600;letter-spacing:-.4px;color:var(--dk-txt);line-height:1.1;}
+html.deck .top h1{font-size:23px;font-weight:600;letter-spacing:-.4px;color:var(--dk-txt);line-height:1.1;}
 html.deck .tit-sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--dk-cobre);margin-top:12px;}
-html.deck .filtros{margin-top:14px;}
-@media(min-width:861px){html.deck .top:has(>.filtros)>:not(.filtros):not(.tit-wrap):not(h1):not(.tit-sub){align-self:flex-start;margin-top:14px;}html.deck .top:has(>.filtros)>.tool.ico{height:27px;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;}}   /* tema alinhado aos filtros (Renan, 02/12/2026) */
+html.deck .filtros{margin-top:-1px;}
+@media(min-width:861px){html.deck .top:has(>.filtros)>:not(.filtros):not(.tit-wrap):not(h1):not(.tit-sub){align-self:flex-start;margin-top:-1px;}html.deck .top:has(>.filtros)>.tool.ico{height:27px;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;}}   /* tema alinhado aos filtros (Renan, 02/12/2026) */
 html.deck .cols{padding:0 28px 14px;}   /* a parte de baixo é da árvore; o logo fica pequeno no canto (Renan, 01/12/2026) */
 html.deck .arv-zoom{top:0;right:0;z-index:7;}   /* no alto da área, à direita: fora dela (top negativo) o overflow da área o cortava (Renan, 01/12/2026: "Cadê o botão do zoom") */
 html.deck .dimb,html.deck .ipca-in{background:var(--dk-card);border:1px solid var(--dk-brd);border-radius:0;color:var(--dk-txt2);}   /* toggles no padrão de card: quadrados, translúcidos, filete de 1 px; o ativo em laranja, não azul (Renan, 01/12/2026) */
@@ -1574,7 +1574,7 @@ initApp();
 <script src="../assets/estatistica.js?v=202611231600"></script>
 <script src="../assets/gerot-base.js?v=202612211437"></script>
 <script src="custo.js?v=202612141300"></script>
-<script src="../assets/mobile.js?v=202612221149"></script>
+<script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202612111230"></script>
@@ -1590,7 +1590,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612221149"></script>
+<script src="../assets/build-check.js?v=202612230809"></script>
 <script>
 /* abertura sem barra lateral: aperta o espaço e depois 1 px de letra até caber */
 (function(){ const t=document.getElementById('ab-tab'); if(!t) return;
