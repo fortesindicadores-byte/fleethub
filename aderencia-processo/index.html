@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612221149">
+<meta name="build" content="202612230807">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -609,9 +609,9 @@ const INICIO='2026-01';                 // o painel começa em 2026
 const DISP_INICIO='2026-08-19';         // a Indisponibilidade no app começou aqui
 const IND=[
   {k:'fcaP', lbl:'Prazo FCA', peso:1, fonte:'FCA', item:'ações',
-   txt:'Ações do FCA (Custos e RPM) do fechamento do mês anterior, com prazo definido e em dia: concluída, ou prazo ainda não passou. Ação sem prazo ou com prazo vencido e aberta conta como fora. Cancelada não entra.'},
+   txt:'Ações do FCA (Custos e RPM) da vigência, com prazo definido e em dia: concluída, ou prazo ainda não passou. Ação sem prazo ou com prazo vencido e aberta conta como fora. Cancelada não entra.'},
   {k:'fcaF', lbl:'Preenchimento FCA', peso:1, fonte:'FCA', item:'linhas',
-   txt:'Linhas do FCA do fechamento do mês anterior com causa e ação preenchidas (a mesma régua da visão Preenchimento FCA do FCA · Admin). O FCA de outubro conta em novembro, que é quando a unidade o preenche.'},
+   txt:'Linhas do FCA (Custos e RPM) da vigência com causa e ação preenchidas, a mesma conta e o mesmo mês da visão Preenchimento FCA do FCA · Admin. Mês recém-fechado fica com traço até o FCA dele ser gerado.'},
   {k:'dispD', lbl:'Preenchimento Indisp.', peso:1, fonte:'Indisponibilidade', item:'dias úteis',
    txt:'Dias úteis em que a unidade criou ou mexeu em evento, ou confirmou "Sem alterações hoje" (a mesma régua da visão Aderência da Indisponibilidade). Hoje só conta se já foi preenchido.'},
   {k:'dispQ', lbl:'Previsão de retorno', peso:1, fonte:'Indisponibilidade', item:'eventos',
@@ -629,7 +629,6 @@ const vkDeTxt=v=>{ const s=String(v||'').trim().toLowerCase();
   m=s.match(/^([a-zç]{3})[a-z]*\.?\/(\d{2,4})/); if(m&&MES_IDX[m[1]]) return (m[2].length===2?'20'+m[2]:m[2])+'-'+String(MES_IDX[m[1]]).padStart(2,'0');
   m=s.match(/^(\d{2})\/(\d{4})/); if(m) return m[2]+'-'+m[1];
   return null; };
-const somaMes=(vk,n)=>{ let y=+vk.slice(0,4), mo=+vk.slice(5,7)+n; while(mo>12){mo-=12;y++;} while(mo<1){mo+=12;y--;} return y+'-'+String(mo).padStart(2,'0'); };
 const SIGLA=c=>{ let s=String(c||'').trim().toUpperCase().split(/\s+/)[0]; if(s==='GOI')s='GNA'; return s; };
 const temTxt=v=>!!String(v||'').trim();
 const fechada=st=>/conclu|cancel/i.test(String(st||''));
@@ -658,9 +657,8 @@ async function carregar(){
     ler('FCA',async()=>{
       const rs=await tudo('fca','id,unidade,vigencia,origem,causa,acao,prazo,status');
       rs.forEach(r=>{ if(!/custos|rpm/i.test(String(r.origem||''))) return;
-        /* o FCA do fechamento de M é gerado e preenchido em M+1: conta no mês em que a unidade precisa cumprir
-           (sem isso o último mês fechado sai sempre sem FCA) */
-        const u=SIGLA(r.unidade), v0=vkDeTxt(r.vigencia); if(!v0) return; const vk=somaMes(v0,1);
+        /* a vigência é a do FCA, igual ao FCA · Admin (Renan, 23/12/2026: "Alinhar vigência do FCA"; antes contava no mês seguinte) */
+        const u=SIGLA(r.unidade), vk=vkDeTxt(r.vigencia); if(!vk) return;
         add(u,vk,'fcaF',1,(temTxt(r.causa)&&temTxt(r.acao))?1:0);
         if(!temTxt(r.acao)||/cancel/i.test(String(r.status||''))) return;
         const p=r.prazo?String(r.prazo).slice(0,10):null;
@@ -917,7 +915,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612221149"></script>
+<script src="../assets/build-check.js?v=202612230807"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
