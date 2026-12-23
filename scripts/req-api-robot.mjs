@@ -150,12 +150,14 @@ async function main() {
   }
 
   const ok = [], falhou = [], por = {}; let lidos = 0, itens = []; const bruto = [];
+  const sit = {};   // situação da RC × tem OC × entra na Carta (só contagens)
   for (const fil of Object.keys(FIL)) {
     const a = await busca(fil);
     if (!a) { falhou.push(FIL[fil]); continue; }
     ok.push(+fil); lidos += a.length;
     if (process.env.REQ_DIAG) a.forEach(r => { const t = {}; const x = itemDe(r, t); bruto.push({ rc: r.num_req_pai, motivo: x ? 'entra' : Object.keys(t)[0], proj: r.nome_projeto || '', conta: r.nome_conta_financ || '', r }); });
     const xs = a.map(r => itemDe(r, por)).filter(Boolean);
+    a.forEach(r => { const m = {}, x = itemDe(r, m), k = [r.status_req_pai || '(vazio)', r.status_req || '(vazio)', r.num_oc ? 'com OC' : 'sem OC', x ? 'entra' : Object.keys(m)[0]].join(' / '); sit[k] = (sit[k] || 0) + 1; });
     log(`  ${FIL[fil]}: ${a.length} itens na API · ${xs.length} entram`);
     itens.push(...xs);
   }
@@ -164,6 +166,7 @@ async function main() {
   log(`lidos ${lidos} · entram ${itens.length} (sem repetição) · fora: ${Object.entries(por).map(([k, v]) => `${k} ${v}`).join(' · ') || 'nada'}`);
   log(`com NF: ${itens.filter(x => x.nf).length} · sem NF: ${itens.filter(x => !x.nf).length} · sem placa: ${itens.filter(x => !x.placa).length}`);
   log('por unidade e mês: ' + Object.keys(porU).sort().map(k => `${k} ${porU[k]}`).join(' · '));
+  log('situação da RC / do item / OC / na Carta: ' + Object.entries(sit).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`).join(' | '));
   if (falhou.length) log(`::warning::filiais sem resposta: ${falhou.join(', ')}`);
   if (process.env.REQ_DIAG && KEY) await diag(H, DE, itens, bruto);
   if (SECO || ARQ) { log('ensaio: nada gravado'); return; }
