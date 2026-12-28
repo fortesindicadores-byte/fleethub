@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612280947">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -487,6 +487,7 @@ i.fd.g{background:#3BB33B} i.fd.y{background:#EAB308} i.fd.o{background:#F97316}
 <link rel="stylesheet" href="../assets/deck.css?v=202612230902">   <!-- layout novo do portal (Renan, 01/12/2026: "aplique nossos novo padrão e layout no administração, planejamento estratégico, visão geral"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612210913"></script>
+<script src="../assets/feriados.js?v=202612280947"></script>
 </head><body>
 <div class="app">
   <aside class="side">
@@ -613,7 +614,7 @@ const IND=[
   {k:'fcaF', lbl:'Preenchimento FCA', peso:1, fonte:'FCA', item:'linhas',
    txt:'Linhas do FCA (Custos e RPM) da vigência com causa e ação preenchidas, a mesma conta e o mesmo mês da visão Preenchimento FCA do FCA · Admin. Mês recém-fechado fica com traço até o FCA dele ser gerado.'},
   {k:'dispD', lbl:'Preenchimento Indisp.', peso:1, fonte:'Indisponibilidade', item:'dias úteis',
-   txt:'Dias úteis em que a unidade criou ou mexeu em evento, ou confirmou "Sem alterações hoje" (a mesma régua da visão Aderência da Indisponibilidade). Hoje só conta se já foi preenchido. Em CBA e MCC o dia preenchido vale para todos os tiers.'},
+   txt:'Dias úteis (segunda a sexta, sem feriado nacional) em que a unidade criou ou mexeu em evento, ou confirmou "Sem alterações hoje" (a mesma régua da visão Aderência da Indisponibilidade). Hoje só conta se já foi preenchido. Em CBA e MCC o dia preenchido vale para todos os tiers.'},
   {k:'dispQ', lbl:'Previsão de retorno', peso:1, fonte:'Indisponibilidade', item:'eventos',
    txt:'Eventos de indisponibilidade do mês já fechados, ou abertos com previsão de retorno em dia. Aberto sem previsão, ou com a previsão vencida e o veículo ainda parado, conta contra.'},
   {k:'carta', lbl:'Carta de Custos', peso:1, fonte:'Carta de Custos', item:'documentos',
@@ -686,9 +687,9 @@ async function carregar(){
           const ok=temTxt(e.data_retorno)||(pv&&pv>=hoje);
           add(UNI(e.unidade),dp.slice(0,7),'dispQ',1,ok?1:0); } });
       ck.forEach(c=>marca(SIGLA(c.unidade),String(c.data).slice(0,10)));
-      // dias úteis de DISP_INICIO até hoje; hoje só conta se já foi preenchido
+      // dias úteis (seg a sex, fora feriado nacional: assets/feriados.js) de DISP_INICIO até hoje; hoje só conta se já foi preenchido
       const dias=[]; const d=new Date(DISP_INICIO+'T12:00:00'), fim=new Date(hoje+'T12:00:00');
-      while(d<=fim){ const w=d.getDay(); if(w>=1&&w<=5) dias.push(d.toISOString().slice(0,10)); d.setDate(d.getDate()+1); }
+      while(d<=fim){ const w=d.getDay(), iso=d.toISOString().slice(0,10); if(w>=1&&w<=5&&!(window.Feriados&&Feriados.eh(iso))) dias.push(iso); d.setDate(d.getDate()+1); }
       /* o dia é preenchido na tela pela sigla (a mesma régua da visão Aderência da Indisponibilidade): vale para cada tier dela */
       const unis=new Set([...ev,...ck].map(e=>UNI(e.unidade)));
       unis.forEach(u=>{ const t=toque[SIGLA(u)]||new Set();
@@ -918,7 +919,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612280947"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

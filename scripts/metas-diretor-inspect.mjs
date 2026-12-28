@@ -82,6 +82,29 @@ async function forma(tab, cols) {
 async function le(q) { const r = await fetch(`https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?${q}&tqx=out:json`); const j = parse(await r.text()); return (j.table.rows || []).map(x => (x.c || []).map(c => c ? c.v : null)); }
 const mesDe = v => { const m = String(v || '').match(/Date\((\d+),(\d+)/); return m ? m[1] + '-' + String(+m[2] + 1).padStart(2, '0') : null; };
 const rz = (a, b) => b ? +(a / b).toFixed(4) : null;
+// FORMA=3: quanto o Corporativo pesa no Indicador 4, mês a mês, só em % (realizado ÷ remunerado, com e sem a unidade Corporativo).
+if (process.env.FORMA === '3') {
+  const [i4, eb] = await Promise.all([le('gid=1055877945'), le('sheet=Ebitda')]);
+  const N = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+  const corp = r => /CORPORAT/.test(N(r[2]));
+  const pc = (a, b) => b ? +(a / b * 100).toFixed(2) : null;
+  console.log('unidades da aba Ebitda: ' + [...new Set(eb.map(r => N(r[2])))].sort().join(' · '));
+  console.log('projetos da unidade Corporativo: ' + [...new Set(eb.filter(corp).map(r => N(r[3])))].sort().join(' · '));
+  console.log('estruturas: ' + [...new Set(eb.map(r => r[1]))].join(' · '));
+  const ind = {}; i4.forEach(r => { const k = mesDe(r[0]); if (k) ind[k] = r; });
+  const meses = [...new Set(eb.map(r => mesDe(r[0])).filter(k => k && k.startsWith('2026')))].sort();
+  const ac = { p: [0, 0], t: [0, 0], s: [0, 0], a: [0, 0] };
+  for (const k of meses) {
+    const cod = k >= '2026-08' ? 499 : 350;
+    const S = (f) => { let re = 0, rm = 0; eb.forEach(r => { if (mesDe(r[0]) === k && f(r)) { re += +r[9] || 0; rm += +r[8] || 0; } }); return [re, rm]; };
+    const t = S(r => +r[1] === cod), s = S(r => +r[1] === cod && !corp(r)), a = S(r => +r[1] === 350 && !corp(r)), c = S(r => +r[1] === cod && corp(r));
+    const i = ind[k]; const temReal = i && i[2] != null && i[2] !== '' && t[0] !== 0;
+    if (temReal && k <= '2026-11') { ac.p[0] += +i[2]; ac.p[1] += +i[1]; ac.t[0] += t[0]; ac.t[1] += t[1]; ac.s[0] += s[0]; ac.s[1] += s[1]; ac.a[0] += a[0]; ac.a[1] += a[1]; }
+    console.log(`  ${k} · estrutura ${cod} · painel ${i ? pc(+i[2], +i[1]) : null} · aba com Corp ${pc(t[0], t[1])} · aba sem Corp ${pc(s[0], s[1])} · 350 sem Corp ${pc(a[0], a[1])} · Corp: ${pc(c[0], t[0])}% do realizado, remunerado ${c[1] !== 0 ? 'tem' : 'zero'} · indicador÷aba real ${i ? rz(+i[2], t[0]) : null} meta÷rem ${i ? rz(+i[1], t[1]) : null}`);
+  }
+  console.log(`\n  ACUMULADO (meses com realizado no painel) · painel ${pc(ac.p[0], ac.p[1])} · aba com Corp ${pc(ac.t[0], ac.t[1])} · aba sem Corp ${pc(ac.s[0], ac.s[1])} · 350 sem Corp o ano todo ${pc(ac.a[0], ac.a[1])}`);
+  console.log('\nFIM.'); process.exit(0);
+}
 if (process.env.FORMA === '2') {
   const [i4, i5, eb, pe] = await Promise.all([le('gid=1055877945'), le('gid=523073816'), le('sheet=Ebitda'), le('sheet=Perdas')]);
   const soma = (rows, f) => { const m = {}; rows.forEach(r => { const k = mesDe(r[0]); if (!k || (f && !f(r))) return; const o = m[k] || (m[k] = { orc: 0, rem: 0, real: 0, n: 0 }); o.orc += +r[7] || 0; o.rem += +r[8] || 0; o.real += +r[9] || 0; o.n++; }); return m; };

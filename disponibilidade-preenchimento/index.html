@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612280947">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Disponibilidade · Frota do Dia</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -351,6 +351,7 @@ html.deck .cols .tab-wrap.res-graf,html.deck .cols .tab-wrap.res-cal{background:
 <link rel="stylesheet" href="../assets/deck.css?v=202612230809">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612210913"></script>
+<script src="../assets/feriados.js?v=202612280947"></script>
 </head>
 <body>
 
@@ -1271,10 +1272,10 @@ async function loadPerfis(){
   }catch(e){}
   return PERFIS;
 }
-// dias ÚTEIS (seg–sex) de ADER_INICIO até hoje
+// dias ÚTEIS (seg–sex, fora feriado nacional: assets/feriados.js) de ADER_INICIO até hoje
 function diasUteis(de,ate){
   const out=[]; const d=new Date(de+'T12:00:00'), fim=new Date(ate+'T12:00:00');
-  while(d<=fim){ const dw=d.getDay(); if(dw>=1&&dw<=5) out.push(d.toISOString().slice(0,10)); d.setDate(d.getDate()+1); }
+  while(d<=fim){ const dw=d.getDay(), iso=d.toISOString().slice(0,10); if(dw>=1&&dw<=5&&!(window.Feriados&&Feriados.eh(iso))) out.push(iso); d.setDate(d.getDate()+1); }
   return out;
 }
 async function renderAderencia(){
@@ -1296,7 +1297,7 @@ async function renderAderencia(){
         ?'Nenhum dia útil no filtro'
         :'A contagem começa em '+dataBR(ADER_INICIO)}</div>
       <p style="font-size:12.5px;color:var(--txt2);line-height:1.55;margin:0">${filtrado
-        ?'A contagem começa em '+dataBR(ADER_INICIO)+' e só vale para dias úteis (seg–sex). Escolha outra data ou vigência.'
+        ?'A contagem começa em '+dataBR(ADER_INICIO)+' e só vale para dias úteis (seg–sex, sem feriado). Escolha outra data ou vigência.'
         :'A partir dessa terça-feira, cada unidade aparece aqui com os dias úteis em que criou ou mexeu em algum evento, quem preencheu e quando foi o último toque.'}</p></div>`;
     return;
   }
@@ -1893,7 +1894,7 @@ iniciar();
 <!-- exportação padrão do Fleet Hub: botão direito na tabela, no
      gráfico ou no card → Excel · PNG · PNG com fundo transparente -->
 <script src="../assets/excel-export.js"></script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612280947"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
