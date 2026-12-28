@@ -185,8 +185,8 @@ async function main() {
   // cadastro de Ativos do Ginfo: placa → projeto (só para a RC sem OC de placa sem histórico)
   const ativos = {};
   if (KEY) try { const r = await fetch(`${SB}/rest/v1/ginfo_snapshot?select=data&chave=eq.ativos`, { headers: H }), j = await r.json(); ((j[0] || {}).data || []).forEach(x => { if (x.Placa) ativos[merc(x.Placa)] = x.Projeto; }); } catch (e) { log('Ativos do Ginfo sem resposta: ' + e.message); }
-  // gravando, a RC sem OC só entra com REQ_SEMOC=1 (ligar depois do ensaio com a API de volta; em 23/12/2026 o login dela dava 500)
-  const sug = SECO || process.env.REQ_SEMOC === '1' ? aprende(brutos, ativos) : null;
+  // a RC sem OC entra (projeto pela placa, conta sugerida); ensaio de 28/12/2026: 282 itens. REQ_SEMOC=0 desliga
+  const sug = process.env.REQ_SEMOC === '0' ? null : aprende(brutos, ativos);
   for (const fil of ok) {
     const a = brutos.filter(r => r.__fil === fil);
     const xs = a.map(r => itemDe(r, por, sug)).filter(Boolean);
