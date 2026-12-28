@@ -149,10 +149,21 @@ for (const ym of lista) {
       log(`   Diretoria · ${nome} × Bússola: ${ig} de ${cs} projetos iguais · total ${pct(somaM(mapa), somaM(b))}`);
     }
 
-    // Resultado Operacional do painel da Diretoria SEM o Corporativo (Renan, 28/12/2026: a régua do FP&A, que mostra só as unidades)
+    /* Resultado Operacional do painel da Diretoria = EBITDA AJUSTADO (350) SEM o Corporativo, a régua do FP&A
+       (Renan, 28/12/2026: "Deixe sem corporativo" · "Use ajustado. Precisa ser igual ao FP&A").
+       Realizado: o do export da Bússola do mês quando ele confere com a API (total a até 1%); se a API já anda à frente
+       (lançamento depois do export), vale a API. Remunerado: o da Bússola (o Corporativo não tem). */
     const ehCorp = k => /CORPORAT/i.test(String(unidadeDe[k] || ''));
-    const ebSC = new Map([...dir.ebitda].filter(([k]) => !ehCorp(k)));
-    log(`   Diretoria · EBITDA 499 sem Corporativo: ${ebSC.size} projetos (${dir.ebitda.size - ebSC.size} do Corporativo fora) · sem ÷ com ${pct(somaM(ebSC), somaM(dir.ebitda))}`);
+    const apiAj = new Map(linhas.filter(l => l.aba === 'dre_ebitda').map(l => [up(l.nivel_3), Number(l.realizado) || 0]));
+    const apiSC = new Map([...apiAj].filter(([k]) => !ehCorp(k)));
+    const b350 = bm.filter(r => String(r.cod_dre) === '350');
+    const bSC = b350.filter(r => !/CORPORAT/i.test(String(r.unidade || '')));
+    const sm = (rs, c) => Math.round(rs.reduce((t, r) => t + (Number(r[c]) || 0), 0) * 100) / 100;
+    const busTot = sm(b350, 'realizado'), apiTot = somaM(apiAj);
+    const usaBus = b350.length > 0 && Math.abs(busTot) > 0.005 && Math.abs(apiTot - busTot) <= Math.abs(busTot) * 0.01;
+    const real350 = usaBus ? sm(bSC, 'realizado') : somaM(apiSC);
+    const rem350 = bSC.length && Math.abs(sm(bSC, 'remunerado')) > 0.005 ? sm(bSC, 'remunerado') : null;
+    log(`   Diretoria · EBITDA Ajustado 350 sem Corporativo: realizado ${usaBus ? 'da Bússola' : 'da API'} · API ÷ Bússola (total) ${b350.length ? pct(apiTot, busTot) : 'sem Bússola'} · ${apiSC.size} projetos (${apiAj.size - apiSC.size} do Corporativo fora) · remunerado ${rem350 == null ? 'sem Bússola no mês' : 'da Bússola'}${rem350 ? ' · atingimento ' + (real350 / rem350 * 100).toFixed(2) + '%' : ''}`);
 
     if (MODO !== 'gravar') continue;
     const agora = new Date().toISOString();
@@ -172,7 +183,7 @@ for (const ym of lista) {
     try {
       const remDe = cod => { const m = busDe(cod, 'remunerado'); const s = somaM(m); return m.size && Math.abs(s) > 0.005 ? s : null; };
       await grava('dre_api_indicador', [
-        { vigencia: vig, ano, mes, indicador: 'ebitda', cod_dre: '499', realizado: somaM(ebSC), remunerado: remDe('499'), projetos: ebSC.size, carregado_em: agora },
+        { vigencia: vig, ano, mes, indicador: 'ebitda', cod_dre: '350', realizado: real350, remunerado: rem350, projetos: apiSC.size, carregado_em: agora },
         { vigencia: vig, ano, mes, indicador: 'perdas', cod_dre: '237', realizado: somaM(dir.perdas), remunerado: remDe('237'), projetos: dir.perdas.size, carregado_em: agora },
       ], 'ano,mes,indicador');
     } catch (e) { log(`::warning::indicadores da Diretoria não gravados (rodar scripts/dre-api-indicador.sql?): ${e.message.slice(0, 160)}`); }
@@ -182,6 +193,23 @@ for (const ym of lista) {
     log(`::error::${vig}: ${e.message}`);
     if (MODO === 'gravar') { try { await grava('dre_api_carga', [{ vigencia: vig, ano, mes, erro: e.message.slice(0, 500), tentado_em: new Date().toISOString() }], 'vigencia'); } catch {} }
   }
+}
+
+/* Meses que só existem no DRE da Bússola importado (antes de DESDE a API não é lida): o Resultado Operacional do painel da
+   Diretoria sai do próprio export, EBITDA Ajustado (350) sem a unidade Corporativo. É o número do FP&A no dia do export. */
+{
+  const so = new Map();
+  for (const r of bus) {
+    if (String(r.cod_dre) !== '350') continue;
+    const ym = r.ano + '-' + String(r.mes).padStart(2, '0');
+    if (ym >= DESDE || /CORPORAT/i.test(String(r.unidade || ''))) continue;
+    const o = so.get(ym) || { ano: r.ano, mes: r.mes, real: 0, rem: 0, n: 0 };
+    o.real += Number(r.realizado) || 0; o.rem += Number(r.remunerado) || 0; o.n++; so.set(ym, o);
+  }
+  const linhasB = [...so.values()].filter(o => Math.abs(o.rem) > 0.005).map(o => ({ vigencia: vigDe(o.ano, o.mes), ano: o.ano, mes: o.mes, indicador: 'ebitda', cod_dre: '350',
+    realizado: Math.round(o.real * 100) / 100, remunerado: Math.round(o.rem * 100) / 100, projetos: o.n, carregado_em: new Date().toISOString() }));
+  log(`Diretoria · meses só da Bússola (antes de ${DESDE}): ${linhasB.length}${linhasB.length ? ' · ' + linhasB.map(l => l.vigencia + ' ' + (l.realizado / l.remunerado * 100).toFixed(2) + '%').join(' · ') : ''}`);
+  if (MODO === 'gravar' && linhasB.length) { try { await grava('dre_api_indicador', linhasB, 'ano,mes,indicador'); } catch (e) { log(`::warning::indicador dos meses da Bússola não gravado: ${e.message.slice(0, 160)}`); } }
 }
 
 if (MODO === 'gravar') {
