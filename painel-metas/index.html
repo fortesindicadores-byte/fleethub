@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612281505">
+<meta name="build" content="202612281509">
 <title>Painel de Metas</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -253,6 +253,8 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 .hero-sub{font-size:13px;font-weight:600;color:var(--txt2);margin-top:4px;}
 
 /* ── Painel de Metas · Indicadores (a tabela é a visão inteira) ───────────── */
+/* valor dos cards do Resumo maior, só o número (Renan, 28/12/2026: "Aumente a fonte dos resultados dos cards (apenas dos valores, não dos títulos)") */
+@media(min-width:861px){ html.deck #vw-resumo .dkc .v,html.deck #vw-resumo .dkc .kpi .kv,html.deck #vw-resumo .dkc.muitos .v,html.deck #vw-resumo .dkc.muitos .kpi .kv{font-size:clamp(26px,2vw,38px);} }
 #tbl{min-height:100%;display:flex;flex-direction:column;}
 #tbl table.dre{flex:1;height:100%;font-size:12px;}
 html.deck #tbl table.dre{flex:0 0 auto;height:auto;} html.deck #tbl table.dre td{padding-top:11px;padding-bottom:11px;}   /* linhas na altura padrão (Renan, 03/12/2026: "Altura menor das linhas") */
@@ -729,9 +731,9 @@ function cardsIndicador(){
   const cor=x=>{if(!x.tem||x.pts==null)return 'var(--txt3)';const r=x.pts/x.peso;return r>=1?'var(--verde)':r>0?'var(--ambar)':'var(--vermelho)';};
   const el=document.getElementById('ind-cards');
   el.style.setProperty('--n',Math.max(1,items.length));
-  el.innerHTML=items.map(x=>`<div class="kpi" title="${x.ind}">
+  el.innerHTML=items.map(x=>`<div class="kpi" title="${x.ind} · ${x.tem?n1(x.pts||0):'—'} de ${n1(x.peso)} pontos">
     <div class="klbl kl">${indCurto(x.ind)}</div>
-    <div class="kval kv" style="color:${cor(x)}">${x.tem?n1(x.pts||0):'—'}<small>de ${n1(x.peso)}</small></div>
+    <div class="kval kv" style="color:${cor(x)}">${x.tem?n1(x.pts||0):'—'}</div>
     <div class="kmeta km">${x.tem?`<span>Real ${n1(x.real)} · Meta ${n1(x.meta)}</span><span>Ating. ${pctI(x.atg)}</span>`:'<span>sem dado no recorte</span>'}</div>
   </div>`).join('');
 }
@@ -972,10 +974,10 @@ function toggleIndCols(){
 
 carregar();
 </script>
-<script src="../assets/mobile.js?v=202612281505"></script>
+<script src="../assets/mobile.js?v=202612281509"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/sortable-table.js?v=202612281505"></script>
+<script src="../assets/sortable-table.js?v=202612281509"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
 <script>
@@ -988,7 +990,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612281505"></script>
+<script src="../assets/build-check.js?v=202612281509"></script>
 <style>/* layout novo: os cards dos indicadores entram na fileira da Pontuação Total; Real · Meta e Ating. em duas linhas */
 html.deck #vw-resumo .dkc .kpi .km span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html.deck #vw-resumo .dkc .kpi .kv small{font-size:.45em;font-weight:600;color:var(--dk-txt3);margin-left:4px;}</style>
