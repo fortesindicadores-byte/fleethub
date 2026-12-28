@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612281000">
+<meta name="build" content="202612281455">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -419,6 +419,9 @@ html.deck #cards .kpi.kpont{grid-row:span 3;justify-content:center;}
 html.deck #vw-resumo .gr2{grid-template-columns:var(--sc-cols)!important;gap:12px;}
 html.deck #vw-resumo .gr2>:first-child{grid-column:1 / span 4;}
 html.deck #vw-resumo .gr2>:last-child{grid-column:5 / span 2;}
+html.deck #vw-resumo.ind4{--sc-cols:repeat(5,minmax(0,1fr));}
+html.deck #vw-resumo.ind4 .gr2>:first-child{grid-column:1 / span 3;}
+html.deck #vw-resumo.ind4 .gr2>:last-child{grid-column:4 / span 2;}
 @media(max-width:1400px){
   html.deck #cards .kpi:not(.kpont){padding:10px 9px 9px;}
   html.deck #cards .kpi:not(.kpont) .kl{font-size:11.5px;overflow-wrap:anywhere;}
@@ -459,6 +462,9 @@ html.deck #vw-resumo{--sc-cols:repeat(6,minmax(0,1fr));}   /* cards do mesmo tam
 html.deck #cards .kpi.kpont{grid-row:span 1;}
 html.deck #vw-resumo .gr2>:first-child{grid-column:1 / span 4;}
 html.deck #vw-resumo .gr2>:last-child{grid-column:5 / span 2;}
+html.deck #vw-resumo.ind4{--sc-cols:repeat(5,minmax(0,1fr));}
+html.deck #vw-resumo.ind4 .gr2>:first-child{grid-column:1 / span 3;}
+html.deck #vw-resumo.ind4 .gr2>:last-child{grid-column:4 / span 2;}
 #cards .kab-l{grid-template-columns:auto auto;}
 table.dre td.cg-c,table.dre td.cy-c,table.dre td.co-c,table.dre td.cr-c{font-weight:800;}
 table.dre td.cg-c{color:#3BB33B!important} table.dre td.cy-c{color:#EAB308!important}
@@ -608,7 +614,8 @@ let sb=null; try{ sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e)
 
 const INICIO='2026-01';                 // o painel começa em 2026
 const DISP_INICIO='2026-08-19';         // a Indisponibilidade no app começou aqui
-const IND=[
+// Carta de Custos fora por enquanto (Renan, 28/12/2026): a nova Carta entra depois do treinamento. Para voltar, tirar o fora:true.
+const IND_TODOS=[
   {k:'fcaP', lbl:'Prazo FCA', peso:1, fonte:'FCA', item:'ações',
    txt:'Ações do FCA (Custos e RPM) do fechamento do mês anterior (o FCA de novembro é tratado em dezembro e conta em dezembro), com prazo definido e em dia: concluída, ou prazo ainda não passou. Ação sem prazo ou com prazo vencido e aberta conta como fora. Cancelada não entra.'},
   {k:'fcaF', lbl:'Preenchimento FCA', peso:1, fonte:'FCA', item:'linhas',
@@ -617,9 +624,11 @@ const IND=[
    txt:'Dias úteis (segunda a sexta, sem feriado nacional) em que a unidade criou ou mexeu em evento, ou confirmou "Sem alterações hoje" (a mesma régua da visão Aderência da Indisponibilidade). Hoje só conta se já foi preenchido. Em CBA e MCC o dia preenchido vale para todos os tiers.'},
   {k:'dispQ', lbl:'Previsão de retorno', peso:1, fonte:'Indisponibilidade', item:'eventos',
    txt:'Eventos de indisponibilidade do mês já fechados, ou abertos com previsão de retorno em dia. Aberto sem previsão, ou com a previsão vencida e o veículo ainda parado, conta contra.'},
-  {k:'carta', lbl:'Carta de Custos', peso:1, fonte:'Carta de Custos', item:'documentos',
+  {k:'carta', fora:true, lbl:'Carta de Custos', peso:1, fonte:'Carta de Custos', item:'documentos',
    txt:'Lançamentos da Carta com RC, OC e NF preenchidos (média das três). A aprovação de RC e OC é do coordenador e fica fora. Linhas de robô e o combustível do ERP não entram.'}
 ];
+const IND=IND_TODOS.filter(i=>!i.fora);
+const TEM=k=>IND.some(i=>i.k===k);
 const PESO=Object.fromEntries(IND.map(i=>[i.k,i.peso]));
 
 const hojeBRT=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
@@ -672,7 +681,7 @@ async function carregar(){
         const ok=/conclu/i.test(String(r.status||''))||(p&&p>=hoje);
         add(u,vk,'fcaP',1,ok?1:0); });
       return rs.length; }),
-    ler('Carta de Custos',async()=>{
+    !TEM('carta')?null:ler('Carta de Custos',async()=>{
       const rs=await tudo('carta_custos','id,unidade,vigencia,rc,oc,nf,origem');
       rs.forEach(r=>{ if(temTxt(r.origem)) return; const vk=vkDeTxt(r.vigencia); if(!vk||vk>vkHoje) return;
         add(UNI(r.unidade),vk,'carta',3,(temTxt(r.rc)?1:0)+(temTxt(r.oc)?1:0)+(temTxt(r.nf)?1:0)); });
@@ -785,6 +794,7 @@ function faixasDe(v){ const b=band(v);
   return `<div class="kfx"><div class="kfx-t">Faixas</div>${L.map(x=>`<div class="kfx-l${x[0]===b?' on':''}"><i class="far ${x[0]}"></i><span>${x[1]}</span></div>`).join('')}</div>`; }
 function renderCards(){
   const box=document.getElementById('cards'); if(!box||!_last) return;
+  const vr=document.getElementById('vw-resumo'); if(vr) vr.classList.toggle('ind4',IND.length===4);
   const {geral,rede,rk}=_last;
   const kp=`<div class="kpi kpont kgrupo ${band(geral)}"><div class="kl">Aderência geral</div>`+
     `<div class="kv ${band(geral)}">${geral!=null?n1(geral):'—'}</div><div class="km">média de ${rk.length} unidade(s)</div>`+
@@ -822,7 +832,7 @@ function renderRanking(){
   document.getElementById('rk-body').innerHTML=rk.map((x,j)=>`<tr><td class="num">${j+1}º</td><td class="conta">${esc(x.u)}</td>`+
     IND.map(i=>cel(x.n[i.k],x.n[i.k+'_t'])).join('')+`<td class="num sc">${pil(x.score)}</td></tr>`).join('')+
     (rk.length?`<tr class="total"><td></td><td class="conta">Rede</td>`+
-      IND.map(i=>cel(rede[i.k].n?rede[i.k].ok/rede[i.k].n*100:null,rede[i.k])).join('')+`<td class="num sc">${pil(geral)}</td></tr>`:'<tr><td colspan="8" class="loading">Sem dados no período</td></tr>');
+      IND.map(i=>cel(rede[i.k].n?rede[i.k].ok/rede[i.k].n*100:null,rede[i.k])).join('')+`<td class="num sc">${pil(geral)}</td></tr>`:'<tr><td colspan="${IND.length+3}" class="loading">Sem dados no período</td></tr>');
 }
 /* ── mês a mês: pontuação de cada unidade em cada mês ── */
 function renderEvolucao(){
@@ -923,7 +933,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612281000"></script>
+<script src="../assets/build-check.js?v=202612281455"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
