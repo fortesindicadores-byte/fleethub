@@ -1,5 +1,5 @@
 // GERADO por scripts/app-catalogo.mjs a partir do CLUSTERS do hub — não editar à mão.
-// 68 painéis em 9 grupos. Regerar quando o hub mudar.
+// 69 painéis em 9 grupos. Regerar quando o hub mudar.
 window.GEM_CATALOGO = {
  "ordem": [
   "Administração",
@@ -390,6 +390,20 @@ window.GEM_CATALOGO = {
    "vig": "ms-vig",
    "gav": false,
    "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/></svg>"
+  },
+  {
+   "id": "rouba-margem",
+   "nome": "Rouba Margem",
+   "desc": "O que sai da margem mês a mês por unidade: dispersão de km, stress test de veículos e empilhadeiras, CIVF e desconto de indisponibilidade, em R$ e em AV.",
+   "href": "rouba-margem/",
+   "cluster": "Financeiro",
+   "adm": true,
+   "dono": false,
+   "modo": "web",
+   "rdz": "",
+   "vig": "ms-vig",
+   "gav": false,
+   "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7l6 6 4-4 8 8\"/><path d=\"M14 17h7v-7\"/></svg>"
   },
   {
    "id": "eficiencia-ativacao",
