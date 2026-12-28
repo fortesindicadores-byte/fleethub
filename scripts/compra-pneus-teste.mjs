@@ -201,9 +201,9 @@ console.log('\n1 · Admin — Resumo Gerencial, Necessidade, Estoque e valor pre
   af('apagar o aprovado volta para aguardando (qtd_aprovada nula)', up && up.val.qtd_aprovada === null && /Aguardando/.test((await linha(pg, 3))[10]));
 
   // filtro de unidade
-  await pg.evaluate(() => { const w = document.getElementById('ms-uni'); w._sel = new Set(['CGR']); w._render(''); render(); });
+  await pg.evaluate(() => { const w = document.getElementById('ms-uped'); w._sel = new Set(['CGR']); w._render(''); render(); });
   af('filtro Unidade = CGR: 1 pedido, 10 pneus', await txt(pg, '#k-ped') === '1' && await txt(pg, '#k-qtd') === '10');
-  await pg.evaluate(() => { const w = document.getElementById('ms-uni'); w._sel = new Set(); w._render(''); render(); });
+  await pg.evaluate(() => { const w = document.getElementById('ms-uped'); w._sel = new Set(); w._render(''); render(); });
 
   await pg.click('.s-item[data-vw="pedido"]'); await pg.waitForTimeout(200);
   // o filtro do padrão: botão "Unidade" + contagem, Todos, only, busca (Renan: "Totalmente fora do padrão o filtro")
@@ -242,7 +242,14 @@ console.log('\n1 · Admin — Resumo Gerencial, Necessidade, Estoque e valor pre
   af('escolher a unidade na caixa traz os projetos dela', (await pg.$$eval('#f-proj option', o => o.length)) > 1);
   await pg.keyboard.press('Escape');
   await pg.click('.s-item[data-vw="resumo"]'); await pg.waitForTimeout(200);
-  af('filtro de unidade do pedido some no Resumo', await pg.$eval('#ms-uped', e => e.style.display === 'none'));
+  af('os mesmos filtros valem no Resumo: 7 no topo (Ano · Vigência · Unidade · Projeto · Banda · Medida · Situação)', await pg.$$eval('.top .ms-wrap', l => l.filter(e => e.style.display !== 'none').map(e => e.id).join(',')) === 'ms-ano,ms-pvig,ms-uped,ms-pproj,ms-pbanda,ms-pmed,ms-psit');
+  { const tot = await txt(pg, '#k-ped');
+    const r = await pg.evaluate(() => { const w = document.getElementById('ms-psit'); const v = [...w._itens][0]; w._sel = new Set([v]); w._render(''); render();
+      const k = document.getElementById('k-ped').textContent, n = document.querySelectorAll('#tb-ped tbody tr:not(.total)').length; w._sel = new Set(); w._render(''); render(); return { k, n, v }; });
+    af('filtro Situação recorta os cards e a tabela do Resumo', +r.k >= 1 && +r.k < +tot && await txt(pg, '#k-ped') === tot, JSON.stringify(r) + ' de ' + tot); }
+  await pg.click('.s-item[data-vw="precos"]'); await pg.waitForTimeout(150);
+  af('em Preços os filtros de pedido somem', await pg.$$eval('.top .ms-wrap', l => l.every(e => e.style.display === 'none')));
+  await pg.click('.s-item[data-vw="resumo"]'); await pg.waitForTimeout(150);
   // PREÇOS
   await pg.click('.s-item[data-vw="precos"]'); await pg.waitForTimeout(200);
   af('visão Preços lista os 5 produtos + linha de inclusão', await pg.$$eval('#tb-preco tr[data-pid]', t => t.length) === 5 && !!await pg.$('#np-prod'));
@@ -281,7 +288,7 @@ console.log('\n2 · Unidade (MCC T1, MCC T2) — só o pedido, pela sigla MCC');
 {
   const { pg, ctx, errs } = await abre({ is_admin: false, unidade: 'MCC T1,MCC T2' });
   af('abre em Pedidos, com a tabela ocupando a visão (sem formulário fixo)', await txt(pg, '#tit') === 'Pedidos' && !(await pg.$('#vw-pedido .frow')) && !(await pg.$('#mbg.open')));
-  af('visões de admin e filtros escondidos', await pg.$$eval('.s-item.adm', b => b.every(x => x.style.display === 'none')) && await pg.$eval('#filtros', e => e.style.display === 'none'));
+  af('visões de admin e filtros escondidos', await pg.$$eval('.s-item.adm', b => b.every(x => x.style.display === 'none')));
   af('Preços só para admin: some do menu e a unidade não consegue abrir', await pg.$eval('.s-item[data-vw="precos"]', e => e.style.display === 'none')
     && await pg.evaluate(() => { setVw('precos'); return VW; }) === 'pedido' && !(await pg.$('#vw-precos.on')));
   af('perfil MCC T1 + MCC T2 é UMA sigla: sem filtro de unidade', await pg.$eval('#ms-uped', e => e.style.display === 'none'));

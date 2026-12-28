@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612281508">
+<meta name="build" content="202612281542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Compra de Pneus · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -458,18 +458,6 @@ tr.vazio:hover td{color:var(--laranja);}
           Situação<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
       </div></div>
-      <div class="filtros" id="filtros" style="display:none">
-        <div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          Vigência<span class="ms-cnt"></span></button>
-          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
-        </div>
-        <div class="ms-wrap" id="ms-uni"><button class="ms-btn" onclick="toggleMs('ms-uni')">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
-          Unidade<span class="ms-cnt"></span></button>
-          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
-        </div>
-      </div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
 
@@ -783,11 +771,6 @@ document.addEventListener('click',e=>{ if(!e.target.closest('.ms-wrap')) documen
 const anosSel=()=>getSel('ms-ano');
 const anoOk=r=>{ const a=anosSel(); return !a.length||a.includes(String(r.vigencia||'').slice(0,4)); };
 let VIGS_PED=[], _anoIni=false;
-function montaVig(){
-  const a=anosSel(), lista=VIGS_PED.filter(v=>!a.length||a.includes(v.slice(0,4))), w=document.getElementById('ms-vig');
-  if(w._sel instanceof Set) [...w._sel].forEach(v=>{ if(!lista.includes(v)) w._sel.delete(v); });
-  buildMs('ms-vig',lista,render,vigRot);
-}
 function montaFiltros(){
   // vigência: só mês com pedido, do mais recente para o mais antigo (regra do portal,
   // PADROES.md §6; Renan, 22/10/2026). O mês corrente só entra sozinho quando não há pedido nenhum
@@ -798,12 +781,12 @@ function montaFiltros(){
     const h=vigAgora(), [y,m]=h.split('-').map(Number), fech=String(m===1?y-1:y);
     aw._sel=new Set(window.top!==window.self?[]:anos.includes(fech)?[fech]:anos.slice(0,1));
   } else if(aw._sel instanceof Set) [...aw._sel].forEach(v=>{ if(!anos.includes(v)) aw._sel.delete(v); });
-  buildMs('ms-ano',anos,()=>{ montaVig(); render(); });
-  montaVig();
-  buildMs('ms-uni',siglas(UNIDADES),render);
+  buildMs('ms-ano',anos,render);
 }
-const recorteAdm=()=>{ const vs=getSel('ms-vig'), us=getSel('ms-uni');
-  return PEDIDOS.filter(r=>anoOk(r)&&(!vs.length||vs.includes(r.vigencia))&&(!us.length||us.includes(SIGLA(r.unidade)))); };
+/* Os filtros do topo são UM conjunto só e valem em toda visão de pedidos (Renan, 28/12/2026: "Os filtros devem ser
+   pra tudo"): Ano · Vigência · Unidade · Projeto · Banda de Rodagem · Medida · Situação. O Resumo Gerencial e a tela
+   Pedidos leem o mesmo recorte. */
+const recorteAdm=()=>{ const us=unisVistas(); return PEDIDOS.filter(r=>us.includes(r.unidade)&&anoOk(r)&&pedPassa(r)); };
 
 /* ── unidade da tela Pedidos: o filtro do padrão (buildMs). A unidade vê as do
    perfil, o admin as 14; nada marcado = todas as permitidas ── */
@@ -811,8 +794,8 @@ const unisPerm=()=>ADMIN?UNIDADES:PERFIL_UNIS;
 const unisVistas=()=>{ const l=unisPerm(), s=getSel('ms-uped'); const v=l.filter(u=>s.includes(SIGLA(u))); return v.length?v:l; };
 function montaUnidade(){
   const w=document.getElementById('ms-uped'), l=siglas(unisPerm());
-  if(String(w._itens)!==String(l)) buildMs('ms-uped',l,()=>{ const m=document.getElementById('f-ok'); m.className='fmsg'; m.textContent=''; renderMeus(); });
-  w.style.display=VW==='pedido'&&l.length>1?'':'none';
+  if(String(w._itens)!==String(l)) buildMs('ms-uped',l,()=>{ const m=document.getElementById('f-ok'); m.className='fmsg'; m.textContent=''; render(); });
+  w.style.display=VW!=='precos'&&l.length>1?'':'none';
 }
 /* o pedido é de UMA unidade: a caixa oferece as que estão na tela; com uma só,
    ela já vem escolhida */
@@ -885,8 +868,8 @@ function montaPedFiltros(base){
       w._sel.forEach(v=>{ if(!it.includes(v)) it.push(v); }); }
     it.sort(ord||((a,b)=>a.localeCompare(b,'pt-BR')));
     const q=(w.querySelector('.ms-search input')||{}).value||'';
-    buildMs(id,it,renderMeus,rot||undefined); if(q&&w._render) w._render(q);
-    w.style.display=VW==='pedido'?'':'none'; });
+    buildMs(id,it,render,rot||undefined); if(q&&w._render) w._render(q);
+    w.style.display=VW!=='precos'?'':'none'; });
 }
 function renderMeus(){
   const us=unisVistas(), varias=siglas(us).length>1;
@@ -1048,7 +1031,7 @@ async function initApp(){
   PERFIL_UNIS=String((prof&&prof.unidade)||'').toUpperCase().split(',').map(s=>s.trim()).filter(u=>UNIDADES.includes(u));
   set('quemUni',ADMIN?'Admin':PERFIL_UNIS.join(' · ')||'—');
   if(!ADMIN&&!PERFIL_UNIS.length){ gate('Sem unidade no perfil','O pedido de pneus é feito pela unidade, e o seu acesso ainda não tem unidade. Peça ao administrador para marcar a unidade em <b>Gerenciar Acessos</b>.'); return; }
-  if(ADMIN){ document.querySelectorAll('.s-item.adm').forEach(b=>b.style.display=''); document.getElementById('filtros').style.display=''; }
+  if(ADMIN){ document.querySelectorAll('.s-item.adm').forEach(b=>b.style.display=''); }
   try{ await Promise.all([lePedidos(),lePrecos()]); }
   catch(e){ gate('Banco sem resposta',`Não consegui ler os pedidos: ${esc((e&&e.message)||e)}. Se a mensagem fala em tabela inexistente, o SQL da Compra de Pneus ainda não foi rodado.`); return; }
   montaFiltros(); montaUnidade(); montaForm();
@@ -1068,10 +1051,7 @@ function setVw(v){
   document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
   document.querySelectorAll('.vw').forEach(x=>x.classList.toggle('on',x.id==='vw-'+v));
   set('tit',TIT[v]||'');
-  document.getElementById('filtros').style.display=ADMIN&&v==='resumo'?'':'none';
-  // o Ano fica colado nos filtros da visão: no Resumo antes da Vigência, em Pedidos antes da Unidade
-  { const a=document.getElementById('ms-ano'), alvo=ADMIN&&v==='resumo'?document.getElementById('filtros'):document.getElementById('ms-uped').parentElement;
-    if(a.parentElement!==alvo) alvo.insertBefore(a,alvo.firstChild); a.style.display=v==='precos'?'none':''; }
+  document.getElementById('ms-ano').style.display=v==='precos'?'none':'';
   if(sb) render();
 }
 document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.addEventListener('click',()=>setVw(b.dataset.vw)));
@@ -1115,7 +1095,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612281508"></script>
+<script src="../assets/build-check.js?v=202612281542"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

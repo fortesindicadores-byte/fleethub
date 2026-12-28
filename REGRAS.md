@@ -83,7 +83,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 5. Todo filtro é multi-select com busca, "Todos" e contagem laranja. As opções de um filtro seguem o que está marcado nos outros.
 11. Cartas: filtro **Posse** (Próprias · Locadas · Não identificada) depois do Placa, pelo campo Empresa locadora do Freightech (CONLOG ou vazio = própria).
 6. Unidade aparece só pela SIGLA (CBA, MCC), sem tier. O projeto separa o tier. Na tela, ANG aparece ANH e GNA aparece GOI. Exceção: FCA · Admin e Aderência ao Processo mostram CBA e MCC por tier (CBA T1, CBA T1 WH, CBA T2, MCC T1, MCC T2).
-7. Filtro que só vale numa visão aparece só nela.
+7. Filtro que só vale numa visão aparece só nela. Filtro de recorte dos dados (vigência, unidade, projeto, situação...) é UM conjunto só e vale em TODAS as visões do painel que mostram esses dados, com a mesma escolha (Compra de Pneus: Resumo Gerencial e Pedidos).
 8. **Os filtros ficam na linha do título**: o centro dos filtros é o centro do título (não o do bloco título + subtítulo). O que fica ao lado deles (tema, ações) alinha ao mesmo centro.
 9. Busca de tela não aceita preenchimento automático do navegador.
 10. Gestão à Vista: Unidade, Projeto e Placa no topo, valendo em toda visão (tabelas e cards). As placas listadas seguem o projeto marcado. Com filtro de projeto ou placa o pé do card fica sem MoM, YTD e Evol. (a foto diária é por unidade).
