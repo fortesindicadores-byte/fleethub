@@ -13,6 +13,8 @@ const SB = 'https://lozwipoeacpvplgkrxkq.supabase.co';
 const KEY = process.env.GEM_SUPABASE_SERVICE_KEY || '';
 const MODO = (process.env.MODO || 'ensaio').toLowerCase();
 const DESDE = process.env.DESDE || '2026-10';
+// antes de 2026-10 a conta só foi conferida em ensaio: gravar esses meses troca o DRE do portal inteiro e fica travado até decisão
+if (DESDE < '2026-10' && (process.env.MODO || 'ensaio') === 'gravar' && process.env.DESDE_GRAVAR !== '1') { console.log('::error::DESDE anterior a 2026-10 só em ensaio'); process.exit(1); }
 const log = (...a) => console.log(...a);
 if (!KEY) { log('sem GEM_SUPABASE_SERVICE_KEY'); process.exit(1); }
 const H = { apikey: KEY, authorization: 'Bearer ' + KEY, 'content-type': 'application/json' };
@@ -91,6 +93,15 @@ for (const s of ['sh_dre_frota', 'sh_dre_receita', 'sh_dre_ebitda']) {
 for (const r of bus) { const u = up(r.unidade); unidadeDe[up(r.projeto)] = FIX[u] || u; }
 log(`de-para: ${bus.length} linhas da Bússola · ${Object.keys(unidadeDe).length} projetos conhecidos nas abas`);
 
+// remunerado e realizado do EBITDA da aba (sh_dre_ebitda) sem o Corporativo, por mês: reserva do remunerado quando o mês não tem Bússola
+const abaEb = {};
+for (const r of await tudo('sh_dre_ebitda', 'vigencia,unidade,remunerado,realizado', '&vigencia=like.*2026', 'linha')) {
+  if (/CORPORAT/i.test(String(r.unidade || ''))) continue;
+  const m = String(r.vigencia || '').match(/^(\d{2})\/(\d{4})$/); if (!m) continue;
+  const o = abaEb[m[2] + '-' + m[1]] || (abaEb[m[2] + '-' + m[1]] = { rem: 0, real: 0 });
+  o.rem += Number(r.remunerado) || 0; o.real += Number(r.realizado) || 0;
+}
+
 const projApi = await pede('/api/v1/projects', 'projetos');
 const PROJ = projetosDe(projApi, bus);
 const contas = await pede('/api/v1/benner/plano-contas', 'plano de contas');
@@ -162,8 +173,10 @@ for (const ym of lista) {
     const busTot = sm(b350, 'realizado'), apiTot = somaM(apiAj);
     const usaBus = b350.length > 0 && Math.abs(busTot) > 0.005 && Math.abs(apiTot - busTot) <= Math.abs(busTot) * 0.01;
     const real350 = usaBus ? sm(bSC, 'realizado') : somaM(apiSC);
-    const rem350 = bSC.length && Math.abs(sm(bSC, 'remunerado')) > 0.005 ? sm(bSC, 'remunerado') : null;
-    log(`   Diretoria · EBITDA Ajustado 350 sem Corporativo: realizado ${usaBus ? 'da Bússola' : 'da API'} · API ÷ Bússola (total) ${b350.length ? pct(apiTot, busTot) : 'sem Bússola'} · ${apiSC.size} projetos (${apiAj.size - apiSC.size} do Corporativo fora) · remunerado ${rem350 == null ? 'sem Bússola no mês' : 'da Bússola'}${rem350 ? ' · atingimento ' + (real350 / rem350 * 100).toFixed(2) + '%' : ''}`);
+    const remBus = bSC.length && Math.abs(sm(bSC, 'remunerado')) > 0.005 ? sm(bSC, 'remunerado') : null;
+    const aE = abaEb[ym];
+    const rem350 = remBus != null ? remBus : (aE && Math.abs(aE.rem) > 0.005 ? Math.round(aE.rem * 100) / 100 : null);
+    log(`   Diretoria · EBITDA Ajustado 350 sem Corporativo: realizado ${usaBus ? 'da Bússola' : 'da API'} · API ÷ Bússola (total) ${b350.length ? pct(apiTot, busTot) : 'sem Bússola'} · ${apiSC.size} projetos (${apiAj.size - apiSC.size} do Corporativo fora) · remunerado ${rem350 == null ? 'sem Bússola nem aba no mês' : remBus != null ? 'da Bússola' : 'da aba'}${rem350 ? ' · atingimento ' + (real350 / rem350 * 100).toFixed(2) + '%' : ''}${aE && aE.real ? ' · aba hoje ' + (aE.real / aE.rem * 100).toFixed(2) + '% · realizado API ÷ aba ' + pct(somaM(apiSC), aE.real) : ''}`);
 
     if (MODO !== 'gravar') continue;
     const agora = new Date().toISOString();
