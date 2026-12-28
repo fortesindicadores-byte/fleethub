@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612281509">
+<meta name="build" content="202612281514">
 <title>Painel de Metas</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -695,7 +695,7 @@ function compFCArecs(rows){const recs=[];rows.forEach(r=>{const d=parseD(r[1]);i
 // M-2 porque as ações de M e M-1 ainda são recentes demais para julgar. Jan e fev ficam sem dado (sem M-2 válido).
 function fcaAderM2(recs,year,monthIdx){const sel=recs.filter(r=>Math.floor(r.k/100)===year&&(r.k%100)<monthIdx-1);if(!sel.length)return null;return sel.reduce((s,r)=>s+(r.concl==='C'?100:r.concl==='A'?50:0),0)/sel.length;}
 
-const barLabels={id:'bl',afterDatasetsDraw(c){const ds=c.data.datasets[0],m=c.getDatasetMeta(0),ctx=c.ctx;ctx.save();ctx.font='700 11px Montserrat';ctx.fillStyle=document.body.classList.contains('claro')?'#1a1a1a':'#F1F5F9';ctx.textAlign='center';ctx.textBaseline='bottom';m.data.forEach((b,i)=>{const v=ds.data[i];if(v==null)return;if(ds._on&&!ds._on[i])return;ctx.fillText(n1(v),b.x,b.y-4);});ctx.restore();}};
+const barLabels={id:'bl',afterDatasetsDraw(c){const ds=c.data.datasets[0],m=c.getDatasetMeta(0),ctx=c.ctx;ctx.save();ctx.font='700 13px Montserrat';ctx.fillStyle=document.body.classList.contains('claro')?'#1a1a1a':'#F1F5F9';ctx.textAlign='center';ctx.textBaseline='bottom';m.data.forEach((b,i)=>{const v=ds.data[i];if(v==null)return;if(ds._on&&!ds._on[i])return;ctx.fillText(n1(v),b.x,b.y-4);});ctx.restore();}};
 
 function chartMensal(){
   const isLight=document.body.classList.contains('claro');
@@ -709,17 +709,22 @@ function chartMensal(){
   const bc=data.map(v=>v==null?'transparent':(v>=META_PONTOS?'#3BB33B':'#FF6666'));
   const metaLine=XV.map(()=>META_PONTOS);
   const remC=isLight?'#000':'#F1F5F9';
-  const grid={color:isLight?'rgba(0,0,0,.08)':'rgba(255,255,255,.06)'};
-  const tick={color:isLight?'#444':'#94A3B8',font:{family:'Montserrat',size:11}};
+  // padrão de barra do portal (Renan, 28/12/2026, com a Evolução mensal da Aderência ao Processo ao lado: "O da imagem 1 é padrão"):
+  // barra na largura padrão, sem eixo Y e sem grade, eixo justo aos dados (com a meta dentro), rótulo 13 px
+  const tick={color:isLight?'#444':'#94A3B8',font:{family:'Montserrat',size:13}};
+  const vals=data.filter(v=>v!=null).concat([META_PONTOS]), dMin=Math.min(...vals), dMax=Math.max(...vals);
+  const yMin=Math.max(0,Math.floor((dMin-8)/5)*5), yMax=Math.min(100,Math.max(yMin+15,Math.ceil((dMax+4)/5)*5));
   if(chM)chM.destroy();
   chM=new Chart(document.getElementById('ch-mensal'),{data:{labels,datasets:[
-    {type:'bar',data,backgroundColor:bg,borderColor:bc,borderWidth:1,_on:hasFocus?on:XV.map(()=>true),borderRadius:3,maxBarThickness:46,order:2},
+    {type:'bar',data,backgroundColor:bg,borderColor:bc,borderWidth:1,_on:hasFocus?on:XV.map(()=>true),borderRadius:3,order:2},
     {type:'line',label:'Meta 80%',data:metaLine,borderColor:remC,borderWidth:2,borderDash:[6,4],tension:0,fill:false,pointRadius:4,pointBackgroundColor:remC,order:1}
-  ]},plugins:[barLabels],options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:22}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.type==='line'?'Meta '+META_PONTOS:n1(c.raw)+' pts'}}},scales:{x:{grid,ticks:tick},y:{min:0,max:100,grid,ticks:{...tick}}}}});
+  ]},plugins:[barLabels],options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:28}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.type==='line'?'Meta '+META_PONTOS:n1(c.raw)+' pts'}}},scales:{x:{grid:{display:false},ticks:tick,border:{display:false}},y:{display:false,min:yMin,max:yMax}}}});
 }
 /* nome curto do indicador SÓ no card do Resumo (Renan, 22/12/2026: "Textos muito grandes" = nomes longos demais; os cinco nomes são os que ele passou); o nome inteiro fica na dica e na tabela Indicadores */
 const IND_CURTO=[[/custos? de ve[ií]culos/i,'Custo Frota'],[/ranking.*frota/i,'Performance Frota'],[/dispers[aã]o/i,'Dispersão de Km'],[/dpo.*vpo|vpo.*dpo/i,'Frota Sustentável'],[/consolida[cç][aã]o.*fca/i,'Gestão FCAs']];
 function indCurto(n){const m=IND_CURTO.find(x=>x[0].test(String(n||'')));return m?m[1]:n;}
+/* valor dos cards do Resumo sem casa decimal (Renan, 28/12/2026); a tabela Indicadores e o gráfico seguem com uma casa */
+const nI=v=>v==null||isNaN(v)?'—':Math.round(v).toLocaleString('pt-BR');
 function cardsIndicador(){
   const selVig=getMsValues('ms-vig');
   const vigs=selVig.length?VIGS.filter(d=>selVig.includes(vigLbl(d))):vigsAno();
@@ -733,7 +738,7 @@ function cardsIndicador(){
   el.style.setProperty('--n',Math.max(1,items.length));
   el.innerHTML=items.map(x=>`<div class="kpi" title="${x.ind} · ${x.tem?n1(x.pts||0):'—'} de ${n1(x.peso)} pontos">
     <div class="klbl kl">${indCurto(x.ind)}</div>
-    <div class="kval kv" style="color:${cor(x)}">${x.tem?n1(x.pts||0):'—'}</div>
+    <div class="kval kv" style="color:${cor(x)}">${x.tem?nI(x.pts||0):'—'}</div>
     <div class="kmeta km">${x.tem?`<span>Real ${n1(x.real)} · Meta ${n1(x.meta)}</span><span>Ating. ${pctI(x.atg)}</span>`:'<span>sem dado no recorte</span>'}</div>
   </div>`).join('');
 }
@@ -745,7 +750,7 @@ function atualizar(){
   // Pontuação = MÉDIA das pontuações mensais (cada mês = soma dos pontos dos indicadores)
   const monthScores=vigs.map(d=>ALL.filter(o=>vigKeyN(o.vigD)===vigKeyN(d)).reduce((s,o)=>s+(o.pontos||0),0));
   const total=monthScores.length?monthScores.reduce((a,b)=>a+b,0)/monthScores.length:null;
-  const eT=document.getElementById('h-total');eT.textContent=n1(total);eT.style.color=total>=META_PONTOS?'var(--verde)':total>=70?'var(--ambar)':'var(--vermelho)';
+  const eT=document.getElementById('h-total');eT.textContent=nI(total);eT.style.color=total>=META_PONTOS?'var(--verde)':total>=70?'var(--ambar)':'var(--vermelho)';
   const lbl=selVig.length?selVig.join(', '):anosSel().length?'ano '+anosSel().slice().sort().join(', '):'todas as vigências';
   document.getElementById('h-sub').textContent=`de 100 pontos · meta ${META_PONTOS} · ${lbl}`;
   chartMensal();cardsIndicador();renderTable();
@@ -974,10 +979,10 @@ function toggleIndCols(){
 
 carregar();
 </script>
-<script src="../assets/mobile.js?v=202612281509"></script>
+<script src="../assets/mobile.js?v=202612281514"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/sortable-table.js?v=202612281509"></script>
+<script src="../assets/sortable-table.js?v=202612281514"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
 <script>
@@ -990,7 +995,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612281509"></script>
+<script src="../assets/build-check.js?v=202612281514"></script>
 <style>/* layout novo: os cards dos indicadores entram na fileira da Pontuação Total; Real · Meta e Ating. em duas linhas */
 html.deck #vw-resumo .dkc .kpi .km span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html.deck #vw-resumo .dkc .kpi .kv small{font-size:.45em;font-weight:600;color:var(--dk-txt3);margin-left:4px;}</style>
