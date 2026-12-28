@@ -26,7 +26,17 @@ function mesesPadrao() {
   return [ant, [a, m]].map(([y, mm]) => y + '-' + String(mm).padStart(2, '0'));
 }
 const MESES = (process.env.MESES || '').split(',').map(s => s.trim()).filter(Boolean);
-const lista = (MESES.length ? MESES : mesesPadrao()).filter(m => m >= DESDE).sort();
+/* Meses SÓ DO INDICADOR da Diretoria (Renan, 28/12/2026: "Ligar API jan a set"): antes de DESDE a API é lida só para o Resultado
+   Operacional do Painel de Metas da Diretoria (linha ebitda do dre_api_indicador). O DRE do portal (dre_api_gerencial, monta)
+   desses meses NÃO é tocado. Na rodada padrão entram os meses do ano do mês anterior, de DIR_DESDE até antes de DESDE. */
+const DIR_DESDE = process.env.DIR_DESDE || '2026-01';
+function mesesSoIndicador() {
+  const ant = mesesPadrao()[0], ano = ant.slice(0, 4), out = [];
+  for (let m = 1; m <= 12; m++) { const ym = ano + '-' + String(m).padStart(2, '0'); if (ym >= DIR_DESDE && ym < DESDE && ym < ant) out.push(ym); }
+  return out;
+}
+const lista = (MESES.length ? MESES : [...mesesSoIndicador(), ...mesesPadrao()]).filter(m => m >= (DESDE < DIR_DESDE ? DESDE : DIR_DESDE)).sort();
+const feitosDir = new Set();
 
 async function rpc(fn, args, ms = 120000) {
   const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(args), signal: AbortSignal.timeout(ms) });
@@ -172,7 +182,8 @@ for (const ym of lista) {
     const bSC = b350.filter(r => !/CORPORAT/i.test(String(r.unidade || '')));
     const sm = (rs, c) => Math.round(rs.reduce((t, r) => t + (Number(r[c]) || 0), 0) * 100) / 100;
     const busTot = sm(b350, 'realizado'), apiTot = somaM(apiAj);
-    const usaBus = b350.length > 0 && Math.abs(busTot) > 0.005 && Math.abs(apiTot - busTot) <= Math.abs(busTot) * 0.01;
+    // mês só do indicador (antes de DESDE) com o DRE da Bússola importado: vale o export inteiro, que é o número do FP&A
+    const usaBus = b350.length > 0 && Math.abs(busTot) > 0.005 && (ym < DESDE || Math.abs(apiTot - busTot) <= Math.abs(busTot) * 0.01);
     const real350 = usaBus ? sm(bSC, 'realizado') : somaM(apiSC);
     const remBus = bSC.length && Math.abs(sm(bSC, 'remunerado')) > 0.005 ? sm(bSC, 'remunerado') : null;
     const aE = abaEb[ym];
@@ -182,6 +193,11 @@ for (const ym of lista) {
 
     if (MODO !== 'gravar') continue;
     const agora = new Date().toISOString();
+    if (ym < DESDE) {   // mês só do indicador: grava a linha do Resultado Operacional e mais nada
+      if (rem350 == null) { log(`   ${vig}: sem remunerado (nem Bússola nem aba), indicador não gravado`); continue; }
+      await grava('dre_api_indicador', [{ vigencia: vig, ano, mes, indicador: 'ebitda', cod_dre: '350', realizado: real350, remunerado: rem350, projetos: apiSC.size, carregado_em: agora }], 'ano,mes,indicador');
+      feitosDir.add(ym); log(`   indicador da Diretoria gravado (o DRE do portal deste mês não muda)`); continue;
+    }
     await apaga('dre_api_gerencial', `vigencia=eq.${encodeURIComponent(vig)}`);
     await grava('dre_api_gerencial', linhas.map(l => ({ vigencia: vig, ano, mes, ...l, carregado_em: agora })));
     await apaga('dre_api_conta', `vigencia=eq.${encodeURIComponent(vig)}`);
@@ -204,6 +220,7 @@ for (const ym of lista) {
     } catch (e) { log(`::warning::indicadores da Diretoria não gravados (rodar scripts/dre-api-indicador.sql?): ${e.message.slice(0, 160)}`); }
     log(`   gravado`);
   } catch (e) {
+    if (ym < DESDE) { log(`::warning::${vig} (só o indicador da Diretoria): ${e.message}`); continue; }
     falhas++;
     log(`::error::${vig}: ${e.message}`);
     if (MODO === 'gravar') { try { await grava('dre_api_carga', [{ vigencia: vig, ano, mes, erro: e.message.slice(0, 500), tentado_em: new Date().toISOString() }], 'vigencia'); } catch {} }
@@ -219,7 +236,7 @@ if (acDir.n) log(`Diretoria · ACUMULADO dos ${acDir.n} meses da rodada (Σ real
   for (const r of bus) {
     if (String(r.cod_dre) !== '350') continue;
     const ym = r.ano + '-' + String(r.mes).padStart(2, '0');
-    if (ym >= DESDE || /CORPORAT/i.test(String(r.unidade || ''))) continue;
+    if (ym >= DESDE || feitosDir.has(ym) || /CORPORAT/i.test(String(r.unidade || ''))) continue;
     const o = so.get(ym) || { ano: r.ano, mes: r.mes, real: 0, rem: 0, n: 0 };
     o.real += Number(r.realizado) || 0; o.rem += Number(r.remunerado) || 0; o.n++; so.set(ym, o);
   }
