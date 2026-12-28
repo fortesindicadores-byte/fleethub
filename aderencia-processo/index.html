@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612280947">
+<meta name="build" content="202612281000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -610,9 +610,9 @@ const INICIO='2026-01';                 // o painel começa em 2026
 const DISP_INICIO='2026-08-19';         // a Indisponibilidade no app começou aqui
 const IND=[
   {k:'fcaP', lbl:'Prazo FCA', peso:1, fonte:'FCA', item:'ações',
-   txt:'Ações do FCA (Custos e RPM) da vigência, com prazo definido e em dia: concluída, ou prazo ainda não passou. Ação sem prazo ou com prazo vencido e aberta conta como fora. Cancelada não entra.'},
+   txt:'Ações do FCA (Custos e RPM) do fechamento do mês anterior (o FCA de novembro é tratado em dezembro e conta em dezembro), com prazo definido e em dia: concluída, ou prazo ainda não passou. Ação sem prazo ou com prazo vencido e aberta conta como fora. Cancelada não entra.'},
   {k:'fcaF', lbl:'Preenchimento FCA', peso:1, fonte:'FCA', item:'linhas',
-   txt:'Linhas do FCA (Custos e RPM) da vigência com causa e ação preenchidas, a mesma conta e o mesmo mês da visão Preenchimento FCA do FCA · Admin. Mês recém-fechado fica com traço até o FCA dele ser gerado.'},
+   txt:'Linhas do FCA (Custos e RPM) do fechamento do mês anterior com causa e ação preenchidas: o FCA de novembro é preenchido em dezembro e conta em dezembro. É a mesma conta da visão Preenchimento FCA do FCA · Admin, na vigência anterior.'},
   {k:'dispD', lbl:'Preenchimento Indisp.', peso:1, fonte:'Indisponibilidade', item:'dias úteis',
    txt:'Dias úteis (segunda a sexta, sem feriado nacional) em que a unidade criou ou mexeu em evento, ou confirmou "Sem alterações hoje" (a mesma régua da visão Aderência da Indisponibilidade). Hoje só conta se já foi preenchido. Em CBA e MCC o dia preenchido vale para todos os tiers.'},
   {k:'dispQ', lbl:'Previsão de retorno', peso:1, fonte:'Indisponibilidade', item:'eventos',
@@ -660,8 +660,12 @@ async function carregar(){
     ler('FCA',async()=>{
       const rs=await tudo('fca','id,unidade,vigencia,origem,causa,acao,prazo,status');
       rs.forEach(r=>{ if(!/custos|rpm/i.test(String(r.origem||''))) return;
-        /* a vigência é a do FCA, igual ao FCA · Admin (Renan, 23/12/2026: "Alinhar vigência do FCA"; antes contava no mês seguinte) */
-        const u=UNI(r.unidade), vk=vkDeTxt(r.vigencia); if(!vk) return;
+        /* o FCA conta no mês em que é PREENCHIDO, o seguinte ao da vigência: o do fechamento de nov/26 é gerado e preenchido em dezembro
+           (Renan, 28/12/2026: "Preenchimento não é relativo a vigência, mas ao mês que está preenchendo"). A conta é a do FCA · Admin
+           na vigência anterior: dez/26 aqui = nov/26 lá. FCA de mês que ainda não virou não entra. */
+        const u=UNI(r.unidade), vg=vkDeTxt(r.vigencia); if(!vg) return;
+        const vk=(()=>{ const a=+vg.slice(0,4), m=+vg.slice(5,7); return m===12?(a+1)+'-01':a+'-'+String(m+1).padStart(2,'0'); })();
+        if(vk>vkHoje) return;
         add(u,vk,'fcaF',1,(temTxt(r.causa)&&temTxt(r.acao))?1:0);
         if(!temTxt(r.acao)||/cancel/i.test(String(r.status||''))) return;
         const p=r.prazo?String(r.prazo).slice(0,10):null;
@@ -919,7 +923,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612280947"></script>
+<script src="../assets/build-check.js?v=202612281000"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
