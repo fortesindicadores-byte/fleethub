@@ -10,7 +10,7 @@ if(!CHART_JS||!DL){ console.error('defina CHART_JS e DATALABELS'); process.exit(
 const srv=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';
   if(!fs.existsSync(f)){r.writeHead(404);return r.end();} r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.svg')?'image/svg+xml':'text/html'});r.end(fs.readFileSync(f));}).listen(0);
 const port=srv.address().port;
-const I=(h,o)=>Object.assign({handle_req:h,unidade:'MCC T1',handle_filial:23,projeto:'EMPURRADA',vigencia:'2026-10',conta:'Manutenção de Veículos e Equip.',
+const I=(h,o)=>Object.assign({handle_req:h,unidade:'MCC T1',handle_filial:23,projeto:'EMPURRADA',vigencia:'2026-10',conta:'Manutenção de Veículos e Equip.',conta_financ:'Manutenção de Veículos e Equip.',
   rc:String(9000+h),data_rc:'2026-09-20',status_rc:'Atendida',status_item:'Encerrada',placa:'ABC1D23',conjunto:'MOTOR',produto:'JUNTA',familia:'PEÇAS',
   valor_req:90,oc:String(4500+h),data_oc:'2026-09-25',status_oc:'Encerrada',fornecedor:'Oficina Teste',valor_oc:100,nf:String(700+h),data_nf:'2026-10-03',grupo_sug:'Motor'},o);
 const ITENS=[
