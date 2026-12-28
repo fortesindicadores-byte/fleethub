@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612281508">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Compra de Pneus · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -433,9 +433,29 @@ tr.vazio:hover td{color:var(--laranja);}
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           Ano<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+      </div><div class="ms-wrap" id="ms-pvig" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-pvig')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Vigência<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
       </div><div class="ms-wrap" id="ms-uped" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-uped')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
           Unidade<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+      </div><div class="ms-wrap" id="ms-pproj" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-pproj')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg>
+          Projeto<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+      </div><div class="ms-wrap" id="ms-pbanda" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-pbanda')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+          Banda de Rodagem<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+      </div><div class="ms-wrap" id="ms-pmed" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-pmed')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21zM14 6l2 2M11 9l2 2M8 12l2 2"/></svg>
+          Medida<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+      </div><div class="ms-wrap" id="ms-psit" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-psit')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+          Situação<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
       </div></div>
       <div class="filtros" id="filtros" style="display:none">
@@ -849,11 +869,32 @@ async function apagaPedido(id){
 }
 
 /* ═════════════ RENDER ═════════════ */
+/* Filtros da tela Pedidos (Renan, 28/12/2026: "Dá pra ter mais filtros aqui": Vigência, Situação, Medida, Banda de
+   Rodagem e Projeto). Nada marcado = todos; as opções de cada um seguem o que está marcado nos outros. */
+const SIT_ORD=['Aguardando','Não aprovado','Aprovado parcial','Aprovado'];
+const PF=[['ms-pvig',r=>r.vigencia,v=>vigRot(v),(a,b)=>b.localeCompare(a)],
+  ['ms-pproj',r=>r.projeto,null,null],
+  ['ms-pbanda',r=>r.banda,null,(a,b)=>(BANDAS.indexOf(a)+99)%99-(BANDAS.indexOf(b)+99)%99],
+  ['ms-pmed',r=>r.medida,null,(a,b)=>(MEDIDAS.indexOf(a)+99)%99-(MEDIDAS.indexOf(b)+99)%99],
+  ['ms-psit',r=>situacao(r)[0],null,(a,b)=>SIT_ORD.indexOf(a)-SIT_ORD.indexOf(b)]];
+const pedPassa=(r,fora)=>PF.every(([id,f])=>{ if(id===fora) return true; const s=getSel(id); return !s.length||s.includes(String(f(r)||'')); });
+function montaPedFiltros(base){
+  PF.forEach(([id,f,rot,ord])=>{ const w=document.getElementById(id); if(!w) return;
+    const it=[...new Set(base.filter(r=>pedPassa(r,id)).map(r=>String(f(r)||'')).filter(Boolean))];
+    if(w._sel instanceof Set){ if(id==='ms-pvig'){ const tem=new Set(base.map(r=>String(f(r)||''))); [...w._sel].forEach(v=>{ if(!tem.has(v)) w._sel.delete(v); }); }
+      w._sel.forEach(v=>{ if(!it.includes(v)) it.push(v); }); }
+    it.sort(ord||((a,b)=>a.localeCompare(b,'pt-BR')));
+    const q=(w.querySelector('.ms-search input')||{}).value||'';
+    buildMs(id,it,renderMeus,rot||undefined); if(q&&w._render) w._render(q);
+    w.style.display=VW==='pedido'?'':'none'; });
+}
 function renderMeus(){
   const us=unisVistas(), varias=siglas(us).length>1;
-  const linhas=PEDIDOS.filter(r=>us.includes(r.unidade)&&anoOk(r));
+  const base=PEDIDOS.filter(r=>us.includes(r.unidade)&&anoOk(r));
+  montaPedFiltros(base);
+  const linhas=base.filter(r=>pedPassa(r));
   set('tit-meus',varias?'Pedidos das unidades':`Pedidos da unidade · ${SIGLA(us[0])||'—'}`);
-  set('sub-meus',linhas.length?`${linhas.length} pedido(s) · do mais recente para o mais antigo · ${ADMIN?'o admin pode apagar qualquer pedido':'pedido ainda não avaliado pode ser apagado'}`:'Nenhum pedido lançado ainda.');
+  set('sub-meus',linhas.length?`${linhas.length}${linhas.length<base.length?' de '+base.length:''} pedido(s) · do mais recente para o mais antigo · ${ADMIN?'o admin pode apagar qualquer pedido':'pedido ainda não avaliado pode ser apagado'}`:base.length?'Nenhum pedido com esses filtros.':'Nenhum pedido lançado ainda.');
   const tb=document.getElementById('tb-meus'), nc=varias?10:9;
   tb.innerHTML=`<thead><tr><th>Vigência</th>${varias?'<th>Unidade</th>':''}<th>Projeto</th><th>Banda de rodagem</th><th>Medida</th><th class="num">Quantidade</th><th class="num">Aprovado</th><th>Situação</th><th>Lançado em</th><th></th></tr></thead><tbody>`+
     (linhas.map(r=>{ const [s,c]=situacao(r);
@@ -861,7 +902,7 @@ function renderMeus(){
         <td class="num">${br(r.qtd)}</td><td class="num">${r.qtd_aprovada==null?'—':br(r.qtd_aprovada)}</td><td><span class="pill ${c}">${s}</span></td>
         <td>${fmtDT(r.created_at)}<span class="lin2">${esc(r.criado_nome||'')}</span></td>
         <td>${ADMIN||r.qtd_aprovada==null?`<button class="ico-bt" title="Apagar pedido" onclick="apagaPedido(${r.id})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>`:''}</td></tr>`; }).join('')
-     ||`<tr class="vazio" onclick="abrePedido()"><td colspan="${nc}" class="mut" style="text-align:center;padding:22px">Nenhum pedido lançado ainda — clique aqui ou em <b>Novo pedido</b> para lançar.</td></tr>`)+'</tbody>';
+     ||(base.length?`<tr class="vazio"><td colspan="${nc}" class="mut" style="text-align:center;padding:22px">Nenhum pedido com esses filtros.</td></tr>`:`<tr class="vazio" onclick="abrePedido()"><td colspan="${nc}" class="mut" style="text-align:center;padding:22px">Nenhum pedido lançado ainda — clique aqui ou em <b>Novo pedido</b> para lançar.</td></tr>`))+'</tbody>';
   set('n-pedido',linhas.length||'');
 }
 
@@ -1061,7 +1102,7 @@ initApp();
 <script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/sortable-table.js?v=202612231110"></script>
+<script src="../assets/sortable-table.js?v=202612281508"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
 <script>
@@ -1074,7 +1115,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612281508"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
