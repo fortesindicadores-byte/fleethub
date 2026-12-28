@@ -61,6 +61,10 @@
     var hr0=t.tHead&&t.tHead.rows.length?t.tHead.rows[t.tHead.rows.length-1]:null;
     if(hr0&&hr0!==ref&&hr0.cells.length===n) for(var jh=0;jh<n;jh++){ if((hr0.cells[jh].colSpan||1)!==1) continue; var hw=Math.ceil(hr0.cells[jh].getBoundingClientRect().width)+1; if(hw>w[jh]) w[jh]=hw; }
     t.classList.remove('dk-mede');
+    // colunas que têm de ficar com a MESMA largura: data-vao-iguais="2,3" (índices a partir de 0) → cada uma leva a média
+    // das larguras medidas, e a soma da tabela não muda (Renan, 28/12/2026, Painel de Metas: Descrição e Regra iguais)
+    var ig=(t.getAttribute('data-vao-iguais')||'').split(',').filter(function(x){return x.trim()!=='';}).map(Number).filter(function(x){return x>=0&&x<n;});
+    if(ig.length>1){ var sm=0; ig.forEach(function(j){ sm+=w[j]; }); var md=Math.ceil(sm/ig.length); ig.forEach(function(j){ w[j]=md; }); }
     // o vão fica SÓ entre as colunas: a 1ª coluna encosta na esquerda e a última na direita (Renan, 03/12/2026:
     // "Porque não está que nem todas as tabelas, primeira coluna a esquerda?"), e coluna vazia (faixa de cor, #
     // sem número) não ganha vão nenhum

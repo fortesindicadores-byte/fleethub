@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612281505">
 <title>Painel de Metas</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -266,6 +266,8 @@ html.deck #tbl table.dre{flex:0 0 auto;height:auto;} html.deck #tbl table.dre td
 #tbl table.dre td.ind{font-weight:700;min-width:130px;white-space:normal;}
 #tbl table.dre td.desc,#tbl table.dre td.regra{color:var(--txt2);font-size:11px;white-space:normal;min-width:150px;line-height:1.4;}
 #tbl table.dre tbody tr:last-child td{border-bottom:none;}
+/* Descrição e Regra de Atingimento com a MESMA largura (Renan, 28/12/2026); na tela larga quem iguala é o tabela-vao (data-vao-iguais) */
+#tbl table.dre thead th:nth-child(3),#tbl table.dre thead th:nth-child(4),#tbl table.dre td.desc,#tbl table.dre td.regra{width:22%;}
 .pts{background:#0a0f18;color:#EEF2FA;border-radius:4px;padding:4px 10px;font-weight:800;display:inline-block;min-width:42px;text-align:center;}
 body.claro .pts{background:#1a1a1a;color:#fff;}
 /* ── Toggle indicadores (só mobile) ── */
@@ -780,7 +782,7 @@ function renderTable(){
   const atgColor=(pts,peso)=>{if(pts==null||!peso)return 'var(--txt3)';const f=pts/peso;return f>=1?'var(--verde)':f>0?'var(--ambar)':'var(--vermelho)';};
   const subEl=document.getElementById('tbl-sub');if(subEl)subEl.textContent=perDates.length<=1?vigLbl(selD).toUpperCase():`${vigLbl(perDates[0]).toUpperCase()} – ${vigLbl(selD).toUpperCase()} · MÉDIA`;
   if(subEl)setRecorte(subEl.textContent);
-  let html='<table class="dre"><thead><tr class="cols"><th class="lft">Indicador</th><th class="sec-col">Peso</th><th class="lft sec-col">Descrição</th><th class="lft sec-col">Regra de Atingimento</th><th class="sec-col">Un.</th><th class="sec-col">Meta</th><th>Real</th><th>Ating.</th><th>Pontos</th><th class="sep-l sec-col">Ating. YTD</th><th class="sec-col">Pontos YTD</th></tr></thead><tbody>';
+  let html='<table class="dre" data-vao-iguais="2,3"><thead><tr class="cols"><th class="lft">Indicador</th><th class="sec-col">Peso</th><th class="lft sec-col">Descrição</th><th class="lft sec-col">Regra de Atingimento</th><th class="sec-col">Un.</th><th class="sec-col">Meta</th><th>Real</th><th>Ating.</th><th>Pontos</th><th class="sep-l sec-col">Ating. YTD</th><th class="sec-col">Pontos YTD</th></tr></thead><tbody>';
   indOrder.forEach(base=>{
     const ind=base.indicador;
     const per=ALL.filter(x=>x.indicador===ind&&perKeys.has(vigKeyN(x.vigD)));
@@ -970,10 +972,10 @@ function toggleIndCols(){
 
 carregar();
 </script>
-<script src="../assets/mobile.js?v=202612230809"></script>
+<script src="../assets/mobile.js?v=202612281505"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/sortable-table.js?v=202612231110"></script>
+<script src="../assets/sortable-table.js?v=202612281505"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
 <script>
@@ -986,7 +988,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612281505"></script>
 <style>/* layout novo: os cards dos indicadores entram na fileira da Pontuação Total; Real · Meta e Ating. em duas linhas */
 html.deck #vw-resumo .dkc .kpi .km span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html.deck #vw-resumo .dkc .kpi .kv small{font-size:.45em;font-weight:600;color:var(--dk-txt3);margin-left:4px;}</style>
