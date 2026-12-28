@@ -71,7 +71,12 @@ async function apaga(tabela, filtro) {
 // ── API: login síncrono; as rotas pesadas pelo pg_net ─────────────────────────
 const lg = await rpc('dre_api', { p_metodo: 'POST', p_caminho: '/api/v1/auth/login', p_cabecalhos: {},
   p_corpo: '{"username":"{{USER}}","password":"{{PASS}}"}', p_tipo: 'application/json' }, 300000);
-if (!lg || lg.status !== 200) { log(`login: HTTP ${lg && lg.status}`); process.exit(1); }
+if (!lg || lg.status !== 200) {
+  // o motivo da recusa (só o campo de mensagem da resposta, nunca o corpo inteiro)
+  let motivo = '';
+  try { const j = JSON.parse(lg.corpo || '{}'); const m = j.detail ?? j.message ?? j.error ?? ''; motivo = (typeof m === 'string' ? m : JSON.stringify(m)).slice(0, 140); } catch (e) {}
+  log(`login: HTTP ${lg && lg.status}${motivo ? ' · ' + motivo : ''}`); process.exit(1);
+}
 const TOKEN = JSON.parse(lg.corpo).access_token;
 if (!TOKEN) { log('login sem access_token'); process.exit(1); }
 log('login ok');
