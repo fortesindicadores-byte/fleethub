@@ -122,6 +122,8 @@ export function aprende(brutos, ativos = {}) {
 export function itemDe(r, por, sug) {
   const fora = m => { por[m] = (por[m] || 0) + 1; return null; };
   if (/^(CANCELADA|RECUSADA)$/.test(NK(r.status_req)) || NK(r.status_req_pai) === 'CANCELADA') return fora('cancelada ou recusada');
+  // encerrada à mão sem OC: a RC acabou sem compra, nunca vai ter NF (Renan, 28/12/2026: "Pode tirar as encerradas manualmente")
+  if (NK(r.status_req) === 'ENCERRADA MANUALMENTE' && !r.num_oc) return fora('encerrada à mão sem OC');
   const semOC = !r.num_oc && !r.nome_projeto, sg = semOC && sug ? sug(r) : null, nv3 = r.nome_projeto || (sg && sg.nv3) || null;
   const u = unidadeDe(nv3); if (!u) return fora(nv3 ? 'projeto fora da operação' : 'sem projeto');
   const conta = contaDe(r.nome_conta_financ) || (sg && !r.nome_conta_financ ? sg.conta : null); if (!conta) return fora('conta fora do pacote');
