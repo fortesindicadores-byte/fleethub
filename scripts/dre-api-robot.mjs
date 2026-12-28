@@ -149,6 +149,11 @@ for (const ym of lista) {
       log(`   Diretoria · ${nome} × Bússola: ${ig} de ${cs} projetos iguais · total ${pct(somaM(mapa), somaM(b))}`);
     }
 
+    // Resultado Operacional do painel da Diretoria SEM o Corporativo (Renan, 28/12/2026: a régua do FP&A, que mostra só as unidades)
+    const ehCorp = k => /CORPORAT/i.test(String(unidadeDe[k] || ''));
+    const ebSC = new Map([...dir.ebitda].filter(([k]) => !ehCorp(k)));
+    log(`   Diretoria · EBITDA 499 sem Corporativo: ${ebSC.size} projetos (${dir.ebitda.size - ebSC.size} do Corporativo fora) · sem ÷ com ${pct(somaM(ebSC), somaM(dir.ebitda))}`);
+
     if (MODO !== 'gravar') continue;
     const agora = new Date().toISOString();
     await apaga('dre_api_gerencial', `vigencia=eq.${encodeURIComponent(vig)}`);
@@ -167,7 +172,7 @@ for (const ym of lista) {
     try {
       const remDe = cod => { const m = busDe(cod, 'remunerado'); const s = somaM(m); return m.size && Math.abs(s) > 0.005 ? s : null; };
       await grava('dre_api_indicador', [
-        { vigencia: vig, ano, mes, indicador: 'ebitda', cod_dre: '499', realizado: somaM(dir.ebitda), remunerado: remDe('499'), projetos: dir.ebitda.size, carregado_em: agora },
+        { vigencia: vig, ano, mes, indicador: 'ebitda', cod_dre: '499', realizado: somaM(ebSC), remunerado: remDe('499'), projetos: ebSC.size, carregado_em: agora },
         { vigencia: vig, ano, mes, indicador: 'perdas', cod_dre: '237', realizado: somaM(dir.perdas), remunerado: remDe('237'), projetos: dir.perdas.size, carregado_em: agora },
       ], 'ano,mes,indicador');
     } catch (e) { log(`::warning::indicadores da Diretoria não gravados (rodar scripts/dre-api-indicador.sql?): ${e.message.slice(0, 160)}`); }

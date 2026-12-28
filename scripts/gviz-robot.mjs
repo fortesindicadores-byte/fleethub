@@ -85,6 +85,7 @@ const ALVOS = [
   { id: MTDIR, gid: '1358349252' },
   { id: MTDIR, gid: '1177655149' },
   { id: MTDIR, gid: '523073816' },
+  { id: MTDIR, sheet: 'Ebitda' },                // aba-fonte por unidade: o painel tira o Corporativo do Resultado Operacional
   { id: FAROL, sheet: 'Custos', headers: '1' },
 ];
 

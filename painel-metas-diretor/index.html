@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612280951">
 <title>Painel de Metas — Diretoria</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -139,7 +139,7 @@ body.light-mode .pts{background:#1a1a1a;color:#fff;}
 // ── Fonte: workbook Metas Diretor. Cada indicador tem sua aba (Vigência/Meta/Real já prontos).
 const WB='1lZixK13JKO4zKUJZ5CwdqcPyPLKQDVGxa1o2v1t_tN8';
 const gvUrl=gid=>`https://docs.google.com/spreadsheets/d/${WB}/gviz/tq?gid=${gid}`;
-const SRC={regras:gvUrl(0)};
+const SRC={regras:gvUrl(0),ebitda:`https://docs.google.com/spreadsheets/d/${WB}/gviz/tq?sheet=Ebitda`};
 // Ordem de exibição = Nº da aba Regras. kind = regra de pontuação.
 // le  → menor/igual é melhor: Real<=Meta → peso cheio (Getrans posição; SSMAQ acidentes)
 // ge  → maior/igual é melhor: Real>=Meta → peso cheio (Gente sucessores)
@@ -342,6 +342,18 @@ function renderTable(){
 const SUPA_URL='https://lozwipoeacpvplgkrxkq.supabase.co',SUPA_KEY='sb_publishable_ggKEEebc5zjgQDVsF92Upw_6uoLmKe9';
 const IND_BANCO={2:'ebitda',5:'perdas'};
 let AUTO=[];
+/* Resultado Operacional SEM o Corporativo (Renan, 28/12/2026: "Deixe sem corporativo no painel do diretor"; é a régua do FP&A, que
+   mostra só as unidades). A aba Indicador 4 traz o total COM o Corporativo; a aba-fonte Ebitda abre por unidade. Para cada mês, acha a
+   estrutura (350 ou 499) cujo total é o Real do indicador e tira dele o que é da unidade Corporativo (que não tem remunerado).
+   Mês que não casa com a aba-fonte fica como está e entra em COM_CORP (dica do selo de hora). Os meses da API já vêm sem o Corporativo. */
+let COM_CORP=[];
+function corpPorMes(eb){
+  const N=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase(),m={};
+  (eb||[]).forEach(r=>{const d=parseD(r[0]);if(!d)return;const ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    const o=((m[ym]=m[ym]||{})[String(r[1])]=m[ym][String(r[1])]||{t:0,c:0,rc:0});const v=+r[9]||0;o.t+=v;
+    if(/CORPORAT/.test(N(r[2]))){o.c+=v;o.rc+=+r[8]||0;}});
+  return m;
+}
 function supaAuth(){try{const s=JSON.parse(localStorage.getItem('sb-lozwipoeacpvplgkrxkq-auth-token')||'null');if(s&&s.access_token&&(!s.expires_at||s.expires_at*1000>Date.now()+30000))return s.access_token;}catch(e){}return SUPA_KEY;}
 async function indBanco(){
   try{
@@ -357,8 +369,8 @@ const mesHojeBR=()=>{const d=new Date(Date.now()-3*3600e3);return d.getUTCFullYe
 async function carregar(){
   document.getElementById('status').textContent='Carregando…';
   try{
-    const [regRows,BANCO,...tabRows]=await Promise.all([gviz(SRC.regras),indBanco(),...INDS.map(i=>gviz(gvUrl(i.gid)))]);
-    AUTO=[];const hojeYM=mesHojeBR();
+    const [regRows,BANCO,ebFonte,...tabRows]=await Promise.all([gviz(SRC.regras),indBanco(),gviz(SRC.ebitda).catch(()=>null),...INDS.map(i=>gviz(gvUrl(i.gid)))]);
+    AUTO=[];COM_CORP=[];const hojeYM=mesHojeBR(),CORP=corpPorMes(ebFonte);
     // Regras → estrutura por Nº
     const REG={};
     regRows.forEach(r=>{const no=r[0];if(no==null||isNaN(+no)||+no<1)return;REG[+no]={nome:String(r[1]||'').trim(),peso:(+r[2]||0)*100,desc:String(r[3]||''),un:String(r[4]||'').trim(),regra:String(r[8]||'')};});
@@ -369,6 +381,11 @@ async function carregar(){
         const vigD=parseD(r[cfg.vc]);if(!vigD)return;
         let real=r[cfg.rc]!=null?+r[cfg.rc]:null;
         let mMeta=r[cfg.mc]!=null?+r[cfg.mc]:null;
+        if(cfg.no===2&&real!=null){           // Real da aba: tira o Corporativo pela aba-fonte
+          const ymc=vigD.getFullYear()+'-'+String(vigD.getMonth()+1).padStart(2,'0'),cs=CORP[ymc]||{};
+          const cod=Object.keys(cs).find(k=>Math.abs(cs[k].t-real)<=Math.max(1,Math.abs(real)*1e-6));
+          if(cod){real-=cs[cod].c;if(mMeta!=null)mMeta-=cs[cod].rc;}else COM_CORP.push(vigLbl(vigD));
+        }
         if(real==null&&IND_BANCO[cfg.no]){   // sem Real na aba: o do banco, em mês fechado e com meta
           const ym=vigD.getFullYear()+'-'+String(vigD.getMonth()+1).padStart(2,'0'),b=BANCO[IND_BANCO[cfg.no]+'|'+ym];
           if(b&&ym<hojeYM&&b.realizado!=null){
@@ -401,6 +418,7 @@ async function carregar(){
     atualizar();
     const now=new Date();document.getElementById('status').textContent=`${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
     const st=document.getElementById('status');st.title=AUTO.length?('Realizado pela API da TI (DRE): '+[2,5].map(n=>{const v=AUTO.filter(x=>x.no===n).map(x=>x.vig);return v.length?((n===2?'EBITDA ':'Perdas ')+v.join(', ')):'';}).filter(Boolean).join(' · ')):'';
+    st.title=[st.title,'Resultado Operacional sem o Corporativo'+(COM_CORP.length?' (ainda com o Corporativo: '+COM_CORP.join(', ')+')':'')].filter(Boolean).join(' · ');
   }catch(e){console.error(e);document.getElementById('status').textContent='Erro ao carregar';}
 }
 
@@ -426,6 +444,6 @@ carregar();
 <script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/sortable-table.js?v=202612231110"></script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612280951"></script>
 </body>
 </html>
