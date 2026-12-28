@@ -134,6 +134,15 @@ if (SO === 'dreger') {
   process.exit(0);
 }
 
+// DUMP_SO=usuarios: os usuários ativos do portal (nome, e-mail, situação, unidade e perfil), para montar convite de
+// reunião no Outlook (Renan, 28/12/2026). Sai cifrado; o log só mostra a contagem.
+if (SO === 'usuarios') {
+  grava('tb-user_approvals', await tudo('user_approvals', 'user_id', '', 'user_id,name,email,status'));
+  try { grava('tb-fca_profiles', await tudo('fca_profiles', 'user_id', '', 'user_id,unidade,is_admin,cargo,time_frota')); }
+  catch (e) { grava('tb-fca_profiles', await tudo('fca_profiles', 'user_id', '', 'user_id,unidade,is_admin')); }
+  process.exit(0);
+}
+
 // DUMP_SO=plano: o que está salvo no Plano de Trabalho (plano_trabalho), para conferir o conteúdo antes de mexer nos slides
 if (SO === 'plano') {
   const g = await tudo('plano_trabalho', 'chave');
