@@ -110,6 +110,7 @@ const NOME_CONTA = Object.fromEntries(contas.map(c => [String(c.handle), c.nome]
 const CODS_FROTA = new Set(['170', '171', '173', '174', '176', '177', '178', '180', '181', '183', '185', '186', '398', '572']);
 const pct = (a, b) => b ? ((a / b - 1) * 100).toFixed(2) + '%' : '—';
 let falhas = 0;
+const acDir = { real: 0, rem: 0, n: 0, abaReal: 0, abaRem: 0 };   // acumulado do Resultado Operacional nos meses da rodada (Σ realizado ÷ Σ remunerado)
 
 for (const ym of lista) {
   const [ano, mes] = ym.split('-').map(Number);
@@ -176,6 +177,7 @@ for (const ym of lista) {
     const remBus = bSC.length && Math.abs(sm(bSC, 'remunerado')) > 0.005 ? sm(bSC, 'remunerado') : null;
     const aE = abaEb[ym];
     const rem350 = remBus != null ? remBus : (aE && Math.abs(aE.rem) > 0.005 ? Math.round(aE.rem * 100) / 100 : null);
+    if (rem350 != null) { acDir.real += real350; acDir.rem += rem350; acDir.n++; if (aE) { acDir.abaReal += aE.real; acDir.abaRem += aE.rem; } }
     log(`   Diretoria · EBITDA Ajustado 350 sem Corporativo: realizado ${usaBus ? 'da Bússola' : 'da API'} · API ÷ Bússola (total) ${b350.length ? pct(apiTot, busTot) : 'sem Bússola'} · ${apiSC.size} projetos (${apiAj.size - apiSC.size} do Corporativo fora) · remunerado ${rem350 == null ? 'sem Bússola nem aba no mês' : remBus != null ? 'da Bússola' : 'da aba'}${rem350 ? ' · atingimento ' + (real350 / rem350 * 100).toFixed(2) + '%' : ''}${aE && aE.real ? ' · aba hoje ' + (aE.real / aE.rem * 100).toFixed(2) + '% · realizado API ÷ aba ' + pct(somaM(apiSC), aE.real) : ''}`);
 
     if (MODO !== 'gravar') continue;
@@ -207,6 +209,8 @@ for (const ym of lista) {
     if (MODO === 'gravar') { try { await grava('dre_api_carga', [{ vigencia: vig, ano, mes, erro: e.message.slice(0, 500), tentado_em: new Date().toISOString() }], 'vigencia'); } catch {} }
   }
 }
+
+if (acDir.n) log(`Diretoria · ACUMULADO dos ${acDir.n} meses da rodada (Σ realizado ÷ Σ remunerado, 350 sem Corporativo): ${(acDir.real / acDir.rem * 100).toFixed(2)}%${acDir.abaRem ? ' · pela aba nos mesmos meses ' + (acDir.abaReal / acDir.abaRem * 100).toFixed(2) + '%' : ''}`);
 
 /* Meses que só existem no DRE da Bússola importado (antes de DESDE a API não é lida): o Resultado Operacional do painel da
    Diretoria sai do próprio export, EBITDA Ajustado (350) sem a unidade Corporativo. É o número do FP&A no dia do export. */
