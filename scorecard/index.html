@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291017">
+<meta name="build" content="202612291022">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Scorecard · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -681,7 +681,7 @@ function vigFiltro(){
 
 // ── DE-PARA por unidade (spec scorecard_ranking) ──
 // 13 unidades do scorecard (nome ICs) → código FCA/DPO, cidade (DRE), e Conlog.
-const UNI_LIST=['CDD CAMBORIU','CDD CUIABA','CDD FLORIANOPOLIS','CDD GUARULHOS','CDD NOVA FRIBURGO','CDD PELOTAS','CDD RIO DE JANEIRO','CDD RONDONOPOLIS','CDI MACACU','CUIABA','CUIABA EMPURRADA','MACACU EMPURRADA','PIRAI EMPURRADA','ANHANGUERA'];
+const UNI_LIST=['CDD CAMBORIU','CDD CUIABA','CDD FLORIANOPOLIS','CDD GOIANIA','CDD GUARULHOS','CDD NOVA FRIBURGO','CDD PELOTAS','CDD RIO DE JANEIRO','CDD RONDONOPOLIS','CDI MACACU','CUIABA','CUIABA EMPURRADA','MACACU EMPURRADA','PIRAI EMPURRADA','ANHANGUERA'];
 // nome ICs → código base (FCA usa este; DPO/Conlog usam subcódigo abaixo)
 const UNI2COD={'ANHANGUERA':'ANG','CDD GOIANIA':'GNA','CDD CAMBORIU':'BLC','CDD CUIABA':'CBA','CUIABA':'CBA','CUIABA EMPURRADA':'CBA','CDD FLORIANOPOLIS':'FLP','CDD GUARULHOS':'GRL','CDD NOVA FRIBURGO':'NFR','CDD PELOTAS':'PLT','CDD RIO DE JANEIRO':'CGR','CDD RONDONOPOLIS':'RON','CDI MACACU':'MCC','MACACU EMPURRADA':'MCC','PIRAI EMPURRADA':'PIR'};
 // nome ICs → linha da aba DPO (subunidade T1/T2 quando existe)
@@ -697,7 +697,8 @@ const UNI_SEM_KM=new Set(['CUIABA']);
 function projMatchUni(uniNome,projStr){
   const p=NK(projStr);const cod=UNI2COD[uniNome];if(!cod)return false;
   // o projeto contém o código da cidade? (BLC/CBA/FLP…). Para colisões CBA/MCC, separa por EMPURRADA.
-  const hasCod=p.includes(cod);
+  /* Goiânia: o portal usa GNA, mas o DRE e a aba Km/L escrevem "AUTO SERVIÇO - GOI" (Renan, 29/12/2026: "Incluir Goiânia") */
+  const hasCod=p.includes(cod)||(cod==='GNA'&&/\bGOI\b/.test(p));
   if(!hasCod)return false;
   const isEmp=/EMPURRAD/.test(p);
   if(uniNome==='CUIABA EMPURRADA'||uniNome==='MACACU EMPURRADA')return isEmp;
@@ -1687,7 +1688,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>ScApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612291017"></script>
+<script src="../assets/build-check.js?v=202612291022"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

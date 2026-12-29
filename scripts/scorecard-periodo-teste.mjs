@@ -121,6 +121,7 @@ conf('FCA CUIABA EMPURRADA jul: não pega o CBA T1 WH', emp.concl === 0, JSON.st
   const uf = o => A.projMatchUni('ANHANGUERA', o.proj), k = A.kmlAtt(new Set([2026 * 100 + 10]), uf), rl = A.rlAtt(new Set([2026 * 100 + 10]), uf);
   conf('Anhanguera · Km/L: 2.000 km ÷ 650 L = 3,08 contra 4,0 = 76,9% (a ROTA - CGR não entra)', Math.abs(k - 2000 / 650 / 4 * 100) < 1e-9, String(k));
   conf('Anhanguera · R$/L: 4.950 ÷ 650 = 7,62 contra 7,00 = 108,8%', Math.abs(rl - 4950 / 650 / 7 * 100) < 1e-9, String(rl));
+  conf('Goiânia casa o projeto escrito GOI (DRE e Km/L) e o escrito GNA (Dispersão do banco)', A.projMatchUni('CDD GOIANIA', 'AUTO SERVIÇO - GOI') && A.projMatchUni('CDD GOIANIA', 'AUTO SERVIÇO - GNA') && !A.projMatchUni('CDD GOIANIA', 'ROTA - CGR') && !A.projMatchUni('CDD GUARULHOS', 'AUTO SERVIÇO - GOI'));
   conf('a ROTA - CGR não é da Anhanguera e a Seara não é do Rio', !A.projMatchUni('ANHANGUERA', 'ROTA - CGR') && !A.projMatchUni('CDD RIO DE JANEIRO', 'DISTRIBUIÇÃO URBANA - ANG'));
   const ics = A.angICS({ disp: { '2026-11': 74, '2026-10': 80 }, prev: { '2026-11': 52 }, comb: rows });
   const nov = ics.find(o => o.vigD.getMonth() === 10), out = ics.find(o => o.vigD.getMonth() === 9);
