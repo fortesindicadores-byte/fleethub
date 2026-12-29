@@ -97,5 +97,37 @@ conf('FCA CUIABA EMPURRADA jul: não pega o CBA T1 WH', emp.concl === 0, JSON.st
   conf('janela inteira: T2 Pelotas +5,0', els['h-evo2'].textContent === 'CDD PELOTAS · +5,0', els['h-evo2'].textContent);
   conf('janela inteira: a dica diz o que comparou', /202608 contra 202607/.test(els['h-evo1'].title), els['h-evo1'].title);
 }
+// ── ANHANGUERA no Scorecard (Renan, 29/12/2026): preventivas por mês, consumo da Seara e a linha de IC dela ──
+{
+  const c2 = { console, Date, Set, Map, Math, JSON, Object, String, Number, isFinite, parseFloat, XPANEL: {}, ICS: [] };
+  vm.createContext(c2);
+  const bloco = n => { const i = html.indexOf('const ' + n + '='); return html.slice(i, html.indexOf('\n', i)); };
+  vm.runInContext([linha('MESES'), linha('UNI2COD'), linha('UNI2CONLOG'), bloco('ANG_UNI'), bloco('ANG_PREV'), bloco('_angP'), bloco('IC_ORDEM'), bloco('IC_PESOS'),
+    fn('NK'), fn('vigKeyN'), fn('projMatchUni'), fn('kmlAtt'), fn('rlAtt'), fn('conlogU'), fn('angPrevMes'), fn('angCombRows'), fn('angICS'),
+    'globalThis.A={angPrevMes,angCombRows,angICS,kmlAtt,rlAtt,projMatchUni,_angP,set(x){XPANEL=x.XPANEL;ICS=x.ICS;}};'].join('\n'), c2);
+  const A = c2.A;
+  // 2 veículos. Montadora: P1 em 10/09 (vale 365 dias). Frio: P1 em 05/09 (vale até 04/12), P2 em 20/10 (vale até 18/01)
+  const pm = A.angPrevMes(['AAA1B11', 'AAA2B22'], [{ placa: 'AAA1B11', escopo: 'montadora', data: '2026-09-10' }, { placa: 'AAA1B11', escopo: 'frio', data: '2026-09-05' }, { placa: 'AAA2B22', escopo: 'frio', data: '2026-10-20' }], '2026-12-22');
+  conf('Anhanguera · preventivas: ago 0% · set 50% · out e nov 75% · dez (hoje) 50%', pm['2026-08'] === 0 && pm['2026-09'] === 50 && pm['2026-10'] === 75 && pm['2026-11'] === 75 && pm['2026-12'] === 50, JSON.stringify(pm));
+  conf('Anhanguera · preventivas: nada antes de ago/26 nem depois do mês corrente', !pm['2026-07'] && !pm['2027-01'] && Object.keys(pm).length === 5, Object.keys(pm).join());
+  conf('placa antiga vira Mercosul para casar (ABC1234 → ABC1C34)', A._angP('abc-1234') === 'ABC1C34' && A._angP('ABC1C34') === 'ABC1C34');
+  // consumo: 2 placas em nov/26, 1.000 km cada; uma faz 4,0 (rem 4,0) e a outra 2,5 (rem 4,0)
+  const comb = { cols: ['a', 'b', 'c', 'd', 'Placa', 'Mês Inicio', 'Ano Inicio', 'Modelo', 'i', 'j', 'Km Rodado', 'Qtd Total', 'm', 'TOTAS R$'], rows: [[0, 0, 0, 0, 'AAA1B11', 'novembro', 2026, 'VW', 0, 0, 1000, 250, 0, 1750], [0, 0, 0, 0, 'AAA2B22', 'novembro', 2026, 'VW', 0, 0, 1000, 400, 0, 3200], [0, 0, 0, 0, 'AAA2B22', 'novembro', 2026, 'VW', 0, 0, 0, 10, 0, 70]] };
+  const brem = { cols: ['Vigência', 'b', 'c', 'Placa', ...Array(11).fill('x'), 'KmPorLitro', 'q', 'PrecoDiesel'], rows: [['10/2026', 0, 0, 'AAA1B11', ...Array(11).fill(0), 4, 0, 7], ['11/2026', 0, 0, 'AAA2B22', ...Array(11).fill(0), 4, 0, 7]] };
+  const rows = A.angCombRows(comb, brem);
+  conf('Anhanguera · consumo: 2 linhas (sem km fica fora), no projeto da Seara e no mês certo', rows.length === 2 && rows.every(r => r.vk === 2026 * 100 + 10 && /ANG$/.test(r.proj)), JSON.stringify(rows));
+  conf('placa sem a tabela no mês usa a do mês anterior', rows[0].remKmL === 4 && rows[0].rp === 7);
+  A.set({ XPANEL: { kmlEf: rows.concat([{ vk: 2026 * 100 + 10, proj: 'ROTA - CGR', km: 5000, lit: 5000, remKmL: 3, tot: 1, rp: 6 }]), conlog: { mes: { ANG: { [2026 * 100 + 10]: { aOk: 8, aTot: 10 } } } } }, ICS: [{ vigD: new Date(2026, 10, 1), unidade: 'CDD PELOTAS' }, { vigD: new Date(2026, 9, 1), unidade: 'CDD PELOTAS' }] });
+  const uf = o => A.projMatchUni('ANHANGUERA', o.proj), k = A.kmlAtt(new Set([2026 * 100 + 10]), uf), rl = A.rlAtt(new Set([2026 * 100 + 10]), uf);
+  conf('Anhanguera · Km/L: 2.000 km ÷ 650 L = 3,08 contra 4,0 = 76,9% (a ROTA - CGR não entra)', Math.abs(k - 2000 / 650 / 4 * 100) < 1e-9, String(k));
+  conf('Anhanguera · R$/L: 4.950 ÷ 650 = 7,62 contra 7,00 = 108,8%', Math.abs(rl - 4950 / 650 / 7 * 100) < 1e-9, String(rl));
+  conf('a ROTA - CGR não é da Anhanguera e a Seara não é do Rio', !A.projMatchUni('ANHANGUERA', 'ROTA - CGR') && !A.projMatchUni('CDD RIO DE JANEIRO', 'DISTRIBUIÇÃO URBANA - ANG'));
+  const ics = A.angICS({ disp: { '2026-11': 74, '2026-10': 80 }, prev: { '2026-11': 52 }, comb: rows });
+  const nov = ics.find(o => o.vigD.getMonth() === 10), out = ics.find(o => o.vigD.getMonth() === 9);
+  // nov: disp 74 (20) · prev 52 (15) · comb 76,9 (10) · pneus 80 (10) → (14,8 + 7,8 + 7,69 + 8) ÷ 55
+  conf('Anhanguera · linha de IC de nov: pontuação pela média ponderada dos ICs que ela tem', nov && nov.unidade === 'ANHANGUERA' && Math.abs(nov.pont - (0.2 * 74 + 0.15 * 52 + 0.1 * (2000 / 650 / 4 * 100) + 0.1 * 80) / 0.55) < 1e-6 && nov.ic[0] === 0.74 && nov.ic[1] === 0.52 && nov.ic[4] == null, JSON.stringify(nov));
+  conf('Anhanguera · out: só a disponibilidade → pontuação 80', out && Math.abs(out.pont - 80) < 1e-9 && out.ic[1] == null, JSON.stringify(out));
+  conf('Anhanguera · sem dado nenhum não vira linha', A.angICS({ disp: {}, prev: {}, comb: [] }).length === 0 && A.angICS(null).length === 0);
+}
 console.log(`\n${ok} ok · ${falha} falha(s)`);
 process.exit(falha ? 1 : 0);

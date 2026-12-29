@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291017">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Scorecard · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -681,15 +681,15 @@ function vigFiltro(){
 
 // ── DE-PARA por unidade (spec scorecard_ranking) ──
 // 13 unidades do scorecard (nome ICs) → código FCA/DPO, cidade (DRE), e Conlog.
-const UNI_LIST=['CDD CAMBORIU','CDD CUIABA','CDD FLORIANOPOLIS','CDD GUARULHOS','CDD NOVA FRIBURGO','CDD PELOTAS','CDD RIO DE JANEIRO','CDD RONDONOPOLIS','CDI MACACU','CUIABA','CUIABA EMPURRADA','MACACU EMPURRADA','PIRAI EMPURRADA'];
+const UNI_LIST=['CDD CAMBORIU','CDD CUIABA','CDD FLORIANOPOLIS','CDD GUARULHOS','CDD NOVA FRIBURGO','CDD PELOTAS','CDD RIO DE JANEIRO','CDD RONDONOPOLIS','CDI MACACU','CUIABA','CUIABA EMPURRADA','MACACU EMPURRADA','PIRAI EMPURRADA','ANHANGUERA'];
 // nome ICs → código base (FCA usa este; DPO/Conlog usam subcódigo abaixo)
-const UNI2COD={'CDD GOIANIA':'GNA','CDD CAMBORIU':'BLC','CDD CUIABA':'CBA','CUIABA':'CBA','CUIABA EMPURRADA':'CBA','CDD FLORIANOPOLIS':'FLP','CDD GUARULHOS':'GRL','CDD NOVA FRIBURGO':'NFR','CDD PELOTAS':'PLT','CDD RIO DE JANEIRO':'CGR','CDD RONDONOPOLIS':'RON','CDI MACACU':'MCC','MACACU EMPURRADA':'MCC','PIRAI EMPURRADA':'PIR'};
+const UNI2COD={'ANHANGUERA':'ANG','CDD GOIANIA':'GNA','CDD CAMBORIU':'BLC','CDD CUIABA':'CBA','CUIABA':'CBA','CUIABA EMPURRADA':'CBA','CDD FLORIANOPOLIS':'FLP','CDD GUARULHOS':'GRL','CDD NOVA FRIBURGO':'NFR','CDD PELOTAS':'PLT','CDD RIO DE JANEIRO':'CGR','CDD RONDONOPOLIS':'RON','CDI MACACU':'MCC','MACACU EMPURRADA':'MCC','PIRAI EMPURRADA':'PIR'};
 // nome ICs → linha da aba DPO (subunidade T1/T2 quando existe)
 const UNI2DPO={'CDD GOIANIA':'GNA','CDD CAMBORIU':'BLC','CDD CUIABA':'CBA T2','CUIABA':'CBA T1','CUIABA EMPURRADA':'CBA T1','CDD FLORIANOPOLIS':'FLP','CDD GUARULHOS':'GRL','CDD NOVA FRIBURGO':'NFR','CDD PELOTAS':'PLT','CDD RIO DE JANEIRO':'CGR','CDD RONDONOPOLIS':'RON','CDI MACACU':'MCC T2','MACACU EMPURRADA':'MCC T1','PIRAI EMPURRADA':'PIR'};
 // nome ICs → cidade (DRE col10, sem acento, upper)
-const UNI2CID={'CDD GOIANIA':'GOIANIA','CDD CAMBORIU':'BALNEARIO CAMBORIU','CDD CUIABA':'CUIABA','CUIABA':'CUIABA','CUIABA EMPURRADA':'CUIABA','CDD FLORIANOPOLIS':'FLORIANOPOLIS','CDD GUARULHOS':'GUARULHOS','CDD NOVA FRIBURGO':'NOVA FRIBURGO','CDD PELOTAS':'PELOTAS','CDD RIO DE JANEIRO':'CAMPO GRANDE','CDD RONDONOPOLIS':'RONDONOPOLIS','CDI MACACU':'CACHOEIRAS DE MACACU','MACACU EMPURRADA':'CACHOEIRAS DE MACACU','PIRAI EMPURRADA':'PIRAI'};
+const UNI2CID={'ANHANGUERA':'ANHANGUERA','CDD GOIANIA':'GOIANIA','CDD CAMBORIU':'BALNEARIO CAMBORIU','CDD CUIABA':'CUIABA','CUIABA':'CUIABA','CUIABA EMPURRADA':'CUIABA','CDD FLORIANOPOLIS':'FLORIANOPOLIS','CDD GUARULHOS':'GUARULHOS','CDD NOVA FRIBURGO':'NOVA FRIBURGO','CDD PELOTAS':'PELOTAS','CDD RIO DE JANEIRO':'CAMPO GRANDE','CDD RONDONOPOLIS':'RONDONOPOLIS','CDI MACACU':'CACHOEIRAS DE MACACU','MACACU EMPURRADA':'CACHOEIRAS DE MACACU','PIRAI EMPURRADA':'PIRAI'};
 // nome ICs → código Conlog (UNIDADE_MAP do pneus/painel.html). Armazém (CUIABA/WH) usa CBA T1 WH.
-const UNI2CONLOG={'CDD GOIANIA':'GNA','CDD CAMBORIU':'BLC','CDD CUIABA':'CBA T2','CUIABA':'CBA T1 WH','CUIABA EMPURRADA':'CBA T1','CDD FLORIANOPOLIS':'FLP','CDD GUARULHOS':'GRL','CDD NOVA FRIBURGO':'NFR','CDD PELOTAS':'PLT','CDD RIO DE JANEIRO':'CGR','CDD RONDONOPOLIS':'RON','CDI MACACU':'MCC T2','MACACU EMPURRADA':'MCC T1','PIRAI EMPURRADA':'PIR'};
+const UNI2CONLOG={'ANHANGUERA':'ANG','CDD GOIANIA':'GNA','CDD CAMBORIU':'BLC','CDD CUIABA':'CBA T2','CUIABA':'CBA T1 WH','CUIABA EMPURRADA':'CBA T1','CDD FLORIANOPOLIS':'FLP','CDD GUARULHOS':'GRL','CDD NOVA FRIBURGO':'NFR','CDD PELOTAS':'PLT','CDD RIO DE JANEIRO':'CGR','CDD RONDONOPOLIS':'RON','CDI MACACU':'MCC T2','MACACU EMPURRADA':'MCC T1','PIRAI EMPURRADA':'PIR'};
 // km/KmL: por projeto. Armazém (CUIABA = APOIO/WH) NÃO tem km/combustível → ausente.
 const UNI_SEM_KM=new Set(['CUIABA']);
 // nome ICs → prefixo de projeto na aba km/KmL (col PROJ tipo "EMPURRADA - CBA", "ROTA - BLC").
@@ -967,6 +967,84 @@ function fcaAderAte(recs,year,monthIdx){const sel=recs.filter(r=>Math.floor(r.k/
 // Consolidação FCAs: média do score por status (Concluída=100, Em andamento=50, Não iniciada=0), acumulado até o mês.
 function fcaConsol(recs,year,monthIdx){const sel=recs.filter(r=>Math.floor(r.k/100)===year&&(r.k%100)<=monthIdx);if(!sel.length)return null;return sel.reduce((s,r)=>s+(r.concl==='C'?100:r.concl==='A'?50:0),0)/sel.length;}
 
+/* ── ANHANGUERA (Seara) NO SCORECARD, COM O QUE ELA TEM (Renan, 29/12/2026: "Anhanguera não está na porra do Scorecard?" → "Incluir com o que ela tem") ──
+   Ela não está no Ginfo nem no Frota de Elite, então os ICs dela não vêm do elite_snapshot. Entram:
+     Disponibilidade = o app de Indisponibilidade (disp_resumo: 1 − indisponíveis ÷ ativos nos dias do mês);
+     Preventivas     = a aderência ao prazo do painel Preventivas Seara (Montadora + Frio) no fim do mês (hoje, no mês corrente);
+     Consumo e R$/L  = aba Combustível da Seara (ERP) contra o Km/L e o preço da Base Remunerado, placa a placa;
+     Pneus (Prolog, filial 2550), FCA (tabela fca) e Custos (DRE, unidade ANHANGUERA) já saem das fontes comuns.
+   DPO, checklists, conformidade, stress test, SLA, CIVF, atingimento de km e R$/km ficam sem nota: o peso deles é repartido. */
+const ANG_UNI='ANHANGUERA', ANG_PROJ='DISTRIBUIÇÃO URBANA - ANG', SEARA_ID='1Rlwc0MZiupQI38gSN8VyBq_zMADgX9R_ZbfygNP-OXE';
+const ANG_PREV={montadora:365,frio:90}, ANG_PREV_INI='2026-08';
+const _angP=p=>{const x=String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^[A-Z]{3}\d{4}$/.test(x)?x.slice(0,4)+'ABCDEFGHIJ'[+x[4]]+x.slice(5):x;};
+async function _angGviz(o){
+  const p=['tqx=out:json']; if(o.gid!=null)p.push('gid='+o.gid); if(o.headers)p.push('headers='+o.headers);
+  const txt=await (await fetch(`https://docs.google.com/spreadsheets/d/${SEARA_ID}/gviz/tq?${p.join('&')}`)).text();
+  const m=txt.match(/setResponse\(([\s\S]*)\)\s*;?\s*$/)||txt.match(/^[\s\S]*?\(([\s\S]*)\);?\s*$/); if(!m)throw new Error('gviz');
+  const j=JSON.parse(m[1]); if(j.status&&j.status!=='ok')throw new Error('gviz '+j.status);
+  return {cols:(j.table.cols||[]).map(c=>String((c&&(c.label||c.id))||'')),rows:(j.table.rows||[]).map(r=>(r.c||[]).map(c=>c?c.v:null))};
+}
+/* aderência das preventivas da Seara por mês: para cada veículo e escopo vale o último lançamento até o fim do mês */
+function angPrevMes(placas,lancs,hoje){
+  const out={}, hy=+hoje.slice(0,4), hm=+hoje.slice(5,7); if(!placas.length)return out;
+  const dif=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+  let y=+ANG_PREV_INI.slice(0,4), m=+ANG_PREV_INI.slice(5,7);
+  while(y<hy||(y===hy&&m<=hm)){
+    const fim=new Date(Date.UTC(y,m,0)).toISOString().slice(0,10), ref=fim<hoje?fim:hoje; let ok=0;
+    Object.keys(ANG_PREV).forEach(esc=>{const ult={};lancs.forEach(l=>{if(l.escopo===esc&&l.data<=ref)ult[l.placa]=l.data;});
+      placas.forEach(pl=>{if(ult[pl]&&dif(ult[pl],ref)<=ANG_PREV[esc])ok++;});});
+    out[y+'-'+String(m).padStart(2,'0')]=ok/(placas.length*Object.keys(ANG_PREV).length)*100;
+    m++; if(m>12){m=1;y++;}
+  }
+  return out;
+}
+/* linhas de consumo da Seara no formato das da aba Km/L (kmlAtt e rlAtt leem as duas juntas) */
+function angCombRows(comb,brem){
+  const nk=x=>NK(x), N=x=>{const v=typeof x==='number'?x:parseFloat(String(x==null?'':x).replace(',','.'));return isFinite(v)?v:0;};
+  const vq=v=>{const t=String(v==null?'':v).trim();let m=t.match(/Date\((\d{4}),(\d{1,2})/);if(m)return m[1]+'-'+String(+m[2]+1).padStart(2,'0');m=t.match(/^(\d{1,2})\/(\d{4})$/);if(m)return m[2]+'-'+m[1].padStart(2,'0');m=t.match(/^(\d{4})-(\d{2})/);if(m)return m[1]+'-'+m[2];m=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+m[2].padStart(2,'0'):'';};
+  const ant=v=>{const a=+v.slice(0,4),m=+v.slice(5,7);return m===1?(a-1)+'-12':a+'-'+String(m-1).padStart(2,'0');};
+  const bench={};
+  if(brem){const bc=brem.cols.map(c=>nk(c).replace(/\s/g,'')),bi=(a,d)=>{const i=bc.indexOf(a);return i>=0?i:d;},iV=bi('VIGENCIA',0),iP=bi('PLACA',3),iK=bi('KMPORLITRO',15),iPr=bi('PRECODIESEL',17);
+    brem.rows.forEach(r=>{const v=vq(r[iV]),p=_angP(r[iP]);if(v&&p)bench[p+'|'+v]={kmL:N(r[iK]),pRem:N(r[iPr])};});}
+  const cc=comb.cols.map(nk),ci=(a,d)=>{const i=cc.findIndex(c=>c.startsWith(a));return i>=0?i:d;};
+  const jP=ci('PLACA',4),jM=ci('MES INICIO',5),jA=ci('ANO INICIO',6),jK=ci('KM RODADO',10),jL=ci('QTD TOTAL',11),jT=ci('TOTAS',13), out=[];
+  comb.rows.forEach(r=>{const p=_angP(r[jP]),mi=MESES.indexOf(String(r[jM]||'').toLowerCase().slice(0,3)),a=+r[jA],km=N(r[jK]),lit=N(r[jL]);if(!p||mi<0||!a||!(km>0)||!(lit>0))return;
+    const v=a+'-'+String(mi+1).padStart(2,'0'),b=bench[p+'|'+v]||bench[p+'|'+ant(v)]||null;
+    out.push({vk:a*100+mi,proj:ANG_PROJ,km,lit,remKmL:b?b.kmL:0,tot:N(r[jT]),rp:b&&b.pRem>0?b.pRem:null});});
+  return out;
+}
+async function angDados(){
+  if(window.GvizCache&&GvizCache.renova){try{await GvizCache.renova();}catch(e){}}
+  let tok=CONLOG_KEY;
+  try{const ss=JSON.parse(localStorage.getItem('sb-lozwipoeacpvplgkrxkq-auth-token')||'null');if(ss&&ss.access_token)tok=ss.access_token;}catch(e){}
+  const rest=async q=>{const out=[];for(let de=0;;de+=1000){const r=await fetch(`${CONLOG_URL}/rest/v1/${q}`,{headers:{apikey:CONLOG_KEY,Authorization:'Bearer '+tok,Range:`${de}-${de+999}`}});if(!r.ok)throw new Error(q.split('?')[0]+' '+r.status);const pg=await r.json();out.push(...pg);if(pg.length<1000)break;}return out;};
+  const hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'}), out={disp:{},prev:{},comb:[]};
+  const [dr,vs,ls,comb,brem]=await Promise.all([
+    rest('disp_resumo?unidade=eq.ANG&select=data,ativos,indisponiveis&order=data').catch(()=>null),
+    rest('ativos_manual?unidade=eq.ANG&select=placa&order=placa').catch(()=>null),
+    rest('preventiva_lanc?unidade=eq.ANG&escopo=in.(montadora,frio)&select=placa,escopo,data&order=data,id').catch(()=>null),
+    _angGviz({gid:'1982300845',headers:'1'}).catch(()=>null), _angGviz({gid:'0',headers:'1'}).catch(()=>null)]);
+  if(dr){const m={};dr.forEach(r=>{const k=String(r.data).slice(0,7),o=m[k]=m[k]||{a:0,i:0};o.a+=+r.ativos||0;o.i+=+r.indisponiveis||0;});Object.keys(m).forEach(k=>{if(m[k].a>0)out.disp[k]=(1-m[k].i/m[k].a)*100;});}
+  if(vs&&vs.length&&ls)out.prev=angPrevMes([...new Set(vs.map(v=>_angP(v.placa)).filter(Boolean))],ls.map(l=>({placa:_angP(l.placa),escopo:l.escopo,data:String(l.data).slice(0,10)})),hoje);
+  if(comb)try{out.comb=angCombRows(comb,brem);}catch(e){console.warn('Anhanguera: consumo não lido',e);}
+  return out;
+}
+/* as linhas de IC da Anhanguera, mês a mês (só meses que as outras unidades também têm): a pontuação é a mesma média
+   ponderada do Frota de Elite, com os ICs que ela tem (disponibilidade 20 · preventivas 15 · consumo 10 · aferições 10) */
+function angICS(A){
+  if(!A)return [];
+  const vks=new Map();ICS.forEach(o=>vks.set(vigKeyN(o.vigD),o.vigD));
+  const uf=o=>projMatchUni(ANG_UNI,o.proj), cap=v=>v==null||!isFinite(v)?null:Math.min(100,Math.max(0,v)), out=[];
+  vks.forEach((vigD,vk)=>{
+    const k=vigD.getFullYear()+'-'+String(vigD.getMonth()+1).padStart(2,'0'), pk=new Set([vk]);
+    const f={disp:cap((A.disp||{})[k]),prev:cap((A.prev||{})[k]),comb:XPANEL.kmlEf?cap(kmlAtt(pk,uf)):null,pneus:cap(conlogU([ANG_UNI],'afer',pk))};
+    if(f.disp==null&&f.prev==null)return;
+    let num=0,den=0;for(const c in IC_PESOS){const v=f[c];if(v==null)continue;const w=IC_PESOS[c]/100;den+=w;num+=w*v/100;}
+    out.push({vigD,unidade:ANG_UNI,ic:IC_ORDEM.map(c=>f[c]==null?null:f[c]/100),pont:den>0?num/den*100:null});
+  });
+  return out;
+}
+
 function atualizar(){
   if(!ICS.length)return;
   refreshCascade();
@@ -1059,6 +1137,8 @@ function cardVals(perKeys,yr,mi,unisSel){
   const codSet=new Set(unisSel.map(u=>UNI2COD[u]).filter(Boolean));
   const unisKm=unisSel.filter(u=>!UNI_SEM_KM.has(u));
   const ufDre=o=>cidSet.has(o.cid);
+  /* R$/km: o custo só entra de quem tem km na Dispersão de km (a Anhanguera não tem; o custo dela sem o km distorceria o R$/km da rede) */
+  const cidKm=new Set(unisSel.filter(u=>u!==ANG_UNI).map(u=>NK(UNI2CID[u])).filter(Boolean)), ufDreKm=o=>cidKm.has(o.cid);
   const ufProj=o=>unisKm.some(u=>projMatchUni(u,o.proj));
   const hasKm=unisKm.length>0;
   const fcaS=XPANEL.fca?fcaSplitP(XPANEL.fca,perKeys,unisSel):{prazo:null,concl:null};
@@ -1068,7 +1148,7 @@ function cardVals(perKeys,yr,mi,unisSel){
     conf:cap(icAvg(6)),stCam:cap(icAvg(7)),stEmp:cap(icAvg(8)),sla:cap(icAvg(9)),civf:cap(icAvg(10)),
     kml:(XPANEL.kmlEf&&hasKm)?cap(kmlAtt(perKeys,ufProj)):null,
     kmAt:(XPANEL.km&&hasKm)?inv(sumAtt(XPANEL.km,perKeys,ufProj)):null,
-    rkm:(XPANEL.dre&&XPANEL.km&&hasKm)?inv(rkmAtt(perKeys,ufDre,ufProj)):null,
+    rkm:(XPANEL.dre&&XPANEL.km&&hasKm)?inv(rkmAtt(perKeys,ufDreKm,ufProj)):null,
     rl:(XPANEL.kmlEf&&hasKm)?inv(rlAtt(perKeys,ufProj)):null,
     dpo:cap(dpoNotaU(unisSel,yr,mi)),
     saude:cap(conlogU(unisSel,'saude',perKeys)),pressao:cap(conlogU(unisSel,'pressao',perKeys)),afer:cap(conlogU(unisSel,'afer',perKeys)),
@@ -1257,7 +1337,7 @@ function wr(k,v){try{localStorage.setItem('sc_'+k,JSON.stringify(v));}catch(e){}
 function applyData(d){
   const selV=getMsValues('ms-vig'),selU=getMsValues('ms-uni'); // preserva seleção ao revalidar
   XPANEL={};
-  const {ics:icRows,dre:dreR,km:kmR,dpo:dpoR,fca:fcaR,fcaRecs,rsl:rslR,kmlEf:kmlEfR,conlog:conlogR}=d;
+  const {ics:icRows,dre:dreR,km:kmR,dpo:dpoR,fca:fcaR,fcaRecs,rsl:rslR,kmlEf:kmlEfR,conlog:conlogR,ang:angR}=d;
   if(conlogR)XPANEL.conlog=conlogR;
   // Custos = custo da FROTA → EXCLUI a linha "Receita Líquida" (ela só baliza o AV)
   // Frota: vig=0, unidade=3, conta=5, rem=9, real=10
@@ -1272,7 +1352,9 @@ function applyData(d){
   if(dpoR)try{XPANEL.dpo=compDPO(dpoR);}catch(e){}
   if(fcaRecs&&fcaRecs.length)XPANEL.fca=fcaRecs;
   else if(fcaR)try{XPANEL.fca=compFCA(fcaR);}catch(e){}
+  if(angR&&angR.comb&&angR.comb.length)XPANEL.kmlEf=(XPANEL.kmlEf||[]).concat(angR.comb);   // consumo da Anhanguera (Seara) junto do da aba Km/L
   ICS=(icRows||[]).filter(o=>o&&o.vigD).map(o=>({vigD:new Date(o.vigD),unidade:o.unidade,ic:o.ic,pont:o.pont}));
+  try{ICS=ICS.concat(angICS(angR));}catch(e){console.warn('Anhanguera fora do Scorecard:',e);}
   const vm=new Map();ICS.forEach(o=>vm.set(vigKeyN(o.vigD),o.vigD));
   VIGS=[...vm.values()].sort((a,b)=>vigKeyN(a)-vigKeyN(b));
   // VIGS segue cronológico (gráficos, evolução, YTD); só a LISTA do filtro muda.
@@ -1355,9 +1437,9 @@ async function carregar(){
   else STATUS.textContent='Carregando…';
   try{
     const icRows=await carregarICs();
-    const [dreR,kmR,dpoR,fcaRecs,rslR,kmlEfR,conlogR]=await Promise.all([gviz(SRC.dre).catch(()=>null),gviz(SRC.km).catch(()=>null),gviz(SRC.dpo).catch(()=>null),fcaDoBanco().catch(e=>{console.warn('FCA do banco falhou, caindo para a aba FCA Total:',e);return null;}),gviz(SRC.rsl).catch(()=>null),gviz(SRC.kmlEf).catch(()=>null),fetchConlog().catch(()=>null)]);
+    const [dreR,kmR,dpoR,fcaRecs,rslR,kmlEfR,conlogR,angR]=await Promise.all([gviz(SRC.dre).catch(()=>null),gviz(SRC.km).catch(()=>null),gviz(SRC.dpo).catch(()=>null),fcaDoBanco().catch(e=>{console.warn('FCA do banco falhou, caindo para a aba FCA Total:',e);return null;}),gviz(SRC.rsl).catch(()=>null),gviz(SRC.kmlEf).catch(()=>null),fetchConlog().catch(()=>null),angDados().catch(e=>{console.warn('Anhanguera: dados não lidos',e);return null;})]);
     const fcaR=fcaRecs?null:await gviz(SRC.fca).catch(()=>null);
-    const d={ics:icRows,dre:dreR,km:kmR,dpo:dpoR,fca:fcaR,fcaRecs,rsl:rslR,kmlEf:kmlEfR,conlog:conlogR};
+    const d={ics:icRows,dre:dreR,km:kmR,dpo:dpoR,fca:fcaR,fcaRecs,rsl:rslR,kmlEf:kmlEfR,conlog:conlogR,ang:angR};
     try{ if(typeof SwrCache!=='undefined') SwrCache.put('sc_data2',d); }catch(e){}
     applyData(d);
     const now=new Date();STATUS.textContent=`${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
@@ -1605,7 +1687,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>ScApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612291017"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
