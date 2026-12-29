@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291420">
+<meta name="build" content="202612291428">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Rouba Margem · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -541,7 +541,6 @@ html.deck #rm-tab tr.sub td{background:var(--dk-cab);}
     <button class="s-item" data-vw="stv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="14" height="10" rx="1"/><path d="M15 9h4l3 3v4h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg> Stress Test Veículos</button>
     <button class="s-item" data-vw="ste"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16V8h6l2 4v4"/><path d="M14 4v14h7"/><circle cx="6" cy="18" r="2"/><circle cx="11" cy="18" r="2"/></svg> Stress Test Empilhadeiras</button>
     <button class="s-item" data-vw="civf"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> CIVF</button>
-    <button class="s-item" data-vw="indisp"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></svg> Desconto Indisponibilidade</button>
 
     <div class="s-sec">Atalhos</div>
     <div id="pdf-slot"></div>
@@ -660,8 +659,8 @@ async function ehAdmin(){
      · Stress Test Veículos ... Σ Desconto por placa (Ginfo, elite_snapshot 'stress-test-frota', por mês);
      · Stress Test Empilh. .... Σ Desc. Total por equipamento (elite_snapshot 'stress-test-empilhadeira');
      · CIVF ................... Σ Desconto Total por veículo (elite_snapshot 'civf');
-     · Desconto Indisp. ....... a linha "Desconto FA, Indisponibilidade e Estrutura Contratada" do DRE Gerencial
-                                (dre_gerencial, coluna Remunerado), só nos meses em que o DRE foi importado.
+   O Desconto Indisponibilidade SAIU do painel (Renan, 29/12/2026: "Tire a disponibilidade do rouba margem"): ele não
+   existe no razão, só na coluna Remunerado do DRE da Bússola, e só havia out e nov/26.
    Δ BRL = o valor em R$. AV = valor ÷ receita líquida da referência (vs Rem. = remunerada · vs Orç. = orçada; aba
    Receita Líquida do DRE). Os descontos e a dispersão não têm orçado, então em Δ BRL as duas referências dão o mesmo valor.
    "—" = sem dado no mês; 0 = teve dado e não teve desconto. ═══ */
@@ -671,17 +670,16 @@ const KW=[['CAMBORIU','BLC'],['ITAJAI','BLC'],['CUIABA','CBA'],['RIO DE JANEIRO'
 function sig(s){ const t=up(String(s==null?'':s).replace(/\(INATIVO\)/i,'')); if(!t) return null; const a=t.split(/[\s\-]+/).filter(Boolean);
   for(const x of [a[0],a[a.length-1]]){ const y=x==='GOI'?'GNA':x==='ANH'?'ANG':x; if(UNIS.includes(y)) return y; }
   for(const [k,v] of KW) if(t.includes(k)) return v; return null; }
-const ITENS=['disp','stv','ste','civf','indisp'];
-const TIT={resumo:'Resumo Gerencial',disp:'Dispersão de Km',stv:'Stress Test Veículos',ste:'Stress Test Empilhadeiras',civf:'CIVF',indisp:'Desconto Indisponibilidade'};
-const FONTE={resumo:'A soma dos cinco: dispersão de km, stress test de veículos e de empilhadeiras, CIVF e desconto de indisponibilidade.',
+const ITENS=['disp','stv','ste','civf'];
+const TIT={resumo:'Resumo Gerencial',disp:'Dispersão de Km',stv:'Stress Test Veículos',ste:'Stress Test Empilhadeiras',civf:'CIVF'};
+const FONTE={resumo:'A soma dos quatro: dispersão de km, stress test de veículos e de empilhadeiras e CIVF.',
   disp:'Impacto do Painel KM (Δ km × R$/km, com o balanço de massa) e do KM · Seara.',
   stv:'Soma do Desconto por placa no Stress Test de veículos do Ginfo.',
   ste:'Soma do Desc. Total por equipamento no Stress Test de empilhadeiras do Ginfo.',
-  civf:'Soma do Desconto Total por veículo no CIVF do Ginfo.',
-  indisp:'Linha "Desconto FA, Indisponibilidade e Estrutura Contratada" do DRE Gerencial (remunerado), só nos meses com o DRE importado.'};
-let V={}, TEM={}, MES_IND=new Set(), REC={}, AVISOS=[], KM_ST='', CARREGADO=false, VW='resumo';
+  civf:'Soma do Desconto Total por veículo no CIVF do Ginfo.'};
+let V={}, TEM={}, REC={}, AVISOS=[], KM_ST='', CARREGADO=false, VW='resumo';
 let REF='rem', MODO='brl'; try{ const r=localStorage.getItem('rm_ref'), m=localStorage.getItem('rm_modo'); if(r==='orc')REF='orc'; if(m==='av')MODO='av'; }catch(e){}
-const zera=()=>{ V={}; TEM={}; ITENS.forEach(k=>{ V[k]={}; TEM[k]=new Set(); }); MES_IND=new Set(); REC={}; AVISOS=[]; };
+const zera=()=>{ V={}; TEM={}; ITENS.forEach(k=>{ V[k]={}; TEM[k]=new Set(); }); REC={}; AVISOS=[]; };
 const poe=(k,u,vk,v)=>{ if(!u||!vk) return; if(!V[k][u])V[k][u]={}; V[k][u][vk]=(V[k][u][vk]||0)+(+v||0); TEM[k].add(u+'|'+vk); };
 const vkVig=s=>{ const t=String(s||''); let m=t.match(/^(\d{2})\/(\d{4})$/); if(m) return m[2]+'-'+m[1]; m=t.match(/^(\d{4})-(\d{2})/); return m?m[1]+'-'+m[2]:''; };
 const chave=(o,...ns)=>{ const ks=Object.keys(o||{}); for(const n of ns){ const k=ks.find(x=>x.trim()===n); if(k!=null) return k; } return null; };
@@ -711,12 +709,6 @@ async function leElite(k){
         return d&&(d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'))===hoje; });
       if(doMes.length>=10) somaLinhas(k,hoje,doMes); }catch(e){} }
 }
-/* desconto de indisponibilidade: só existe em R$ no DRE Gerencial (coluna Remunerado, que vem negativa) */
-async function leIndisp(){
-  let de=0; for(;;){ const {data,error}=await sb.from('dre_gerencial').select('id,ano,mes,projeto,unidade,remunerado').ilike('estrutura','%indisponibilidade%').order('id').range(de,de+999); if(error) throw error;
-    (data||[]).forEach(r=>{ const vk=r.ano+'-'+String(r.mes).padStart(2,'0'); MES_IND.add(vk); const u=sig(r.projeto)||sig(r.unidade); if(u) poe('indisp',u,vk,-(+r.remunerado||0)); });
-    if(!data||data.length<1000) break; de+=1000; }
-}
 /* dispersão: o Impacto que o próprio painel mostra, lido dentro dele */
 function lePainel(src,extrai){ return new Promise(res=>{ const ifr=document.createElement('iframe'); ifr.setAttribute('aria-hidden','true'); ifr.tabIndex=-1;
   ifr.style.cssText='position:fixed;left:-10000px;top:0;width:1600px;height:900px;border:0;visibility:hidden';
@@ -742,8 +734,8 @@ async function carregar(){
     if(!(await ehAdmin())){ document.getElementById('rm-head').innerHTML=''; document.getElementById('rm-body').innerHTML='<tr><td class="loading">O Rouba Margem é restrito aos administradores do portal.</td></tr>'; set('titSub','Acesso restrito'); document.querySelector('.thead-row').style.display='none'; return; }
     if(window.GvizCache&&GvizCache.renova){ try{ await GvizCache.renova(); }catch(e){} }
     zera(); CARREGADO=false;
-    const r=await Promise.allSettled([leReceita(),leElite('stv'),leElite('ste'),leElite('civf'),leIndisp()]);
-    ['receita','stress test veículos','stress test empilhadeiras','CIVF','indisponibilidade'].forEach((n,i)=>{ if(r[i].status==='rejected'){ AVISOS.push(n); console.warn('Rouba Margem ·',n,r[i].reason&&r[i].reason.message); } });
+    const r=await Promise.allSettled([leReceita(),leElite('stv'),leElite('ste'),leElite('civf')]);
+    ['receita','stress test veículos','stress test empilhadeiras','CIVF'].forEach((n,i)=>{ if(r[i].status==='rejected'){ AVISOS.push(n); console.warn('Rouba Margem ·',n,r[i].reason&&r[i].reason.message); } });
     CARREGADO=true; montaFiltros(); atualizar(); leDispersao();
   }catch(e){ console.error(e); set('titSub','Erro ao carregar os dados'); document.getElementById('rm-body').innerHTML='<tr><td class="loading">Não foi possível ler os dados agora.</td></tr>'; }
 }
@@ -751,7 +743,7 @@ async function carregar(){
 /* ── valor de uma unidade num mês: null = sem dado; a soma (Resumo) junta o que existe ── */
 function valor(k,u,vk){
   if(k==='resumo'){ let s=null; ITENS.forEach(i=>{ const v=valor(i,u,vk); if(v!=null) s=(s||0)+v; }); return s; }
-  if(!(k==='indisp'?MES_IND.has(vk):TEM[k].has(u+'|'+vk))) return null;
+  if(!TEM[k].has(u+'|'+vk)) return null;
   return (V[k][u]&&V[k][u][vk])||0;
 }
 const recDe=(u,vk)=>{ const o=REC[u]&&REC[u][vk]; return o?(o[REF]||0):0; };
@@ -784,11 +776,11 @@ const sel=id=>{ const w=document.getElementById(id); return w&&w._sel?[...w._sel
 /* as opções da Vigência são os meses do ano marcado que têm algum dado */
 function cascata(){
   const ano=sel('ms-ano')[0], vks=new Set();
-  ITENS.forEach(k=>{ TEM[k].forEach(c=>{ const vk=c.split('|')[1]; if(vk.slice(0,4)===ano) vks.add(vk); }); }); MES_IND.forEach(vk=>{ if(vk.slice(0,4)===ano) vks.add(vk); });
+  ITENS.forEach(k=>{ TEM[k].forEach(c=>{ const vk=c.split('|')[1]; if(vk.slice(0,4)===ano) vks.add(vk); }); });
   buildMs('ms-vig',[...vks].sort().reverse().map(vigLbl));
 }
 function montaFiltros(){
-  const anos=new Set(); ITENS.forEach(k=>TEM[k].forEach(c=>anos.add(c.split('|')[1].slice(0,4)))); MES_IND.forEach(vk=>anos.add(vk.slice(0,4)));
+  const anos=new Set(); ITENS.forEach(k=>TEM[k].forEach(c=>anos.add(c.split('|')[1].slice(0,4))));
   const y0=hojeYM().slice(0,4); if(!anos.size) anos.add(y0);
   const l=[...anos].sort().reverse(), aw=document.getElementById('ms-ano'), tinha=aw._sel instanceof Set&&aw._sel.size?[...aw._sel][0]:null;
   buildMs('ms-ano',l,true); aw._sel=new Set([tinha&&l.includes(tinha)?tinha:(l.includes(y0)?y0:l[0])]); aw._render('');
@@ -885,5 +877,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612291420"></script>
+<script src="../assets/build-check.js?v=202612291428"></script>
 </body></html>

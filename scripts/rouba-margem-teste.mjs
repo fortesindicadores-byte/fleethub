@@ -1,4 +1,4 @@
-// Rouba Margem: a matriz unidade × mês com as cinco fontes dubladas (números conhecidos), em 1366/1600/1920/1934 e nos dois temas.
+// Rouba Margem: a matriz unidade × mês com as quatro fontes dubladas (números conhecidos), em 1366/1600/1920/1934 e nos dois temas.
 // node scripts/rouba-margem-teste.mjs   (SHOT_DIR= salva os prints)
 import { chromium } from 'playwright';
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -8,7 +8,7 @@ const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = path.join(RAIZ, u); if (u.endsWith('/')) f += 'index.html';
   fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': tipos[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(0);
 const PORT = srv.address().port;
-// dados: jan → nov/26. CGR: dispersão 10.000 + stress veículos 1.000 + CIVF 100 (+ indisponibilidade 2.000 em out e nov)
+// dados: jan → nov/26. CGR: dispersão 10.000 + stress veículos 1.000 + CIVF 100. A indisponibilidade saiu do painel (29/12/2026): o dublê ainda serve o dre_gerencial para provar que ele não entra na conta
 const MM = Array.from({ length: 11 }, (_, i) => String(i + 1).padStart(2, '0'));
 const enche = Array.from({ length: 5 }, () => ({ 'Filial Freightech': 'CDD GUARULHOS', 'Filial GINFO': 'GUARULHOS', Desconto: 0, 'Desc. Total': 0, 'Desconto Total': 0 }));
 const ELITE = {
@@ -65,8 +65,8 @@ for (const [w, h, tema] of (process.env.TAM ? [process.env.TAM.split(',')] : [[1
   await pg.evaluate(() => setRef('orc')); await pg.waitForTimeout(200); o.avOrc = await le(pg); await pg.screenshot({ path: `${SHOT}/rm-${w}-${tema}-av.png` });
   await pg.evaluate(() => setModo('brl')); await pg.waitForTimeout(200); o.brlOrc = await le(pg);
   await pg.evaluate(() => setRef('rem'));
-  for (const v of ['disp', 'stv', 'ste', 'civf', 'indisp']) { await pg.evaluate(x => setVw(x), v); await pg.waitForTimeout(200); o[v] = await le(pg); }
-  await pg.screenshot({ path: `${SHOT}/rm-${w}-${tema}-indisp.png` });
+  for (const v of ['disp', 'stv', 'ste', 'civf']) { await pg.evaluate(x => setVw(x), v); await pg.waitForTimeout(200); o[v] = await le(pg); }
+  await pg.screenshot({ path: `${SHOT}/rm-${w}-${tema}-civf.png` });
   await pg.evaluate(() => { setVw('resumo'); const x = document.getElementById('ms-uni'); x._sel = new Set(['CGR', 'PIR']); x._render(''); atualizar(); }); await pg.waitForTimeout(200); o.uni = await le(pg);
   await pg.evaluate(() => { const x = document.getElementById('ms-uni'); x._sel = new Set(); x._render(''); const v = document.getElementById('ms-vig'); v._sel = new Set(['NOV/26']); v._render(''); atualizar(); }); await pg.waitForTimeout(200); o.vig = await le(pg);
   o.vigOpts = await pg.evaluate(() => document.getElementById('ms-vig')._items);
@@ -78,30 +78,29 @@ for (const [w, h, tema] of (process.env.TAM ? [process.env.TAM.split(',')] : [[1
 let ok = 0, falha = 0; const t = (n, c) => { if (c) ok++; else { falha++; console.log('  FALHA:', n); } };
 for (const [k, o] of Object.entries(out)) { if (k === 'gate') continue;
   t(k + ' sem erro de página ' + o.errs.join(' | '), !o.errs.length);
-  for (const v of ['res', 'av', 'avOrc', 'disp', 'stv', 'ste', 'civf', 'indisp', 'uni', 'vig']) { t(`${k} ${v} sem rolagem lateral na tabela`, !o[v].sx); t(`${k} ${v} sem rolagem de página`, !o[v].bodySx && !o[v].bodySy); t(`${k} ${v} filtros numa linha (${o[v].fb})`, Math.max(...o[v].fb) - Math.min(...o[v].fb) <= 2 && o[v].f0 > o[v].titR); }
-  t(k + ' menu: Resumo Gerencial e os cinco (' + o.menu + ')', o.menu === 'Resumo Gerencial · Dispersão de Km · Stress Test Veículos · Stress Test Empilhadeiras · CIVF · Desconto Indisponibilidade' && o.res.tit === 'Resumo Gerencial');
+  for (const v of ['res', 'av', 'avOrc', 'disp', 'stv', 'ste', 'civf', 'uni', 'vig']) { t(`${k} ${v} sem rolagem lateral na tabela`, !o[v].sx); t(`${k} ${v} sem rolagem de página`, !o[v].bodySx && !o[v].bodySy); t(`${k} ${v} filtros numa linha (${o[v].fb})`, Math.max(...o[v].fb) - Math.min(...o[v].fb) <= 2 && o[v].f0 > o[v].titR); }
+  t(k + ' menu: Resumo Gerencial e os quatro, sem a indisponibilidade (' + o.menu + ')', o.menu === 'Resumo Gerencial · Dispersão de Km · Stress Test Veículos · Stress Test Empilhadeiras · CIVF' && o.res.tit === 'Resumo Gerencial');
   t(k + ' 14 colunas: Unidade, os 12 meses e o Acum no fim', o.res.hd.length === 14 && o.res.hd[0] === 'Unidade' && o.res.hd[1] === 'JAN/26' && o.res.hd[12] === 'DEZ/26' && o.res.hd[13] === 'Acum');
-  t(k + ' Resumo soma tudo: CGR jan 11.100 · nov 13.100 · acum 126.100 (' + [o.res.L.CGR[1], o.res.L.CGR[11], o.res.L.CGR[13]] + ')', o.res.L.CGR[1] === '-11.100' && o.res.L.CGR[11] === '-13.100' && o.res.L.CGR[13] === '-126.100');
+  t(k + ' Resumo soma tudo: CGR jan 11.100 · nov 11.100 · acum 122.100 (' + [o.res.L.CGR[1], o.res.L.CGR[11], o.res.L.CGR[13]] + ')', o.res.L.CGR[1] === '-11.100' && o.res.L.CGR[11] === '-11.100' && o.res.L.CGR[13] === '-122.100');
   t(k + ' dezembro sem dado = traço', o.res.L.CGR[12] === '—');
-  t(k + ' dispersão a favor entra positiva, crédito (PIR nov ' + o.res.L.PIR[11] + ')', o.res.L.PIR[11] === '1.000' && o.res.L.PIR[1] === '4.000');
-  t(k + ' Total no fim: nov 14.350 (' + (o.res.L.Total || [])[11] + ')', o.res.ordem[o.res.ordem.length - 1] === 'Total' && o.res.L.Total[11] === '-14.350');
+  t(k + ' dispersão a favor entra positiva, crédito (PIR nov ' + o.res.L.PIR[11] + ')', o.res.L.PIR[11] === '4.000' && o.res.L.PIR[1] === '4.000');
+  t(k + ' Total no fim: nov 9.350 (' + (o.res.L.Total || [])[11] + ')', o.res.ordem[o.res.ordem.length - 1] === 'Total' && o.res.L.Total[11] === '-9.350');
   t(k + ' do pior para o melhor (' + o.res.ordem.slice(0, 5).join(' ') + ')', o.res.ordem[0] === 'CGR' && o.res.ordem.indexOf('PIR') > o.res.ordem.indexOf('GRL'));
   t(k + ' Total no tom do cabeçalho', o.res.totBg === o.res.thBg);
   t(k + ' negrito só nas totalizadoras: mês ' + o.res.peso[0] + ' · Acum ' + o.res.peso[1] + ' · Total ' + o.res.peso[2], +o.res.peso[0] <= 400 && +o.res.peso[1] >= 700 && +o.res.peso[2] >= 700);
   t(k + ' perda em vermelho (' + o.res.cor[0] + ')', o.res.cor[0] !== o.res.cor[1] && /^rgb\(255, ?(0|82)/.test(o.res.cor[0]));
   t(k + ' unidade pela sigla da tela (ANH, GOI)', !!o.res.L.ANH && !!o.res.L.GOI && !o.res.L.ANG);
-  t(k + ' AV vs Rem.: CGR nov 1,31% (' + o.av.L.CGR[11] + ')', o.av.L.CGR[11] === '-1,31%' && o.av.tg.filter(x => x[2]).map(x => x[3]).join() === 'vs Rem.,AV');
-  t(k + ' AV vs Orç.: CGR nov 0,52% (' + o.avOrc.L.CGR[11] + ')', o.avOrc.L.CGR[11] === '-0,52%' && o.avOrc.tg.filter(x => x[2]).map(x => x[3]).join() === 'vs Orç.,AV');
-  t(k + ' AV do Total: 14.350 ÷ 12,5 mi = 0,11% (' + o.avOrc.L.Total[11] + ')', o.avOrc.L.Total[11] === '-0,11%');
-  t(k + ' Δ BRL não muda com a referência', o.brlOrc.L.CGR[11] === '-13.100');
+  t(k + ' AV vs Rem.: CGR nov 1,11% (' + o.av.L.CGR[11] + ')', o.av.L.CGR[11] === '-1,11%' && o.av.tg.filter(x => x[2]).map(x => x[3]).join() === 'vs Rem.,AV');
+  t(k + ' AV vs Orç.: CGR nov 0,44% (' + o.avOrc.L.CGR[11] + ')', o.avOrc.L.CGR[11] === '-0,44%' && o.avOrc.tg.filter(x => x[2]).map(x => x[3]).join() === 'vs Orç.,AV');
+  t(k + ' AV do Total: 9.350 ÷ 12,5 mi = 0,07% (' + o.avOrc.L.Total[11] + ')', o.avOrc.L.Total[11] === '-0,07%');
+  t(k + ' Δ BRL não muda com a referência', o.brlOrc.L.CGR[11] === '-11.100');
   t(k + ' toggles: quatro, do mesmo tamanho em cada grupo (' + o.res.tg.map(x => x[0] + 'x' + x[1]).join(' ') + ')', o.res.tg.length === 4 && o.res.tg[0][0] === o.res.tg[1][0] && o.res.tg[2][0] === o.res.tg[3][0] && new Set(o.res.tg.map(x => x[1])).size === 1 && o.res.tg.map(x => x[3]).join() === 'vs Rem.,vs Orç.,Δ BRL,AV');
   t(k + ' Dispersão de Km: CGR 10.000, PIR -4.000 e a Seara 1.500', o.disp.tit === 'Dispersão de Km' && o.disp.L.CGR[5] === '-10.000' && o.disp.L.PIR[5] === '4.000' && o.disp.L.ANH[5] === '-1.500' && o.disp.L.CBA[5] === '—');
   t(k + ' Stress Test Veículos: CGR 1.000, PIR 0 (teve dado, sem desconto), CBA sem dado', o.stv.L.CGR[3] === '-1.000' && o.stv.L.PIR[3] === '0' && o.stv.L.CBA[3] === '—' && o.stv.L.CGR[13] === '-11.000');
   t(k + ' Stress Test Empilhadeiras: CBA 500', o.ste.L.CBA[3] === '-500' && o.ste.L.CGR[3] === '—');
   t(k + ' CIVF: CBA 250 e CGR 100', o.civf.L.CBA[3] === '-250' && o.civf.L.CGR[3] === '-100');
-  t(k + ' Indisponibilidade: só out e nov (CGR 2.000, PIR 3.000; set = traço; CBA 0)', o.indisp.L.CGR[10] === '-2.000' && o.indisp.L.PIR[11] === '-3.000' && o.indisp.L.CGR[9] === '—' && o.indisp.L.CBA[10] === '0' && o.indisp.L.Total[13] === '-10.000');
   t(k + ' filtro Unidade recorta as linhas (' + o.uni.ordem.join(' ') + ')', o.uni.ordem.join() === 'CGR,PIR,Total');
-  t(k + ' filtro Vigência: os meses continuam e só o marcado tem dado', o.vig.hd.length === 14 && o.vig.L.CGR[11] === '-13.100' && o.vig.L.CGR[10] === '—' && o.vig.L.CGR[13] === '-13.100');
+  t(k + ' filtro Vigência: os meses continuam e só o marcado tem dado', o.vig.hd.length === 14 && o.vig.L.CGR[11] === '-11.100' && o.vig.L.CGR[10] === '—' && o.vig.L.CGR[13] === '-11.100');
   t(k + ' Vigência do mais recente ao mais antigo, só meses com dado (' + o.vigOpts.slice(0, 2) + ')', o.vigOpts[0] === 'NOV/26' && o.vigOpts.length === 11);
   t(k + ' ordena pelo cabeçalho com o Total no pé (' + o.ordA.ordem.join(' ') + ')', o.ordA.ordem[o.ordA.ordem.length - 1] === 'Total' && o.ordA.ordem.join() !== o.res.ordem.join());
   t(k + ' subtítulo curto (' + o.res.sub + ')', o.res.sub === '2026 · todas as vigências · todas as unidades');

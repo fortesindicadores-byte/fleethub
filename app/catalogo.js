@@ -394,7 +394,7 @@ window.GEM_CATALOGO = {
   {
    "id": "rouba-margem",
    "nome": "Rouba Margem",
-   "desc": "O que sai da margem mês a mês por unidade: dispersão de km, stress test de veículos e empilhadeiras, CIVF e desconto de indisponibilidade, em R$ e em AV.",
+   "desc": "O que sai da margem mês a mês por unidade: dispersão de km, stress test de veículos e empilhadeiras e CIVF, em R$ e em AV.",
    "href": "rouba-margem/",
    "cluster": "Financeiro",
    "adm": true,
