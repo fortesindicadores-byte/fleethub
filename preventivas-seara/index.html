@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612291447">
+<meta name="build" content="202612291455">
 <title>Preventivas Seara · BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -476,7 +476,13 @@ html.deck .ps-kpis .kpi .kv{font-size:clamp(18px,1.5vw,30px);}
       <div class="filtros">
         <div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>Ano<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>Vigência<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-mod"><button class="ms-btn" onclick="toggleMs('ms-mod')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="5" width="14" height="11" rx="1.5"/><path d="M15 9h4l3 3v4h-7V9z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Modelo<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="1.5"/><path d="M6 11v2M10 11v2M14 11v2M18 11v2"/></svg>Placa<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-tipo"><button class="ms-btn" onclick="toggleMs('ms-tipo')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-2.4z"/></svg>Tipo<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-sit"><button class="ms-btn" onclick="toggleMs('ms-sit')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Situação<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
@@ -684,7 +690,13 @@ let sb=null,USER=null,PROFILE=null,ADMIN=false,MY_UNITS=[],EU='';
 let VEICS=[],LANCS=[],LEITURAS={},LINHAS=[],BUSCA='',PLACA=null;
 let VISAO=localStorage.getItem('seara_prev_vw')||'resumo';   // resumo | montadora | frio | alinhamento
 const MONT=()=>VISAO==='montadora';
-const FMOD=new Set(),FSIT=new Set();
+const FMOD=new Set(),FSIT=new Set(),FPLACA=new Set(),FTIPO=new Set();
+let REF=null;   // posição no fim do mês da Vigência (nulo = hoje)
+/* Tipo = a próxima preventiva do veículo (Renan, 29/12/2026: "apenas tipo"): L · MP1 · MP2 na Montadora, Básica · Completa no Frio.
+   O alinhamento não tem tipo: com o filtro marcado ele sai do recorte. */
+const TIPO_OPC=['L','MP1','MP2','Básica','Completa'];
+const tipoDe=(esc,l)=>esc==='alinhamento'?'':String(l.tipoProx||'').split(/\s|\+/)[0];
+const passaRec=(esc,l)=>(!FMOD.size||FMOD.has(l.modelo))&&(!FPLACA.size||FPLACA.has(l.placa))&&(!FTIPO.size||FTIPO.has(tipoDe(esc,l)));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hojeBRT=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
@@ -766,7 +778,7 @@ function linhasEm(escopo,ref){
   return out;
 }
 const linhasDe=escopo=>linhasEm(escopo,null);
-function calcular(){ LINHAS=VISAO==='resumo'?[]:linhasDe(VISAO); }
+function calcular(){ LINHAS=VISAO==='resumo'?[]:linhasEm(VISAO,REF); }
 
 /* a medição começa em ago/2026 (quando o painel entrou no ar) e vai
    crescendo mês a mês conforme os lançamentos — sem reconstrução p/ trás */
@@ -787,10 +799,9 @@ function mesesGraf(ano){
 /* a foto do Resumo numa data (ref nulo = hoje), no recorte do filtro Modelo: a MESMA conta dos cards e das tabelas */
 const _fotoMem={};
 function fotoEm(ref){
-  const k=(ref||'hoje')+'|'+[...FMOD].sort().join(',');
+  const k=(ref||'hoje')+'|'+[...FMOD].sort().join(',')+'|'+[...FPLACA].sort().join(',')+'|'+[...FTIPO].sort().join(',');
   if(_fotoMem[k]) return _fotoMem[k];
-  const fm=l=>!FMOD.size||FMOD.has(l.modelo);
-  const M=linhasEm('montadora',ref).filter(fm),F=linhasEm('frio',ref).filter(fm),A=linhasEm('alinhamento',ref).filter(fm),T=[...M,...F];
+  const M=linhasEm('montadora',ref).filter(l=>passaRec('montadora',l)),F=linhasEm('frio',ref).filter(l=>passaRec('frio',l)),A=linhasEm('alinhamento',ref).filter(l=>passaRec('alinhamento',l)),T=[...M,...F];
   const n=st=>T.filter(l=>l.status===st).length;
   return _fotoMem[k]={M,F,A,T,ader:aderencia(T),mont:aderencia(M),frio:aderencia(F),alin:aderencia(A),
     ven:n('vencida'),ate:n('atencao'),ok:n('prazo'),sem:M.filter(l=>l.semKm).length};
@@ -798,7 +809,7 @@ function fotoEm(ref){
 /* bases do pé dos cards: MoM = hoje contra o fim do mês anterior; Evol. = hoje contra o fim do primeiro mês medido do ano
    (em janeiro, o mais antigo dos últimos 12 meses) */
 function basesPe(){
-  const [hy,hm]=hojeBRT().split('-').map(Number), ms=[];
+  const [hy,hm]=(REF||hojeBRT()).split('-').map(Number), ms=[];
   for(let i=11;i>=1;i--){ let y=hy,m=hm-i; while(m<1){m+=12;y--;}
     if(y>GRAF_INI.y||(y===GRAF_INI.y&&m>=GRAF_INI.m)) ms.push({y,m,ref:fimMes(y,m),rot:MES_R[m-1]+'/'+String(y).slice(-2)}); }
   if(!ms.length) return {mom:null,evol:null};
@@ -815,14 +826,14 @@ function peItem(rot,at,base,sobeBom,dica){
 let CHART=null, GRAF_IND='ader';
 function renderResumo(){
   Object.keys(_fotoMem).forEach(k=>delete _fotoMem[k]);
-  const H=fotoEm(null), B=basesPe();
+  const H=fotoEm(REF), B=basesPe(), rotH=REF?'fim de '+vigRot(REF):'hoje';
   const pc=v=>v==null?'—':v.toFixed(1).replace('.',',')+'%';
   const cor=v=>v==null?'var(--txt3)':v>=90?'var(--verde)':v>=60?'var(--ambar)':'var(--vermelho)';
   const noP=ls=>ls.filter(l=>l.noPrazo).length;
   const poe=(id,txt,c)=>{ const e=$(id); e.textContent=txt; e.style.color=c||''; };
   const sub=(id,txt,dica)=>{ const e=$(id); e.textContent=txt; e.title=dica||txt; };
   const pe=(id,k,sobeBom)=>{ const bm=B.mom?fotoEm(B.mom.ref)[k]:null, be=B.evol?fotoEm(B.evol.ref)[k]:null;
-    $(id).innerHTML=peItem('MoM',H[k],bm,sobeBom,B.mom?'hoje contra o fim de '+B.mom.rot:'')+peItem('Evol.',H[k],be,sobeBom,B.evol?'hoje contra o fim de '+B.evol.rot:''); };
+    $(id).innerHTML=peItem('MoM',H[k],bm,sobeBom,B.mom?rotH+' contra o fim de '+B.mom.rot:'')+peItem('Evol.',H[k],be,sobeBom,B.evol?rotH+' contra o fim de '+B.evol.rot:''); };
   poe('gAder',pc(H.ader),cor(H.ader)); sub('gAderM',`${noP(H.T)} de ${H.T.length} no prazo`,`${noP(H.T)} de ${H.T.length} preventivas dentro do prazo · ${H.M.length} veículos na frota`); pe('peAder','ader',true);
   poe('gMont',pc(H.mont),cor(H.mont)); sub('gMontM',`${noP(H.M)} de ${H.M.length} no prazo`); pe('peMont','mont',true);
   poe('gFrio',pc(H.frio),cor(H.frio)); sub('gFrioM',`${noP(H.F)} de ${H.F.length} no prazo`); pe('peFrio','frio',true);
@@ -844,6 +855,8 @@ function renderResumo(){
   const val=(m,k)=>m.ref?fotoEm(m.ref==='hoje'?null:m.ref)[k]:null;
   const sl=$('psInd'); if(sl&&sl.value!==GRAF_IND) sl.value=GRAF_IND;
   const dS=ms.map(m=>val(m,GRAF_IND));
+  /* mês marcado na Vigência em foco (.85), os outros de contexto (.2); rótulo só no foco. Sem Vigência, todos iguais (.65) */
+  const fv=selMs('ms-vig'), foco=fv.length>0, on=ms.map(m=>!foco||fv.includes(m.rot.toUpperCase()));
   const corF=v=>v==null?'transparent':v>=90?(claro?'#00B300':'#3BB33B'):v>=60?(claro?'#E9A400':'#F4A100'):(claro?'#FF0000':'#FF5252');
   const META=100, vs=dS.filter(v=>v!=null).concat(META), mn=Math.min(...vs), mx=Math.max(...vs), amp=mx-mn;
   const yMin=Math.max(0,Math.floor(Math.min(mn-.45*amp,.82*mn)/5)*5), yMax=Math.ceil(Math.max(mx+.18*amp,1.04*mx)/5)*5;
@@ -851,7 +864,7 @@ function renderResumo(){
   if(CHART){CHART.destroy();CHART=null;}
   const NOME_IND={ader:'ADERÊNCIA',mont:'MONTADORA',frio:'FRIO',alin:'ALINHAMENTO'};
   CHART=new Chart($('gGraf'),{type:'bar',data:{labels:ms.map(m=>m.rot.toUpperCase()),datasets:[
-    {label:NOME_IND[GRAF_IND],data:dS,backgroundColor:dS.map(v=>v==null?'transparent':corF(v)+'A6'),borderColor:dS.map(corF),borderWidth:1,borderRadius:3},
+    {label:NOME_IND[GRAF_IND],data:dS,backgroundColor:dS.map((v,i)=>v==null?'transparent':corF(v)+(foco?(on[i]?'D9':'33'):'A6')),borderColor:dS.map(corF),borderWidth:1,borderRadius:3},
     {type:'line',label:'META',data:ms.map(()=>META),borderColor:claro?'#737D91':'#A9B1C0',borderWidth:1.5,borderDash:[6,4],
      pointRadius:0,pointHoverRadius:0,fill:false,datalabels:{display:false},order:-1},
   ]},options:{responsive:true,maintainAspectRatio:false,
@@ -859,7 +872,7 @@ function renderResumo(){
     scales:{y:{display:false,min:yMin,max:yMax},
             x:{ticks:tick,grid:{display:false},border:{display:false}}},
     plugins:{legend:{display:false},
-      datalabels:{anchor:'end',align:'top',clip:false,
+      datalabels:{display:c=>c.dataset.type!=='line'&&dS[c.dataIndex]!=null&&on[c.dataIndex],anchor:'end',align:'top',clip:false,
         color:claro?'#333333':'#F1F5F9',font:{family:'Montserrat',size:fs,weight:'700'},
         formatter:v=>v==null?'':Math.round(v)+'%'},
       tooltip:{backgroundColor:claro?'#FFFFFF':'#1B1B1E',titleColor:'#F97316',
@@ -869,7 +882,7 @@ function renderResumo(){
         callbacks:{label:c=>' '+c.dataset.label+': '+(c.parsed.y==null?'—':Math.round(c.parsed.y)+'%')}}}}});
 }
 const filtradas=()=>LINHAS.filter(l=>
-  (!FMOD.size||FMOD.has(l.modelo))&&
+  passaRec(VISAO,l)&&
   (!FSIT.size||FSIT.has(l.status))&&
   (!BUSCA||l.placa.includes(BUSCA.toUpperCase().replace(/[^A-Z0-9]/g,''))));
 
@@ -878,8 +891,8 @@ function render(){
   const resumo=VISAO==='resumo';
   $('secResumo').style.display=resumo?'flex':'none';
   $('tabCard').style.display=resumo?'none':'flex';
-  // filtro que só vale numa visão aparece só nela: o Ano é do gráfico mensal (Resumo) e a Situação é das tabelas
-  $('ms-ano').style.display=resumo?'':'none'; $('ms-sit').style.display=resumo?'none':'';
+  // Ano, Vigência, Modelo, Placa e Tipo valem em TODAS as visões; só a Situação é das tabelas
+  $('ms-sit').style.display=resumo?'none':'';
   $('tit').textContent=TIT[VISAO];
   // a lateral mostra quantas estão vencidas em CADA visão, não só na aberta
   [['montadora','nMont'],['frio','nFrio'],['alinhamento','nAlin']].forEach(([e,id])=>{
@@ -888,7 +901,7 @@ function render(){
     el.textContent=v||''; el.classList.toggle('alerta',v>0);
   });
   // subtítulo curto: só de quando é o dado; a descrição da visão fica na dica
-  const subT=extra=>{ $('titSub').textContent=`Posição em ${dataBR(hojeBRT())}`; $('titSub').title=SUB[VISAO]+(extra?' · '+extra:''); };
+  const subT=extra=>{ $('titSub').textContent=`Posição em ${dataBR(REF||hojeBRT())}`; $('titSub').title=SUB[VISAO]+(extra?' · '+extra:''); };
   if(resumo){
     renderResumo();
     subT('');
@@ -920,7 +933,8 @@ function setVw(v){
   calcular(); render();
 }
 
-/* ── filtros do topo no padrão do portal: Ano (só no Resumo, escolha única) · Modelo (todas as visões) · Situação (tabelas) ── */
+/* ── filtros do topo no padrão do portal: Ano (escolha única) · Vigência · Modelo · Placa · Tipo valem em
+   todas as visões (Renan, 29/12/2026: "Porque tão poucos filtros? Placa? Vigência? Tipo de Preventiva?"); Situação só nas tabelas ── */
 let ANO=+hojeBRT().slice(0,4);
 const SIT_ROT={vencida:'Vencidas',atencao:'Em atenção',prazo:'No prazo'}, SIT_K={'Vencidas':'vencida','Em atenção':'atencao','No prazo':'prazo'};
 function syncBadge(wrap){ const cnt=wrap.querySelector('.ms-cnt'), n=(wrap._sel&&!wrap._um)?wrap._sel.size:0; if(cnt){ cnt.textContent=n; cnt.style.display=n?'inline-block':'none'; } }
@@ -951,11 +965,25 @@ function montaFiltros(){
   const hy=+hojeBRT().slice(0,4), anos=[]; for(let y=hy;y>=GRAF_INI.y;y--) anos.push(String(y));
   buildMs('ms-ano',anos,true); const aw=$('ms-ano'); aw._sel=new Set([anos.includes(String(ANO))?String(ANO):anos[0]]); aw._render('');
   buildMs('ms-mod',[...new Set(VEICS.map(v=>v.modelo).filter(Boolean))].sort());
+  buildMs('ms-placa',[...new Set(VEICS.map(v=>v.placa).filter(Boolean))].sort());
+  buildMs('ms-tipo',TIPO_OPC);
   buildMs('ms-sit',Object.keys(SIT_K));
+  montaVig();
 }
+/* Vigência: os meses medidos do Ano, do mais recente para o mais antigo. Marcar um mês leva cards e tabelas à POSIÇÃO do
+   fim daquele mês (o mês corrente é a posição de hoje); com mais de um marcado vale o mais recente, e o gráfico põe os
+   marcados em foco. Nada marcado = hoje. */
+const vigRot=ref=>MES_R[+ref.slice(5,7)-1].toUpperCase()+'/'+ref.slice(2,4);
+function montaVig(){ buildMs('ms-vig',mesesGraf(ANO).filter(m=>m.ref).map(m=>m.rot.toUpperCase()).reverse()); }
+function refDaVig(){ const fv=selMs('ms-vig'); if(!fv.length) return null;
+  const m=mesesGraf(ANO).filter(x=>x.ref&&fv.includes(x.rot.toUpperCase())).pop(); return m&&m.ref!=='hoje'?m.ref:null; }
 function atualizar(){
-  ANO=+(selMs('ms-ano')[0]||ANO);
+  const a0=ANO; ANO=+(selMs('ms-ano')[0]||ANO); if(ANO!==a0) montaVig();
+  REF=refDaVig();
   FMOD.clear(); selMs('ms-mod').forEach(v=>FMOD.add(v));
+  FPLACA.clear(); selMs('ms-placa').forEach(v=>FPLACA.add(v));
+  FTIPO.clear(); selMs('ms-tipo').forEach(v=>FTIPO.add(v));
+  calcular();
   FSIT.clear(); selMs('ms-sit').forEach(v=>FSIT.add(SIT_K[v]));
   render();
 }
@@ -1109,7 +1137,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612291447"></script>
+<script src="../assets/build-check.js?v=202612291455"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

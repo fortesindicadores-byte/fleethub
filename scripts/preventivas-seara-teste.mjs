@@ -46,7 +46,7 @@ async function abre(w, h, tema) {
 const res = pg => pg.evaluate(() => { const g = id => document.getElementById(id), tx = id => g(id).textContent.trim(), ks = [...document.querySelectorAll('#psKpis .kpi')];
   const r = e => e.getBoundingClientRect(), top = document.querySelector('.top'), ft = [...top.querySelectorAll('.ms-wrap')].filter(x => getComputedStyle(x).display !== 'none');
   const cT = r(g('tit')), yc = cT.top + cT.height / 2;
-  return { tit: tx('tit'), sub: tx('titSub'), ader: tx('gAder'), mont: tx('gMont'), frio: tx('gFrio'), alin: tx('gAlin'), ven: tx('gVen'), ate: tx('gAte'), ok: tx('gOk'), sem: document.getElementById('gSem') ? 'tem' : 'saiu',
+  return { tit: tx('tit'), sub: tx('titSub'), ader: tx('gAder'), mont: tx('gMont'), frio: tx('gFrio'), alin: tx('gAlin'), ven: tx('gVen'), ate: tx('gAte'), ok: tx('gOk'), sem: document.getElementById('gSem') ? 'tem' : 'saiu', montM: tx('gMontM'), frioM: tx('gFrioM'), alinM: tx('gAlinM'),
     pe: ['peAder', 'peMont', 'peFrio', 'peAlin', 'peVen', 'peAte', 'peOk'].map(tx), km: tx('gAderM'),
     larg: ks.map(k => Math.round(r(k).width)), alt: ks.map(k => Math.round(r(k).height)), est: ks.some(k => [...k.children].some(c => c.scrollWidth > c.clientWidth + 1 && !/ellipsis/.test(getComputedStyle(c).textOverflow))), estQ: ks.flatMap(k => [...k.children].filter(c => c.scrollWidth > c.clientWidth + 1 && !/ellipsis/.test(getComputedStyle(c).textOverflow)).map(c => c.className + ' ' + c.scrollWidth + '>' + c.clientWidth + ' fs' + getComputedStyle(c).fontSize)),
     corV: (getComputedStyle(g('gAder')).color.match(/\d+/g) || []).slice(0, 3).map(Number), farol: g('gAder').classList.contains('dk-far'),
@@ -62,6 +62,13 @@ const tab = pg => pg.evaluate(() => { const t = document.querySelector('table.ta
 for (const [w, h, tema] of (process.env.TAM ? [process.env.TAM.split(',')] : [[1366, 768, 'dark'], [1600, 900, 'light'], [1920, 1080, 'dark'], [1934, 940, 'light']])) {
   const { pg, ctx, errs } = await abre(w, h, tema); const o = {};
   o.res = await res(pg); await pg.waitForTimeout(1300); await pg.screenshot({ path: `${SHOT}/ps-${w}-${tema}.png` });
+  // filtros novos: Vigência (posição no fim do mês), Placa e Tipo
+  const marca = (id, vs) => pg.evaluate(([i, v]) => { const x = document.getElementById(i); x._sel = new Set(v); x._render(''); atualizar(); }, [id, vs]);
+  o.opc = await pg.evaluate(() => ({ vig: document.getElementById('ms-vig')._items, placa: document.getElementById('ms-placa')._items, tipo: document.getElementById('ms-tipo')._items }));
+  await marca('ms-vig', ['NOV/26']); await pg.waitForTimeout(250); o.vig = await res(pg); o.vigFoco = await pg.evaluate(() => { const c = Chart.getChart(document.getElementById('gGraf')); return c.data.datasets[0].backgroundColor.map(x => String(x).slice(-2)); });
+  await marca('ms-vig', []); await marca('ms-placa', [o.opc.placa[0]]); await pg.waitForTimeout(250); o.placa = await res(pg);
+  await marca('ms-placa', []); await marca('ms-tipo', ['Básica', 'Completa']); await pg.waitForTimeout(250); o.tipo = await res(pg);
+  await marca('ms-tipo', []); await pg.waitForTimeout(200);
   await pg.evaluate(() => { const x = document.getElementById('ms-mod'); x._sel = new Set(['VW 9.170']); x._render(''); atualizar(); }); await pg.waitForTimeout(250); o.mod = await res(pg);
   await pg.evaluate(() => { const x = document.getElementById('ms-mod'); x._sel = new Set(['VW 11.180']); x._render(''); atualizar(); }); await pg.waitForTimeout(250); o.mod2 = await res(pg);
   await pg.evaluate(() => { const x = document.getElementById('ms-mod'); x._sel = new Set(); x._render(''); atualizar(); setVw('montadora'); }); await pg.waitForTimeout(250); o.mont = await tab(pg);
@@ -93,8 +100,13 @@ for (const [k, o] of Object.entries(out)) { if (k === 'semSql') continue; const 
   t(k + ' nada estoura o card (' + r.estQ + ')', !r.est);
   t(k + ' pé de todo card com MoM e Evol. e seta (' + r.pe[0] + ')', r.pe.every(x => /^MoM [▲▼] \d+%?\s*Evol\. [▲▼] \d+%?$/.test(x.replace(/\s+/g, ' '))));
   t(k + ' Frio: MoM contra nov (70%) = ▼ 29% (' + r.pe[2] + ')', /MoM ▼ 29%/.test(r.pe[2]));
-  t(k + ' filtros do Resumo: Ano e Modelo, numa linha, na linha do título (' + r.filtros + ' ' + r.fDy + ')', r.filtros.join() === 'Ano,Modelo' && new Set(r.fTop).size === 1 && r.fDy.every(d => d <= 3));
+  t(k + ' filtros do Resumo: Ano, Vigência, Modelo, Placa e Tipo, numa linha, na linha do título (' + r.filtros + ' ' + r.fDy + ')', r.filtros.join() === 'Ano,Vigência,Modelo,Placa,Tipo' && new Set(r.fTop).size === 1 && r.fDy.every(d => d <= 3));
   t(k + ' tema depois dos filtros', r.temaX >= r.fimF);
+  t(k + ' Vigência: meses medidos do mais recente ao mais antigo (' + o.opc.vig.join(' ') + ')', o.opc.vig[0] === 'DEZ/26' && o.opc.vig[o.opc.vig.length - 1] === 'AGO/26');
+  t(k + ' Vigência NOV/26 leva à posição do fim do mês (' + o.vig.sub + ' · Frio ' + o.vig.frio + ')', o.vig.sub === 'Posição em 30/11/2026' && o.vig.frio === '70,0%');
+  t(k + ' Vigência: o mês marcado fica em foco no gráfico (' + o.vigFoco.slice(7).join(' ') + ')', o.vigFoco[10] === 'D9' && o.vigFoco[11] === '33');
+  t(k + ' Placa: 10 placas e o recorte de uma só (' + o.placa.montM + ' · ' + o.placa.alinM + ')', o.opc.placa.length === 10 && /de 1 no prazo/.test(o.placa.montM) && /de 1 no prazo/.test(o.placa.alinM));
+  t(k + ' Tipo: L · MP1 · MP2 · Básica · Completa; com os tipos do Frio marcados a Montadora e o Alinhamento saem (' + o.tipo.montM + ' · ' + o.tipo.frioM + ' · ' + o.tipo.alinM + ')', o.opc.tipo.join() === 'L,MP1,MP2,Básica,Completa' && /de 0 no prazo/.test(o.tipo.montM) && /de 10 no prazo/.test(o.tipo.frioM) && /de 0 no prazo/.test(o.tipo.alinM));
   t(k + ' gráfico: uma série de barra pintada pela faixa + meta, mês em caixa alta (' + (r.graf && r.graf.labels[7]) + ')', r.graf && r.graf.n === 2 && r.graf.tipos.join() === 'bar,line' && Array.isArray(r.graf.cor[0]) && r.graf.labels[7] === 'AGO/26' && r.sel === 'Aderência,Montadora,Frio,Alinhamento');
   t(k + ' gráfico: eixo cobre a meta (' + (r.graf && [r.graf.yMin, r.graf.yMax]) + ')', r.graf && r.graf.yMax >= 100);
   t(k + ' gráfico: dez = a posição de hoje (' + (r.graf && r.graf.dez) + ') e jul sem medição', r.graf && r.graf.dez[0] === 55 && r.grafI.mont.dez === 60 && r.grafI.frio.dez === 50 && r.grafI.alin.dez === 30 && r.graf.jul[0] == null);
@@ -103,7 +115,7 @@ for (const [k, o] of Object.entries(out)) { if (k === 'semSql') continue; const 
   t(k + ' busca de placa logo acima do Voltar ao Hub', r.buscaY < r.voltaY && r.voltaY - r.buscaY < 60);
   t(k + ' sem rolagem de página', !r.sy && !r.sx);
   t(k + ' filtro Modelo vale no Resumo (VW 9.170: Montadora ' + o.mod.mont + ' · Frio ' + o.mod.frio + ')', o.mod.mont === '0,0%' && o.mod.frio === '0,0%' && /de 8/.test(o.mod.km));
-  t(k + ' Montadora: 12 colunas, 10 linhas, filtros Modelo e Situação', o.mont.tit === 'Montadora' && o.mont.hd.length === 12 && o.mont.n === 10 && o.mont.filtros.join() === 'Modelo,Situação' && !o.mont.sx);
+  t(k + ' Montadora: 12 colunas, 10 linhas, os filtros do Resumo + Situação', o.mont.tit === 'Montadora' && o.mont.hd.length === 12 && o.mont.n === 10 && o.mont.filtros.join() === 'Ano,Vigência,Modelo,Placa,Tipo,Situação' && !o.mont.sx);
   t(k + ' Frio: Situação = Vencidas deixa 5 (' + o.frioV.n + ')', o.frio.n === 10 && o.frioV.n === 5);
   t(k + ' Alinhamento: Placa · Modelo · Data Últ. · Data Próx. · Status · Dias (' + o.alin.hd + ')', o.alin.tit === 'Alinhamento' && o.alin.hd.join() === 'Placa,Modelo,Data Últ.,Data Próx.,Status,Dias' && o.alin.n === 10 && !o.alin.sx);
   t(k + ' Alinhamento: quem nunca fez vem primeiro, vencida (' + o.alin.l1 + ')', o.alin.l1[4] === 'Vencida' && o.alin.l1[2] === '—' && o.alin.badge[2] === '7');
