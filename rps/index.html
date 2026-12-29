@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291109">
+<meta name="build" content="202612291122">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1258,15 +1258,19 @@ async function leCons(){
        da Seara (KmPorLitro por placa e mês, a mesma da Árvore da Seara), e a placa sem linha fica com a média do mês */
     if(CODS.includes('ANG')){ try{
       const tS=(window.GvizCache&&GvizCache.tabelaConsumo)?await GvizCache.tabelaConsumo('seara_remunerado'):'sh_seara_remunerado';
-      const sr=await pagina(()=>sb.from(tS).select('vigencia_orig,placa,kmporlitro').gte('vigencia_orig',ini.slice(0,7)+'-01').order('vigencia_orig'));
+      /* o R$/L remunerado dela é o PrecoDiesel da mesma base: é a meta do IV Preço R$/L (Renan, 29/12/2026: "R$/L existe a meta. É o remunerado") */
+      let SSEL='vigencia_orig,placa,kmporlitro,precodiesel';
+      try{ const t=await sb.from(tS).select(SSEL).limit(1); if(t.error) SSEL='vigencia_orig,placa,kmporlitro'; }catch(e){ SSEL='vigencia_orig,placa,kmporlitro'; }
+      const sr=await pagina(()=>sb.from(tS).select(SSEL).gte('vigencia_orig',ini.slice(0,7)+'-01').order('vigencia_orig'));
       const PJA='DISTRIBUIÇÃO URBANA - ANG';
-      sr.forEach(r=>{ const ym=String(r.vigencia_orig||'').slice(0,7), rem=+r.kmporlitro, k=_pk(r.placa); if(!(rem>0)||!ym) return;
-        if(k) pl[k+'|'+ym]={proj:PJA,rem}; const q=projKey(PJA)+'|'+ym; (pj[q]=pj[q]||[]).push(rem); });
+      sr.forEach(r=>{ const ym=String(r.vigencia_orig||'').slice(0,7), rem=+r.kmporlitro, rsl=+r.precodiesel, k=_pk(r.placa); if(!(rem>0)||!ym) return;
+        if(k) pl[k+'|'+ym]={proj:PJA,rem,rsl:rsl>0?rsl:null}; const q=projKey(PJA)+'|'+ym; (pj[q]=pj[q]||[]).push(rem); if(rsl>0) (pjR[q]=pjR[q]||[]).push(rsl); });
       /* a Base Remunerado chega depois do mês: mês sem linha usa o último valor da placa (e a média do último mês) */
       const yms=[]; for(let d=new Date(ini.slice(0,7)+'-01T12:00:00');dISO(d)<=dISO(new Date());d.setMonth(d.getMonth()+1)) yms.push(dISO(d).slice(0,7));
       const pls=[...new Set(sr.map(r=>_pk(r.placa)).filter(Boolean))], qk=m=>projKey(PJA)+'|'+m;
       pls.forEach(k=>{ let ant=null; yms.forEach(m=>{ if(pl[k+'|'+m]) ant=pl[k+'|'+m]; else if(ant) pl[k+'|'+m]=ant; }); });
       let antP=null; yms.forEach(m=>{ if(pj[qk(m)]) antP=pj[qk(m)]; else if(antP) pj[qk(m)]=antP; });
+      let antR=null; yms.forEach(m=>{ if(pjR[qk(m)]) antR=pjR[qk(m)]; else if(antR) pjR[qk(m)]=antR; });
     }catch(e){ console.warn('remunerado da Seara',e); } }
     const remPj=q=>{ const a=pj[q]; return a&&a.length?a.reduce((s,x)=>s+x,0)/a.length:null; };
     const ehD=r=>!r.tipo_combustivel||(/DIESEL/.test(_nrm(r.tipo_combustivel))&&!/ARLA/.test(_nrm(r.tipo_combustivel)));
@@ -2624,6 +2628,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612291109"></script>
+<script src="../assets/build-check.js?v=202612291122"></script>
 </body>
 </html>
