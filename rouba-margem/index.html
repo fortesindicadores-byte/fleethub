@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612281635">
+<meta name="build" content="202612291420">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Rouba Margem · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -514,6 +514,8 @@ html.deck #rm-tab tr.sub td{background:var(--dk-cab);}
 #rm-tab td.uni{color:var(--txt);font-weight:600;}
 #rm-tab td.sd{color:var(--txt4);font-weight:400;}
 #rm-tab td.z{color:var(--txt3);font-weight:400;}
+/* negrito só nas totalizadoras: linha Total e coluna Acum (Renan, 28/12/2026) */
+#rm-tab td.cr,#rm-tab td.cg{font-weight:400;}
 #rm-tab tr.total td.cr,#rm-tab tr.total td.cg,#rm-tab td.ac{font-weight:800;}
 .rm-tg{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap;}
 </style>
@@ -652,7 +654,7 @@ async function ehAdmin(){
    [a matriz Mês a mês da Aderência ao Processo], chamado rouba margem… 1. Dispersão de Km 2. Stress Test Veículos
    3. Stress Test Empilhadeiras 4. CIVF 5. Desconto Indisponibilidade. O primeiro deve ser tudo somado. Deve ter os
    toggles de vs Rem. e Vs Orç., e também Δ BRL e AV").
-   Uma matriz só: unidade nas linhas, os 12 meses do ano nas colunas e o Acum no fim. Valor positivo = saiu da margem.
+   Uma matriz só: unidade nas linhas, os 12 meses do ano nas colunas e o Acum no fim. Na conta, valor positivo = saiu da margem; na TELA ele aparece negativo (débito, vermelho) e o que veio a favor aparece positivo (crédito, verde).
      · Dispersão de Km ........ o Impacto do Painel KM (Δ km × R$/km, com o balanço de massa) e do KM · Seara, lidos
                                 dos próprios painéis num iframe escondido (o mesmo número que eles mostram);
      · Stress Test Veículos ... Σ Desconto por placa (Ginfo, elite_snapshot 'stress-test-frota', por mês);
@@ -808,7 +810,9 @@ function atualizar(){
   /* um par (valor, receita) por célula; o AV de uma soma é Σ valor ÷ Σ receita das mesmas células */
   const par=(v,d)=>({v,d}), junta=ps=>{ const c=ps.filter(p=>p.v!=null); if(!c.length) return par(null,0); const cd=av?c.filter(p=>p.d>0):c; return par(c.reduce((s,p)=>s+p.v,0),cd.reduce((s,p)=>s+p.d,0)); };
   const num=p=>p.v==null?null:(av?(p.d>0?p.v/p.d:null):p.v);
-  const cel=(p,cls)=>{ const n=num(p), z=n==null||Math.abs(p.v)<0.5; return `<td class="num${cls?' '+cls:''}${n==null?' sd':z?' z':p.v>0?' cr':' cg'}"${n==null?'':` title="${esc(fBrl(p.v))}${p.d>0?' · '+esc(fAv(p.v/p.d))+' da receita líquida '+(REF==='orc'?'orçada':'remunerada'):''}"`}>${av?fAv(n):fBrl(n)}</td>`; };
+  /* na tela o que saiu da margem é débito (negativo, vermelho) e o que veio a favor é crédito (positivo, verde): Renan, 29/12/2026 */
+  const sn=n=>n==null?null:-n;
+  const cel=(p,cls)=>{ const n=num(p), z=n==null||Math.abs(p.v)<0.5; return `<td class="num${cls?' '+cls:''}${n==null?' sd':z?' z':p.v>0?' cr':' cg'}"${n==null?'':` title="${esc(fBrl(-p.v))}${p.d>0?' · '+esc(fAv(-p.v/p.d))+' da receita líquida '+(REF==='orc'?'orçada':'remunerada'):''}"`}>${av?fAv(sn(n)):fBrl(sn(n))}</td>`; };
   const linhas=unis.map(u=>{ const ps=vks.map((vk,i)=>ativo[i]?par(valor(VW,u,vk),recDe(u,vk)):par(null,0)), ac=junta(av?ps.filter(p=>p.d>0):ps); return {u,ps,ac,ord:num(ac)}; })
     .sort((a,b)=>(a.ord==null)-(b.ord==null)||(b.ord||0)-(a.ord||0)||a.u.localeCompare(b.u));
   /* total: no AV a base é a receita de todas as unidades do recorte, nos meses em que alguma tem dado */
@@ -821,7 +825,7 @@ function atualizar(){
   const lendo=KM_ST==='lendo'&&(VW==='resumo'||VW==='disp');
   const ts=document.getElementById('titSub');
   ts.textContent=ano+' · '+(vs.length?(vs.length<=3?vs.slice().reverse().join(', '):vs.length+' vigências'):'todas as vigências')+' · '+(us.length?(us.length<=4?us.join(', '):us.length+' unidades'):'todas as unidades')+(lendo?' · lendo a dispersão de km…':'')+(AVISOS.length?' · sem '+AVISOS.join(', '):'');
-  ts.title=FONTE[VW]+' Positivo = saiu da margem. Δ BRL = valor em R$; AV = valor ÷ receita líquida '+(REF==='orc'?'orçada':'remunerada')+'. Traço = sem dado no mês; 0 = sem desconto.';
+  ts.title=FONTE[VW]+' Negativo (vermelho) = saiu da margem; positivo (verde) = a favor. Δ BRL = valor em R$; AV = valor ÷ receita líquida '+(REF==='orc'?'orçada':'remunerada')+'. Traço = sem dado no mês; 0 = sem desconto.';
   encaixaTab();
   if(window.agendaTopo) try{ agendaTopo(); }catch(e){}
 }
@@ -881,5 +885,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612281635"></script>
+<script src="../assets/build-check.js?v=202612291420"></script>
 </body></html>
