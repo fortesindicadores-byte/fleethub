@@ -68,13 +68,15 @@ for (const [w, h, tema] of (process.env.TAM ? [process.env.TAM.split(',')] : [[1
     return { on: vw.classList.contains('on') && !document.getElementById('vw-mat').classList.contains('on'), tit: document.getElementById('tit').textContent,
       cards: cs.map(c => [c.querySelector('.kl').textContent.trim(), c.querySelector('.kv').textContent.trim(), c.querySelector('.km').textContent.trim(), c.querySelector('.pe').textContent.replace(/\s+/g, ' ').trim(), c.querySelector('.kv').className]),
       larg: rc.map(r => Math.round(r.width)), alt: rc.map(r => Math.round(r.height)), estoura: cs.some(c => c.scrollWidth > c.clientWidth + 1 || [...c.children].some(e => !e.classList.contains('kab') && e.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom + 1)),
-      dq: [...document.querySelectorAll('#dstq .dstq-l')].map(l => [l.querySelector('.dstq-u').textContent, l.querySelector('.dstq-s').textContent, l.querySelector('.dstq-s').className.replace('dstq-s ', '')]),
+      dq: [...document.querySelectorAll('#dstq .dstq-l')].map(l => [l.querySelector('.dstq-u').textContent, l.querySelector('.dstq-s').textContent, l.querySelector('.dstq-s').className.replace('dstq-s ', ''), l.classList.contains('on') ? 'on' : l.classList.contains('off') ? 'off' : '']),
       graf: typeof Chart !== 'undefined' && !!Chart.getChart('ch-temp') ? Chart.getChart('ch-temp').data.datasets[0].data.map(v => v == null ? null : Math.round(v * 100) / 100) : null,
       alinha: g.length === 2 && rc.length === 5 ? [Math.abs(g[0].left - rc[0].left) <= 1, Math.abs(g[0].right - rc[2].right) <= 1, Math.abs(g[1].left - rc[3].left) <= 1, Math.abs(g[1].right - rc[4].right) <= 1] : [],
       bodySx: document.documentElement.scrollWidth > innerWidth + 1, bodySy: document.documentElement.scrollHeight > innerHeight + 1, vwSy: vw.scrollHeight > vw.clientHeight + 1, tg: document.querySelectorAll('.rm-bar .dimb').length }; });
   o.rg = await leRes(); await pg.screenshot({ path: `${SHOT}/rm-${w}-${tema}-resumo.png` });
-  await pg.evaluate(() => setModo('av')); await pg.waitForTimeout(250); o.rgAv = await leRes(); await pg.evaluate(() => setModo('brl'));
+  await pg.evaluate(() => setModo('av')); await pg.waitForTimeout(250); o.rgAv = await leRes(); await pg.screenshot({ path: `${SHOT}/rm-${w}-${tema}-resumo-av.png` }); await pg.evaluate(() => setModo('brl'));
   await pg.evaluate(() => { document.getElementById('ch-ind').value = 'disp'; chSelInd('disp'); }); await pg.waitForTimeout(250); o.rgDisp = await leRes(); await pg.evaluate(() => chSelInd('total'));
+  await pg.evaluate(() => { const x = document.getElementById('ms-uni'); x._sel = new Set(['PIR']); x._render(''); atualizar(); }); await pg.waitForTimeout(250); o.rgUni = await leRes(); await pg.screenshot({ path: `${SHOT}/rm-${w}-${tema}-resumo-uni.png` });
+  await pg.evaluate(() => { const x = document.getElementById('ms-uni'); x._sel = new Set(); x._render(''); atualizar(); });
   await pg.evaluate(() => setVw('total')); await pg.waitForTimeout(250);
   o.res = await le(pg); await pg.screenshot({ path: `${SHOT}/rm-${w}-${tema}.png` });
   await pg.evaluate(() => setModo('av')); await pg.waitForTimeout(200); o.av = await le(pg);
@@ -106,8 +108,10 @@ for (const [k, o] of Object.entries(out)) { if (k === 'gate') continue;
   t(k + ' Resumo: gráfico e ranking nas colunas dos cards', o.rg.alinha.length === 4 && o.rg.alinha.every(Boolean));
   t(k + ' Resumo: evolução mensal do Total, 12 meses, dezembro sem dado (' + (o.rg.graf || []).slice(0, 3) + ')', !!o.rg.graf && o.rg.graf.length === 12 && o.rg.graf[0] === 9350 && o.rg.graf[10] === 9350 && o.rg.graf[11] == null);
   t(k + ' Resumo: por unidade do pior para o melhor (' + o.rg.dq.slice(0, 2).map(x => x.join(' ')).join(' · ') + ' … ' + o.rg.dq[o.rg.dq.length - 1].join(' ') + ')', o.rg.dq[0][0] === 'CGR' && o.rg.dq[0][1] === '-122.100' && o.rg.dq[0][2] === 'r' && o.rg.dq[o.rg.dq.length - 1][0] === 'PIR' && o.rg.dq[o.rg.dq.length - 1][1] === '44.000' && o.rg.dq[o.rg.dq.length - 1][2] === 'g');
+  t(k + ' Resumo em AV: MoM e Evol. em pp em todo card (' + o.rgAv.cards.map(c => c[3]).join(' | ') + ')', !o.rgAv.estoura && o.rgAv.cards.every(c => /^MoM [▲▼] \d+,\d\d pp ?Evol\. [▲▼] \d+,\d\d pp$/.test(c[3])));
   t(k + ' Resumo em AV: card em % e o R$ na linha pequena (' + o.rgAv.cards[0][1] + ' · ' + o.rgAv.cards[0][2] + ')', o.rgAv.cards[0][1] === '-0,19%' && o.rgAv.cards[0][2] === '-102.850');
   t(k + ' Resumo: o seletor troca o item do gráfico e do ranking (' + (o.rgDisp.graf || []).slice(0, 1) + ' · ' + o.rgDisp.dq[0].join(' ') + ')', !!o.rgDisp.graf && o.rgDisp.graf[0] === 7500 && o.rgDisp.dq[0][0] === 'CGR' && o.rgDisp.dq[0][1] === '-110.000');
+  t(k + ' Resumo com a unidade filtrada: o ranking mantém todas e só PIR fica em evidência; os cards seguem o filtro (' + o.rgUni.dq.map(x => x[0] + (x[3] ? ':' + x[3] : '')).join(' ') + ' · ' + o.rgUni.cards[0][1] + ')', o.rgUni.dq.length === o.rg.dq.length && o.rgUni.dq.filter(x => x[3] === 'on').map(x => x[0]).join() === 'PIR' && o.rgUni.dq.filter(x => x[3] === 'off').length === o.rg.dq.length - 1 && o.rgUni.cards[0][1] === '44.000');
   t(k + ' Resumo sem rolagem e com os 4 toggles na barra', !o.rg.bodySx && !o.rg.bodySy && !o.rg.vwSy && o.rg.tg === 4);
   t(k + ' 14 colunas: Unidade, os 12 meses e o Acum no fim', o.res.hd.length === 14 && o.res.hd[0] === 'Unidade' && o.res.hd[1] === 'JAN/26' && o.res.hd[12] === 'DEZ/26' && o.res.hd[13] === 'Acum');
   t(k + ' Resumo soma tudo: CGR jan 11.100 · nov 11.100 · acum 122.100 (' + [o.res.L.CGR[1], o.res.L.CGR[11], o.res.L.CGR[13]] + ')', o.res.L.CGR[1] === '-11.100' && o.res.L.CGR[11] === '-11.100' && o.res.L.CGR[13] === '-122.100');

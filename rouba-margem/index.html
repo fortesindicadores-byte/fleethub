@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291443">
+<meta name="build" content="202612291511">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Rouba Margem · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -538,6 +538,7 @@ html.deck #cards .kpi .km{margin-top:auto;padding-top:6px;font-size:11px;font-we
 #cards .kpi .pe i{font-style:normal;font-size:.82em;}
 #cards .kpi .pe i.up{color:var(--verde);} #cards .kpi .pe i.dn{color:var(--vermelho);} #cards .kpi .pe i.eq{color:var(--txt3);}
 #cards .kab-l{grid-template-columns:1fr auto;}
+.dstq-l.off{opacity:.42;} .dstq-l.on .dstq-u,.dstq-l.on .dstq-s{font-weight:800;}
 .dstq-s.r{color:var(--vermelho);} .dstq-s.g{color:var(--verde);} .dstq-s.z{color:var(--txt3);}
 html.deck #ch-ind{border-radius:0;}
 @media(max-width:860px){ #cards{grid-template-columns:repeat(2,minmax(0,1fr));height:auto!important;} }
@@ -862,7 +863,7 @@ function atualizar(){
   const ts=document.getElementById('titSub');
   ts.textContent=ano+' · '+(vs.length?(vs.length<=3?vs.slice().reverse().join(', '):vs.length+' vigências'):'todas as vigências')+' · '+(us.length?(us.length<=4?us.join(', '):us.length+' unidades'):'todas as unidades')+(lendo?' · lendo a dispersão de km…':'')+(AVISOS.length?' · sem '+AVISOS.join(', '):'');
   ts.title=FONTE[VW]+' Negativo (vermelho) = saiu da margem; positivo (verde) = a favor. Δ BRL = valor em R$; AV = valor ÷ receita líquida '+(REF==='orc'?'orçada':'remunerada')+'. Traço = sem dado no mês; 0 = sem desconto.';
-  if(ehRes) renderResumo({ano,vks,ativo,unis,av}); else encaixaTab();
+  if(ehRes) renderResumo({ano,vks,ativo,unis,av,us}); else encaixaTab();
   if(window.agendaTopo) try{ agendaTopo(); }catch(e){}
 }
 
@@ -874,14 +875,17 @@ function chSelInd(v){ chInd=v; atualizar(); }
 /* rótulo de dinheiro do gráfico: 842 · 12,3 mil · 468 mil · 1,25 mi */
 const fCur=v=>{ if(v==null) return ''; const a=Math.abs(v), sg=v<0?'-':''; if(a<0.5) return '0'; if(a<1e3) return sg+Math.round(a);
   if(a<1e6){ const k=a/1e3; return sg+(k<100?k.toFixed(1).replace('.',',').replace(/,0$/,''):Math.round(k))+' mil'; } return sg+(a/1e6).toFixed(2).replace('.',',')+' mi'; };
-function peItem(rot,at,base,dica){
+function peItem(rot,at,base,dica,pp){
   if(at==null||base==null) return `<span title="${dica||''}">${rot} —</span>`;
+  /* no modo AV a variação é a diferença em pontos percentuais (Renan, 29/12/2026: "O MoM e Evol. não tem no AV? deveria em pp") */
+  if(pp){ const dp=(at-base)*100, tx=Math.abs(dp).toFixed(2).replace('.',','), c=tx==='0,00'?'eq':(dp>0?'dn':'up');
+    return `<span title="${dica||''}">${rot} <i class="${c}">${dp>=0?'▲':'▼'}</i> ${tx} pp</span>`; }
   const d=at-base, pct=Math.abs(base)>0.5?d/Math.abs(base)*100:null, r=Math.round(Math.abs(pct==null?d:pct));
   const cls=r===0?'eq':(d>0?'dn':'up');     // saiu MAIS da margem = vermelho
   return `<span title="${dica||''}">${rot} <i class="${cls}">${d>=0?'▲':'▼'}</i> ${pct==null?fCur(Math.abs(d)):r+'%'}</span>`;
 }
 function renderResumo(c){
-  const {ano,vks,ativo,unis,av}=c, sn=n=>n==null?null:-n;
+  const {ano,vks,ativo,unis,av,us}=c, sn=n=>n==null?null:-n;
   /* um mês de um item no recorte de unidades: Σ valor e a receita de TODAS as unidades do recorte (como a linha Total da matriz) */
   const mes=(k,vk,uu)=>{ let v=null; (uu||unis).forEach(u=>{ const x=valor(k,u,vk); if(x!=null) v=(v||0)+x; }); return {v,d:v==null?0:(uu||unis).reduce((s,u)=>s+recDe(u,vk),0)}; };
   const junta=ps=>{ const q=ps.filter(p=>p.v!=null&&(!av||p.d>0)); return q.length?{v:q.reduce((s,p)=>s+p.v,0),d:q.reduce((s,p)=>s+p.d,0)}:{v:null,d:0}; };
@@ -890,22 +894,25 @@ function renderResumo(c){
   const refTx=REF==='orc'?'orçada':'remunerada';
   document.getElementById('cards').innerHTML=RES_IT.map(([k,nome])=>{
     const a=junta(ms.map(vk=>mes(k,vk))), n=num(a), cls=n==null||Math.abs(a.v)<0.5?'':(a.v>0?'r':'g');
-    const com=ms.filter(vk=>mes(k,vk).v!=null), ult=com[com.length-1], pri=com[0];
+    const com=ms.filter(vk=>num(mes(k,vk))!=null), ult=com[com.length-1], pri=com[0];   // no AV só conta o mês que tem receita
     const at=ult?num(mes(k,ult)):null, bm=ult?num(mes(k,antes(ult))):null, be=ult&&pri&&pri!==ult?num(mes(k,pri)):null;
     const km=n==null?'sem dado no período':(av?fBrl(sn(a.v)):(a.d>0?fAv(sn(a.v/a.d))+' da receita líquida':'sem receita no período'));
     const piores=unis.map(u=>({u,p:junta(ms.map(vk=>({v:valor(k,u,vk),d:recDe(u,vk)})))})).filter(x=>num(x.p)!=null&&x.p.v>0.5).sort((x,y)=>num(y.p)-num(x.p)).slice(0,4)
       .map(x=>`<div class="kab-l"><span>${esc(x.u)}</span><b>${fmt(num(x.p))}</b></div>`).join('');
     return `<div class="kpi kgrupo" title="${esc(FONTE[k]||'')}"><div class="kl">${nome}</div><div class="kv ${cls}">${n==null?'—':fmt(n)}</div>`+
       `<div class="km" title="${av?'Valor em R$':'Valor ÷ receita líquida '+refTx+' das unidades do recorte'}">${km}</div>`+
-      `<div class="pe">${peItem('MoM',at,bm,ult?vigLbl(ult)+' contra '+vigLbl(antes(ult)):'')}${peItem('Evol.',at,be,ult&&pri?vigLbl(ult)+' contra '+vigLbl(pri):'')}</div>`+
+      `<div class="pe">${peItem('MoM',at,bm,ult?vigLbl(ult)+' contra '+vigLbl(antes(ult)):'',av)}${peItem('Evol.',at,be,ult&&pri?vigLbl(ult)+' contra '+vigLbl(pri):'',av)}</div>`+
       `<div class="kab">${piores?'<div class="kfx-t">Onde mais sai</div>'+piores:''}</div></div>`; }).join('');
   document.querySelectorAll('#cards .kgrupo').forEach(k=>k.addEventListener('mouseenter',()=>{ const r=k.getBoundingClientRect(), ab=k.querySelector('.kab'), w=ab?Math.max(ab.scrollWidth,200):200; k.classList.toggle('esq',r.right+8+w>innerWidth-8); }));
   if(window.DeckCards&&DeckCards.linhaCabe) try{ DeckCards.linhaCabe('#cards .pe',8.5); }catch(e){}
   /* ranking por unidade do item escolhido, do pior para o melhor */
   const nomeIt=(RES_IT.find(x=>x[0]===chInd)||RES_IT[0])[1];
-  const rk=unis.map(u=>({u,p:junta(ms.map(vk=>({v:valor(chInd,u,vk),d:recDe(u,vk)})))})).filter(x=>num(x.p)!=null).sort((x,y)=>num(y.p)-num(x.p)||x.u.localeCompare(y.u));
+  /* o ranking mostra SEMPRE todas as unidades; a unidade do filtro só fica em evidência (Renan, 29/12/2026: "caso filtre a
+     unidade, ela só precisa ficar em evidência no bottom, mas as outras unidades se mantém ali") */
+  const filt=us&&us.length>0;
+  const rk=UNIS.map(u=>({u,p:junta(ms.map(vk=>({v:valor(chInd,u,vk),d:recDe(u,vk)})))})).filter(x=>num(x.p)!=null).sort((x,y)=>num(y.p)-num(x.p)||x.u.localeCompare(y.u));
   set('dq-sub',nomeIt+' · do pior para o melhor');
-  document.getElementById('dstq').innerHTML=rk.length?rk.map((x,i)=>`<div class="dstq-l"><span class="dstq-p">${i+1}º</span><span class="dstq-u">${esc(x.u)}</span><span class="dstq-s ${Math.abs(x.p.v)<0.5?'z':x.p.v>0?'r':'g'}">${fmt(num(x.p))}</span></div>`).join(''):'<div class="loading">Nada no recorte.</div>';
+  document.getElementById('dstq').innerHTML=rk.length?rk.map((x,i)=>`<div class="dstq-l${filt?(us.includes(x.u)?' on':' off'):''}"><span class="dstq-p">${i+1}º</span><span class="dstq-u">${esc(x.u)}</span><span class="dstq-s ${Math.abs(x.p.v)<0.5?'z':x.p.v>0?'r':'g'}">${fmt(num(x.p))}</span></div>`).join(''):'<div class="loading">Nada no recorte.</div>';
   /* evolução mensal do item: os 12 meses do ano, mês fora da Vigência fica sem dado; barra no padrão */
   set('ch-sub',nomeIt+' · por mês · '+(unis.length===UNIS.length?'todas as unidades':unis.join(', '))+(av?' · % da receita líquida '+refTx:''));
   const cv=document.getElementById('ch-temp'); if(typeof Chart==='undefined'||!cv) return;
@@ -976,5 +983,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612291443"></script>
+<script src="../assets/build-check.js?v=202612291511"></script>
 </body></html>

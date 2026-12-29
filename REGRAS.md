@@ -86,6 +86,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. Filtro que só vale numa visão aparece só nela. Filtro de recorte dos dados (vigência, unidade, projeto, situação...) é UM conjunto só e vale em TODAS as visões do painel que mostram esses dados, com a mesma escolha (Compra de Pneus: Resumo Gerencial e Pedidos).
 8. **Os filtros ficam na linha do título**: o centro dos filtros é o centro do título (não o do bloco título + subtítulo). O que fica ao lado deles (tema, ações) alinha ao mesmo centro.
 9. Busca de tela não aceita preenchimento automático do navegador.
+13. Ranking por unidade (bottom) de um Resumo: com filtro de Unidade, a lista mantém TODAS as unidades e a filtrada só fica em evidência (negrito, as outras apagadas); cards e gráfico seguem o filtro.
 12. Topo SEM filtro (ou visão que esconde os filtros): o botão de tema e as ações ficam à DIREITA, no centro do título, como nos painéis com filtro. Nunca colados no título.
 10. Gestão à Vista: Unidade, Projeto e Placa no topo, valendo em toda visão (tabelas e cards). As placas listadas seguem o projeto marcado. Com filtro de projeto ou placa o pé do card fica sem MoM, YTD e Evol. (a foto diária é por unidade).
 
@@ -109,6 +110,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. Sem card dentro de tabela e sem card dentro de card.
 8. Nome longo corta com reticências e fica inteiro na dica.
 9. Conteúdo do card sempre alinhado à esquerda, nunca centralizado. Card de indicador traz no pé a variação: `MoM` (último mês contra o anterior) e `Evol.` (último mês contra o primeiro do recorte), **lado a lado numa linha só, em % inteiro (sem casa decimal)**; se não cabe, a letra da linha encolhe, não quebra. **Todo item do pé tem seta** (▲ ou ▼): pintada quando variou, neutra quando arredonda a 0%; traço só quando não existe base para comparar (e aí se busca a base, não se deixa o traço). Esse é o padrão de cards de todo Resumo Gerencial. No Gestão à Vista (foto do dia) o pé é `MoM` (hoje contra o fechamento do mês anterior) e `YTD`; o card principal e os cards das visões levam `MoM · YTD · Evol.`. **O `YTD` é o VALOR acumulado do ano em % (média dos fechamentos mensais e de hoje) com a seta pela META: ▼ vermelho abaixo da meta, ▲ verde na meta ou acima.** A meta vai na dica do card.
+12. Card em AV (% da receita): MoM e Evol. são a diferença em pontos percentuais (`▼ 0,43 pp`), não variação em %.
 10. O mesmo valor não aparece duas vezes no card (ex.: o % ao lado do número e de novo embaixo).
 11. Contagem por faixa (Bloquear · Recapar · Regular · Bom; Em dia · Atenção · Vencidas) é card na fileira, nunca fileira de etiquetas coloridas em cima da tabela. Legenda de faixas em pílulas coloridas também não.
 
