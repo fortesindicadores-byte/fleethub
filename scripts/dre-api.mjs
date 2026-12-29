@@ -145,9 +145,9 @@ if (process.env.RAZAO) {
     const wb = XLSX.read(buf);
     for (const sn of wb.SheetNames) {
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: null });
-      const iCab = rows.findIndex(x => x && x.some(c => /hist/i.test(String(c || ''))));
+      const iCab = rows.findIndex(x => x && x.some(c => /hist|complemento/i.test(String(c || ''))));
       const cab = iCab >= 0 ? rows[iCab] : rows[0];
-      const iH = cab ? cab.findIndex(c => /hist/i.test(String(c || ''))) : -1;
+      const iH = cab ? cab.findIndex(c => /hist|complemento/i.test(String(c || ''))) : -1;
       const bm = iH >= 0 ? rows.slice(iCab + 1).filter(x => x && /balan[cç]o\s+de\s+massa/i.test(String(x[iH] || ''))).length : 0;
       log(`  aba ${sn}: ${rows.length} linhas · cabeçalho na linha ${iCab + 1}: ${(cab || []).map(c => String(c ?? '')).join(' | ')}`);
       log(`  linhas com "balanço de massa" no histórico: ${bm}`);
