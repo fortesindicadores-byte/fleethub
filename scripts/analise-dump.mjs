@@ -127,6 +127,24 @@ if (SO === 'carencia') {
   process.exit(0);
 }
 
+// DUMP_SO=pneuft: as tabelas de pneu do FT e o cadastro de equipamento, só na última vigência de cada tabela
+// (Renan, 29/12/2026: tabela Unidade · Projeto · Medida · Tipo · Pneu novo · Recapagem · Vida útil, em Excel)
+if (SO === 'pneuft') {
+  const todos = await tudo('ft_layout', 'canal,tabela,vigencia', '&ano=gte.2026&mes=gte.10');
+  const quer = l => !/^FORMULA/.test(l.tabela) && (/pneu/i.test(l.tabela) || /^(Caminhao|CaminhaoAS|Van|CavaloEmpurrada|CavaloInsumos|CarretaEmpurrada|CarretaInsumos|Cavalo|Carreta)$/.test(l.tabela) || /ParametrosGerais/i.test(l.tabela));
+  const ult = {};
+  for (const l of todos.filter(quer)) { const k = l.canal + '|' + l.tabela, o = l.ano * 100 + l.mes * 10 + (l.quinzena || 1); if (!ult[k] || o > ult[k].o) ult[k] = { o, l }; }
+  const lay = Object.values(ult).map(x => x.l);
+  grava('ft-layout', lay.map(({ canal, tabela, tabela_nome, vigencia, ano, mes, quinzena, colunas, linhas }) => ({ canal, tabela, tabela_nome, vigencia, ano, mes, quinzena, colunas, linhas })));
+  const partes = [];
+  await emParalelo(lay, 6, async l => {
+    const f = `&canal=eq.${encodeURIComponent(l.canal)}&tabela=eq.${encodeURIComponent(l.tabela)}&vigencia=eq.${encodeURIComponent(l.vigencia)}`;
+    (await tudo('ft_linha', 'linha', f)).forEach(r => partes.push({ c: l.canal, t: r.tabela, v: r.vigencia, u: r.unidade, p: r.placa, d: r.dados }));
+  });
+  grava('ft-pneu', partes);
+  process.exit(0);
+}
+
 // DUMP_SO=dreger: o DRE da Bússola importado (dre_gerencial) de out/26 em diante, para conferir o DRE da API da TI
 if (SO === 'dreger') {
   const g = await tudo('dre_gerencial', 'id', '&ano=eq.2026&mes=gte.10');
