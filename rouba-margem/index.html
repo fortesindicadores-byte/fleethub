@@ -2,11 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291428">
+<meta name="build" content="202612291443">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Rouba Margem · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <style>
 /* ============================================================
    SCORECARD — a nota da Frota, no layout padrão do portal.
@@ -518,6 +520,27 @@ html.deck #rm-tab tr.sub td{background:var(--dk-cab);}
 #rm-tab td.cr,#rm-tab td.cg{font-weight:400;}
 #rm-tab tr.total td.cr,#rm-tab tr.total td.cg,#rm-tab td.ac{font-weight:800;}
 .rm-tg{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap;}
+/* ── Resumo Gerencial de verdade (Renan, 28/12/2026: "o Resumo Gerencial faça um Resumo gerencial mesmo. O que é resumo
+   gerencial hoje mantenha, chamando de Total Frota"): cards por item, evolução mensal e o ranking por unidade, no
+   desenho do Resumo da Aderência ao Processo. Os toggles valem nas duas visões e ficam numa barra só. ── */
+.rm-bar{display:flex;flex:0 0 auto;margin-bottom:10px;}
+#cards{grid-template-columns:repeat(5,minmax(0,1fr));}
+html.deck #vw-resumo{--sc-cols:repeat(5,minmax(0,1fr));}
+html.deck #vw-resumo .gr2>:first-child{grid-column:1 / span 3;}
+html.deck #vw-resumo .gr2>:last-child{grid-column:4 / span 2;}
+html.deck #cards{height:var(--dk-card-h);}
+html.deck #cards .kpi{display:flex;flex-direction:column;justify-content:flex-start;min-width:0;overflow:visible;}
+#cards .kpi .kl,#cards .kpi .km{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.deck #cards .kpi .kl{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500;min-height:0;}
+html.deck #cards .kpi .kv{font-size:clamp(20px,1.75vw,34px);margin-top:6px;}
+html.deck #cards .kpi .km{margin-top:auto;padding-top:6px;font-size:11px;font-weight:500;letter-spacing:0;line-height:1.3;}
+#cards .kpi .pe{display:flex;flex-wrap:nowrap;gap:0 10px;white-space:nowrap;font-size:11px;font-weight:500;line-height:1.3;color:var(--txt2);margin-top:3px;min-height:14px;}
+#cards .kpi .pe i{font-style:normal;font-size:.82em;}
+#cards .kpi .pe i.up{color:var(--verde);} #cards .kpi .pe i.dn{color:var(--vermelho);} #cards .kpi .pe i.eq{color:var(--txt3);}
+#cards .kab-l{grid-template-columns:1fr auto;}
+.dstq-s.r{color:var(--vermelho);} .dstq-s.g{color:var(--verde);} .dstq-s.z{color:var(--txt3);}
+html.deck #ch-ind{border-radius:0;}
+@media(max-width:860px){ #cards{grid-template-columns:repeat(2,minmax(0,1fr));height:auto!important;} }
 </style>
 <script>try{if(!sessionStorage.getItem("gem_hub"))location.replace("../?volta="+encodeURIComponent(location.pathname+location.search));}catch(e){}</script>
 <script src="../assets/gviz-cache.js?v=202612151500"></script>
@@ -537,6 +560,7 @@ html.deck #rm-tab tr.sub td{background:var(--dk-cab);}
 
     <div class="s-sec">Visões</div>
     <button class="s-item on" data-vw="resumo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Resumo Gerencial</button>
+    <button class="s-item" data-vw="total"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M9 4v16"/></svg> Total Frota</button>
     <button class="s-item" data-vw="disp"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Dispersão de Km</button>
     <button class="s-item" data-vw="stv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="14" height="10" rx="1"/><path d="M15 9h4l3 3v4h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg> Stress Test Veículos</button>
     <button class="s-item" data-vw="ste"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16V8h6l2 4v4"/><path d="M14 4v14h7"/><circle cx="6" cy="18" r="2"/><circle cx="11" cy="18" r="2"/></svg> Stress Test Empilhadeiras</button>
@@ -580,20 +604,37 @@ html.deck #rm-tab tr.sub td{background:var(--dk-cab);}
     </div>
 
     <div class="cols" id="cols">
-      <section class="vw on" id="vw-mat">
-        <div class="card tsec">
-          <div class="thead-row">
-            <div class="rm-tg">
-              <div class="dims" id="tg-ref" title="Referência: a receita líquida que serve de base ao AV">
-                <button class="dimb" data-ref="rem" onclick="setRef('rem')">vs Rem.</button>
-                <button class="dimb" data-ref="orc" onclick="setRef('orc')">vs Orç.</button>
-              </div>
-              <div class="dims" id="tg-modo">
-                <button class="dimb" data-modo="brl" onclick="setModo('brl')" title="Valor em R$ que saiu da margem">Δ BRL</button>
-                <button class="dimb" data-modo="av" onclick="setModo('av')" title="Valor ÷ receita líquida da referência">AV</button>
-              </div>
-            </div>
+      <div class="rm-bar">
+        <div class="rm-tg">
+          <div class="dims" id="tg-ref" title="Referência: a receita líquida que serve de base ao AV">
+            <button class="dimb" data-ref="rem" onclick="setRef('rem')">vs Rem.</button>
+            <button class="dimb" data-ref="orc" onclick="setRef('orc')">vs Orç.</button>
           </div>
+          <div class="dims" id="tg-modo">
+            <button class="dimb" data-modo="brl" onclick="setModo('brl')" title="Valor em R$ que saiu da margem">Δ BRL</button>
+            <button class="dimb" data-modo="av" onclick="setModo('av')" title="Valor ÷ receita líquida da referência">AV</button>
+          </div>
+        </div>
+      </div>
+      <section class="vw on" id="vw-resumo">
+        <div class="kpis k10 kdest" id="cards"><div class="loading">Carregando…</div></div>
+        <div class="gr2">
+          <div class="card gcard">
+            <div class="thead-row">
+              <div><div class="gtit">Evolução mensal</div><div class="gsub" id="ch-sub">—</div></div>
+              <select id="ch-ind" onchange="chSelInd(this.value)" title="Item do gráfico e do ranking por unidade"></select>
+            </div>
+            <div class="gcv"><canvas id="ch-temp"></canvas></div>
+          </div>
+          <div class="card gcard">
+            <div class="gtit">Por unidade</div>
+            <div class="gsub" id="dq-sub">—</div>
+            <div class="dstq" id="dstq"><div class="loading">Carregando…</div></div>
+          </div>
+        </div>
+      </section>
+      <section class="vw" id="vw-mat">
+        <div class="card tsec">
           <div class="twrap"><table class="dre" id="rm-tab" data-vao="0"><thead id="rm-head"></thead><tbody id="rm-body"><tr><td class="loading">Carregando…</td></tr></tbody></table></div>
         </div>
       </section>
@@ -671,8 +712,9 @@ function sig(s){ const t=up(String(s==null?'':s).replace(/\(INATIVO\)/i,'')); if
   for(const x of [a[0],a[a.length-1]]){ const y=x==='GOI'?'GNA':x==='ANH'?'ANG':x; if(UNIS.includes(y)) return y; }
   for(const [k,v] of KW) if(t.includes(k)) return v; return null; }
 const ITENS=['disp','stv','ste','civf'];
-const TIT={resumo:'Resumo Gerencial',disp:'Dispersão de Km',stv:'Stress Test Veículos',ste:'Stress Test Empilhadeiras',civf:'CIVF'};
-const FONTE={resumo:'A soma dos quatro: dispersão de km, stress test de veículos e de empilhadeiras e CIVF.',
+const TIT={resumo:'Resumo Gerencial',total:'Total Frota',disp:'Dispersão de Km',stv:'Stress Test Veículos',ste:'Stress Test Empilhadeiras',civf:'CIVF'};
+const FONTE={resumo:'Os quatro itens que tiram margem: dispersão de km, stress test de veículos e de empilhadeiras e CIVF.',
+  total:'A soma dos quatro: dispersão de km, stress test de veículos e de empilhadeiras e CIVF.',
   disp:'Impacto do Painel KM (Δ km × R$/km, com o balanço de massa) e do KM · Seara.',
   stv:'Soma do Desconto por placa no Stress Test de veículos do Ginfo.',
   ste:'Soma do Desc. Total por equipamento no Stress Test de empilhadeiras do Ginfo.',
@@ -731,7 +773,7 @@ async function leDispersao(){
 async function carregar(){
   set('titSub','Carregando…');
   try{
-    if(!(await ehAdmin())){ document.getElementById('rm-head').innerHTML=''; document.getElementById('rm-body').innerHTML='<tr><td class="loading">O Rouba Margem é restrito aos administradores do portal.</td></tr>'; set('titSub','Acesso restrito'); document.querySelector('.thead-row').style.display='none'; return; }
+    if(!(await ehAdmin())){ document.getElementById('rm-head').innerHTML=''; document.getElementById('rm-body').innerHTML='<tr><td class="loading">O Rouba Margem é restrito aos administradores do portal.</td></tr>'; set('titSub','Acesso restrito'); document.querySelector('.rm-bar').style.display='none'; document.getElementById('vw-resumo').classList.remove('on'); document.getElementById('vw-mat').classList.add('on'); return; }
     if(window.GvizCache&&GvizCache.renova){ try{ await GvizCache.renova(); }catch(e){} }
     zera(); CARREGADO=false;
     const r=await Promise.allSettled([leReceita(),leElite('stv'),leElite('ste'),leElite('civf')]);
@@ -740,9 +782,9 @@ async function carregar(){
   }catch(e){ console.error(e); set('titSub','Erro ao carregar os dados'); document.getElementById('rm-body').innerHTML='<tr><td class="loading">Não foi possível ler os dados agora.</td></tr>'; }
 }
 
-/* ── valor de uma unidade num mês: null = sem dado; a soma (Resumo) junta o que existe ── */
+/* ── valor de uma unidade num mês: null = sem dado; a soma (Total Frota) junta o que existe ── */
 function valor(k,u,vk){
-  if(k==='resumo'){ let s=null; ITENS.forEach(i=>{ const v=valor(i,u,vk); if(v!=null) s=(s||0)+v; }); return s; }
+  if(k==='total'){ let s=null; ITENS.forEach(i=>{ const v=valor(i,u,vk); if(v!=null) s=(s||0)+v; }); return s; }
   if(!TEM[k].has(u+'|'+vk)) return null;
   return (V[k][u]&&V[k][u][vk])||0;
 }
@@ -805,7 +847,9 @@ function atualizar(){
   /* na tela o que saiu da margem é débito (negativo, vermelho) e o que veio a favor é crédito (positivo, verde): Renan, 29/12/2026 */
   const sn=n=>n==null?null:-n;
   const cel=(p,cls)=>{ const n=num(p), z=n==null||Math.abs(p.v)<0.5; return `<td class="num${cls?' '+cls:''}${n==null?' sd':z?' z':p.v>0?' cr':' cg'}"${n==null?'':` title="${esc(fBrl(-p.v))}${p.d>0?' · '+esc(fAv(-p.v/p.d))+' da receita líquida '+(REF==='orc'?'orçada':'remunerada'):''}"`}>${av?fAv(sn(n)):fBrl(sn(n))}</td>`; };
-  const linhas=unis.map(u=>{ const ps=vks.map((vk,i)=>ativo[i]?par(valor(VW,u,vk),recDe(u,vk)):par(null,0)), ac=junta(av?ps.filter(p=>p.d>0):ps); return {u,ps,ac,ord:num(ac)}; })
+  const ehRes=VW==='resumo', KV=ehRes?'total':VW;
+  document.getElementById('vw-resumo').classList.toggle('on',ehRes); document.getElementById('vw-mat').classList.toggle('on',!ehRes);
+  const linhas=unis.map(u=>{ const ps=vks.map((vk,i)=>ativo[i]?par(valor(KV,u,vk),recDe(u,vk)):par(null,0)), ac=junta(av?ps.filter(p=>p.d>0):ps); return {u,ps,ac,ord:num(ac)}; })
     .sort((a,b)=>(a.ord==null)-(b.ord==null)||(b.ord||0)-(a.ord||0)||a.u.localeCompare(b.u));
   /* total: no AV a base é a receita de todas as unidades do recorte, nos meses em que alguma tem dado */
   const tp=vks.map((vk,i)=>{ const c=linhas.map(l=>l.ps[i]); if(!c.some(p=>p.v!=null)) return par(null,0); return par(c.reduce((s,p)=>s+(p.v||0),0),ativo[i]?unis.reduce((s,u)=>s+recDe(u,vk),0):0); });
@@ -814,12 +858,67 @@ function atualizar(){
   const tot='<tr class="total"><td class="tx">Total</td>'+tp.map(p=>cel(p)).join('')+cel(junta(av?tp.filter(p=>p.d>0):tp),'ac')+'</tr>';
   document.getElementById('rm-head').innerHTML=hd;
   document.getElementById('rm-body').innerHTML=linhas.length?corpo+tot:'<tr><td class="loading" colspan="14">Nada no recorte.</td></tr>';
-  const lendo=KM_ST==='lendo'&&(VW==='resumo'||VW==='disp');
+  const lendo=KM_ST==='lendo'&&(VW==='resumo'||VW==='total'||VW==='disp');
   const ts=document.getElementById('titSub');
   ts.textContent=ano+' · '+(vs.length?(vs.length<=3?vs.slice().reverse().join(', '):vs.length+' vigências'):'todas as vigências')+' · '+(us.length?(us.length<=4?us.join(', '):us.length+' unidades'):'todas as unidades')+(lendo?' · lendo a dispersão de km…':'')+(AVISOS.length?' · sem '+AVISOS.join(', '):'');
   ts.title=FONTE[VW]+' Negativo (vermelho) = saiu da margem; positivo (verde) = a favor. Δ BRL = valor em R$; AV = valor ÷ receita líquida '+(REF==='orc'?'orçada':'remunerada')+'. Traço = sem dado no mês; 0 = sem desconto.';
-  encaixaTab();
+  if(ehRes) renderResumo({ano,vks,ativo,unis,av}); else encaixaTab();
   if(window.agendaTopo) try{ agendaTopo(); }catch(e){}
+}
+
+/* ── RESUMO GERENCIAL: cards por item, evolução mensal e ranking por unidade (mesma conta da matriz) ── */
+const RES_IT=[['total','Total Frota'],['disp','Dispersão de Km'],['stv','Stress Test Veículos'],['ste','Stress Test Empilhadeiras'],['civf','CIVF']];
+let chT=null, chInd='total';
+function chSelInd(v){ chInd=v; atualizar(); }
+(function(){ const e=document.getElementById('ch-ind'); if(e) e.innerHTML=RES_IT.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join(''); })();
+/* rótulo de dinheiro do gráfico: 842 · 12,3 mil · 468 mil · 1,25 mi */
+const fCur=v=>{ if(v==null) return ''; const a=Math.abs(v), sg=v<0?'-':''; if(a<0.5) return '0'; if(a<1e3) return sg+Math.round(a);
+  if(a<1e6){ const k=a/1e3; return sg+(k<100?k.toFixed(1).replace('.',',').replace(/,0$/,''):Math.round(k))+' mil'; } return sg+(a/1e6).toFixed(2).replace('.',',')+' mi'; };
+function peItem(rot,at,base,dica){
+  if(at==null||base==null) return `<span title="${dica||''}">${rot} —</span>`;
+  const d=at-base, pct=Math.abs(base)>0.5?d/Math.abs(base)*100:null, r=Math.round(Math.abs(pct==null?d:pct));
+  const cls=r===0?'eq':(d>0?'dn':'up');     // saiu MAIS da margem = vermelho
+  return `<span title="${dica||''}">${rot} <i class="${cls}">${d>=0?'▲':'▼'}</i> ${pct==null?fCur(Math.abs(d)):r+'%'}</span>`;
+}
+function renderResumo(c){
+  const {ano,vks,ativo,unis,av}=c, sn=n=>n==null?null:-n;
+  /* um mês de um item no recorte de unidades: Σ valor e a receita de TODAS as unidades do recorte (como a linha Total da matriz) */
+  const mes=(k,vk,uu)=>{ let v=null; (uu||unis).forEach(u=>{ const x=valor(k,u,vk); if(x!=null) v=(v||0)+x; }); return {v,d:v==null?0:(uu||unis).reduce((s,u)=>s+recDe(u,vk),0)}; };
+  const junta=ps=>{ const q=ps.filter(p=>p.v!=null&&(!av||p.d>0)); return q.length?{v:q.reduce((s,p)=>s+p.v,0),d:q.reduce((s,p)=>s+p.d,0)}:{v:null,d:0}; };
+  const num=p=>p.v==null?null:(av?(p.d>0?p.v/p.d:null):p.v), fmt=n=>av?fAv(sn(n)):fBrl(sn(n));
+  const ms=vks.filter((vk,i)=>ativo[i]), antes=vk=>{ const a=+vk.slice(0,4), m=+vk.slice(5,7); return m===1?(a-1)+'-12':a+'-'+String(m-1).padStart(2,'0'); };
+  const refTx=REF==='orc'?'orçada':'remunerada';
+  document.getElementById('cards').innerHTML=RES_IT.map(([k,nome])=>{
+    const a=junta(ms.map(vk=>mes(k,vk))), n=num(a), cls=n==null||Math.abs(a.v)<0.5?'':(a.v>0?'r':'g');
+    const com=ms.filter(vk=>mes(k,vk).v!=null), ult=com[com.length-1], pri=com[0];
+    const at=ult?num(mes(k,ult)):null, bm=ult?num(mes(k,antes(ult))):null, be=ult&&pri&&pri!==ult?num(mes(k,pri)):null;
+    const km=n==null?'sem dado no período':(av?fBrl(sn(a.v)):(a.d>0?fAv(sn(a.v/a.d))+' da receita líquida':'sem receita no período'));
+    const piores=unis.map(u=>({u,p:junta(ms.map(vk=>({v:valor(k,u,vk),d:recDe(u,vk)})))})).filter(x=>num(x.p)!=null&&x.p.v>0.5).sort((x,y)=>num(y.p)-num(x.p)).slice(0,4)
+      .map(x=>`<div class="kab-l"><span>${esc(x.u)}</span><b>${fmt(num(x.p))}</b></div>`).join('');
+    return `<div class="kpi kgrupo" title="${esc(FONTE[k]||'')}"><div class="kl">${nome}</div><div class="kv ${cls}">${n==null?'—':fmt(n)}</div>`+
+      `<div class="km" title="${av?'Valor em R$':'Valor ÷ receita líquida '+refTx+' das unidades do recorte'}">${km}</div>`+
+      `<div class="pe">${peItem('MoM',at,bm,ult?vigLbl(ult)+' contra '+vigLbl(antes(ult)):'')}${peItem('Evol.',at,be,ult&&pri?vigLbl(ult)+' contra '+vigLbl(pri):'')}</div>`+
+      `<div class="kab">${piores?'<div class="kfx-t">Onde mais sai</div>'+piores:''}</div></div>`; }).join('');
+  document.querySelectorAll('#cards .kgrupo').forEach(k=>k.addEventListener('mouseenter',()=>{ const r=k.getBoundingClientRect(), ab=k.querySelector('.kab'), w=ab?Math.max(ab.scrollWidth,200):200; k.classList.toggle('esq',r.right+8+w>innerWidth-8); }));
+  if(window.DeckCards&&DeckCards.linhaCabe) try{ DeckCards.linhaCabe('#cards .pe',8.5); }catch(e){}
+  /* ranking por unidade do item escolhido, do pior para o melhor */
+  const nomeIt=(RES_IT.find(x=>x[0]===chInd)||RES_IT[0])[1];
+  const rk=unis.map(u=>({u,p:junta(ms.map(vk=>({v:valor(chInd,u,vk),d:recDe(u,vk)})))})).filter(x=>num(x.p)!=null).sort((x,y)=>num(y.p)-num(x.p)||x.u.localeCompare(y.u));
+  set('dq-sub',nomeIt+' · do pior para o melhor');
+  document.getElementById('dstq').innerHTML=rk.length?rk.map((x,i)=>`<div class="dstq-l"><span class="dstq-p">${i+1}º</span><span class="dstq-u">${esc(x.u)}</span><span class="dstq-s ${Math.abs(x.p.v)<0.5?'z':x.p.v>0?'r':'g'}">${fmt(num(x.p))}</span></div>`).join(''):'<div class="loading">Nada no recorte.</div>';
+  /* evolução mensal do item: os 12 meses do ano, mês fora da Vigência fica sem dado; barra no padrão */
+  set('ch-sub',nomeIt+' · por mês · '+(unis.length===UNIS.length?'todas as unidades':unis.join(', '))+(av?' · % da receita líquida '+refTx:''));
+  const cv=document.getElementById('ch-temp'); if(typeof Chart==='undefined'||!cv) return;
+  const claro=document.body.classList.contains('claro'), VERM=claro?'#FF0000':'#FF5252', VERD=claro?'#00B300':'#3BB33B';
+  const cru=vks.map((vk,i)=>ativo[i]?mes(chInd,vk):{v:null,d:0}), data=cru.map(p=>{ const n=num(p); return n==null?null:(av?n*100:n); });   // a barra sobe com o que saiu da margem (como o Impacto do Painel KM); o rótulo leva o sinal da tela (débito negativo)
+  const cor=cru.map(p=>p.v==null?'transparent':(p.v>0?VERM:VERD));
+  const vals=data.filter(v=>v!=null), mn=vals.length?Math.min(0,...vals):0, mx=vals.length?Math.max(0,...vals):0, amp=(mx-mn)||1;
+  if(chT) chT.destroy();
+  chT=new Chart(cv,{type:'bar',data:{labels:vks.map(vigLbl),datasets:[{data,backgroundColor:cor.map(x=>x==='transparent'?x:x+'A6'),borderColor:cor,borderWidth:1,borderRadius:3}]},plugins:typeof ChartDataLabels!=='undefined'?[ChartDataLabels]:[],
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24,bottom:mn<0?22:0}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>av?fAv(-x.raw/100):fBrl(-x.raw)}},
+        datalabels:{display:x=>data[x.dataIndex]!=null,anchor:x=>(data[x.dataIndex]||0)<0?'start':'end',align:x=>(data[x.dataIndex]||0)<0?'bottom':'top',color:claro?'#333':'#F1F5F9',font:{family:'Montserrat',size:12,weight:'700'},formatter:v=>v==null?'':(av?fAv(-v/100):fCur(-v))}},
+      scales:{x:{grid:{display:false},ticks:{color:claro?'#444':'#94A3B8',font:{family:'Montserrat',size:12}},border:{display:false}},y:{display:false,min:mn<0?mn-amp*.04:0,max:mx>0?mx+amp*.06:0}}}});
 }
 
 /* a tabela nunca rola de lado: mede e aperta por degraus até caber (regra 8.4) */
@@ -857,7 +956,7 @@ function aplicaTema(t){
   try{localStorage.setItem('bi_theme',t);}catch(e){}
   const b=document.getElementById('btTema'); if(b) b.innerHTML=t==='light'?_LUA:_SOL;
 }
-function trocaTema(){ aplicaTema(document.body.classList.contains('claro')?'dark':'light'); }
+function trocaTema(){ aplicaTema(document.body.classList.contains('claro')?'dark':'light'); if(typeof atualizar==='function') try{ atualizar(); }catch(e){} }
 let _tema='dark'; try{_tema=localStorage.getItem('bi_theme')||'dark';}catch(e){} aplicaTema(_tema);
 if(sb) carregar(); else set('titSub','Sem conexão com o banco');
 </script>
@@ -877,5 +976,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612291428"></script>
+<script src="../assets/build-check.js?v=202612291443"></script>
 </body></html>
