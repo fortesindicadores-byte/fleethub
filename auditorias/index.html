@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Auditorias · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -387,6 +387,8 @@ body.claro .ms-panel{box-shadow:0 18px 44px rgba(15,23,42,.20), 0 3px 10px rgba(
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-tier"><button class="ms-btn" onclick="toggleMs('ms-tier')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Tier<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-uni"><button class="ms-btn" onclick="toggleMs('ms-uni')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Unidade<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
@@ -502,6 +504,17 @@ function toggleMs(id){document.querySelectorAll('.ms-panel.open').forEach(p=>{if
 document.addEventListener('click',e=>{if(!e.target.closest('.ms-wrap'))document.querySelectorAll('.ms-panel.open').forEach(p=>p.classList.remove('open'));});
 buildMsFilter('ms-tier',['T1','T2']);
 const tiersSel=()=>{const w=document.getElementById('ms-tier');return w&&w._sel&&w._sel.size?w._sel:null;};
+/* FILTRO UNIDADE (Renan, 29/12/2026): pelo nome da tela (nomeUni), nas três visões; a lista segue o Tier marcado */
+const unisSel=()=>{const w=document.getElementById('ms-uni');return w&&w._sel&&w._sel.size?w._sel:null;};
+const uniPassa=raw=>{const us=unisSel();return !us||us.has(nomeUni(raw));};
+function montaUnis(){
+  const ts=tiersSel(), vistos=new Set(), lista=[];
+  [DADOS.dpo,DADOS.dem].forEach(rows=>{(rows||[]).slice(1).forEach(r=>{ if(!r[0]||(ts&&!ts.has(tierDe(r[0])))) return;
+    const n=nomeUni(r[0]); if(!vistos.has(n)){vistos.add(n);lista.push(n);} });});
+  const w=document.getElementById('ms-uni'); if(!w) return;
+  if(w._sel)[...w._sel].forEach(v=>{if(!vistos.has(v))w._sel.delete(v);});
+  buildMsFilter('ms-uni',lista.sort((a,b)=>a.localeCompare(b,'pt-BR')));
+}
 /* SELOS DO TAMANHO DA LINHA (Renan, 19/10/2026: "Maior os selos"): em tela grande a tabela ocupa a
    altura toda, então o selo cresce até a altura de cada linha (altura livre ÷ nº de linhas, menos
    uma folga), entre 30 e 76 px. No celular volta ao tamanho fixo. */
@@ -543,6 +556,7 @@ function periodoPassa(lbl){
 }
 function redesenha(){
   if(!document.getElementById('ms-anos')._items) montaFiltrosTab();
+  montaUnis();
   if(DADOS.dem)render('Demarco',DADOS.dem,'tbl-demarco','leg-demarco');
   if(DADOS.dpo)render('DPO',DADOS.dpo,'tbl-dpo','leg-dpo');
   renderResultado();
@@ -603,7 +617,7 @@ function renderResTab(ano,h){
   if(iDem<0&&iDpo<0){ el.innerHTML=`<div class="loading">Sem ${h} ${ano} nas abas Demarco e DPO/VPO</div>`; return; }
   const ts=tiersSel(), unis=[], porNome={};
   const junta=(rows,i,campo)=>{ if(!rows||!rows.length) return;
-    rows.slice(1).forEach(r=>{ if(!r[0]||(ts&&!ts.has(tierDe(r[0])))) return;
+    rows.slice(1).forEach(r=>{ if(!r[0]||(ts&&!ts.has(tierDe(r[0])))||!uniPassa(r[0])) return;
       const k=_nk(nomeUni(r[0])); let u=porNome[k]; if(!u){ u=porNome[k]={raw:r[0]}; unis.push(u); }
       u[campo]=i>=0?(r[i]||'').trim():null; }); };
   junta(DADOS.dpo,iDpo,'dpo'); junta(DADOS.dem,iDem,'dem');
@@ -710,7 +724,7 @@ function render(tab,rows,elId,legId){
   if(!rows.length){document.getElementById(elId).innerHTML='<div class="loading">Sem dados</div>';return;}
   const head=rows[0];                 // UNIDADE | 1H25 | 2H25 | 1H26 | 2H26
   const ts=tiersSel();
-  const body=rows.slice(1).filter(r=>r[0]&&(!ts||ts.has(tierDe(r[0]))));
+  const body=rows.slice(1).filter(r=>r[0]&&(!ts||ts.has(tierDe(r[0])))&&uniPassa(r[0]));
   if(!body.length){document.getElementById(elId).innerHTML='<div class="loading">Nenhuma unidade no tier escolhido</div>';return;}
   const mapa=CORES[tab]||{};
   // mantém a coluna UNIDADE + só os períodos que têm ao menos um dado
@@ -812,7 +826,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

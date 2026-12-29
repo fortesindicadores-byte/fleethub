@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>MPR — Monthly Performance Review</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -326,6 +326,10 @@ html.deck .tool{border-radius:0;}
         <div class="tit-sub" id="titSub">Carregando…</div>
       </div>
       <div class="filtros">
+        <div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>Ano<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Vigência<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-tier"><button class="ms-btn" onclick="toggleMs('ms-tier')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="M2 13l10 5 10-5"/></svg>Tier<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-kpi"><button class="ms-btn" onclick="toggleMs('ms-kpi')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>KPI<span class="ms-cnt"></span></button>
@@ -681,6 +685,15 @@ function buildMs(id,items){
 }
 document.addEventListener('click',e=>{if(!e.target.closest('.ms-wrap'))document.querySelectorAll('.ms-panel.open').forEach(p=>p.classList.remove('open'));});
 
+/* ANO E VIGÊNCIA (Renan, 29/12/2026): as abas do Termômetro não têm ano (são do ano corrente da planilha),
+   então o Ano tem uma opção só. A Vigência lista os meses com resultado, do mais recente; os 12 meses
+   continuam na tabela e só o dado do mês fora da Vigência some. O YTD é o acumulado do ano das abas Acum. */
+const ANO_MPR='2026';
+const vigLblM=m=>MESES[m-1].toLowerCase()+'/'+ANO_MPR.slice(2);
+function mesOk(m){const s=getMsValues('ms-vig');return !s.length||s.includes(vigLblM(m));}
+function mesesComDado(){const ms=new Set();
+  Object.values(MODEL).forEach(u=>Object.values(u).forEach(t=>Object.values(t).forEach(o=>Object.keys(o).forEach(m=>{if(o[m]&&o[m].q2)ms.add(+m);}))));
+  return [...ms].sort((a,b)=>b-a);}
 // ── render ──
 const NCOLS=1+1+1+1+12+4;   // uni, plan, ano, ytd, 12, 4 campos (sem LE FY)
 function valCard(ind,num,pts,kind,extra){
@@ -703,7 +716,7 @@ function group(ind,label,unitKey,isGeo,monthsFn,acumFn){
   const onclick=isGeo?`onclick="toggleGeo('${ind.replace(/'/g,"\\'")}','${label.replace(/'/g,"\\'")}')"`:'';
   // séries do mês
   const cells2026=[],ptsArr=[],numArr=[];
-  for(let m=1;m<=12;m++){const c=monthsFn(m);const num=c?c.num:null;const pts=c?c.pts:null;cells2026.push({num,pts});if(num!=null)numArr.push(num);if(pts!=null)ptsArr.push(pts);}
+  for(let m=1;m<=12;m++){const c=mesOk(m)?monthsFn(m):null;const num=c?c.num:null;const pts=c?c.pts:null;cells2026.push({num,pts});if(num!=null)numArr.push(num);if(pts!=null)ptsArr.push(pts);}
   // YTD vem do ACUMULADO do ano (abas "<tier> - Acum"), não da média dos meses
   const ytd=acumFn?acumFn():null;
   const ytdNum=ytd?ytd.num:null, ytdPts=ytd?ytd.pts:null;
@@ -781,10 +794,10 @@ function exportExcel(){
     if(!geos.length)return;
     geos.forEach(g=>{
       const us=GEOS[g].filter(u=>unitHasInd(ind,u,ts)&&(!uniSel.size||uniSel.has(u)));
-      const gy=acumGeo(ind,us,ts), gm=[];for(let m=1;m<=12;m++)gm.push(geoMonth(ind,us,m,ts));
+      const gy=acumGeo(ind,us,ts), gm=[];for(let m=1;m<=12;m++)gm.push(mesOk(m)?geoMonth(ind,us,m,ts):null);
       body+=`<tr><td>${esc(indShort(ind))}</td><td><b>GEO ${esc(g)}</b></td><td>${esc(meta)}</td><td>${gy&&gy.num!=null?esc(fmtKind(gy.num,kind)):''}</td>${gm.map(c=>`<td>${vc(c,kind)}</td>`).join('')}<td></td><td></td><td></td><td></td></tr>`;
       us.forEach(u=>tiersOf(ind,u,ts).forEach(t=>{
-        const uk=u+'|'+t, yy=acumUnitTier(ind,u,t), mm=[];for(let m=1;m<=12;m++)mm.push(unitTierMonth(ind,u,t,m));
+        const uk=u+'|'+t, yy=acumUnitTier(ind,u,t), mm=[];for(let m=1;m<=12;m++)mm.push(mesOk(m)?unitTierMonth(ind,u,t,m):null);
         body+=`<tr><td>${esc(indShort(ind))}</td><td>${esc(u+' · '+tierLabel(t))}</td><td>${esc(meta)}</td><td>${yy&&yy.num!=null?esc(fmtKind(yy.num,kind)):''}</td>${mm.map(c=>`<td>${vc(c,kind)}</td>`).join('')}<td>${esc(getFld(ind,uk,'causa'))}</td><td>${esc(getFld(ind,uk,'acao'))}</td><td>${esc(getFld(ind,uk,'resp'))}</td><td>${esc(getFld(ind,uk,'prazo'))}</td></tr>`;
       }));
     });
@@ -809,6 +822,8 @@ async function atualizar(){
     build(rows);
     buildAcum(acumParts.flat());
     await loadFields();               // Causa/Ação/Resp/Prazo compartilhados (Supabase)
+    buildMs('ms-ano',[ANO_MPR]);
+    buildMs('ms-vig',mesesComDado().map(vigLblM));
     buildMs('ms-tier',TIERS.filter(t=>rows.some(r=>r.tier===t)));
     buildMs('ms-kpi',INDS.map(indShort));
     buildMs('ms-geo',Object.keys(GEOS).sort());
@@ -859,6 +874,6 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 </body>
 </html>

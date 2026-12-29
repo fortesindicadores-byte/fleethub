@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -616,6 +616,13 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
             <div class="ms-list" id="ms-vig-list"></div>
           </div>
         </div>
+        <div class="ms-wrap" id="ms-uni-wrap">
+          <button class="ms-btn" id="ms-uni-btn" onclick="toggleMs('uni')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg><span class="ms-nome">Unidade</span><span class="ms-lbl" id="ms-uni-lbl">Todas</span><span class="ms-cnt" id="ms-uni-cnt"></span></button>
+          <div class="ms-panel" id="ms-uni-panel">
+            <div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…" oninput="filtraMs('uni',this.value)"></div>
+            <div class="ms-list" id="ms-uni-list"></div>
+          </div>
+        </div>
       </div>
       <button class="tool cortina-btn" id="cortinaBtn" onclick="trocaCortina()"></button>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
@@ -825,6 +832,10 @@ const PESO_LABELS = {
 /* ── Estado ── */
 let RAW = [];
 let selVig = [];
+/* filtro Unidade (Renan, 29/12/2026): cards, gráficos e Ranking seguem; o Pódio é sempre o do programa inteiro */
+let selUni = [];
+const uniOk = r => !selUni.length || selUni.includes(r.unit);
+const RAWU = () => selUni.length ? RAW.filter(uniOk) : RAW;
 /* Ano é o 1º filtro (Renan, 05/12/2026: "Estamos virando ano"): a Vigência lista só os
    meses dos anos marcados, e Vigência em "Todas" = todos os meses dos anos marcados
    (Ano em "Todos" = todos os anos, como antes). Abre no ano do último mês FECHADO
@@ -952,6 +963,10 @@ function populateFilters() {
   updateMsBtn('ano');
   _VIGS_TODAS = vigs;
   montaVig();
+  const unis = [...new Set(RAW.map(r => r.unit))].sort((a,b) => a.localeCompare(b,'pt-BR'));
+  selUni = selUni.filter(u => unis.includes(u));
+  buildMsFilter('uni', unis);
+  updateMsBtn('uni');
 }
 // a Vigência lista só os meses dos anos marcados; o que sair do ano sai da seleção
 function montaVig() {
@@ -975,7 +990,7 @@ function buildMsFilter(key, opts) {
     `<div class="ms-opt all-opt" onclick="toggleAll('${key}')"><input type="checkbox" id="chk-${key}-all"> <label style="cursor:pointer" for="chk-${key}-all">${key==='ano'?'Todos':'Todas'}</label></div>` +
     opts.map(o => {
       const lbl = key === 'vig' ? vigLabel(o) : o;
-      const safe = o.replace(/\//g,'_');
+      const safe = o.replace(/[^A-Za-z0-9]/g,'_');
       return `<div class="ms-opt" onclick="toggleOpt('${key}','${o}')">
         <input type="checkbox" id="chk-${key}-${safe}" value="${o}">
         <label style="cursor:pointer;flex:1" for="chk-${key}-${safe}">${lbl}</label>
@@ -1005,8 +1020,8 @@ function onlyOpt(key, val) {
   updateMsBtn(key); anoMudou(key); renderAll();
 }
 
-function getSelArr(key) { return key==='vig'?selVig:key==='ano'?selAno:[]; }
-function setSelArr(key,v){ if(key==='vig') selVig=v; else if(key==='ano') selAno=v; }
+function getSelArr(key) { return key==='vig'?selVig:key==='ano'?selAno:key==='uni'?selUni:[]; }
+function setSelArr(key,v){ if(key==='vig') selVig=v; else if(key==='ano') selAno=v; else if(key==='uni') selUni=v; }
 // clique em Ano ou Vigência: a escolha passa a ser da pessoa; Ano novo refaz a lista de meses
 function anoMudou(key) { if (key==='ano'||key==='vig') _anoAuto = false; if (key==='ano') montaVig(); }
 function getOpts(key) {
@@ -1021,7 +1036,7 @@ function updateMsBtn(key) {
   const all = sel.length === 0 || (key !== 'ano' && sel.length === opts.length);
   const lbl = document.getElementById(`ms-${key}-lbl`);
   const cnt = document.getElementById(`ms-${key}-cnt`);
-  const dispLbl = key==='ano' ? (all ? 'Todos' : sel.slice().sort().join(', ')) : all ? 'Todas' : (sel.length===1 ? vigLabel(sel[0]) : `${sel.length} selecionadas`);
+  const dispLbl = key==='ano' ? (all ? 'Todos' : sel.slice().sort().join(', ')) : all ? 'Todas' : (sel.length===1 ? (key==='uni' ? sel[0] : vigLabel(sel[0])) : `${sel.length} selecionadas`);
   lbl.textContent = dispLbl;
   cnt.style.display = (!all && sel.length>0) ? 'inline-block' : 'none';   // '' devolvia ao CSS (.ms-cnt{display:none}) e a contagem nunca aparecia
   cnt.textContent = sel.length;
@@ -1046,7 +1061,7 @@ function filtraMs(key, q) {
 }
 
 document.addEventListener('click', e => {
-  ['ano','vig'].forEach(key => {
+  ['ano','vig','uni'].forEach(key => {
     const wrap = document.getElementById(`ms-${key}-wrap`);
     if (wrap && !wrap.contains(e.target)) {
       document.getElementById(`ms-${key}-panel`)?.classList.remove('open');
@@ -1055,9 +1070,9 @@ document.addEventListener('click', e => {
 });
 
 /* ── Filtragem ── */
-function getFiltered() {
+function getFiltered(todas) {
   const ef = vigsAtivas();
-  return RAW.filter(r => ef.length===0 || ef.includes(r.vig));
+  return RAW.filter(r => (ef.length===0 || ef.includes(r.vig)) && (todas || uniOk(r)));
 }
 
 /* ── Acumulado da janela (Renan, 06/08): com várias vigências filtradas, o
@@ -1065,7 +1080,7 @@ function getFiltered() {
    o escopo 'ano' do Ginfo para os % por filial e pondera as linhas 1/0.
    Devolve linhas por unidade no mesmo shape do RAW; null = sem dado do
    acumulado (ex.: render vindo do cache antes do load) → cai na média. */
-function eliteAcumRows() {
+function eliteAcumRows(todas) {
   if (!window.GerotBase || !GerotBase.acumFor) return null;
   const vigsSel = vigsAtivas().length ? vigsAtivas() : [...new Set(RAW.map(r => r.vig))];
   if (vigsSel.length <= 1) return null;                     // 1 vigência: fluxo normal
@@ -1076,6 +1091,7 @@ function eliteAcumRows() {
   const m = new Map();
   recs.forEach(r => {
     if (!(r.unit in NOMES)) return;
+    if (!todas && !uniOk(r)) return;
     if (!m.has(r.unit)) m.set(r.unit, { unit: r.unit, f: {} });
     m.get(r.unit).f[r.field] = r.atg;
   });
@@ -1095,8 +1111,10 @@ function renderAll() {
   const acum = eliteAcumRows();          // janela multi-vig → acumulado
   renderHero(acum || data);
   renderIndCards(acum || data);
-  renderRanking(acum || data);
-  renderPodio(acum || data);
+  // Ranking e Pódio saem de TODAS as unidades: a posição é a do programa (o Ranking mostra só as filtradas, com a posição real)
+  const dataT = selUni.length ? getFiltered(true) : data, acumT = selUni.length ? eliteAcumRows(true) : acum;
+  renderRanking(acumT || dataT);
+  renderPodio(acumT || dataT);
   renderChart();
   renderIndChart(data);
 }
@@ -1107,8 +1125,9 @@ function renderAll() {
    recorte, contra o primeiro mês do ano). Variação em %. O mês corrente (prévia) só conta quando é o único do recorte. */
 function _vigK(v){ const p=String(v).split('/'); return p[0].length===4 ? (+p[0])*12+(+p[1]) : (+p[1])*12+(+p[0]); }
 function deltasDe(f){
-  const val=v=>getFieldAvg(RAW.filter(r=>r.vig===v), f);
-  const todas=[...new Set(RAW.map(r=>r.vig))].filter(v=>val(v)!=null).sort((a,b)=>_vigK(a)-_vigK(b));
+  const RU=RAWU();
+  const val=v=>getFieldAvg(RU.filter(r=>r.vig===v), f);
+  const todas=[...new Set(RU.map(r=>r.vig))].filter(v=>val(v)!=null).sort((a,b)=>_vigK(a)-_vigK(b));
   const at=vigsAtivas(); let rec=todas.filter(v=>!at.length||at.includes(v));
   const hj=new Date(), kHj=hj.getFullYear()*12+hj.getMonth()+1; if(rec.length>1) rec=rec.filter(v=>_vigK(v)!==kHj);
   if(!rec.length) return null;
@@ -1196,11 +1215,11 @@ function getRankingData(data) {
 
 /* ── Ranking table ── */
 function renderRanking(data) {
-  const rows = getRankingData(data);
+  const rows = getRankingData(data).map((r, i) => (r._rank = i+1, r)).filter(uniOk);
   const tbody = document.getElementById('ranking-tbody');
   const medals = ['🥇','🥈','🥉'];
-  tbody.innerHTML = rows.map((r, i) => {
-    const rank = i+1;
+  tbody.innerHTML = rows.map(r => {
+    const rank = r._rank, i = rank-1;
     const sc = scorePill(r.pont);
     const p = (v,invert=false) => v==null ? '<span class="ind-dash">—</span>' : `<span class="${indClass(v,invert)}">${v.toFixed(0)}%</span>`;
     return `<tr class="rank-${rank<=3?rank:'x'}">
@@ -1365,7 +1384,7 @@ function renderChart() {
   const LABELS   = ['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
 
   // os meses dos anos marcados no filtro Ano (sem ano marcado, todos, como antes)
-  const RAWA = selAno.length ? RAW.filter(r => selAno.includes(anoDe(r.vig))) : RAW;
+  const RAWA = selAno.length ? RAWU().filter(r => selAno.includes(anoDe(r.vig))) : RAWU();
   // Mapa: mês(1-12) → lista de vigs com esse mês
   const vigsByMonth = {};
   RAWA.forEach(r => {
@@ -1686,6 +1705,7 @@ function setVw(v){
   document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
   document.querySelectorAll('.vw').forEach(x=>x.classList.toggle('on', x.id==='vw-'+v));
   set('tit', TIT[v]||'');
+  const _wu=document.getElementById('ms-uni-wrap'); if(_wu) _wu.style.display = v==='podio' ? 'none' : '';   // o Pódio é o do programa inteiro
   if(RAW.length) setTimeout(redesenhaGraficos,30);   // canvas escondido nasce com 0px
 }
 document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.addEventListener('click',()=>setVw(b.dataset.vw)));
@@ -1771,7 +1791,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 <script>
 /* layout novo: o Score vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */

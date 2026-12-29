@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231139">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Acessos · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -446,6 +446,10 @@ table.dre td.num,table.dre th.num{white-space:nowrap;}
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-usr"><button class="ms-btn" onclick="toggleMs('ms-usr')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Usuário<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-uni"><button class="ms-btn" onclick="toggleMs('ms-uni')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Unidade<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-perf"><button class="ms-btn" onclick="toggleMs('ms-perf')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Perfil<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-pan"><button class="ms-btn" onclick="toggleMs('ms-pan')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>Painel<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-mes"><button class="ms-btn" onclick="toggleMs('ms-mes')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>Mês<span class="ms-cnt"></span></button>
@@ -575,9 +579,20 @@ function montaMes(){
   if(w._sel instanceof Set) [...w._sel].forEach(v=>{ if(!lista.includes(v)) w._sel.delete(v); });
   buildMs('ms-mes',lista,mesLbl);
 }
+/* FILTROS UNIDADE E PERFIL (Renan, 29/12/2026): pelo cadastro de quem acessou (fca_profiles). Unidade = a sigla
+   (sem tier); admin sem unidade = Corporativo. Perfil = Admin ou o cargo do cadastro. Acesso de quem não
+   tem cadastro fica em "Sem cadastro". */
+let UNI_UID={}, PERF_UID={};
+function montaPerfis(){ UNI_UID={}; PERF_UID={};
+  PROFILES.forEach(p=>{ const us=[...new Set(resolveUnis(p.unidade).map(c=>c.split(' ')[0]))];
+    UNI_UID[p.user_id]=us.length?us:[p.is_admin?'Corporativo':'Sem unidade'];
+    PERF_UID[p.user_id]=p.is_admin?'Admin':(p.cargo||(p.time_frota?'Time Frota':'Gestor de Frota')); }); }
+const unisDe=r=>UNI_UID[r.uid]||['Sem cadastro'], perfDe=r=>PERF_UID[r.uid]||'Sem cadastro';
 function filtered(){
   const fu=new Set(getMsValues('ms-usr')),fp=new Set(getMsValues('ms-pan')),fm=new Set(getMsValues('ms-mes')),fa=new Set(anosSel());
-  return ROWS.filter(r=>(!fa.size||fa.has(r.mes.slice(0,4)))&&(!fu.size||fu.has(r.email))&&(!fp.size||fp.has(r.painel))&&(!fm.size||fm.has(r.mes)));
+  const fn=new Set(getMsValues('ms-uni')),ff=new Set(getMsValues('ms-perf'));
+  return ROWS.filter(r=>(!fa.size||fa.has(r.mes.slice(0,4)))&&(!fu.size||fu.has(r.email))&&(!fp.size||fp.has(r.painel))&&(!fm.size||fm.has(r.mes))
+    &&(!fn.size||unisDe(r).some(u=>fn.has(u)))&&(!ff.size||ff.has(perfDe(r))));
 }
 const getGrid=()=>({color:document.body.classList.contains('claro')?'rgba(15,23,42,.08)':'rgba(255,255,255,.06)'});
 const getTick=(sz=10)=>({color:document.body.classList.contains('claro')?'#4A5568':'#B2BCD2',font:{family:'Montserrat',size:sz}});
@@ -758,11 +773,17 @@ async function initApp(){
   LAST_ACCESS={};
   all.forEach(r=>{ const uid=r.user_id; if(!uid)return; const dt=new Date(r.created_at); if(!LAST_ACCESS[uid]||dt>LAST_ACCESS[uid])LAST_ACCESS[uid]=dt; });
   // perfis por unidade (admin lê todos via RLS) — base do farol de cadastro
-  try{ const {data:profs}=await sb.from('fca_profiles').select('user_id,nome,unidade,is_admin'); PROFILES=profs||[]; }
+  try{ let rp=await sb.from('fca_profiles').select('user_id,nome,unidade,is_admin,cargo,time_frota');
+    if(rp.error) rp=await sb.from('fca_profiles').select('user_id,nome,unidade,is_admin');   // sem as colunas de cargo no banco
+    PROFILES=rp.data||[]; }
   catch(e){ PROFILES=[]; }
+  montaPerfis();
   // exclui o "Hub (entrada)" da contagem — é só a entrada no portal, não um painel
   ROWS=all.map(r=>{const dt=new Date(r.created_at);return {uid:r.user_id||null,email:r.email||'(sem e-mail)',painel:r.painel||'hub',dt,dia:diaKey(dt),mes:mesKey(dt)};}).filter(r=>r.painel!=='hub');
   buildMs('ms-usr',[...new Set(ROWS.map(r=>r.email))].sort());
+  { const fim=['Corporativo','Sem unidade','Sem cadastro'], ord=(a,b)=>(fim.indexOf(a)-fim.indexOf(b))||a.localeCompare(b,'pt-BR');
+    buildMs('ms-uni',[...new Set(ROWS.flatMap(unisDe))].sort(ord));
+    buildMs('ms-perf',[...new Set(ROWS.map(perfDe))].sort(ord)); }
   buildMs('ms-pan',[...new Set(ROWS.map(r=>r.painel))].sort((a,b)=>nomePainel(a).localeCompare(nomePainel(b))),nomePainel);
   MESES_ALL=[...new Set(ROWS.map(r=>r.mes))].sort().reverse();
   { const anos=[...new Set(MESES_ALL.map(m=>m.slice(0,4)))], h=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})),
@@ -851,7 +872,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231139"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291022">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Scorecard · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -525,6 +525,8 @@ html.deck #cards .kpi.kpont .km.kdl{margin-top:8px!important;font-size:11px;}
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-uni"><button class="ms-btn" onclick="toggleMs('ms-uni')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Unidade<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-tier"><button class="ms-btn" onclick="toggleMs('ms-tier')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Tier<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
@@ -790,9 +792,16 @@ function buildMsFilter(id,items){const wrap=document.getElementById(id);if(!wrap
 function setMsOptions(id,items){const wrap=document.getElementById(id);if(!wrap)return;wrap._items=items;if(wrap._sel&&wrap._sel.size){[...wrap._sel].forEach(v=>{if(!items.includes(v))wrap._sel.delete(v);});}if(wrap._render)wrap._render(wrap.querySelector('.ms-search input').value||'');}
 // ── Cascata: cada filtro mostra só opções existentes nas linhas que passam pelos DEMAIS ──
 // Predicado de uma linha ICS para um filtro, ignorando o próprio (except).
+/* FILTRO TIER (Renan, 29/12/2026): T1 = Empurradas e o armazém de Cuiabá (UNI_T1), T2 = CDDs e o CDI.
+   Vale como um recorte de unidades: as unidades do tier marcado, cruzadas com o filtro Unidade. */
+const tierDeUni=u=>UNI_T1.has(u)?'T1':'T2';
+const tierOkU=u=>{const t=getMsValues('ms-tier');return !t.length||t.includes(tierDeUni(u));};
+function unisEf(){const su=getMsValues('ms-uni'),t=getMsValues('ms-tier');if(!t.length)return su;
+  const base=(su.length?su:UNI_LIST).filter(tierOkU);return base.length?base:['—'];}
 function rowPassesExcept(o,except){
   if(except!=='vig'){const selVig=getMsValues('ms-vig');if(selVig.length&&!selVig.includes(vigLbl(o.vigD)))return false;if(!selVig.length&&!anoOk(vigLbl(o.vigD)))return false;}
-  if(except!=='uni'){const selUni=getMsValues('ms-uni');if(selUni.length&&!selUni.includes(o.unidade))return false;}
+  if(except!=='uni'){const selUni=unisEf();if(selUni.length&&!selUni.includes(o.unidade))return false;}
+  else if(!tierOkU(o.unidade))return false;
   return true;
 }
 function refreshCascade(){
@@ -1050,7 +1059,7 @@ function angICS(A){
 function atualizar(){
   if(!ICS.length)return;
   refreshCascade();
-  const selVig=getMsValues('ms-vig'),selUni=getMsValues('ms-uni');
+  const selVig=getMsValues('ms-vig'),selUni=unisEf();
   const cands=(selVig.length?VIGS.filter(d=>selVig.includes(vigLbl(d))):vigsAno()).sort((a,b)=>vigKeyN(a)-vigKeyN(b));
   const selD=cands.length?cands[cands.length-1]:(VIGS[VIGS.length-1]||null);
   if(!selD){return;}
@@ -1278,7 +1287,7 @@ function chartTemporal(selD){
   if(typeof Chart==='undefined'||!selD)return;
   _lastSelD=selD;
   const isLight=document.body.classList.contains('claro');
-  const selUni=getMsValues('ms-uni'),selVig=getMsValues('ms-vig');
+  const selUni=unisEf(),selVig=getMsValues('ms-vig');
   const unisSel=selUni.length?selUni.filter(u=>UNI_LIST.includes(u)):UNI_LIST.slice();
   const ind=CH_INDS.find(c=>c.key===chInd)||CH_INDS[0];
   const yr=selD.getFullYear();
@@ -1383,6 +1392,7 @@ function applyData(d){
   buildMsFilter('ms-vig',vigItems.filter(anoOk));
   if(!vw._manual){vw._manual=true;vw.querySelector('.ms-list').addEventListener('click',()=>{_vigAuto='';_anoAuto=false;});}
   buildMsFilter('ms-uni',[...new Set(ICS.map(o=>o.unidade))].sort());
+  buildMsFilter('ms-tier',['T1','T2']);
   atualizar();
 }
 
@@ -1684,14 +1694,14 @@ initPdfExport({
 });
 </script>
 <script src="../assets/apresentacao-base.js?v=202611292200"></script>
-<script src="../assets/sc-apresentacao.js?v=202611242100"></script>
+<script src="../assets/sc-apresentacao.js?v=202612291600"></script>
 <script>
 function gerarApresentacao(){
   if(!ICS.length){ alert('Os dados ainda estão carregando.'); return; }
   ApresBase.botao(document.getElementById('btApres'),aviso=>ScApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612291022"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

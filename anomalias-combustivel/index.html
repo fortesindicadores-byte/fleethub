@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Anomalias de Combustível · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -487,6 +487,8 @@ table.dre.hist td.dif{color:var(--ambar)!important;font-weight:700;}
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-proj"><button class="ms-btn" onclick="toggleMs('ms-proj')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Projeto<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 12h2M11 12h2M16 12h2"/></svg>Placa<span class="ms-cnt"></span></button>
+          <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-tipo"><button class="ms-btn" onclick="toggleMs('ms-tipo')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Tipo<span class="ms-cnt"></span></button>
           <div class="ms-panel"><div class="ms-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-sit"><button class="ms-btn" onclick="toggleMs('ms-sit')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Situação<span class="ms-cnt"></span></button>
@@ -678,7 +680,7 @@ document.addEventListener('click',e=>{ if(!e.target.closest('.ms-wrap')) documen
 
 function passa(a,ignora){
   const t=(id,v)=>ignora===id||!getSel(id).length||(Array.isArray(v)?v.some(x=>getSel(id).includes(x)):getSel(id).includes(v));
-  return t('ms-ano',a.vig.slice(0,4))&&t('ms-vig',a.vig)&&t('ms-uni',a.uni)&&t('ms-proj',a.pre)&&t('ms-tipo',a.tiposL)&&t('ms-sit',sitDe(a));
+  return t('ms-ano',a.vig.slice(0,4))&&t('ms-vig',a.vig)&&t('ms-uni',a.uni)&&t('ms-proj',a.pre)&&t('ms-placa',a.placa_origem||a.placa)&&t('ms-tipo',a.tiposL)&&t('ms-sit',sitDe(a));
 }
 function opcoes(id,f){ const s=new Set(getSel(id)); ANOM.forEach(a=>{ if(passa(a,id)) [].concat(f(a)).forEach(v=>s.add(v)); }); return [...s]; }
 function montaFiltros(){
@@ -692,6 +694,7 @@ function refazFiltros(){
   buildMs('ms-vig',opcoes('ms-vig',a=>a.vig).sort().reverse(),render,vigRot);
   buildMs('ms-uni',opcoes('ms-uni',a=>a.uni).sort(),render);
   buildMs('ms-proj',opcoes('ms-proj',a=>a.pre).sort(),render);
+  buildMs('ms-placa',opcoes('ms-placa',a=>a.placa_origem||a.placa).filter(Boolean).sort(),render);   // filtro Placa (Renan, 29/12/2026)
   buildMs('ms-tipo',Object.keys(TIPO).filter(k=>opcoes('ms-tipo',a=>a.tiposL).includes(k)),render,k=>TIPO[k]||k);
   buildMs('ms-sit',['aberto','ajustado','corrigido','correto'],render,k=>SIT[k]);
 }
@@ -750,7 +753,7 @@ function render(){
         +`<td class="num">${a.impacto_l==null?'—':br(+a.impacto_l)}</td><td title="${esc(a.auto_obs||'')}">${a.api_n?`${esc(a.auto_fonte||'')} · ${br(+a.api_litros)} L`:'—'}</td><td title="${esc(a.auto_obs||'')}">${sitHtml(s)}</td></tr>`; }).join('')+'</tbody></table>';
   set('pe-anom','Placa-mês com Km/L fora de 35% para mais ou para menos da referência (o mesmo modelo no mês; sem modelo, o projeto no mês; sem os dois, a própria placa nos outros meses), litros sem km ou R$/L fora de R$ 1,50 a R$ 12,00, com 200 L ou mais no mês. Números do ERP (com as correções por abastecimento). Ajustada pelas APIs: o robô achou os abastecimentos da placa no Pró-Frotas, Gasola ou SUMA e eles fecham com a referência; esses números entram no consumo. Em aberto: não fecha nem no ERP nem nas APIs. Clique na linha para abrir o histórico de abastecimentos da placa e corrigir km e litros.');
   // correções
-  const C=[...CORR.values()].map(c=>({...c,a:ANOM.find(a=>a.chave===c.chave)})).filter(c=>{ const a=c.a||{vig:c.ym,uni:'—',pre:projPre(c.projeto),tiposL:[]}; const ss=getSel('ms-sit').filter(x=>x!=='aberto'); return passa(a,'ms-sit')&&(!ss.length||ss.includes(c.status)); })
+  const C=[...CORR.values()].map(c=>({...c,a:ANOM.find(a=>a.chave===c.chave)})).filter(c=>{ const a=c.a||{vig:c.ym,uni:'—',pre:projPre(c.projeto),tiposL:[],placa:c.placa,placa_origem:c.placa_origem}; const ss=getSel('ms-sit').filter(x=>x!=='aberto'); return passa(a,'ms-sit')&&(!ss.length||ss.includes(c.status)); })
     .sort((x,y)=>String(y.updated_at||'').localeCompare(String(x.updated_at||'')));
   const par=(e,c)=>c==null||c===''?`${br(+e)}`:`${br(+e)} → <b>${br(+c)}</b>`;
   $('tab-corr').innerHTML=!C.length?'<div class="vazio-l">Nenhuma correção lançada no recorte.</div>'
@@ -1001,7 +1004,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

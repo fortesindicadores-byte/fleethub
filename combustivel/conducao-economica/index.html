@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Condução Econômica · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -618,6 +618,11 @@ table.dre thead th.sortable:hover{color:var(--laranja);}
       <div class="ms-wrap" id="ms-mod"><button class="ms-btn" onclick="toggleMs('ms-mod')">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 10h4l4 4v2h-8z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>
         Modelo<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
+      </div>
+      <div class="ms-wrap" id="ms-pla" title="Placa mais rodada pelo motorista no mês"><button class="ms-btn" onclick="toggleMs('ms-pla')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 12h2M11 12h2M16 12h2"/></svg>
+        Placa<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div>
       </div>
       <div class="ms-wrap" id="ms-eleg"><button class="ms-btn" onclick="toggleMs('ms-eleg')">
@@ -1294,6 +1299,7 @@ function populateFilters(){
   setMsOptions('ms-uni',  [...new Set(RAW.map(r=>COD_OF[r.unit]||'—'))].sort((a,b)=>a.localeCompare(b,'pt')));
   setMsOptions('ms-mot',  [...new Set(RAW.map(r=>r.unit))].sort((a,b)=>a.localeCompare(b,'pt')));
   setMsOptions('ms-mod',  [...new Set(RAW.map(r=>r.modelo))].sort((a,b)=>a===SEM_MOD?1:b===SEM_MOD?-1:a.localeCompare(b,'pt')));
+  setMsOptions('ms-pla',  [...new Set(RAW.map(plDe).filter(Boolean))].sort());   // filtro Placa (Renan, 29/12/2026): a placa mais rodada no mês
   setMsOptions('ms-eleg', ['Sim','Não']);
 }
 
@@ -1340,9 +1346,10 @@ function selVigKeys(){ return getMsValues('ms-vig').map(l=>L2V[l]).filter(Boolea
 const SEM_MOD = 'Sem modelo';
 function modeloDe(placa){ const at = placa ? ATIVOS[placaNorm(placa)] : null; return (at && (at.modelo || at.marca)) || SEM_MOD; }
 // unidade + motorista + modelo — o recorte do topo SEM a vigência
+const plDe = r => r.placa ? String(r.placa).toUpperCase().trim() : '';
 function passaUMM(r){
-  const su=getMsValues('ms-uni'), sm=getMsValues('ms-mot'), sd=getMsValues('ms-mod');
-  return (!su.length || su.includes(COD_OF[r.unit]||'—')) && (!sm.length || sm.includes(r.unit)) && (!sd.length || sd.includes(r.modelo));
+  const su=getMsValues('ms-uni'), sm=getMsValues('ms-mot'), sd=getMsValues('ms-mod'), sp=getMsValues('ms-pla');
+  return (!su.length || su.includes(COD_OF[r.unit]||'—')) && (!sm.length || sm.includes(r.unit)) && (!sd.length || sd.includes(r.modelo)) && (!sp.length || sp.includes(plDe(r)));
 }
 
 /* ── Render ── */
@@ -2265,7 +2272,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612231110"></script>
+<script src="../../assets/build-check.js?v=202612291542"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

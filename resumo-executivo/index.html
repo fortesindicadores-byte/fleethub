@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <title>Resumo Executivo</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -330,6 +330,8 @@ html.deck .box li.hl,html.deck .box.pos li.hl,html.deck .box.neg li.hl,html.deck
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Vigência<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-uni"><button class="ms-btn" onclick="toggleMs('ms-uni')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Unidade<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
@@ -474,7 +476,7 @@ function compDPO(rows){const hdr=rows[0]||[];let li=-1;for(let i=hdr.length-1;i>
 function compDemarco(rows){const hdr=rows[0]||[];let li=-1;for(let i=hdr.length-1;i>=1;i--){if(rows.slice(1).some(r=>/Nível/i.test(String(r[i]||'')))){li=i;break;}}const out={top:[],bad:[],improved:[],worsened:[],sem:''};if(li<0)return out;out.sem=String(hdr[li]||'');const pj=li-1;rows.slice(1).forEach(r=>{const code=String(r[0]||'').trim();const m=String(r[li]||'').match(/Nível\s*(\d+)/i);if(!code||!m)return;const lv=+m[1];const pm=pj>=1?String(r[pj]||'').match(/Nível\s*(\d+)/i):null;const prev=pm?+pm[1]:null;if(lv===1)out.top.push(code);if(lv>=4)out.bad.push({code,lv});if(prev!=null&&lv<prev)out.improved.push({code,prev,lv});if(prev!=null&&lv>prev)out.worsened.push({code,prev,lv});});return out;}
 // conta DRE → pacote
 const PAC={'Combustíveis Veiculos e Equipamentos':'Combustível','Combustíveis':'Combustível','Fluídos (Arla)':'Combustível','Arla':'Combustível','Estorno de ICMS não Aproveitado':'ICMS','ICMS Crédito Presumido':'ICMS','Manutenção de Veículos e Equipamentos':'Manutenção','Materiais e Ferramentas de Oficina':'Manutenção','Lavação de Veículos':'Manutenção','Manutenção de Carrocerias':'Manutenção','Personalização/Padronização de Veículos':'Manutenção','Personalização e Padronização de Veículos':'Manutenção','Contratos de Manutenção Fabricante':'Manutenção','Consertos e Recapagens de Pneus':'Pneus','Pneus e Camaras':'Pneus','Recapagens e Outros Serviços':'Pneus','Pneus Novos':'Pneus','IPVA e Licenciamento de Veículos':'Seguros e licenças','Seguro de Veículos e Equipamentos':'Seguros e licenças'};
-function compFCA(rows){const today=new Date();today.setHours(0,0,0,0);const recs=[];rows.forEach(r=>{const d=parseD(r[1]);if(!d)return;const st=String(r[8]||'');const prazo=parseD(r[7]);const concl=/conclu/i.test(st)?'C':/andamento/i.test(st)?'A':'N';const venc=concl==='C'?false:(prazo&&prazo<today);recs.push({k:vigKeyN(d),concl,venc});});return recs;}
+function compFCA(rows){const today=new Date();today.setHours(0,0,0,0);const recs=[];rows.forEach(r=>{const d=parseD(r[1]);if(!d)return;const st=String(r[8]||'');const prazo=parseD(r[7]);const concl=/conclu/i.test(st)?'C':/andamento/i.test(st)?'A':'N';const venc=concl==='C'?false:(prazo&&prazo<today);const cod=String(r[2]||'').trim().toUpperCase().split(/\s+/)[0];recs.push({k:vigKeyN(d),cod,concl,venc});});return recs;}
 
 function carregar(){
   const c=rd('data2');
@@ -489,14 +491,14 @@ function applyData(d){
   const selV=getMsValues('ms-vig');
   XP={};
   // Frota: vig=0, conta=5, rem=9, real=10
-  if(d.dre)try{XP.dre=d.dre.filter(r=>parseD(r[0])&&String(r[5]||'').trim()!=='Receita Líquida').map(r=>({vk:vigKeyN(parseD(r[0])),rem:+r[9]||0,real:+r[10]||0,cta:String(r[5]||'').trim()}));}catch(e){}
+  if(d.dre)try{XP.dre=d.dre.filter(r=>parseD(r[0])&&String(r[5]||'').trim()!=='Receita Líquida').map(r=>({vk:vigKeyN(parseD(r[0])),cid:NK(r[3]),rem:+r[9]||0,real:+r[10]||0,cta:String(r[5]||'').trim()}));}catch(e){}
   if(d.demarco)try{XP.dmc=compDemarco(d.demarco);}catch(e){}
-  if(d.km)try{XP.km=d.km.filter(r=>parseD(r[0])).map(r=>({vk:vigKeyN(parseD(r[0])),rem:+r[31]||0,real:+r[32]||0}));}catch(e){}
+  if(d.km)try{XP.km=d.km.filter(r=>parseD(r[0])).map(r=>({vk:vigKeyN(parseD(r[0])),proj:r[14],rem:+r[31]||0,real:+r[32]||0}));}catch(e){}
   // R$/L: lookup preço remunerado
   const L1={},L2={};
   if(d.rsl)d.rsl.forEach(r=>{const p=NK(r[0]),dt=parseD(r[3]);if(!p||!dt)return;const ym=vigKeyN(dt),f=NF(r[23]),v=+r[22]||0;if(!(v>0))return;(L1[p+'|'+ym+'|'+f]=L1[p+'|'+ym+'|'+f]||{s:0,n:0}).s+=v;L1[p+'|'+ym+'|'+f].n++;(L2[p+'|'+ym]=L2[p+'|'+ym]||{s:0,n:0}).s+=v;L2[p+'|'+ym].n++;});
   const remP=(p,ym,f)=>{let e=L1[p+'|'+ym+'|'+f]||L2[p+'|'+ym];return e&&e.n>0?e.s/e.n:null;};
-  if(d.kmlEf)try{XP.kmlEf=d.kmlEf.filter(r=>parseD(r[0])).map(r=>{const vk=vigKeyN(parseD(r[0]));return{vk,lit:+r[23]||0,tot:+r[25]||0,km:+r[22]||0,remKmL:+r[4]||0,rp:remP(NK(r[14]),vk,NF(r[20]))};});}catch(e){}
+  if(d.kmlEf)try{XP.kmlEf=d.kmlEf.filter(r=>parseD(r[0])).map(r=>{const vk=vigKeyN(parseD(r[0]));return{vk,proj:r[14],lit:+r[23]||0,tot:+r[25]||0,km:+r[22]||0,remKmL:+r[4]||0,rp:remP(NK(r[14]),vk,NF(r[20]))};});}catch(e){}
   if(d.dpo)try{XP.dpo=compDPO(d.dpo);}catch(e){}
   if(d.fca)try{XP.fca=compFCA(d.fca);}catch(e){}
   ICS=(d.ics||[]).filter(o=>o&&o.vigD).map(o=>{const vigD=new Date(o.vigD);return{vigD,vk:vigKeyN(vigD),unidade:o.unidade,ic:o.ic,pont:o.pont};});
@@ -525,6 +527,7 @@ function applyData(d){
   const anoPara=_anoAuto?((_vigAuto||ultimo)?[anoDeLbl(_vigAuto||ultimo)]:[]):[...aw._sel].filter(a=>anos.includes(a));
   aw._sel.clear();anoPara.forEach(a=>aw._sel.add(a));
   buildMsFilter('ms-ano',anos);
+  buildMsFilter('ms-uni',[...new Set(ICS.map(o=>o.unidade))].sort((a,b)=>a.localeCompare(b,'pt-BR')));
   _VIG_ITEMS=vigItems;
   if(vw._sel)[...vw._sel].forEach(v=>{if(!anoOk(v))vw._sel.delete(v);});
   buildMsFilter('ms-vig',vigItems.filter(anoOk));
@@ -540,7 +543,7 @@ function rlDev(pk){let lit=0,tot=0,remxl=0,litrem=0;(XP.kmlEf||[]).forEach(o=>{i
 function kmlAtt(pk){let km=0,lit=0,rs=0,cnt=0;(XP.kmlEf||[]).forEach(o=>{if(pk.has(o.vk)){km+=o.km;lit+=o.lit;if(o.remKmL>0){rs+=o.remKmL;cnt++;}}});if(!lit||!cnt)return null;return (km/lit)/(rs/cnt)*100;}
 /* Dispersão de km com o balanço de massa: a conta do próprio Painel KM, lida dele num iframe escondido.
    A aba Dispersão de km tem só o km remunerado bruto; sem o balanço as Empurradas aparecem rodando 20% a mais. */
-let KMBM=null;
+let KMBM=null, KMBM_L=null;
 function leKmBM(){
   const ifr=document.createElement('iframe'); ifr.setAttribute('aria-hidden','true');
   ifr.style.cssText='position:fixed;left:-10000px;top:0;width:1600px;height:900px;border:0';
@@ -548,15 +551,49 @@ function leKmBM(){
   ifr.onload=()=>{ const t=setInterval(()=>{ n++; let w=ifr.contentWindow,v=false,sub='';
       try{ v=!!w.eval("typeof ALL!=='undefined'&&ALL.length>0"); sub=((w.document.getElementById('titSub')||{}).textContent)||''; }catch(e){}
       est=v&&!/carregando|lendo|atualizando/i.test(sub)?est+1:0;
-      if(est>=3){ clearInterval(t); try{ const m={}; w.eval("ALL.map(r=>[String(r.vig),+r.rem||0,+r.real||0])").forEach(r=>{ const mm=String(r[0]).match(/^(\d{2})\/(\d{4})$/); if(!mm) return; const k=+mm[2]*100+(+mm[1]-1); const x=m[k]||(m[k]={rem:0,real:0}); x.rem+=r[1]; x.real+=r[2]; }); KMBM=m; }catch(e){ console.warn('Painel KM:',e); } fim(); if(KMBM) atualizar(); }
+      if(est>=3){ clearInterval(t); try{ const m={}, L=[]; w.eval("ALL.map(r=>[String(r.vig),+r.rem||0,+r.real||0,String(r.und||''),String(r.proj||'')])").forEach(r=>{ const mm=String(r[0]).match(/^(\d{2})\/(\d{4})$/); if(!mm) return; const k=+mm[2]*100+(+mm[1]-1); const x=m[k]||(m[k]={rem:0,real:0}); x.rem+=r[1]; x.real+=r[2]; L.push({k,rem:r[1],real:r[2],proj:r[4]+' - '+r[3]}); }); KMBM=m; KMBM_L=L; }catch(e){ console.warn('Painel KM:',e); } fim(); if(KMBM) atualizar(); }
       else if(n>300){ clearInterval(t); fim(); } },500); };
   ifr.src='../painel-km/index.html'; document.body.appendChild(ifr);
 }
 function kmDev(pk){ if(!KMBM) return null; let rem=0,real=0,h=false; pk.forEach(k=>{ const x=KMBM[k]; if(x){ rem+=x.rem; real+=x.real; h=true; } }); return h&&rem?(real/rem-1)*100:null; }
 function rkmDev(pk){let cr=0,cR=0,kr=0,kR=0;(XP.dre||[]).forEach(o=>{if(pk.has(o.vk)){cr+=o.rem;cR+=o.real;}});if(KMBM)pk.forEach(k=>{const x=KMBM[k];if(x){kr+=x.rem;kR+=x.real;}});else (XP.km||[]).forEach(o=>{if(pk.has(o.vk)){kr+=o.rem;kR+=o.real;}});if(!kR||!kr||!cr)return null;return ((cR/kR)/(cr/kr)-1)*100;}
 
+/* FILTRO UNIDADE (Renan, 29/12/2026): com unidade marcada, o resumo é montado só com as bases dela
+   (ICs, DRE pela cidade, km e Km/L pelo projeto, FCA, DPO/VPO e Demarco pelo código), a mesma
+   separação do Scorecard. As bases inteiras voltam ao fim do desenho. */
+const UNI2COD={'CDD GOIANIA':'GNA','CDD CAMBORIU':'BLC','CDD CUIABA':'CBA','CUIABA':'CBA','CUIABA EMPURRADA':'CBA','CDD FLORIANOPOLIS':'FLP','CDD GUARULHOS':'GRL','CDD NOVA FRIBURGO':'NFR','CDD PELOTAS':'PLT','CDD RIO DE JANEIRO':'CGR','CDD RONDONOPOLIS':'RON','CDI MACACU':'MCC','MACACU EMPURRADA':'MCC','PIRAI EMPURRADA':'PIR'};
+const UNI2CID={'CDD GOIANIA':'GOIANIA','CDD CAMBORIU':'BALNEARIO CAMBORIU','CDD CUIABA':'CUIABA','CUIABA':'CUIABA','CUIABA EMPURRADA':'CUIABA','CDD FLORIANOPOLIS':'FLORIANOPOLIS','CDD GUARULHOS':'GUARULHOS','CDD NOVA FRIBURGO':'NOVA FRIBURGO','CDD PELOTAS':'PELOTAS','CDD RIO DE JANEIRO':'CAMPO GRANDE','CDD RONDONOPOLIS':'RONDONOPOLIS','CDI MACACU':'CACHOEIRAS DE MACACU','MACACU EMPURRADA':'CACHOEIRAS DE MACACU','PIRAI EMPURRADA':'PIRAI'};
+const COD2NOME={'GNA':'CDD GOIANIA','BLC':'CDD CAMBORIU','CBA':'CDD CUIABA','CBA T2':'CDD CUIABA','CBA T1':'CUIABA EMPURRADA','CBA T1 WH':'CUIABA','FLP':'CDD FLORIANOPOLIS','GRL':'CDD GUARULHOS','NFR':'CDD NOVA FRIBURGO','PLT':'CDD PELOTAS','PEL':'CDD PELOTAS','CGR':'CDD RIO DE JANEIRO','RON':'CDD RONDONOPOLIS','MCC':'CDI MACACU','MCC T2':'CDI MACACU','MCC T1':'MACACU EMPURRADA','PIR':'PIRAI EMPURRADA','CDD BALNEARIO CAMBORIU':'CDD CAMBORIU'};
+const nomeDoCod=c=>{const n=NK(c);return UNI2COD[n]?n:(COD2NOME[n]||n);};
+function projMatchUni(uniNome,projStr){
+  const p=NK(projStr),cod=UNI2COD[uniNome];if(!cod)return false;
+  const hasCod=p.includes(cod)||(cod==='GNA'&&/\bGOI\b/.test(p));if(!hasCod)return false;
+  const isEmp=/EMPURRAD/.test(p);
+  if(uniNome==='CUIABA EMPURRADA'||uniNome==='MACACU EMPURRADA')return isEmp;
+  if(uniNome==='CDD CUIABA'||uniNome==='CDI MACACU')return !isEmp;
+  if(uniNome==='CUIABA')return false;   // armazém: sem km nem combustível
+  return true;
+}
 function atualizar(){
-  if(!ICS.length)return;
+  const selU=getMsValues('ms-uni');
+  if(!selU.length)return _atualizar([]);
+  const g={ICS,XP,KMBM}, su=new Set(selU), cids=new Set(selU.map(u=>UNI2CID[u])), cods=new Set(selU.map(u=>UNI2COD[u]));
+  const pOk=o=>selU.some(u=>projMatchUni(u,o.proj)), cOk=x=>su.has(nomeDoCod(typeof x==='string'?x:x.code));
+  try{
+    ICS=g.ICS.filter(o=>su.has(o.unidade));
+    XP=Object.assign({},g.XP);
+    if(XP.dre)XP.dre=XP.dre.filter(o=>cids.has(o.cid));
+    if(XP.km)XP.km=XP.km.filter(pOk);
+    if(XP.kmlEf)XP.kmlEf=XP.kmlEf.filter(pOk);
+    if(XP.fca)XP.fca=XP.fca.filter(r=>cods.has(r.cod)||(r.cod==='PEL'&&cods.has('PLT')));
+    if(XP.dpo)XP.dpo=Object.assign({},XP.dpo,{ok:XP.dpo.ok.filter(cOk),bad:XP.dpo.bad.filter(cOk)});
+    if(XP.dmc)XP.dmc=Object.assign({},XP.dmc,{top:XP.dmc.top.filter(cOk),bad:XP.dmc.bad.filter(cOk),improved:XP.dmc.improved.filter(cOk),worsened:XP.dmc.worsened.filter(cOk)});
+    if(KMBM_L){const m={};KMBM_L.filter(pOk).forEach(r=>{const x=m[r.k]||(m[r.k]={rem:0,real:0});x.rem+=r.rem;x.real+=r.real;});KMBM=m;}
+    _atualizar(selU);
+  }finally{ICS=g.ICS;XP=g.XP;KMBM=g.KMBM;}
+}
+function _atualizar(selU){
+  if(!ICS.length){if(selU.length){document.getElementById('hero').innerHTML='';document.getElementById('quad').innerHTML='<div class="empty">Sem indicadores para a unidade no período.</div>';}return;}
   const selV=getMsValues('ms-vig');
   const cands=(selV.length?VIGS.filter(d=>selV.includes(vigLbl(d))):vigsAno()).sort((a,b)=>vigKeyN(a)-vigKeyN(b));
   const selD=cands.length?cands[cands.length-1]:VIGS[VIGS.length-1];if(!selD)return;
@@ -633,7 +670,7 @@ function atualizar(){
   // Pontuação Geral da Frota = média da pontuação (todos os indicadores) das unidades no período
   const pg=avg(uScore.map(x=>x.p));const FARC={g:'#3BB33B',y:'#EAB308',o:'#F97316',r:'#FF6666'};
   document.getElementById('hero').innerHTML=`<div><div class="hlbl">Pontuação Geral da Frota</div><div class="hval" style="color:${FARC[band(pg)]||'var(--txt)'}">${n1(pg)}</div><div class="hero-sub">pontuação geral de todos os indicadores · ${lbl}</div></div>`;
-  setRecorte(lbl);   // a vigência sobe para o subtítulo do topo
+  setRecorte(lbl+(selU.length?' · '+(selU.length<=2?selU.map(u=>u.replace('CDD ','').replace('CDI ','')).join(', '):selU.length+' unidades'):''));   // a vigência (e a unidade filtrada) sobe para o subtítulo do topo
   const li=(arr,mk)=>arr.length?arr.map(t=>`<li><span class="mk">${mk}</span><span>${t}</span></li>`).join(''):'<div class="empty">Nada relevante neste período.</div>';
   document.getElementById('quad').innerHTML=
     `<div class="card box pos"><h2><span class="tg">▲ </span>Pontos Positivos</h2><ul>${li(pos,'+')}${posHl}</ul></div>`+
@@ -735,7 +772,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

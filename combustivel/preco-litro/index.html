@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <title>R$/L — Preço do Combustível</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -459,6 +459,8 @@ table.dre tr.total td.sep-l,table.dre .sep-l{border-left:1px solid var(--card-br
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-ativo"><button class="ms-btn" onclick="toggleMs('ms-ativo')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Ativo<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 12h2M11 12h2M16 12h2"/></svg>Placa<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
@@ -680,6 +682,7 @@ function rowPassesExcept(r,f,except){
   if(except!=='modelo' && f.modelo.length && !(r[CL.modelo]&&f.modelo.includes(String(r[CL.modelo]).trim())))   return false;
   if(except!=='tipo'   && f.tipo.length   && !(r[CL.tipoVei]&&f.tipo.includes(abbrTipo(r[CL.tipoVei]))))        return false;
   if(except!=='ativo'  && f.ativo.length  && !(r[CL.ativo]&&f.ativo.includes(String(r[CL.ativo]).trim())))      return false;
+  if(except!=='placa'  && (f.placa||[]).length && !(r[CL.placa]&&f.placa.includes(String(r[CL.placa]).trim())))   return false;   // filtro Placa (Renan, 29/12/2026)
   return true;
 }
 function refreshCascade(){
@@ -696,6 +699,7 @@ function refreshCascade(){
   setMsOptions('ms-tipo',tipos);
   const ativos=[...new Set(allRows.filter(r=>rowPassesExcept(r,f,'ativo')).map(r=>r[CL.ativo]?String(r[CL.ativo]).trim():'').filter(Boolean))].sort();
   setMsOptions('ms-ativo',ativos);
+  setMsOptions('ms-placa',[...new Set(allRows.filter(r=>rowPassesExcept(r,f,'placa')).map(r=>r[CL.placa]?String(r[CL.placa]).trim():'').filter(Boolean))].sort());
 }
 function buildVigMsFilter(vigList){
   const wrap=document.getElementById('ms-vig');if(!wrap)return;
@@ -785,13 +789,14 @@ function populateFilters(rows){
   buildMsFilter('ms-modelo',modelos);
   buildMsFilter('ms-tipo',tipos);
   buildMsFilter('ms-ativo',ativos);
+  buildMsFilter('ms-placa',[...new Set(rows.map(r=>r[CL.placa]?String(r[CL.placa]).trim():'').filter(Boolean))].sort());
 }
 function syncVigByAno(anos){
   const key=anos.slice().sort().join(',');if(key===_lastAnoKey)return;_lastAnoKey=key;
   const fv=anos.length>0?vigs.filter(d=>anos.includes(String(d.getFullYear()))):vigs;
   buildVigMsFilter(fv);
 }
-function getF(){return{ano:getMsValues('ms-ano'),vig:getMsValues('ms-vig'),uni:getMsValues('ms-uni'),proj:getMsValues('ms-proj'),modelo:getMsValues('ms-modelo'),tipo:getMsValues('ms-tipo'),ativo:getMsValues('ms-ativo')};}
+function getF(){return{ano:getMsValues('ms-ano'),vig:getMsValues('ms-vig'),uni:getMsValues('ms-uni'),proj:getMsValues('ms-proj'),modelo:getMsValues('ms-modelo'),tipo:getMsValues('ms-tipo'),ativo:getMsValues('ms-ativo'),placa:getMsValues('ms-placa')};}
 function applyRow(r,f,vigOverride){
   const d=parseVig(r[CL.vig]);if(!d)return false;
   if(f.ano&&f.ano.length>0&&!f.ano.includes(String(d.getFullYear())))return false;
@@ -802,6 +807,7 @@ function applyRow(r,f,vigOverride){
   if(f.modelo.length&&!(r[CL.modelo]&&f.modelo.includes(String(r[CL.modelo]).trim())))return false;
   if(f.tipo.length&&!(r[CL.tipoVei]&&f.tipo.includes(abbrTipo(r[CL.tipoVei]))))return false;
   if(f.ativo.length&&!(r[CL.ativo]&&f.ativo.includes(String(r[CL.ativo]).trim())))return false;
+  if((f.placa||[]).length&&!(r[CL.placa]&&f.placa.includes(String(r[CL.placa]).trim())))return false;
   return true;
 }
 function filterRows(rows,f,vigOverride){return rows.filter(r=>applyRow(r,f,vigOverride));}
@@ -1257,7 +1263,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612231110"></script>
+<script src="../../assets/build-check.js?v=202612291542"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

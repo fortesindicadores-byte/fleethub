@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612281455">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -544,6 +544,8 @@ i.fd.g{background:#3BB33B} i.fd.y{background:#EAB308} i.fd.o{background:#F97316}
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-uni"><button class="ms-btn" onclick="toggleMs('ms-uni')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Unidade<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-ind"><button class="ms-btn" onclick="toggleMs('ms-ind')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"/></svg>Indicador<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
@@ -627,9 +629,12 @@ const IND_TODOS=[
   {k:'carta', fora:true, lbl:'Carta de Custos', peso:1, fonte:'Carta de Custos', item:'documentos',
    txt:'Lançamentos da Carta com RC, OC e NF preenchidos (média das três). A aprovação de RC e OC é do coordenador e fica fora. Linhas de robô e o combustível do ERP não entram.'}
 ];
-const IND=IND_TODOS.filter(i=>!i.fora);
-const TEM=k=>IND.some(i=>i.k===k);
-const PESO=Object.fromEntries(IND.map(i=>[i.k,i.peso]));
+/* FILTRO INDICADOR (Renan, 29/12/2026): IND = os indicadores marcados (nada marcado = todos). Com filtro,
+   cards, Ranking, Mês a mês e a Aderência (média dos indicadores marcados) seguem o recorte. */
+const IND_BASE=IND_TODOS.filter(i=>!i.fora);
+let IND=IND_BASE.slice();
+const TEM=k=>IND_BASE.some(i=>i.k===k);
+const PESO=Object.fromEntries(IND_BASE.map(i=>[i.k,i.peso]));
 
 const hojeBRT=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
 const diaDe=t=>t?new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'}):null;
@@ -757,6 +762,7 @@ function montaFiltros(){
   montaVig();
   if(_vigAuto){ const vw=document.getElementById('ms-vig'); vw._sel=new Set(alvo?[alvo]:[]); vw._render(''); }
   buildMsFilter('ms-uni',UNIS.slice());
+  buildMsFilter('ms-ind',IND_BASE.map(i=>i.lbl));
 }
 
 /* ── contas ── */
@@ -774,6 +780,7 @@ const fmtI=n=>Number(n).toLocaleString('pt-BR');
 let _last=null;
 function atualizar(){
   if(!CARREGADO) return;
+  { const si=getMsValues('ms-ind'); IND=IND_BASE.filter(i=>!si.length||si.includes(i.lbl)); }
   const selV=getMsValues('ms-vig'), selU=getMsValues('ms-uni'), base=vksAno();
   const vks=selV.length?base.filter(v=>selV.includes(v)):base;
   const unis=selU.length?UNIS.filter(u=>selU.includes(u)):UNIS.slice();
@@ -794,7 +801,7 @@ function faixasDe(v){ const b=band(v);
   return `<div class="kfx"><div class="kfx-t">Faixas</div>${L.map(x=>`<div class="kfx-l${x[0]===b?' on':''}"><i class="far ${x[0]}"></i><span>${x[1]}</span></div>`).join('')}</div>`; }
 function renderCards(){
   const box=document.getElementById('cards'); if(!box||!_last) return;
-  const vr=document.getElementById('vw-resumo'); if(vr) vr.classList.toggle('ind4',IND.length===4);
+  const vr=document.getElementById('vw-resumo'); if(vr) vr.classList.toggle('ind4',IND_BASE.length===4);
   const {geral,rede,rk}=_last;
   const kp=`<div class="kpi kpont kgrupo ${band(geral)}"><div class="kl">Aderência geral</div>`+
     `<div class="kv ${band(geral)}">${geral!=null?n1(geral):'—'}</div><div class="km">média de ${rk.length} unidade(s)</div>`+
@@ -848,14 +855,14 @@ function renderEvolucao(){
 }
 function renderMeto(){
   const b=document.getElementById('meto-body'); if(!b) return;
-  b.innerHTML=IND.map((i,j)=>`<tr><td>${j+1}</td><td class="ind">${i.lbl}</td><td>${esc(i.txt)}</td><td>${i.fonte}</td></tr>`).join('');
+  b.innerHTML=IND_BASE.map((i,j)=>`<tr><td>${j+1}</td><td class="ind">${i.lbl}</td><td>${esc(i.txt)}</td><td>${i.fonte}</td></tr>`).join('');
 }
 
 /* ── gráfico mês a mês (padrão de barra do Painel KM) ── */
 let chT=null, chInd='pont';
 function chSelInd(v){ chInd=v; chartTemporal(); }
 (function(){ const s=document.getElementById('ch-ind');
-  s.innerHTML=`<option value="pont">Aderência geral</option>`+IND.map(i=>`<option value="${i.k}">${i.lbl}</option>`).join(''); })();
+  s.innerHTML=`<option value="pont">Aderência geral</option>`+IND_BASE.map(i=>`<option value="${i.k}">${i.lbl}</option>`).join(''); })();
 function chartTemporal(){
   if(typeof Chart==='undefined'||!_last) return;
   const {unis,vks:sel}=_last, isLight=document.body.classList.contains('claro');
@@ -864,7 +871,7 @@ function chartTemporal(){
     const t=soma(unis,[v],chInd); return t.n?t.ok/t.n*100:null; });
   const cor=v=>cellFg(band(v));
   const bg=data.map((v,i)=>v==null?'transparent':cor(v)+(foco?(on[i]?'D9':'33'):'A6'));
-  const ind=IND.find(i=>i.k===chInd);
+  const ind=IND_BASE.find(i=>i.k===chInd);
   set('ch-sub',(ind?ind.lbl:'Aderência geral')+' · por mês · '+(unis.length===UNIS.length?'todas as unidades':unis.join(', ')));
   const vals=data.filter(v=>v!=null), dMin=vals.length?Math.min(...vals):0, dMax=vals.length?Math.max(...vals):100;
   const yMin=Math.max(0,Math.floor((dMin-8)/5)*5), yMax=Math.min(100,Math.max(yMin+15,Math.ceil((dMax+4)/5)*5));
@@ -933,7 +940,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612281455"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

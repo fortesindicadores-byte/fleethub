@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <title>R$/KM — Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -439,6 +439,8 @@ table.dre tr.total td.sep-l,table.dre .sep-l{border-left:1px solid var(--card-br
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-nv3"><button class="ms-btn" onclick="toggleMs('ms-nv3')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M6 12h12M9 18h6"/></svg>Projeto<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-pac"><button class="ms-btn" onclick="toggleMs('ms-pac')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5v8l-9 5-9-5V8l9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Pacote<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-cta"><button class="ms-btn" onclick="toggleMs('ms-cta')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Conta<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
@@ -781,6 +783,7 @@ function populateFilters(rows){
   buildMsFilter('ms-uni',unis);
   buildMsFilter('ms-nv3',nv3s);
   buildMsFilter('ms-cta',CONTAS.filter(c=>c!=='Outros'));
+  buildMsFilter('ms-pac',[...new Set(ctasDoPainel().map(getPac))]);
 }
 function syncVigByAno(anos){
   const key=anos.slice().sort().join(',');
@@ -789,7 +792,12 @@ function syncVigByAno(anos){
   const filteredVigs=anos.length>0?vigs.filter(d=>anos.includes(String(d.getFullYear()))):vigs;
   buildVigMsFilter(filteredVigs);
 }
-function getF(){return{ano:getMsValues('ms-ano'),vig:getMsValues('ms-vig'),uni:getMsValues('ms-uni'),nv3:getMsValues('ms-nv3'),cta:getMsValues('ms-cta')};}
+/* FILTRO PACOTE (Renan, 29/12/2026): vale como um recorte de contas (as contas do pacote marcado,
+   cruzadas com o filtro Conta); a lista de Conta segue o pacote. */
+const ctasDoPainel=()=>CONTAS.filter(c=>c!=='Outros'&&c!=='Receita Líquida'&&!CONTAS_EXCLUIR.has(c));
+function ctaEf(){const c=getMsValues('ms-cta'),p=getMsValues('ms-pac');if(!p.length)return c;
+  const base=(c.length?c:ctasDoPainel()).filter(x=>p.includes(getPac(x)));return base.length?base:['—'];}
+function getF(){return{ano:getMsValues('ms-ano'),vig:getMsValues('ms-vig'),uni:getMsValues('ms-uni'),nv3:getMsValues('ms-nv3'),cta:ctaEf(),pac:getMsValues('ms-pac')};}
 function applyFilters(r,f){
   if(PROJ_EXCLUIR.has(getNv3Prefix(r[C.nv3])))return false;
   if(f.uni.length&&!f.uni.includes(getUniLabel(r[C.nv3])))return false;
@@ -1172,7 +1180,7 @@ function refreshCascade(){
   setMsOptions('ms-nv3',nv3s);
   // CONTA (só contas do universo CONTAS exceto Outros, presentes nas linhas que passam)
   const ctaSet=new Set();
-  allRows.filter(r=>hasCost(r)&&rowPassesExcept(r,f,'cta')).forEach(r=>{const raw=r[C.cta]||'Outros';let c=CONTAS_ALIAS[raw]||raw;if(CONTAS_EXCLUIR.has(c))return;if(c==='Receita Líquida'||!CONTAS.includes(c))return;if(c==='Outros')return;ctaSet.add(c);});
+  allRows.filter(r=>hasCost(r)&&rowPassesExcept(r,f,'cta')).forEach(r=>{const raw=r[C.cta]||'Outros';let c=CONTAS_ALIAS[raw]||raw;if(CONTAS_EXCLUIR.has(c))return;if(c==='Receita Líquida'||!CONTAS.includes(c))return;if(c==='Outros')return;if((f.pac||[]).length&&!f.pac.includes(getPac(c)))return;ctaSet.add(c);});
   setMsOptions('ms-cta',[...ctaSet].sort());
   // VIGÊNCIA (rebuild só quando a lista muda, p/ não resetar o dropdown à toa)
   const vmap=new Map();allRows.filter(r=>rowPassesExcept(r,f,'vig')).forEach(r=>{const d=parseVig(r[C.vig]);if(d)vmap.set(vigKey(d),d);});
@@ -1331,6 +1339,6 @@ DeckCards.monta('vw-resumo',[
   {t:'Impacto', v:'h-imp', s:['YTD','h-ytd-imp'], dpre:'YTD', d:['h-ytd-v','h-ytd-p']},
   {kpi:'k-custo'}, {kpi:'k-km'}, {kpi:'k-mel'}, {kpi:'k-pio'}]);
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 </body>
 </html>

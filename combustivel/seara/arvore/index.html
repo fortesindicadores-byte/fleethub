@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <title>Árvore de Combustível Seara · BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -408,6 +408,10 @@ const STATIC = {
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Vigência<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-modelo"><button class="ms-btn" onclick="toggleMs('ms-modelo')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5v8l-9 5-9-5V8l9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Modelo<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 12h2M11 12h2M16 12h2"/></svg>Placa<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
@@ -562,9 +566,14 @@ const STATIC = {
 function calcular(f){
   if(!ALL.length && !FR_ROWS.length) return null;
   // Filtra a raiz (aba Combustível) por ano/vigência
+  /* Modelo e Placa (Renan, 29/12/2026): o km, o R$/L, o Km/L e os impactos de preço e de Km/L seguem o recorte.
+     O custo do DRE é da unidade inteira (não abre por veículo): com modelo ou placa marcados, Custo e R$/km ficam sem valor. */
+  const fm = f.modelo || [], fp = f.placa || [], semCusto = fm.length > 0 || fp.length > 0;
   const F = ALL.filter(r =>
     (!f.ano.length      || f.ano.includes(r.ano)) &&
-    (!f.vigencia.length || f.vigencia.includes(r.vig)));
+    (!f.vigencia.length || f.vigencia.includes(r.vig)) &&
+    (!fm.length         || fm.includes(r.modelo)) &&
+    (!fp.length         || fp.includes(r.placa)));
 
   const c = custoAgg(f);
   const custoRem=c.rem, custoReal=c.real;
@@ -605,7 +614,7 @@ function calcular(f){
     custoRem, custoReal,
     kmRem, kmReal, dKmRod,
     impPreco, impVolume,
-    impPrecoBase, impEficBase, totBase: totalRS, kmBase: kmReal, litBase: litros
+    impPrecoBase, impEficBase, totBase: totalRS, kmBase: kmReal, litBase: litros, semCusto
   };
 }
 
@@ -692,6 +701,11 @@ function renderKPIs(d) {
     ArvImpacto.caixa(id('v-impKmL'), b.efic);
     const dg = id('arvDiag'); if (dg) dg.innerHTML = ArvImpacto.html(b);
   }
+  // com Modelo ou Placa no filtro: o custo do DRE não abre nesse nível
+  if (d.semCusto) {
+    ['v-custoRem','v-custoReal','v-custoDelta','v-custoPct','v-rsKmRem','v-rsKmReal','v-rsKmDelta','v-rsKmPct','v-impPreco','v-impVolume'].forEach(k => { set(k, '—'); const e = id(k); if (e) e.className = ''; });
+    const dg = id('arvDiag'); if (dg) dg.innerHTML = '<div class="arv-diag-nota" style="font-size:11.5px;color:var(--txt2)">Com filtro de modelo ou placa, o custo do DRE (da unidade inteira) não abre nesse nível. Seguem o recorte: Km rodado, R$/L, Km/L e os impactos de preço e de Km/L.</div>';
+  }
 }
 
 function renderStatic() {
@@ -712,7 +726,7 @@ function renderStatic() {
 // Sufixo do nível 3 ("PROJETO - ANG" → "ANG") — usado p/ filtrar a Frota na unidade ANG (Seara)
 const getNv3Suffix = v => v && v.includes('-') ? v.split('-').slice(1).join('-').trim() : (v||'');
 function getMsValues(id){ const w=document.getElementById(id); return w&&w._sel?[...w._sel]:[]; }
-function getFilters(){ return { ano:getMsValues('ms-ano'), vigencia:getMsValues('ms-vig') }; }
+function getFilters(){ return { ano:getMsValues('ms-ano'), vigencia:getMsValues('ms-vig'), modelo:getMsValues('ms-modelo'), placa:getMsValues('ms-placa') }; }
 // ══════════════════════════════════════════════════════════════════
 // Parser de vigência (aceita Date(...), "MM/YYYY", "mmm/YYYY", serial e Date)
 // ══════════════════════════════════════════════════════════════════
@@ -843,6 +857,11 @@ function refreshCascade(){
     .sort((a,b)=>{ const [ma,ya]=a.split('/'), [mb,yb]=b.split('/'); return (ya-yb)||(ma-mb); });
   const vkey=vigs.join(',');
   if(vkey!==_cascVigKey){ _cascVigKey=vkey; setMsOptions('ms-vig',vigDesc(vigs)); }
+  // MODELO e PLACA: o que existe no período, um seguindo o outro
+  const fm=f.modelo||[], fp=f.placa||[];
+  const A=ALL.filter(r=>(!f.ano.length||f.ano.includes(r.ano))&&(!f.vigencia.length||f.vigencia.includes(r.vig)));
+  setMsOptions('ms-modelo',[...new Set(A.filter(r=>!fp.length||fp.includes(r.placa)).map(r=>r.modelo))].filter(Boolean).sort());
+  setMsOptions('ms-placa',[...new Set(A.filter(r=>!fm.length||fm.includes(r.modelo)).map(r=>r.placa))].filter(Boolean).sort());
 }
 
 function onFilterChange(){
@@ -1012,6 +1031,8 @@ async function fetchAll(){
   const anos=[...new Set(allRows.map(r=>r.vigencia.slice(-4)))].sort().reverse();
   buildMsFilter('ms-ano',anos);
   buildVigMsFilter(vigs);
+  buildMsFilter('ms-modelo',[...new Set(ALL.map(r=>r.modelo))].filter(Boolean).sort());
+  buildMsFilter('ms-placa',[...new Set(ALL.map(r=>r.placa))].filter(Boolean).sort());
 }
 
 let allRows = [];
@@ -1228,7 +1249,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../../assets/build-check.js?v=202612231110"></script>
+<script src="../../../assets/build-check.js?v=202612291542"></script>
 <style>
 /* layout novo: nós da árvore quadrados, translúcidos, com filete de 1 px, sem brilho nem sombra (o desenho do /arvores/) */
 html.deck .tree-wrap .kpi-card,html.deck .kpi-card{border-radius:0;background:var(--dk-card);border:1px solid var(--dk-brd);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}

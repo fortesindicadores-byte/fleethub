@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Painel KM · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -522,6 +522,8 @@ body.vidro .cg,body.vidro .cg-t{color:#6EE7A8!important;}
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-proj"><button class="ms-btn" onclick="toggleMs('ms-proj')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M6 12h12M9 18h6"/></svg>Projeto<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div style="display:none" class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 12h2M11 12h2M16 12h2"/></svg>Placa<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-bm" title="Balanço de massa: BM soma a recomposição ao km remunerado das empurradas; Sem BM mostra o km remunerado bruto da Dispersão de km"><button class="ms-btn" onclick="toggleMs('ms-bm')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7h6zM19 7l-3 7h6z"/></svg>BM<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
@@ -993,17 +995,21 @@ async function fetchAbertura(){
   return out;
 }
 // mesmos filtros do painel (ano · vigência · unidade · projeto), casando por código
-function getPlacasFiltered(){
+/* filtro Placa (Renan, 29/12/2026): só na visão Placas; a lista segue ano, vigência, unidade e projeto */
+function getPlacasFiltered(semPlaca){
   const anos = getSel('ms-ano'), vigs = getSel('ms-vig'), unds = getSel('ms-und').map(_nkBM), projs = getSel('ms-proj').map(_nkBM);
+  const pls = semPlaca ? [] : getSel('ms-placa');
   return PLACAS.filter(r =>
     (!anos.length  || anos.includes(r.ano)) &&
     (!vigs.length  || vigs.includes(r.vig)) &&
     (!unds.length  || unds.includes(_nkBM(r.und))) &&
-    (!projs.length || projs.includes(_nkBM(r.proj))));
+    (!projs.length || projs.includes(_nkBM(r.proj))) &&
+    (!pls.length   || pls.includes(String(r.placa))));
 }
 function renderPlacas(){
   const body = document.getElementById('tbl-placas-body'), foot = document.getElementById('tbl-placas-foot');
   if (!body || !foot) return;
+  setMsOptions('ms-placa', [...new Set(getPlacasFiltered(true).map(r => String(r.placa)))].filter(Boolean).sort());
   const P = getPlacasFiltered(); const sign = v => v >= 0 ? '+' : '';
   const brl = v => (v < 0 ? '-' : '') + 'R$ ' + Math.abs(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
   if (!P.length) {
@@ -1448,6 +1454,7 @@ function populateFilters() {
   buildMsFilter('ms-ano',  anos,  'Ano', null, repopulateVig);
   buildMsFilter('ms-und',  unds,  'Unidade');
   buildMsFilter('ms-proj', projs, 'Projeto');
+  buildMsFilter('ms-placa', (document.getElementById('ms-placa')||{})._items||[], 'Placa');
   montaFiltroBM();
   repopulateVig();
 }
@@ -2309,6 +2316,7 @@ function setVw(v){
   document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
   document.querySelectorAll('.vw').forEach(x=>x.classList.toggle('on', x.id==='vw-'+v));
   set('tit', TIT[v]||'');
+  const _wp=document.getElementById('ms-placa'); if(_wp) _wp.style.display = v==='placas' ? '' : 'none';   // Placa só na visão Placas
   if(ALL.length) setTimeout(()=>renderCharts(getFiltered()),30);   // canvas escondido nasce com 0px
   if(v==='revisao') renderRevisao(ALL.length?getFiltered():[]);
   if(v==='revano') renderRevAno(ALL.length?getFiltered():[]);
@@ -2404,6 +2412,6 @@ DeckCards.monta('vw-balanco',[
   {t:'R$ recuperado', v:'bm-val', s:['Km recuperado','bm-km']},
   {kpi:'bm-share'}, {kpi:'bm-taxa'}, {kpi:'bm-unis'}, {kpi:'bm-vigs'}]);
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 </body>
 </html>

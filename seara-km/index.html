@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Painel KM · Seara · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -440,6 +440,8 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-proj"><button class="ms-btn" onclick="toggleMs('ms-proj')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M6 12h12M9 18h6"/></svg>Modelo<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 12h2M11 12h2M16 12h2"/></svg>Placa<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
@@ -860,6 +862,8 @@ function rowPassesExcept(r, except){
   const vigs  = getSel('ms-vig');
   const unds  = getSel('ms-und');
   const projs = getSel('ms-proj');
+  const pls   = getSel('ms-placa');   // filtro Placa (Renan, 29/12/2026)
+  if(except!=='placa'&& pls.length   && !pls.includes(r.placa))  return false;
   if(except!=='ano'  && anos.length  && !anos.includes(r.ano))   return false;
   if(except!=='vig'  && vigs.length  && !vigs.includes(r.vig))   return false;
   if(except!=='und'  && unds.length  && !unds.includes(r.und))   return false;
@@ -877,6 +881,8 @@ function refreshCascade(){
   // PROJETO
   const projs=[...new Set(ALL.filter(r=>rowPassesExcept(r,'proj')).map(r=>r.proj))].filter(Boolean).sort();
   setMsOptions('ms-proj',projs);
+  // PLACA
+  setMsOptions('ms-placa',[...new Set(ALL.filter(r=>rowPassesExcept(r,'placa')).map(r=>r.placa))].filter(Boolean).sort());
   // VIGÊNCIA (rebuild só quando a lista muda, p/ não resetar o dropdown à toa)
   const vigs=vigsComReal(ALL.filter(r=>rowPassesExcept(r,'vig')));
   const vkey=vigs.join(',');
@@ -946,6 +952,7 @@ function populateFilters() {
   buildMsFilter('ms-ano',  anos,  'Ano', null, repopulateVig);
   buildMsFilter('ms-und',  unds,  'Unidade');
   buildMsFilter('ms-proj', projs, 'Projeto');
+  buildMsFilter('ms-placa', [...new Set(ALL.map(r => r.placa))].filter(Boolean).sort(), 'Placa');
   repopulateVig();
 }
 
@@ -954,7 +961,9 @@ function getFiltered() {
   const vigs  = getSel('ms-vig');
   const unds  = getSel('ms-und');
   const projs = getSel('ms-proj');
+  const pls   = getSel('ms-placa');
   return ALL.filter(r =>
+    (!pls.length   || pls.includes(r.placa)) &&
     (!anos.length  || anos.includes(r.ano))  &&
     (!vigs.length  || vigs.includes(r.vig))  &&
     (!unds.length  || unds.includes(r.und))  &&
@@ -1473,7 +1482,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 <script>DeckCards.auto();</script>
 <script>
 /* "Importar Remunerado" só para admin: lê o perfil que o hub deixa em cache (gem_perfil_<uid>);

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Gestão de Pneus · Fleet Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -700,6 +700,14 @@ html.deck #vw-pressao .dkc .v,html.deck #vw-pressao .dkc .kpi .kv{font-size:32px
             <input class="ms-search" placeholder="Pesquisar…" oninput="filterMs(this,'panel-branch')">
             <div class="ms-option select-all"><label><input type="checkbox" onchange="selectAll('panel-branch',this)"> Todos</label></div>
             <div id="opts-branch"></div>
+          </div>
+        </div>
+        <div class="ms-wrap" id="wrap-projeto">
+          <button class="ms-btn" onclick="toggleMs('projeto')">Projeto<span class="ms-count" id="cnt-projeto" style="display:none"></span></button>
+          <div class="ms-panel" id="panel-projeto">
+            <input class="ms-search" placeholder="Pesquisar…" oninput="filterMs(this,'panel-projeto')">
+            <div class="ms-option select-all"><label><input type="checkbox" onchange="selectAll('panel-projeto',this)"> Todos</label></div>
+            <div id="opts-projeto"></div>
           </div>
         </div>
         <div class="ms-wrap" id="wrap-unidade">
@@ -1510,7 +1518,7 @@ let DATA = { vehicles: [], tires: [], inspections: [] };
 // cai no km/dia do odômetro (comportamento atual) — nunca regride/zera.
 let KMDIA = { placa: {}, modelo: {}, cidade: {}, carregado: false };
 let charts = {};
-let FILTERS = { ano: [], vigencia: [], branch: [], unidade: [], placa: [], serial: [], marca: [], modelo: [], vida: [], medida: [], situacao: [] };
+let FILTERS = { ano: [], vigencia: [], branch: [], projeto: [], unidade: [], placa: [], serial: [], marca: [], modelo: [], vida: [], medida: [], situacao: [] };
 
 // ============================================================
 // TEMA
@@ -1562,9 +1570,33 @@ function filterMs(input, panelId) {
 // Os filtros se conectam: as opções de um filtro vêm dos dados
 // já filtrados por TODOS os outros (ex.: marca restringe placa/vigência).
 // ============================================================
-const FILTER_KEYS = ['ano','vigencia','branch','unidade','placa','serial','marca','modelo','vida','medida','situacao'];
-let SEL = { ano:'all', vigencia:'all', branch:'all', unidade:'all', placa:'all', serial:'all', marca:'all', modelo:'all', vida:'all', medida:'all', situacao:'all' };
+const FILTER_KEYS = ['ano','vigencia','branch','projeto','unidade','placa','serial','marca','modelo','vida','medida','situacao'];
+let SEL = { ano:'all', vigencia:'all', branch:'all', projeto:'all', unidade:'all', placa:'all', serial:'all', marca:'all', modelo:'all', vida:'all', medida:'all', situacao:'all' };
 
+/* FILTRO PROJETO (Renan, 29/12/2026): o Prolog não tem o projeto do veículo; ele vem da base Ativos do Ginfo
+   (ginfo_snapshot 'ativos'), pela placa em Mercosul. Placa fora do Ginfo fica em "Sem projeto". A leitura
+   chega depois dos pneus e só acrescenta o projeto: sem ela o painel abre igual, com o filtro vazio. */
+const SEM_PROJ = 'Sem projeto';
+let PROJ_PLACA = null;
+const _plMerc = p => { const t = String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z]{3}\d{4}$/.test(t) ? t.slice(0, 4) + 'ABCDEFGHIJ'[+t[4]] + t.slice(5) : t; };
+function _projNome(s) { const p = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+  if (!p) return ''; if (/VAN/.test(p)) return 'VAN'; if (p === 'AS' || /AUTO\s*SERVI/.test(p)) return 'AUTO SERVIÇO';
+  if (/LATA|INSUMO/.test(p)) return 'INSUMOS'; if (/ARMAZEM|APOIO/.test(p)) return 'ARMAZÉM'; return p; }
+function poeProjetos(vehicles) { if (!PROJ_PLACA || !vehicles) return; vehicles.forEach(v => { v.projeto = PROJ_PLACA[_plMerc(v.placa)] || SEM_PROJ; }); }
+async function leProjetosPneus() {
+  try {
+    if (window.GvizCache && GvizCache.renova) { try { await GvizCache.renova(); } catch (_) {} }
+    let tok = SUPABASE_KEY; try { const s = JSON.parse(localStorage.getItem('sb-lozwipoeacpvplgkrxkq-auth-token') || 'null'); if (s && s.access_token) tok = s.access_token; } catch (_) {}
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/ginfo_snapshot?chave=eq.ativos&select=data`, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + tok } });
+    const j = r.ok ? await r.json() : [], rows = (j[0] && Array.isArray(j[0].data)) ? j[0].data : [];
+    if (!rows.length) return;
+    const ks = Object.keys(rows[0]), nk = k => String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+    const kP = ks.find(k => nk(k) === 'PLACA'), kJ = ks.find(k => nk(k) === 'PROJETO'); if (!kP || !kJ) return;
+    const m = {}; rows.forEach(x => { const pk = _plMerc(x[kP]), pj = _projNome(x[kJ]); if (pk && pj) m[pk] = pj; });
+    PROJ_PLACA = m;
+    if (typeof DATA !== 'undefined' && DATA.vehicles && DATA.vehicles.length) { poeProjetos(DATA.vehicles); renderFilterOptions('projeto'); }
+  } catch (e) { console.warn('Projeto (Ginfo):', e); }
+}
 function labelVida(cv) { return (cv || 1) === 1 ? 'V1 (Novo)' : 'V' + cv + ' (recapado)'; }
 // Nome amigável do status do pneu (API é normalizada p/ 'status' antes de chegar aqui).
 function statusAmigavel(s) {
@@ -1591,6 +1623,7 @@ function distinctSorted(arr, mode) {
 // veículo passa pelos filtros de veículo (ignorando o dimensão 'except')
 function vehPass(v, except) {
   if (except!=='branch'  && FILTERS.branch.length  && !FILTERS.branch.includes(v.unidade))  return false;
+  if (except!=='projeto' && FILTERS.projeto.length && !FILTERS.projeto.includes(v.projeto || SEM_PROJ)) return false;
   if (except!=='unidade' && FILTERS.unidade.length && !FILTERS.unidade.includes(v.tipo))   return false;
   if (except!=='placa'   && FILTERS.placa.length   && !FILTERS.placa.includes(v.placa))     return false;
   if (except!=='marca'   && FILTERS.marca.length   && !FILTERS.marca.includes(v.marca))     return false;
@@ -1605,6 +1638,7 @@ function optionsFor(key) {
   const placasOk = new Set(vehOk.map(v => v.placa));
 
   if (key === 'branch')  return distinctSorted(vehOk.map(v => v.unidade));
+  if (key === 'projeto') return distinctSorted(vehOk.map(v => v.projeto || SEM_PROJ));
   if (key === 'unidade') return distinctSorted(vehOk.map(v => v.tipo));
   if (key === 'marca')   return distinctSorted(vehOk.map(v => v.marca));
   if (key === 'modelo')  return distinctSorted(vehOk.map(v => v.modelo));
@@ -1693,7 +1727,7 @@ function selectAll(panelId, cb) {
 
 function populateFilters() {
   // padrão: tudo "Todos", exceto VIGÊNCIA = mês mais recente com dado
-  SEL = { ano:'all', vigencia:'all', branch:'all', unidade:'all', placa:'all', serial:'all', marca:'all', modelo:'all', vida:'all', medida:'all', situacao:'all' };
+  SEL = { ano:'all', vigencia:'all', branch:'all', projeto:'all', unidade:'all', placa:'all', serial:'all', marca:'all', modelo:'all', vida:'all', medida:'all', situacao:'all' };
   const vigs = optionsFor('vigencia');          // mais recente primeiro
   if (vigs.length) SEL.vigencia = new Set([vigs[0]]);
   const sits = optionsFor('situacao');          // padrão: só "Em uso"
@@ -1705,6 +1739,7 @@ function populateFilters() {
 function getFilteredVehicles() {
   let v = DATA.vehicles;
   if (FILTERS.branch.length)  v = v.filter(x => FILTERS.branch.includes(x.unidade));
+  if (FILTERS.projeto.length) v = v.filter(x => FILTERS.projeto.includes(x.projeto || SEM_PROJ));
   if (FILTERS.unidade.length) v = v.filter(x => FILTERS.unidade.includes(x.tipo));
   if (FILTERS.placa.length)   v = v.filter(x => FILTERS.placa.includes(x.placa));
   if (FILTERS.marca.length)   v = v.filter(x => FILTERS.marca.includes(x.marca));
@@ -1803,7 +1838,7 @@ function getFilteredTires() {
   // Sem período: estado atual (snapshot). Com período: última aferição de cada pneu até a data de referência.
   let t = temPeriodo ? reconstructTires(inspsAsOf(refDateOf())) : DATA.tires;
 
-  if (FILTERS.placa.length || FILTERS.branch.length || FILTERS.unidade.length || FILTERS.marca.length || FILTERS.modelo.length) {
+  if (FILTERS.placa.length || FILTERS.branch.length || FILTERS.projeto.length || FILTERS.unidade.length || FILTERS.marca.length || FILTERS.modelo.length) {
     const placasOk = new Set(getFilteredVehicles().map(v => v.placa));
     t = t.filter(x => placasOk.has(x.placa));
   }
@@ -2084,6 +2119,8 @@ function aplicarDados(data, ult, prefixo) {
     data.inspections = (data.inspections || []).filter(i => !foraIds.has(i.veiculoId));
   }
   DATA = data;
+  poeProjetos(DATA.vehicles);
+  if (PROJ_PLACA === null) { PROJ_PLACA = false; leProjetosPneus(); }   // lê uma vez por abertura
   document.getElementById('lastUpdate').textContent = (prefixo || 'Dados de: ') + formatCacheTime(ult);
   populateFilters();
   renderAll();
@@ -5143,7 +5180,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 <script>
 /* no layout novo o número grande e os cards dos painéis de Pneus entram na fileira de cards do padrão (Renan, 03/12/2026:
    "Cards fora do padrão"): as classes próprias da página ganham as do padrão (fin-hero/hval/hdel, kpis/kpi/kl/kv/km) */

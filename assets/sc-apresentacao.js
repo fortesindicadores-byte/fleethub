@@ -21,7 +21,7 @@
     o = o || {};
     const F = ApresBase.f;
     if (!ICS.length) throw new Error('o Scorecard ainda está carregando');
-    let selVig = getMsValues('ms-vig'); const selUni = getMsValues('ms-uni');
+    let selVig = getMsValues('ms-vig'); const selUni = (typeof unisEf==='function') ? unisEf() : getMsValues('ms-uni');
     // a vigência que o painel marcou sozinho ao abrir (a última) não é escolha de quem gera
     if (typeof _vigAuto !== 'undefined' && _vigAuto && selVig.length === 1 && selVig[0] === _vigAuto) selVig = [];
     const unis0 = selUni.length ? selUni.filter(u => UNI_LIST.includes(u)) : UNI_LIST.slice();

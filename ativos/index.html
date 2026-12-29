@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612291542">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Ativos · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -410,6 +410,8 @@ table.dre td.cr{color:var(--vermelho)!important;}
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-modelo"><button class="ms-btn" onclick="toggleMs('ms-modelo')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Modelo<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-placa"><button class="ms-btn" onclick="toggleMs('ms-placa')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 12h2M11 12h2M16 12h2"/></svg>Placa<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>Ano<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-estado"><button class="ms-btn" onclick="toggleMs('ms-estado')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Estado<span class="ms-cnt"></span></button>
@@ -595,7 +597,7 @@ async function fetchAtivos(){
 // ── Filtros multi-select (mesmo padrão do Disponibilidade) ──
 const MS_NONE=' __NONE__';
 function getMsV(id_){const w=$(id_);if(!w)return [];if(w._none&&(!w._sel||!w._sel.size))return [MS_NONE];return w._sel?[...w._sel]:[];}
-function getF(){return {uni:getMsV('ms-uni'),proj:getMsV('ms-proj'),tipo:getMsV('ms-tipo'),marca:getMsV('ms-marca'),modelo:getMsV('ms-modelo'),ano:getMsV('ms-ano'),estado:getMsV('ms-estado')};}
+function getF(){return {uni:getMsV('ms-uni'),proj:getMsV('ms-proj'),tipo:getMsV('ms-tipo'),marca:getMsV('ms-marca'),modelo:getMsV('ms-modelo'),ano:getMsV('ms-ano'),estado:getMsV('ms-estado'),placa:getMsV('ms-placa')};}
 function filtrar(rows){
   const f=getF();
   return rows.filter(r=>
@@ -605,7 +607,8 @@ function filtrar(rows){
     (!f.marca.length||f.marca.includes(r.marca))&&
     (!f.modelo.length||f.modelo.includes(r.modelo))&&
     (!f.ano.length||f.ano.includes(String(r.ano)))&&
-    (!f.estado.length||f.estado.includes(r.estado))
+    (!f.estado.length||f.estado.includes(r.estado))&&
+    (!f.placa.length||f.placa.includes(r.placa))   // filtro Placa (Renan, 29/12/2026)
   );
 }
 function rowPassesExcept(r,f,except){
@@ -615,12 +618,13 @@ function rowPassesExcept(r,f,except){
          (except==='marca'||!f.marca.length||f.marca.includes(r.marca))&&
          (except==='modelo'||!f.modelo.length||f.modelo.includes(r.modelo))&&
          (except==='ano'||!f.ano.length||f.ano.includes(String(r.ano)))&&
-         (except==='estado'||!f.estado.length||f.estado.includes(r.estado));
+         (except==='estado'||!f.estado.length||f.estado.includes(r.estado))&&
+         (except==='placa'||!f.placa.length||f.placa.includes(r.placa));
 }
 function refreshCascade(){
   if(!ROWS.length)return;
   const f=getF();
-  const o={uni:new Set(),proj:new Set(),tipo:new Set(),marca:new Set(),modelo:new Set(),ano:new Set(),estado:new Set()};
+  const o={uni:new Set(),proj:new Set(),tipo:new Set(),marca:new Set(),modelo:new Set(),ano:new Set(),estado:new Set(),placa:new Set()};
   for(const r of ROWS){
     if(rowPassesExcept(r,f,'uni')&&r.uniMap)o.uni.add(r.uniMap);
     if(rowPassesExcept(r,f,'proj')&&r.projMap)o.proj.add(r.projMap);
@@ -629,6 +633,7 @@ function refreshCascade(){
     if(rowPassesExcept(r,f,'modelo')&&r.modelo)o.modelo.add(r.modelo);
     if(rowPassesExcept(r,f,'ano')&&r.ano)o.ano.add(String(r.ano));
     if(rowPassesExcept(r,f,'estado')&&r.estado)o.estado.add(r.estado);
+    if(rowPassesExcept(r,f,'placa')&&r.placa)o.placa.add(r.placa);
   }
   setMsOptions('ms-uni',[...o.uni].sort());
   setMsOptions('ms-proj',[...o.proj].sort());
@@ -637,6 +642,7 @@ function refreshCascade(){
   setMsOptions('ms-modelo',[...o.modelo].sort());
   setMsOptions('ms-ano',[...o.ano].sort((a,b)=>b-a));
   setMsOptions('ms-estado',[...o.estado].sort());
+  setMsOptions('ms-placa',[...o.placa].sort());
 }
 function _buildMs(wrap,renderFn,getAllFn){
   if(!(wrap._sel instanceof Set))wrap._sel=new Set();
@@ -833,6 +839,7 @@ async function atualizar(){
     buildMs('ms-modelo',[...new Set(ROWS.map(r=>r.modelo).filter(Boolean))].sort());
     buildMs('ms-ano',[...new Set(ROWS.map(r=>r.ano).filter(Boolean))].map(String).sort((a,b)=>b-a));
     buildMs('ms-estado',[...new Set(ROWS.map(r=>r.estado).filter(Boolean))].sort());
+    buildMs('ms-placa',[...new Set(ROWS.map(r=>r.placa).filter(Boolean))].sort());
     renderAll();
     const d=new Date();
     setStatus(`Atualizado ${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`);
@@ -936,7 +943,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
