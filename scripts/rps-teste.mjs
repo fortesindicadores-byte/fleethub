@@ -677,14 +677,15 @@ for (const [w, h, tema] of [[1366, 768, 'dark'], [1920, 1080, 'light']]) {
     return new Promise(r => setTimeout(() => { const d2 = document.getElementById('prev').contentDocument, sl = [...d2.querySelectorAll('.slide')].find(x => x.querySelector('.rps-mx')), rs = [...sl.querySelectorAll('.rps-mx tbody tr')];
       const L = rs.map(tr => tr.cells[0].textContent.replace(/\s+/g, ' ').trim()), de = nome => rs.find(tr => new RegExp(nome).test(tr.cells[0].textContent));
       const ck = de('Checklist'), pvm = de('Montadora');
-      r({ cods: CODS.join(), n, L, mk: ck ? ck.querySelectorAll('td[data-mk]').length : -1, kLido: pvm ? pvm.querySelectorAll('td[data-k]').length : -1, pvmCls: pvm ? pvm.className : '' }); }, 900)); });
+      r({ cods: CODS.join(), n, L, nm: sl.querySelectorAll('.rps-mx td.ind i.nm').length, leg: (sl.querySelector('.rps-leg') || {}).textContent || '', mk: ck ? ck.querySelectorAll('td[data-mk]').length : -1, kLido: pvm ? pvm.querySelectorAll('td[data-k]').length : -1, pvmCls: pvm ? pvm.className : '' }); }, 900)); });
   const tem = rx => g.L.some(x => rx.test(x)), pos = rx => g.L.findIndex(x => rx.test(x));
+  if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'rps-gerot-ang.png') });
   t(!errs.length, 'Anhanguera: sem erro de página', errs);
   t(g.cods === 'ANG' && g.n === 1, 'Anhanguera: Gerot num slide só', [g.cods, g.n]);
-  t(tem(/^1\.2\s*IC\s*Documentos vencidos/) && tem(/^1\.3\s*IC\s*Conformidade/) && tem(/^1\.4\s*IC\s*Checklist$/) && !tem(/031120/), 'Anhanguera: bloco 1 com Documentos vencidos, Conformidade e Checklist (sem o "031120")', g.L.slice(0, 4));
-  t(g.mk > 0, 'Anhanguera: a célula sem leitura do bloco 1 abre o lançamento à mão', g.mk);
+  t(!tem(/Documentos vencidos|Conformidade|Checklist/), 'Anhanguera: indicador que ela ainda não tem não vira linha (bloco 1 fora)', g.L.slice(0, 4));
+  t(g.nm === 0 && g.L.every(x => !/^\d\.\d/.test(x)) && !/no número/.test(g.leg), 'Anhanguera: sem a numeração do book do DPO/VPO', [g.nm, g.L.slice(0, 3), g.leg]);
   t(!tem(/Stress Test|CIVF|Resíduos/), 'Anhanguera: o que é só da Ambev não vira linha', g.L);
-  t(pos(/IC\s*Preventivas/) >= 0 && pos(/IV\s*Montadora/) === pos(/IC\s*Preventivas/) + 1 && pos(/IV\s*Frio/) === pos(/IC\s*Preventivas/) + 2 && pos(/IV\s*Alinhamento/) === pos(/IC\s*Preventivas/) + 3, 'Anhanguera: Montadora, Frio e Alinhamento são IVs das Preventivas', g.L.filter(x => /^2\.2/.test(x)));
+  t(pos(/IC\s*Preventivas/) >= 0 && pos(/IV\s*Montadora/) === pos(/IC\s*Preventivas/) + 1 && pos(/IV\s*Frio/) === pos(/IC\s*Preventivas/) + 2 && pos(/IV\s*Alinhamento/) === pos(/IC\s*Preventivas/) + 3, 'Anhanguera: Montadora, Frio e Alinhamento são IVs das Preventivas', g.L.filter(x => /Preventivas|Montadora|Frio|Alinhamento/.test(x)));
   t(g.kLido > 0, 'Anhanguera: os IVs das preventivas vêm da foto diária', g.kLido);
   await ctx.close();
 }

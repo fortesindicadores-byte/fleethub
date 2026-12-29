@@ -192,7 +192,7 @@ const FOTO = async () => {
   } catch (e) { qFt = e.message || String(e); }
   // etapa do lançamento na Carta: conta desde a RC; NF lançada → NF, OC preenchida → OC, senão RC (Renan, 29/11/2026)
   const etapa = l => String(l.nf || '').trim() ? 'NF' : String(l.oc || '').trim() ? 'OC' : 'RC';
-  const out = {};
+  const out = {}, QG_ORC = new Set(['ANG']);
   Object.keys(UNIDADES).forEach(c => {
     const s = unitStats(c);
     const conf = typeof confDoEscopo === 'function' ? confDoEscopo(c) : null;
@@ -204,6 +204,13 @@ const FOTO = async () => {
       .filter(x => x.va > 0 && Math.abs(+x.l.valor || 0) > 0.1 * x.va)
       .map(x => ({ Data: x.l.data ? String(x.l.data).slice(0, 10).split('-').reverse().join('/') : '', dia: x.l.data ? String(x.l.data).slice(0, 10) : '', Placa: x.l.equipamento || '', Conta: x.ct, Grupo: x.l.grupo || '', Fornecedor: x.l.fornecedor || '', Valor: Math.round(+x.l.valor || 0), 'Valor do ativo': Math.round(x.va), '% do ativo': Math.round(Math.abs(+x.l.valor || 0) / x.va * 100), Status: etapa(x.l) }))
       .sort((a, b) => b['% do ativo'] - a['% do ativo']);
+    /* Anhanguera: não tem valor de ativo no Freightech, então a quebra grande dela é o lançamento acima de 10% do ORÇADO da conta
+       na unidade no mês (Renan, 29/12/2026: "quebras grandes no caso deles, deve ser 10% do orçamento mesmo, pois não tem os valores dos ativos") */
+    const qOrc = QG_ORC.has(c), orc = {}; (DATA.custos || []).filter(x => x.cod === c).forEach(x => { orc[canon(x.conta)] = (orc[canon(x.conta)] || 0) + Math.abs(x.orc || 0); });
+    const qbO = !qOrc ? [] : LANC.filter(l => l.unidade === c).map(l => { const ct = canon(l.conta); return { l, ct, vo: orc[ct] || 0 }; })
+      .filter(x => x.vo > 0 && Math.abs(+x.l.valor || 0) > 0.1 * x.vo)
+      .map(x => ({ Data: x.l.data ? String(x.l.data).slice(0, 10).split('-').reverse().join('/') : '', dia: x.l.data ? String(x.l.data).slice(0, 10) : '', Placa: x.l.equipamento || '', Conta: x.ct, Grupo: x.l.grupo || '', Fornecedor: x.l.fornecedor || '', Valor: Math.round(+x.l.valor || 0), 'Orçado da conta': Math.round(x.vo), '% do orçado': Math.round(Math.abs(+x.l.valor || 0) / x.vo * 100), Status: etapa(x.l) }))
+      .sort((a, b) => b['% do orçado'] - a['% do orçado']);
     const ind = {};
     /* nf = quantos itens do bottom derrubam o % (para o "quanto falta para a meta" da RPS): em Disponibilidade, Conformidade,
        pneus, Stress Test e CIVF todo item da lista conta; em Preventivas, Alinhamento, Aferições e OS só os vencidos (Atenção ainda está no prazo) */
@@ -243,8 +250,8 @@ const FOTO = async () => {
       try { if (typeof FCAR !== 'undefined' && FCAR && typeof fcaMetrics === 'function') { const m = fcaMetrics(FCAR.filter(r => r.cod === c));
         if (m.tt) { put('fcp', m.pPrazo, m.pPrazo >= 85 ? 'cg' : m.pPrazo >= 70 ? 'cy' : 'cr', BOT.fcv); put('fcc', m.pConcl, m.pConcl >= 85 ? 'cg' : m.pConcl >= 70 ? 'cy' : 'cr', null); } } } catch (e) {} }
     put('docs', dvenc, dvenc == null ? 'mut' : dvenc ? 'cr' : d7 ? 'cy' : 'cg', BOT.docs);
-    const qE = qErro || qFt;
-    ind.qg = { v: qE ? null : qb.length, cls: qE ? 'mut' : qb.length ? 'cr' : 'cg', n: qb.length, b: qb.slice(0, 40), erro: qE || undefined, regra: 'ativo' };
+    const qE = qOrc ? (qErro || (DATA.custos ? '' : 'sem o orçado da Carta')) : (qErro || qFt), qL = qOrc ? qbO : qb;
+    ind.qg = { v: qE ? null : qL.length, cls: qE ? 'mut' : qL.length ? 'cr' : 'cg', n: qL.length, b: qL.slice(0, 40), erro: qE || undefined, regra: qOrc ? 'orcado' : 'ativo' };
     const score = avgA([s.sv, s.se, s.cf, s.pv, s.al, s.os, s.dp, s.af, s.mm, s.ca]);
     out[c] = { score: score == null ? null : Math.round(score * 10) / 10, ind };
   });

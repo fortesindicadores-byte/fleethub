@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291012">
+<meta name="build" content="202612291109">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1057,16 +1057,16 @@ const selPai=(p,lista)=>{ const r=paiDe(p,lista); return r.tp==='IV'?r.pai:(r.ic
 /* O GEROT SÓ MOSTRA O QUE A UNIDADE TEM (Renan, 21/12/2026: "Se a unidade não tem empilhadeira, ou não é empurrada, etc. Nem deve aparecer no gerot").
    Indicador do portal só vira linha quando é do tier da unidade e ela tem alguma leitura dele: nas fotos diárias carregadas (120 dias) ou valor no mês
    ou nas semanas da tela (consumo do ERP, paradas do app, valor à mão). Indicador criado pela unidade (man) aparece sempre. */
-/* UNIDADE FORA DO GINFO (Anhanguera): o bloco 1 do book vem todo do Ginfo, então ela não tem leitura dele. Documentos vencidos, Conformidade
-   e Checklist aparecem assim mesmo, vazios, para a unidade lançar o valor na célula (Renan, 29/12/2026: "Cadê o 1?" → "Linhas para lançar à mão") */
-const FORA_GINFO=['ANG'], MAO_K=['docs','conf','chf'];
+/* UNIDADE FORA DO GINFO (Anhanguera): o bloco 1 do book vem todo do Ginfo, então ela não tem leitura dele e as linhas não aparecem
+   (o Gerot só mostra o que a unidade tem). E o Gerot dela não leva a numeração do book do DPO/VPO, que é da Ambev
+   (Renan, 29/12/2026: "não precisa ter indicadores que não existem ainda na Anhanguera, e não precisa seguir a lógica de numeração do DPO/VPO") */
+const FORA_GINFO=['ANG'];
 const soForaGinfo=()=>CODS.length>0&&CODS.every(c=>FORA_GINFO.includes(c));
-const aMao=x=>MAO_K.includes(x.k)&&soForaGinfo();
-{ const x=IND.find(i=>i.k==='chf'), t0=x.t; Object.defineProperty(x,'t',{enumerable:true,configurable:true,get(){ return soForaGinfo()?'Checklist':t0; }}); }   // "031120" é a norma da Ambev
+{ const x=IND.find(i=>i.k==='qg'), d0=x.dica; Object.defineProperty(x,'dica',{enumerable:true,configurable:true,get(){ return soForaGinfo()?'Lançamentos da Carta de Custos acima de 10% do orçado da conta no mês (a unidade não tem valor de ativo no Freightech)':d0; }}); }
 const leuFoto=x=>{ const k=x.alias||x.k; return GD.some(r=>CODS.includes(r.unidade)&&r.dados&&r.dados.ind&&r.dados.ind[k]&&r.dados.ind[k].v!=null); };
 /* Disponibilidade DU só separa alguma coisa quando a unidade também tem WH (empilhadeira): sem WH ela repete o IC Disponibilidade
    (Renan, 29/12/2026, Anhanguera: "o IV Disponibilidade DU não faz sentido") */
-const indsUni=(mes,ws)=>{ mes=mes||mesDe(VIG); ws=ws||[VIG]; const v=INDS().filter(x=>(!x.tier||CODS.some(c=>tierCod(c)===x.tier))&&(x.man||aMao(x)||leuFoto(x)||valMes(x.k,mes)!=null||ws.some(w=>valSem(x.k,w)!=null))); return v.some(x=>x.k==='dpw')?v:v.filter(x=>x.k!=='dpu'); };
+const indsUni=(mes,ws)=>{ mes=mes||mesDe(VIG); ws=ws||[VIG]; const v=INDS().filter(x=>(!x.tier||CODS.some(c=>tierCod(c)===x.tier))&&(x.man||leuFoto(x)||valMes(x.k,mes)!=null||ws.some(w=>valSem(x.k,w)!=null))); return v.some(x=>x.k==='dpw')?v:v.filter(x=>x.k!=='dpu'); };
 const INDS=()=>{ const c=cfgInd(); return IND.filter(x=>!c.off.includes(x.k)&&!(x.tp==='IV'&&x.pai&&c.off.includes(x.pai))).concat(c.extras.map(extraInd)); };
 /* valor lançado à mão: no dia, ou na semana inteira quando a unidade só tem o número da semana */
 const manDia=(k,dia)=>{ const m=RD['manual|'+dia.slice(0,7)], o=m&&m[k]&&m[k][dia]; return o&&o.v!=null?o:null; };
@@ -1424,8 +1424,8 @@ function sGerot(inst){
     const yo=ytdDe(x.k), ry=yo?yo.v:null, my=(x.cons||x.cs)?(yo?yo.m:null):x.meta, dy=ry==null||my==null?null:ry-my, ry2=men?dy>0:dy<0, cDy=dy==null?'':Math.abs(dy)<tol||!ry2?'cg':'cr';
     const dyp=ry==null||!my?null:(ry/my-1)*100, fP=v=>v==null?'—':(v>0?'+':'')+nf(v,0)+'%';   // Δ % e Δ YTD % inteiros, em % (Renan, 30/11/2026); contagem (meta 0) segue em unidades
     const fM=v=>v==null?'—':(x.cons||x.dec)?nf(v,2):x.qtd?nf(v,0):x.num?nf(v,1):nf(v,1)+'%';   // Meta e Real com 1 casa (Renan, 30/11/2026)
-    const dica=(tp==='IC'?'IC · item de controle: o resultado do item'+(x.ic&&ICT[x.ic]?' '+x.ic+' '+ICT[x.ic]:'')+(o.nIv?' · '+o.nIv+(o.nIv>1?' IVs':' IV')+' embaixo (clique para '+(o.ab?'recolher':'abrir')+')':''):(crit?'IV crítico':'IV · item de verificação')+(o.de?' de '+o.de:'')+': causa que a unidade acompanha')+(x.dica?' · '+x.dica:'');
-    return `<tr class="${tp==='IV'?'iv':'ic'}${crit?' crit':''}${o.orf?' orf':''}" data-ind="${esc(x.k)}"><td class="ind"${o.nIv?` data-ivs="${esc(x.k)}"`:''} title="${esc(dica)}"><i class="nm"${x.ic&&ICT[x.ic]?` data-book="${x.ic}" title="${esc(x.ic+' · '+ICT[x.ic]+': ver os requisitos do book do '+ver)}"`:''}>${x.ic||''}</i><i class="tp">${tp}</i><span class="nome">${esc(x.t)}</span>${crit?'<i class="ivc">crítico</i>':''}${o.nIv?`<i class="pm">${o.ab?'−':'+'}</i>`:''}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
+    const dica=(tp==='IC'?'IC · item de controle: o resultado do item'+(x.ic&&ICT[x.ic]&&!soForaGinfo()?' '+x.ic+' '+ICT[x.ic]:'')+(o.nIv?' · '+o.nIv+(o.nIv>1?' IVs':' IV')+' embaixo (clique para '+(o.ab?'recolher':'abrir')+')':''):(crit?'IV crítico':'IV · item de verificação')+(o.de?' de '+o.de:'')+': causa que a unidade acompanha')+(x.dica?' · '+x.dica:'');
+    return `<tr class="${tp==='IV'?'iv':'ic'}${crit?' crit':''}${o.orf?' orf':''}" data-ind="${esc(x.k)}"><td class="ind"${o.nIv?` data-ivs="${esc(x.k)}"`:''} title="${esc(dica)}">${soForaGinfo()?'':`<i class="nm"${x.ic&&ICT[x.ic]?` data-book="${x.ic}" title="${esc(x.ic+' · '+ICT[x.ic]+': ver os requisitos do book do '+ver)}"`:''}>${x.ic||''}</i>`}<i class="tp">${tp}</i><span class="nome">${esc(x.t)}</span>${crit?'<i class="ivc">crítico</i>':''}${o.nIv?`<i class="pm">${o.ab?'−':'+'}</i>`:''}</td><td class="n">${fM(mt)}</td><td class="n"${dk}>${fM(r)}</td>`+
       `<td class="n b ${cDp}"${dk} title="▲ ${esc(tDl)}">${fP(dp)}</td><td class="n b ${cDy}" title="${ry==null?'':'YTD '+esc(fmtV(x.k,ry))+(x.cons&&my!=null?' vs '+nf(my,2)+' rem.':'')+' · '+esc(yo.f)}">${x.qtd?fD(dy):fP(dyp)}</td>${cols.map(c=>cel(x.k,c)).join('')}</tr>`; };
   /* SEM LINHA DE DIVISÃO (Renan, 16/12/2026: "Ficou muito bosta essas divisões. Mantenha apenas o número do lado"): a ordem é a do
      book e cada linha leva o número do item e a classificação IC ou IV. O IC fica sempre à vista; os IVs dele ficam embaixo,
@@ -1445,7 +1445,7 @@ function sGerot(inst){
   const rs=valMes('score',mes);
   const yso=ytdDe('score'), ys=yso?yso.v:null, score=`<tr class="score"><td class="ind">Score</td><td class="n">90,0</td><td class="n"${rs!=null?` data-k="score" data-w="${VIG}"`:''}>${fmtV('score',rs)}</td>${(()=>{ const yt=ys==null?'<td class="n b">—</td>':`<td class="n b ${ys-90>=-0.05?'cg':'cr'}" title="YTD ${nf(ys,1)} (${(ys-90>0?'+':'')+nf(ys-90,1)} pts) · ${esc(yso.f)}">${(ys-90>0?'+':'')+nf((ys/90-1)*100,0)}%</td>`; if(rs==null) return '<td class="n b">—</td>'+yt; const dl=rs-90, dp=(rs/90-1)*100, c=dl>=-0.05?'cg':'cr'; return `<td class="n b ${c}" title="▲ ${(dl>0?'+':'')+nf(dl,1)} pts">${(dp>0?'+':'')+nf(dp,0)}%</td>`+yt; })()}${cols.map(c=>{ const v=c.d?valDia('score',c.d):valSem('score',c.w); const cl=v==null?'':clScore(v), rt=rtAttr('score',c,v); return `<td class="v${cl?' c'+cl:''}${c.d?'':' sem'}${!c.d&&c.w===VIG?' atual':''}${rt.cl}"${rt.tit?` title="${rt.tit}"`:''}${v!=null&&c.d?` data-k="score" data-d="${c.d}"`:''}${v!=null&&!c.d?` data-k="score" data-w="${c.w}"`:''}>${v==null?'':nf(v,1)}</td>`; }).join('')}</tr>`;
   const mesT=FS.MES[+mes.slice(5,7)-1]+'/'+mes.slice(0,4);
-  const leg=`<div class="rps-leg"><span class="li" title="Clique no dia para o detalhe e a ação · na semana para abrir os dias · no IC para abrir os IVs · no número para ver o book · célula vazia: clique para lançar à mão (*)">Clique no dia, na semana, no IC ou no número${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}${GD.some(r=>r.dados&&r.dados.retro)?' · pontilhado = reconstruído':''} · * = à mão</span><span class="rps-lks so-ed">${_ICS_IV.length?`<span class="li rps-lk" data-ivall="1">${IV_AB.size?'Recolher os IVs':'Abrir os IVs'}</span>`:''}<span class="li rps-lk" data-pers="1">Personalizar indicadores</span></span></div>`;
+  const leg=`<div class="rps-leg"><span class="li" title="Clique no dia para o detalhe e a ação · na semana para abrir os dias · no IC para abrir os IVs${soForaGinfo()?'':' · no número para ver o book'} · célula vazia: clique para lançar à mão (*)">${soForaGinfo()?'Clique no dia, na semana ou no IC':'Clique no dia, na semana, no IC ou no número'}${CONS_ATE?' · consumo até '+ddmm(CONS_ATE):''}${GD.some(r=>r.dados&&r.dados.retro)?' · pontilhado = reconstruído':''} · * = à mão</span><span class="rps-lks so-ed">${_ICS_IV.length?`<span class="li rps-lk" data-ivall="1">${IV_AB.size?'Recolher os IVs':'Abrir os IVs'}</span>`:''}<span class="li rps-lk" data-pers="1">Personalizar indicadores</span></span></div>`;
   /* UM SLIDE (Renan, 16/12/2026: "Não precisa ser 3 slide. Apenas precisa ficar proporcional e caber"): só divide quando passa de
      GER_MAX linhas, em páginas equilibradas, sem partir um item do book. A linha não estica além de GER_ALT (a altura "ridícula"). */
   /* DOIS SLIDES (Renan, 18/12/2026: "dividir em 2 slides… o bloco 1 em um e os blocos 2 e 3 em outro… poderia começar já aberto"):
@@ -1951,7 +1951,7 @@ function abreDrill(k,dia,w){ { const xa=indDe(k); if(xa&&xa.alias) k=xa.alias; }
     bot.sort((a,b)=>a._r-b._r); }
   else if(k==='score'&&SEM){ tit='Indicadores da semana'; bot=IND.filter(i=>!i.qtd).map(i=>{ const c=clDe(i.k,valSem(i.k,w),metaDe(i.k,null,w)); return {Indicador:i.t,Real:fmtV(i.k,valSem(i.k,w)),Meta:metaTxt(i.k,null,w),_c:c,_cc:{Real:c}}; }).filter(r=>r.Real!=='—').sort((a,b)=>({r:0,y:1,g:2}[a._c]??3)-({r:0,y:1,g:2}[b._c]??3)); }
   else if(k==='score'){ tit='Indicadores do dia'; bot=IND.filter(i=>!i.qtd).map(i=>({Indicador:i.t,Real:fmtV(i.k,valDia(i.k,dia)),Meta:metaTxt(i.k,dia),_c:clDia(i.k,dia),_cc:{Real:clDia(i.k,dia)}})).filter(r=>r.Real!=='—').sort((a,b)=>({r:0,y:1,g:2}[a._c]??3)-({r:0,y:1,g:2}[b._c]??3)); }
-  else if(k==='qg'){ tit='Lançamentos da Carta acima de 10% do remunerado da conta'; ultimaFoto(dia).forEach(r=>{ const q=r.dados.ind&&r.dados.ind.qg; (q&&q.b||[]).filter(b=>SEM?semDias(w).includes(b.dia):b.dia===dia).forEach(b=>{ const o=Object.assign({},b); if(SEM) o.Dia=ddmm(b.dia); delete o.dia; if(us.length>1) o.Unidade=r.unidade; bot.push(o); }); }); }
+  else if(k==='qg'){ tit=soForaGinfo()?'Lançamentos da Carta acima de 10% do orçado da conta':'Lançamentos da Carta acima de 10% do valor do ativo'; ultimaFoto(dia).forEach(r=>{ const q=r.dados.ind&&r.dados.ind.qg; (q&&q.b||[]).filter(b=>SEM?semDias(w).includes(b.dia):b.dia===dia).forEach(b=>{ const o=Object.assign({},b); if(SEM) o.Dia=ddmm(b.dia); delete o.dia; if(us.length>1) o.Unidade=r.unidade; bot.push(o); }); }); }
   else if(x.ev){ tit=SEM?'Veículos no último dia · '+DIAS_SEM[dDe(dia).getDay()]+' '+ddmm(dia):k==='rei'?'Placas que voltaram a parar nos últimos 30 dias':'Veículos parados no dia'; bot=evBot(k,dia,us); }
   else { tit=SEM?'Bottom do último dia · '+DIAS_SEM[dDe(dia).getDay()]+' '+ddmm(dia):'Bottom do dia'; us.forEach(c=>{ const i=fotoDe(c,dia).dados.ind[k]; (i&&i.b||[]).forEach(b=>{ const o=Object.assign({},b); if(us.length>1) o.Unidade=c; bot.push(o); }); });
     const n=us.reduce((s,c)=>{ const i=fotoDe(c,dia).dados.ind[k]; return s+(i?i.n||0:0); },0); if(n>bot.length) tit+=` · ${bot.length} de ${n}`;
@@ -2624,6 +2624,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612291012"></script>
+<script src="../assets/build-check.js?v=202612291109"></script>
 </body>
 </html>
