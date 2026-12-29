@@ -151,6 +151,12 @@ if (process.env.RAZAO) {
       const bm = iH >= 0 ? rows.slice(iCab + 1).filter(x => x && /balan[cç]o\s+de\s+massa/i.test(String(x[iH] || ''))).length : 0;
       log(`  aba ${sn}: ${rows.length} linhas · cabeçalho na linha ${iCab + 1}: ${(cab || []).map(c => String(c ?? '')).join(' | ')}`);
       log(`  linhas com "balanço de massa" no histórico: ${bm}`);
+      // descontos da Ambev (indisponibilidade, FA, estrutura contratada, CIVF, stress test): existem no razão? só contagem
+      if (iH >= 0) {
+        const hs = rows.slice(iCab + 1).filter(x => x).map(x => String(x[iH] || ''));
+        const T = { indisponibilidade: /indispon/i, desconto: /descont/i, glosa: /glosa/i, 'estrutura contratada': /estrutura\s+contrat/i, FA: /(^|[^a-z])f\.?a\.?([^a-z]|$)/i, civf: /civf/i, 'stress test': /stress/i, abatimento: /abat/i };
+        log('  histórico com termo de desconto: ' + Object.entries(T).map(([n, re]) => n + ' ' + hs.filter(h => re.test(h)).length).join(' · ') + ` · de ${hs.length} linhas`);
+      }
     }
   }
   process.exit(0);
