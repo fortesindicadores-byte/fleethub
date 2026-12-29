@@ -3,6 +3,11 @@ name: Prolog Filiais
 # Sonda (só leitura): quais filiais o Prolog tem na conta e quais não estão na lista do Pneus Loader.
 on:
   workflow_dispatch:
+    inputs:
+      sonda:
+        description: "vazio = filiais · descarte = forma do bloco disposal do pneu (só nomes de campo)"
+        required: false
+        default: ""
 
 concurrency:
   group: pneus-loader
@@ -19,4 +24,5 @@ jobs:
       - name: Listar filiais
         env:
           PROLOG_TOKEN: ${{ secrets.PROLOG_TOKEN }}
+          SONDA: ${{ github.event.inputs.sonda }}
         run: node scripts/prolog-filiais.mjs

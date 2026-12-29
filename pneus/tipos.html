@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612291438">
+<meta name="build" content="202612291542">
 <title>Tipos de Pneus — Prolog</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -360,6 +360,14 @@ html.deck table td .pill{color:var(--txt);}
         <h1 id="tit">Resumo Gerencial</h1>
         <div class="tit-sub" id="titSub">Todos os tipos cadastrados no Prolog (leitura da API) — Marca · Modelo · Medida · <span id="status">Carregando…</span></div>
       </div>
+      <div class="filtros">
+        <div class="ms-wrap" id="ms-uni"><button class="ms-btn" onclick="abreMs('ms-uni')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Unidade<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-marca"><button class="ms-btn" onclick="abreMs('ms-marca')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5v8l-9 5-9-5V8l9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Marca<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-medida"><button class="ms-btn" onclick="abreMs('ms-medida')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"/></svg>Medida<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+      </div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
 
@@ -379,6 +387,33 @@ const UNIDADE_MAP={1676:'MCC T1',1677:'MCC T2',37:'CGR',1906:'CBA T1 WH',1907:'C
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
 let LINHAS=[];
+/* FILTROS UNIDADE · MARCA · MEDIDA (Renan, 29/12/2026: o painel não tinha nenhum). Unidade pela sigla (sem tier);
+   as opções de um filtro seguem o que está marcado nos outros; cards e tabela seguem o recorte. */
+let TIRES=[];
+const TF={'ms-uni':{sel:new Set(),de:t=>String(t._uni||'—').split(' ')[0]},'ms-marca':{sel:new Set(),de:t=>(t.marca||'—').trim()},'ms-medida':{sel:new Set(),de:t=>(t.medida||'—').trim()}};
+const tOk=(t,exc)=>Object.keys(TF).every(k=>k===exc||!TF[k].sel.size||TF[k].sel.has(TF[k].de(t)));
+function abreMs(id){document.querySelectorAll('.ms-panel.open').forEach(p=>{if(p.closest('.ms-wrap').id!==id)p.classList.remove('open');});const p=document.querySelector('#'+id+' .ms-panel');p.classList.toggle('open');if(p.classList.contains('open')){const i=p.querySelector('input[type=text]');if(i)setTimeout(()=>i.focus(),50);}}
+document.addEventListener('click',e=>{if(!e.target.closest('.ms-wrap'))document.querySelectorAll('.ms-panel.open').forEach(p=>p.classList.remove('open'));});
+function pintaMs(id){
+  const wr=document.getElementById(id); if(!wr) return; const F0=TF[id], sel=F0.sel, q=(wr.querySelector('.ms-search input').value||'').toLowerCase();
+  const itens=[...new Set(TIRES.filter(t=>tOk(t,id)).map(F0.de))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+  [...sel].forEach(v=>{if(!itens.includes(v))sel.delete(v);});
+  wr._itens=itens;
+  wr.querySelector('.ms-list').innerHTML=(!q?`<label class="ms-opt all-opt"><input type="checkbox" class="ms-all" ${sel.size?'':'checked'}> Todos</label>`:'')+
+    itens.filter(v=>v.toLowerCase().includes(q)).map(v=>{const ve=esc(v).replace(/"/g,'&quot;');return `<label class="ms-opt"><input type="checkbox" data-v="${ve}" ${!sel.size||sel.has(v)?'checked':''}> ${esc(v)}<span class="ms-only" data-v="${ve}">only</span></label>`;}).join('');
+  const c=wr.querySelector('.ms-cnt'); c.textContent=sel.size; c.style.display=sel.size?'inline-block':'none'; wr.classList.toggle('ativo',sel.size>0);
+}
+function redesenha(){ Object.keys(TF).forEach(pintaMs); render(TIRES.filter(t=>tOk(t))); }
+Object.keys(TF).forEach(id=>{
+  const wr=document.getElementById(id); if(!wr) return; const sel=TF[id].sel, list=wr.querySelector('.ms-list'), srch=wr.querySelector('.ms-search input');
+  list.addEventListener('change',e=>{const b=e.target; if(!b.matches('input[type=checkbox]'))return;
+    if(b.classList.contains('ms-all'))sel.clear();
+    else if(sel.size===0){ if(!b.checked)(wr._itens||[]).forEach(v=>{if(v!==b.dataset.v)sel.add(v);}); }
+    else{ if(b.checked)sel.add(b.dataset.v); else sel.delete(b.dataset.v); if((wr._itens||[]).length&&(wr._itens||[]).every(v=>sel.has(v)))sel.clear(); }
+    redesenha(); });
+  list.addEventListener('click',e=>{const o=e.target.closest('.ms-only'); if(!o)return; e.preventDefault(); e.stopPropagation(); sel.clear(); sel.add(o.dataset.v); redesenha(); });
+  srch.addEventListener('input',()=>pintaMs(id)); srch.addEventListener('click',e=>e.stopPropagation());
+});
 
 async function fetchTires(){
   const bids=Object.keys(UNIDADE_MAP);
@@ -394,14 +429,14 @@ async function fetchTires(){
   return out;
 }
 function render(tires){
-  if(!tires.length){document.getElementById('content').innerHTML='<div class="loading">Sem pneus retornados. Confira se o loader já rodou.</div>';return;}
+  if(!tires.length){document.getElementById('content').innerHTML='<div class="loading">'+(TIRES.length?'Nenhum pneu nos filtros escolhidos.':'Sem pneus retornados. Confira se o loader já rodou.')+'</div>';LINHAS=[];return;}
   // agrega por tipo = Marca · Modelo · Medida (com sulcos)
   const map={};
   tires.forEach(t=>{
     const marca=(t.marca||'—').trim(), modelo=(t.modelo||'—').trim(), medida=(t.medida||'—').trim(), sulcos=t.sulcos||'';
     const k=marca+'|'+modelo+'|'+medida+'|'+sulcos;
     const g=map[k]=map[k]||{marca,modelo,medida,sulcos,qtd:0,novos:0,recap:0,unis:new Set()};
-    g.qtd++; if((t.cicloVida||1)===1)g.novos++; else g.recap++; if(t._uni)g.unis.add(t._uni);
+    g.qtd++; if((t.cicloVida||1)===1)g.novos++; else g.recap++; if(t._uni)g.unis.add(String(t._uni).split(' ')[0]);
   });
   const lista=Object.values(map).sort((a,b)=>b.qtd-a.qtd);
   LINHAS=lista;
@@ -431,8 +466,8 @@ function baixarCSV(){
 }
 (async function(){
   try{
-    const tires=await fetchTires();
-    render(tires);
+    TIRES=await fetchTires();
+    redesenha();
     const now=new Date();
     set('status','Atualizado '+now.toLocaleDateString('pt-BR')+' '+now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){
@@ -503,7 +538,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612291438"></script>
+<script src="../assets/build-check.js?v=202612291542"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

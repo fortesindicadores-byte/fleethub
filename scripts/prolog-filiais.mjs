@@ -19,6 +19,23 @@ async function pega(path, params) {
   return { status: 0, j: null };
 }
 
+// SONDA=descarte: a FORMA do bloco `disposal` do pneu descartado (só o nome dos campos e o tipo, nunca o valor),
+// para saber se a API traz a data do descarte (o filtro Ano · Vigência do painel Descarte depende dela).
+if (process.env.SONDA === 'descarte') {
+  const tipos = {}, topo = {}; let n = 0, desc = 0;
+  for (let pg = 0; pg < 12; pg++) {
+    const r = await pega('/tires', { branchOfficesId: 37, pageSize: 100, pageNumber: pg });
+    const c = r.j && r.j.content; if (!c || !c.length) { console.log('/tires: HTTP ' + r.status + ' na página ' + pg); break; }
+    c.forEach(p => { n++; Object.keys(p).forEach(k => { if (/date|At$|disposal|status/i.test(k)) topo[k] = (topo[k] || 0) + (p[k] != null ? 1 : 0); });
+      if (p.disposal) { desc++; Object.keys(p.disposal).forEach(k => { const v = p.disposal[k], tp = v == null ? 'nulo' : Array.isArray(v) ? 'lista' : typeof v; const o = tipos[k] = tipos[k] || {}; o[tp] = (o[tp] || 0) + 1; }); } });
+    if (r.j.lastPage) break; await sleep(6500);
+  }
+  console.log(`pneus lidos: ${n} · com disposal: ${desc}`);
+  console.log('campos do disposal (nome: tipo × quantidade):'); Object.keys(tipos).sort().forEach(k => console.log('   ' + k + ': ' + JSON.stringify(tipos[k])));
+  console.log('campos do pneu com data/status no nome (nome: quantos preenchidos):'); Object.keys(topo).sort().forEach(k => console.log('   ' + k + ': ' + topo[k]));
+  process.exit(0);
+}
+
 // 1) filiais pelos usuários (só a filial de cada um é lida)
 const F = {}; let pag = 0, st = 0, total = 0;
 for (; pag < 60; pag++) {
