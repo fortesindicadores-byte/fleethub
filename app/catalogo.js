@@ -1,5 +1,5 @@
 // GERADO por scripts/app-catalogo.mjs a partir do CLUSTERS do hub — não editar à mão.
-// 69 painéis em 9 grupos. Regerar quando o hub mudar.
+// 70 painéis em 9 grupos. Regerar quando o hub mudar.
 window.GEM_CATALOGO = {
  "ordem": [
   "Administração",
@@ -558,6 +558,20 @@ window.GEM_CATALOGO = {
    "vig": "ms-vig",
    "gav": false,
    "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/></svg>"
+  },
+  {
+   "id": "combustivel-erros-abastecimento",
+   "nome": "Erros de Abastecimento",
+   "desc": "% de erro nos abastecimentos das APIs: hodômetro, Km/L e tanque, por mês, abastecedor e unidade.",
+   "href": "combustivel/erros-abastecimento/",
+   "cluster": "Combustível",
+   "adm": false,
+   "dono": false,
+   "modo": "web",
+   "rdz": "",
+   "vig": "ms-vig",
+   "gav": false,
+   "ico": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/></svg>"
   },
   {
    "id": "combustivel-postos",

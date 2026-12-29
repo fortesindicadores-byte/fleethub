@@ -67,6 +67,7 @@ const OPC = {
   'combustivel/eficiencia-kml/':     { modo: 'resumo', rdz: 'atualizar' },
   'combustivel/preco-litro/':        { modo: 'resumo', rdz: 'atualizar' },
   'combustivel/co2/':                { modo: 'resumo', rdz: 'atualizar' },
+  'combustivel/erros-abastecimento/': { modo: 'web' },
   'combustivel/postos/':             { modo: 'resumo', rdz: 'atualizar', adm: true },
   'combustivel/conducao-economica/': { modo: 'resumo', rdz: 'atualizar', adm: true },
   'combustivel/seara/arvore/':       { modo: 'resumo', rdz: 'onFilterChange' },
@@ -120,6 +121,7 @@ for (const c of CLUSTERS) {
         ['combustivel/eficiencia-kml/', 'Eficiência Km/L', 'Km/L realizado vs remunerado, impacto financeiro e ranking por veículo.'],
         ['combustivel/preco-litro/', 'Preço R$/L', 'R$/L realizado vs remunerado, impacto financeiro e ranking por veículo.'],
         ['combustivel/co2/', 'Emissões CO²', 'Ton CO² realizada vs remunerada, impacto em árvores e logística verde.'],
+        ['combustivel/erros-abastecimento/', 'Erros de Abastecimento', '% de erro nos abastecimentos das APIs: hodômetro, Km/L e tanque, por mês, abastecedor e unidade.'],
         ['combustivel/postos/', 'Integração Abastecimentos', 'Valor, litros, R$/L e Km/L dos abastecimentos das APIs Pró-Frotas, SUMA e Gasola.'],
         ['combustivel/conducao-economica/', 'Condução Econômica', 'DriverPro — ranking de motoristas por faixa de RPM, aceleração e marcha lenta.'],
       ];

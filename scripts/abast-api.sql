@@ -2,8 +2,9 @@
 -- Abastecimentos das APIs dos sistemas de abastecimento (Renan, 28/10/2026)
 --   Pró-Frotas (postos), Gasola e SUMA (tanque interno) → uma tabela só.
 --   Quem grava é o robô scripts/abast-api-robot.mjs (service role).
---   Leitura para quem está logado no portal (painel Postos).
---   CPF e nome do motorista NÃO são gravados.
+--   O CPF do motorista NÃO é gravado. O NOME é gravado (coluna motorista) desde
+--   29/12/2026, para o ranking de erros de abastecimento por abastecedor.
+--   Leitura: admin vê tudo; os demais só as unidades do próprio perfil.
 --   Reexecutável.
 -- ═══════════════════════════════════════════════════════════════════════════
 
@@ -50,12 +51,28 @@ create table if not exists public.abast_api_base (
 alter table public.abast_api      enable row level security;
 alter table public.abast_api_base enable row level security;
 
+-- nome do motorista (Renan, 29/12/2026: painel Erros de Abastecimento, ranking por abastecedor)
+alter table public.abast_api add column if not exists motorista text;
+
+-- siglas das unidades do perfil de quem está logado (CBA T1, CBA T2 → CBA)
+create or replace function public.abast_siglas() returns text[]
+  language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(distinct split_part(trim(x), ' ', 1)), '{}'::text[])
+    from unnest(string_to_array(coalesce((select unidade from public.fca_profiles where user_id = auth.uid()), ''), ',')) as x
+   where trim(x) <> '';
+$$;
+revoke all on function public.abast_siglas() from public, anon;
+grant execute on function public.abast_siglas() to authenticated;
+
+-- leitura por unidade: admin vê tudo; os demais, só as unidades do próprio perfil
+-- (os (select …) fazem a conta uma vez por consulta, não uma vez por linha)
 drop policy if exists abast_api_le      on public.abast_api;
 drop policy if exists abast_api_base_le on public.abast_api_base;
-create policy abast_api_le      on public.abast_api      for select to authenticated using (true);
+create policy abast_api_le      on public.abast_api      for select to authenticated
+  using ((select public.fca_is_admin()) or unidade in (select unnest(public.abast_siglas())));
 create policy abast_api_base_le on public.abast_api_base for select to authenticated using (true);
 
 grant select on public.abast_api, public.abast_api_base to authenticated;
 
 -- conferência
-select sistema, count(*) linhas, min(dia) de, max(dia) ate from public.abast_api group by 1 order by 1;
+select sistema, count(*) linhas, count(motorista) com_motorista, min(dia) de, max(dia) ate from public.abast_api group by 1 order by 1;

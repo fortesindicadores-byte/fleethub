@@ -7,8 +7,10 @@
  *
  * Uma linha por ITEM abastecido (Diesel e Arla na mesma parada = 2 linhas),
  * chave (sistema, id_origem, item): rodar de novo corrige, não duplica.
- * CPF e nome do motorista NÃO são gravados e nunca vão para o log (o log do
- * Actions é público): o log só tem unidade, contagens, somas e NOMES de campos.
+ * O CPF do motorista NÃO é gravado. O NOME é gravado na coluna motorista desde
+ * 29/12/2026 (Renan: o ranking de erros de abastecimento por abastecedor é pelo
+ * motorista das APIs), em maiúsculo; nada disso vai para o log (o log do Actions
+ * é público): o log só tem unidade, contagens, somas e NOMES de campos.
  *
  * Credenciais:
  *   Pró-Frotas  chaves na aba "Base CNPJ" da planilha do time (como o robô do hodômetro)
@@ -94,6 +96,8 @@ function campos(o, pre = '', out = new Set()) {
   if (o && typeof o === 'object') { for (const k of Object.keys(o)) campos(o[k], pre ? pre + '.' + k : k, out); return out; }
   out.add(pre + ':' + (o === null ? 'null' : typeof o)); return out;
 }
+// nome do motorista: só texto de nome (um CPF ou matrícula no campo vira vazio), maiúsculo e sem espaço dobrado
+const nomeMot = v => { if (typeof v !== 'string') return null; const x = v.normalize('NFC').replace(/\s+/g, ' ').trim().toUpperCase(); return x && /[A-ZÀ-Ú]{2}/.test(x) && !/\d{5}/.test(x) ? x.slice(0, 80) : null; };
 const val = (o, cam) => cam.split('.').reduce((x, k) => (x == null ? null : x[k]), o);
 const primeiro = (o, cams) => { for (const c of cams) { const v = val(o, c); if (v != null && v !== '') return v; } return null; };
 
@@ -175,6 +179,7 @@ function pfLinhas(regs, u) {
         hodometro: num(primeiro(r, ['odometro', 'hodometro', 'quilometragem', 'veiculo.odometro'])),
         valido: st === '1' && !r.abastecimentoEstornado && litros > 0 && valor > 0, status_origem: (r.abastecimentoEstornado ? 'estornado' : st) || null,
         modo: r.pontoVenda && r.pontoVenda.postoInterno ? 'POSTO INTERNO' : null, bomba: null, editado_origem: r.dataAtualizacao ? new Date(r.dataAtualizacao).toISOString() : null,
+        motorista: nomeMot(primeiro(r, ['motorista.nome', 'nomeMotorista'])),
       });
     });
   }
@@ -300,6 +305,7 @@ async function suma(base) {
           posto: null, cnpj_posto: r.cnpjPosto ? cnpjDig(r.cnpjPosto) : null,
           hodometro: num(r.hodometro), valido: r.ativo !== false && litros > 0 && valor > 0, status_origem: r.ativo === false ? 'inativo' : 'ativo',
           modo: r.modo ?? null, bomba: r.bomba ?? null, editado_origem: dataBR(r.dataEdicao)?.toISOString() ?? null,
+          motorista: nomeMot(primeiro(r, ['nomeMotorista', 'motorista.nome', 'motorista', 'nomeCondutor', 'condutor'])),
         });
       }
       if (!its.length || page >= (j.pageSize || 1)) break;
@@ -467,6 +473,7 @@ async function gasola() {
         posto: r.posto ?? null, cnpj_posto: r.cnpj ? cnpjDig(r.cnpj) : null,
         hodometro: num(r.km), valido: /CONCLU/i.test(st) && litros > 0 && valor > 0, status_origem: st || null,
         modo: r.categoria ?? null, bomba: null, editado_origem: null,
+        motorista: nomeMot(r.nomeMotorista),
       });
     }
     // gravar conta a conta e só então avançar o que a conta já tem
@@ -520,12 +527,21 @@ async function sb(rota, metodo, corpo, prefer) {
   });
   if (!r.ok) throw new Error(`Supabase ${rota}: ${r.status} ${(await r.text()).slice(0, 200)}`);
 }
+let SEM_MOT = false;
 async function grava(linhas) {
   const vistos = new Map();
   for (const l of linhas) vistos.set(`${l.sistema}|${l.id_origem}|${l.item}`, l);   // a mesma chave numa fatia e na seguinte
   const uni = [...vistos.values()];
-  for (let i = 0; i < uni.length; i += 500)
-    await sb('abast_api?on_conflict=sistema,id_origem,item', 'POST', uni.slice(i, i + 500).map(l => ({ ...l, coletado_em: new Date().toISOString() })), 'resolution=merge-duplicates');
+  for (let i = 0; i < uni.length; i += 500) {
+    const lote = () => uni.slice(i, i + 500).map(l => { const o = { ...l, coletado_em: new Date().toISOString() }; if (SEM_MOT) delete o.motorista; return o; });
+    try { await sb('abast_api?on_conflict=sistema,id_origem,item', 'POST', lote(), 'resolution=merge-duplicates'); }
+    catch (e) {
+      // banco ainda sem a coluna motorista (falta rodar o SQL): grava sem ela e avisa, em vez de parar a carga
+      if (SEM_MOT || !/motorista/i.test(e.message)) throw e;
+      SEM_MOT = true; log('   AVISO: a coluna motorista não existe em abast_api (rodar scripts/abast-api.sql); gravando sem o nome do motorista');
+      await sb('abast_api?on_conflict=sistema,id_origem,item', 'POST', lote(), 'resolution=merge-duplicates');
+    }
+  }
   return uni.length;
 }
 
@@ -544,6 +560,7 @@ function resumo(nome, ls) {
   }
   log(`${nome}: ${ls.length} item(ns) · unidade | mês | produto → itens · litros · R$ · R$/L (inválidos)`);
   [...g].sort().forEach(([k, a]) => log(`   ${k.padEnd(28)} ${String(a.n).padStart(5)} · ${a.l.toFixed(0).padStart(8)} L · R$ ${a.v.toFixed(0).padStart(9)} · ${(a.l ? a.v / a.l : 0).toFixed(2)}${a.inv ? ` (${a.inv} inválidos)` : ''}`));
+  log(`   com o nome do motorista: ${ls.filter(l => l.motorista).length} de ${ls.length}`);
   const semUni = ls.filter(l => !l.unidade).length, semPlaca = ls.filter(l => !l.placa).length;
   if (semUni || semPlaca) log(`   sem unidade: ${semUni} · sem placa: ${semPlaca}`);
 }
