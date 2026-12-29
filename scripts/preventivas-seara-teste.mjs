@@ -52,6 +52,8 @@ const res = pg => pg.evaluate(() => { const g = id => document.getElementById(id
     corV: (getComputedStyle(g('gAder')).color.match(/\d+/g) || []).slice(0, 3).map(Number), farol: g('gAder').classList.contains('dk-far'),
     filtros: ft.map(x => x.querySelector('.ms-btn').textContent.replace(/\d+/g, '').trim()), fTop: ft.map(x => Math.round(r(x).top)), fDy: ft.map(x => Math.round(Math.abs(r(x).top + r(x).height / 2 - yc))),
     graf: (() => { const c = Chart.getChart(g('gGraf')); return c ? { n: c.data.datasets.length, tipos: c.data.datasets.map(d => d.type || 'bar'), cor: c.data.datasets.map(d => d.borderColor), yMin: c.options.scales.y.min, yMax: c.options.scales.y.max, dez: c.data.datasets.map(d => d.data[11]), nov: c.data.datasets.map(d => d.data[10]), jul: c.data.datasets.map(d => d.data[6]), labels: c.data.labels } : null; })(),
+    sel: [...document.querySelectorAll('#psInd option')].map(o => o.textContent).join(),
+    grafI: (() => { const o = {}, sl = g('psInd'); if (!sl) return o; for (const k of ['mont', 'frio', 'alin']) { sl.value = k; sl.onchange(); const c = Chart.getChart(g('gGraf')); o[k] = { dez: c.data.datasets[0].data[11], nov: c.data.datasets[0].data[10] }; } sl.value = 'ader'; sl.onchange(); return o; })(),
     menu: [...document.querySelectorAll('.side .s-item')].map(b => (b.querySelector('.n2') || b).textContent.trim().replace(/\s+/g, ' ')), buscaY: Math.round(r(g('busca')).top), voltaY: Math.round(r(document.querySelector('.s-volta a')).top),
     sy: document.documentElement.scrollHeight > innerHeight + 1, sx: document.documentElement.scrollWidth > innerWidth + 1, temaX: Math.round(r(g('btTema')).left), fimF: ft.length ? Math.round(r(ft[ft.length - 1]).right) : 0 }; });
 const tab = pg => pg.evaluate(() => { const t = document.querySelector('table.tab'), w = document.getElementById('tabWrap'); const ft = [...document.querySelectorAll('.top .ms-wrap')].filter(x => getComputedStyle(x).display !== 'none');
@@ -59,7 +61,7 @@ const tab = pg => pg.evaluate(() => { const t = document.querySelector('table.ta
     sx: w.scrollWidth > w.clientWidth + 1, filtros: ft.map(x => x.querySelector('.ms-btn').textContent.replace(/\d+/g, '').trim()), badge: ['nMont', 'nFrio', 'nAlin'].map(i => document.getElementById(i).textContent) }; });
 for (const [w, h, tema] of (process.env.TAM ? [process.env.TAM.split(',')] : [[1366, 768, 'dark'], [1600, 900, 'light'], [1920, 1080, 'dark'], [1934, 940, 'light']])) {
   const { pg, ctx, errs } = await abre(w, h, tema); const o = {};
-  o.res = await res(pg); await pg.screenshot({ path: `${SHOT}/ps-${w}-${tema}.png` });
+  o.res = await res(pg); await pg.waitForTimeout(1300); await pg.screenshot({ path: `${SHOT}/ps-${w}-${tema}.png` });
   await pg.evaluate(() => { const x = document.getElementById('ms-mod'); x._sel = new Set(['VW 9.170']); x._render(''); atualizar(); }); await pg.waitForTimeout(250); o.mod = await res(pg);
   await pg.evaluate(() => { const x = document.getElementById('ms-mod'); x._sel = new Set(['VW 11.180']); x._render(''); atualizar(); }); await pg.waitForTimeout(250); o.mod2 = await res(pg);
   await pg.evaluate(() => { const x = document.getElementById('ms-mod'); x._sel = new Set(); x._render(''); atualizar(); setVw('montadora'); }); await pg.waitForTimeout(250); o.mont = await tab(pg);
@@ -93,10 +95,10 @@ for (const [k, o] of Object.entries(out)) { if (k === 'semSql') continue; const 
   t(k + ' Frio: MoM contra nov (70%) = ▼ 29% (' + r.pe[2] + ')', /MoM ▼ 29%/.test(r.pe[2]));
   t(k + ' filtros do Resumo: Ano e Modelo, numa linha, na linha do título (' + r.filtros + ' ' + r.fDy + ')', r.filtros.join() === 'Ano,Modelo' && new Set(r.fTop).size === 1 && r.fDy.every(d => d <= 3));
   t(k + ' tema depois dos filtros', r.temaX >= r.fimF);
-  t(k + ' gráfico: 3 séries de barra + meta, Montadora laranja e as outras em cinza', r.graf && r.graf.n === 4 && r.graf.tipos.join() === 'bar,bar,bar,line' && /F97316|FF551F/i.test(r.graf.cor[0]) && !/2E90E8/i.test(r.graf.cor.join()));
+  t(k + ' gráfico: uma série de barra pintada pela faixa + meta, mês em caixa alta (' + (r.graf && r.graf.labels[7]) + ')', r.graf && r.graf.n === 2 && r.graf.tipos.join() === 'bar,line' && Array.isArray(r.graf.cor[0]) && r.graf.labels[7] === 'AGO/26' && r.sel === 'Aderência,Montadora,Frio,Alinhamento');
   t(k + ' gráfico: eixo cobre a meta (' + (r.graf && [r.graf.yMin, r.graf.yMax]) + ')', r.graf && r.graf.yMax >= 100);
-  t(k + ' gráfico: dez = a posição de hoje (' + (r.graf && r.graf.dez) + ') e jul sem medição', r.graf && r.graf.dez[0] === 60 && r.graf.dez[1] === 50 && r.graf.dez[2] === 30 && r.graf.jul[0] == null);
-  t(k + ' gráfico: nov reconstruído (Frio 70%)', r.graf && r.graf.nov[1] === 70);
+  t(k + ' gráfico: dez = a posição de hoje (' + (r.graf && r.graf.dez) + ') e jul sem medição', r.graf && r.graf.dez[0] === 55 && r.grafI.mont.dez === 60 && r.grafI.frio.dez === 50 && r.grafI.alin.dez === 30 && r.graf.jul[0] == null);
+  t(k + ' gráfico: nov reconstruído (Frio 70%)', r.grafI.frio.nov === 70);
   t(k + ' menu: Resumo Gerencial · Montadora · Frio · Alinhamento, Gerar PDF e Voltar ao Hub (' + r.menu + ')', r.menu.slice(0, 4).join() === 'Resumo Gerencial,Montadora,Frio,Alinhamento' && r.menu.some(x => /PDF/.test(x)) && /Voltar ao Hub/.test(r.menu[r.menu.length - 1]));
   t(k + ' busca de placa logo acima do Voltar ao Hub', r.buscaY < r.voltaY && r.voltaY - r.buscaY < 60);
   t(k + ' sem rolagem de página', !r.sy && !r.sx);

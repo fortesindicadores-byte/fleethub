@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612291430">
+<meta name="build" content="202612291447">
 <title>Preventivas Seara · BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -415,6 +415,13 @@ html.deck .ps-kpis .kpi .kv{font-size:clamp(18px,1.5vw,30px);}
 .ps-leg{font-size:10px;color:var(--txt2);white-space:nowrap;}
 .ps-leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;}
 .ps-leg i.tr{width:16px;height:0;border-top:2px dashed var(--txt3);vertical-align:3px;}
+/* seletor do indicador do gráfico, como o da Evolução mensal da Aderência ao Processo (a referência de gráfico mensal) */
+#psInd{appearance:none;-webkit-appearance:none;background:var(--pop,transparent) no-repeat;
+  background-image:linear-gradient(45deg,transparent 50%,var(--txt3) 50%),linear-gradient(135deg,var(--txt3) 50%,transparent 50%);
+  background-size:5px 5px,5px 5px;background-position:right 14px center,right 9px center;
+  color:var(--txt2);border:1px solid var(--card-brd,rgba(255,255,255,.12));border-radius:0;
+  font-family:inherit;font-size:9.5px;font-weight:800;letter-spacing:.6px;padding:4px 26px 4px 11px;cursor:pointer;}
+#psInd:hover{color:var(--txt);}
 /* busca de placa no rodapé da lateral, acima do Voltar ao Hub (padrão do portal) */
 .s-volta .s-search{margin-bottom:2px;}
 .side.mini .s-volta .s-search{display:none;}
@@ -492,10 +499,8 @@ html.deck .ps-kpis .kpi .kv{font-size:clamp(18px,1.5vw,30px);}
           <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:10px">
             <div style="font-size:12px;font-weight:800;color:var(--txt)" title="% da frota dentro do prazo no fim de cada mês, medida pelos lançamentos (começou em ago/26)">Aderência mensal</div>
             <div style="flex:1"></div>
-            <span class="ps-leg"><i style="background:#F97316"></i>Montadora</span>
-            <span class="ps-leg"><i id="legFrio"></i>Frio</span>
-            <span class="ps-leg"><i id="legAlin"></i>Alinhamento</span>
             <span class="ps-leg"><i class="tr"></i>Meta 100%</span>
+            <select id="psInd" onchange="GRAF_IND=this.value;renderResumo()" title="Indicador do gráfico"><option value="ader">Aderência</option><option value="mont">Montadora</option><option value="frio">Frio</option><option value="alin">Alinhamento</option></select>
           </div>
           <div style="flex:1;min-height:0;position:relative" id="gGrafW"><canvas id="gGraf"></canvas></div>
         </div>
@@ -807,7 +812,7 @@ function peItem(rot,at,base,sobeBom,dica){
   const cls=r===0?'eq':((d>0)===sobeBom?'up':'dn');
   return `<span title="${dica||''}">${rot} <i class="${cls}">${d>=0?'▲':'▼'}</i> ${r}${pct==null?'':'%'}</span>`;
 }
-let CHART=null;
+let CHART=null, GRAF_IND='ader';
 function renderResumo(){
   Object.keys(_fotoMem).forEach(k=>delete _fotoMem[k]);
   const H=fotoEm(null), B=basesPe();
@@ -829,23 +834,24 @@ function renderResumo(){
 
   const ms=mesesGraf(ANO);
   const claro=document.body.classList.contains('claro');
-  /* PADRÃO DE BARRA DO PORTAL: preenchimento translúcido com contorno cheio e canto 3, rótulo em cima de toda barra
-     (por isso sem eixo Y e sem grade), eixo justo aos dados (régua do FCA) e a meta em linha tracejada.
-     1ª série laranja, as outras em escala de cinza. */
+  /* GRÁFICO MENSAL NO PADRÃO (Renan, 29/12/2026: "O gráfico está no nosso padrão?"): o desenho da Evolução mensal da
+     Aderência ao Processo, a referência: UMA série (o indicador do seletor), barra larga pintada pela faixa do painel
+     (≥ 90 verde · ≥ 60 âmbar · abaixo vermelho), translúcida com contorno e canto 3, rótulo em cima, sem eixo Y nem
+     grade, eixo justo aos dados com a meta dentro (régua do FCA) e a meta tracejada. Mês em caixa alta (AGO/26). */
   const isMobile=window.innerWidth<768;
-  const CZ1=claro?'#6B7280':'#A9B1C0', CZ2=claro?'#A8AEB8':'#5F6877';
-  $('legFrio').style.background=CZ1; $('legAlin').style.background=CZ2;
-  const larg=($('gGrafW').clientWidth||900)/12/3, fs=isMobile?8:larg<27?9.5:larg<36?11:13;
-  const tick={color:claro?'#444444':'#94A3B8',font:{family:'Montserrat',size:isMobile?9:(larg<27?11:13)}};
+  const larg=($('gGrafW').clientWidth||900)/12, fs=isMobile?8:larg<60?11:13;
+  const tick={color:claro?'#444444':'#94A3B8',font:{family:'Montserrat',size:isMobile?9:(larg<60?11:13)}};
   const val=(m,k)=>m.ref?fotoEm(m.ref==='hoje'?null:m.ref)[k]:null;
-  const dM=ms.map(m=>val(m,'mont')), dF=ms.map(m=>val(m,'frio')), dA=ms.map(m=>val(m,'alin'));
-  const META=100, vs=[...dM,...dF,...dA].filter(v=>v!=null).concat(META), mn=Math.min(...vs), mx=Math.max(...vs), amp=mx-mn;
+  const sl=$('psInd'); if(sl&&sl.value!==GRAF_IND) sl.value=GRAF_IND;
+  const dS=ms.map(m=>val(m,GRAF_IND));
+  const corF=v=>v==null?'transparent':v>=90?(claro?'#00B300':'#3BB33B'):v>=60?(claro?'#E9A400':'#F4A100'):(claro?'#FF0000':'#FF5252');
+  const META=100, vs=dS.filter(v=>v!=null).concat(META), mn=Math.min(...vs), mx=Math.max(...vs), amp=mx-mn;
   const yMin=Math.max(0,Math.floor(Math.min(mn-.45*amp,.82*mn)/5)*5), yMax=Math.ceil(Math.max(mx+.18*amp,1.04*mx)/5)*5;
   if(window.ChartDataLabels&&!window.__dlOk){Chart.register(ChartDataLabels);window.__dlOk=1;}
   if(CHART){CHART.destroy();CHART=null;}
-  const barra=(label,data,c)=>({label,data,backgroundColor:c+'A6',borderColor:c,borderWidth:1,borderRadius:3});
-  CHART=new Chart($('gGraf'),{type:'bar',data:{labels:ms.map(m=>m.rot),datasets:[
-    barra('MONTADORA',dM,'#F97316'), barra('FRIO',dF,CZ1), barra('ALINHAMENTO',dA,CZ2),
+  const NOME_IND={ader:'ADERÊNCIA',mont:'MONTADORA',frio:'FRIO',alin:'ALINHAMENTO'};
+  CHART=new Chart($('gGraf'),{type:'bar',data:{labels:ms.map(m=>m.rot.toUpperCase()),datasets:[
+    {label:NOME_IND[GRAF_IND],data:dS,backgroundColor:dS.map(v=>v==null?'transparent':corF(v)+'A6'),borderColor:dS.map(corF),borderWidth:1,borderRadius:3},
     {type:'line',label:'META',data:ms.map(()=>META),borderColor:claro?'#737D91':'#A9B1C0',borderWidth:1.5,borderDash:[6,4],
      pointRadius:0,pointHoverRadius:0,fill:false,datalabels:{display:false},order:-1},
   ]},options:{responsive:true,maintainAspectRatio:false,
@@ -1103,7 +1109,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612291430"></script>
+<script src="../assets/build-check.js?v=202612291447"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

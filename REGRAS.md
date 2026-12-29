@@ -148,6 +148,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 11. Lista de ranking "nome + valor" não precisa de barrinha nem badge. Limpo.
 12. Rótulos de dinheiro: 842 · 12,3 mil · 468 mil · 1,25 mi. Sem "R$" e sem "k".
 13. Gráfico com rótulo em todas as barras não tem linhas de grade nem eixo Y.
+14. Gráfico mensal de referência = Evolução mensal da Aderência ao Processo: UMA série de barra larga, pintada pela faixa (aderência) ou pelo resultado (vermelho/verde), mês em caixa alta (`AGO/26`), meta tracejada. Mais de um indicador: seletor do indicador no canto do card, nunca séries lado a lado em cor fixa.
 
 ## 10. Números e textos
 
