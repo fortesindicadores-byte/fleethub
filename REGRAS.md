@@ -88,6 +88,9 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 9. Busca de tela não aceita preenchimento automático do navegador.
 13. Ranking por unidade (bottom) de um Resumo: com filtro de Unidade, a lista mantém TODAS as unidades e a filtrada só fica em evidência (negrito, as outras apagadas); cards e gráfico seguem o filtro.
 12. Topo SEM filtro (ou visão que esconde os filtros): o botão de tema e as ações ficam à DIREITA, no centro do título, como nos painéis com filtro. Nunca colados no título.
+14. Filtro mínimo de todo painel, pelo que ele mostra: Ano e Vigência (tem mês) · Unidade (tem unidade) · Tier (tem T1 e T2) · Projeto · Placa (tem linha por placa) · Pacote antes de Conta (tem conta). Painel novo nasce com eles.
+15. Filtro Unidade num ranking: a tabela mostra só as unidades marcadas, com a POSIÇÃO REAL do ranking inteiro; pódio e premiação não seguem o filtro (ele some nessa visão).
+16. Filtro que a fonte não abre (custo do DRE por placa, na Árvore Seara): o número fica com traço e a nota embaixo diz o porquê. Nunca ratear.
 10. Gestão à Vista: Unidade, Projeto e Placa no topo, valendo em toda visão (tabelas e cards). As placas listadas seguem o projeto marcado. Com filtro de projeto ou placa o pé do card fica sem MoM, YTD e Evol. (a foto diária é por unidade).
 
 ## 6. Toggles (botões de troca)
