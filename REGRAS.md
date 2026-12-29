@@ -221,6 +221,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 11. Filtro não relê o que já leu: mês lido fica guardado (`CartaCalc.porMes`) e só o que falta vai ao banco; as leituras saem juntas. Fonte secundária (DRE) nunca segura a tela: ela aparece e o resto entra depois. Pedido ao banco tem prazo.
 12. Dia útil = segunda a sexta, fora feriado nacional (`assets/feriados.js`). Feriado, sábado e domingo nunca contam contra a unidade em aderência de preenchimento.
 13. Preventivas Seara: Alinhamento é de 6 em 6 meses, controlado na visão Alinhamento do painel; ele é IV das Preventivas e não entra na aderência geral (Montadora + Frio).
+14. Unidade fora do Ginfo (Anhanguera) entra nos painéis de nota com o que ela TEM: no Scorecard, Disponibilidade (app), Preventivas (painel Seara), pneus (Prolog), Consumo e R$/L (Seara), FCA e Custos; o que ela não tem fica sem nota e o peso é repartido.
 
 ## 16. Materiais (PDF e deck para mandar a alguém)
 
