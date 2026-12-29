@@ -184,6 +184,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. Gerot: linhas, cabeçalho e Score com a mesma altura; com a semana aberta só o cabeçalho cresce, o Score nunca. Dia = só a letra colorida; semana = só o fundo.
 8. Gerot: numeração do book do DPO/VPO; cada linha classificada IC ou IV (IC = resultado; IV = causa, embaixo do IC). **A linha do IC é inteira em negrito; as dos IVs não têm negrito nenhum.** A meta do tempo do checklist e do tempo médio da conformidade é da unidade (Personalizar indicadores).
 16. Gerot: unidade com até 24 linhas (com o Score) fica num slide só, com a letra em 11 px; acima disso, três slides (Gerot 1 · 2 · 3).
+17. Gerot de unidade fora do Ginfo (Anhanguera): o bloco 1 aparece com Documentos vencidos, Conformidade e Checklist vazios, para a unidade lançar o valor na célula. As Preventivas da Seara têm os IVs Montadora, Frio e Alinhamento (lidos do painel Preventivas Seara).
 9. Filtros da reunião moram no cabeçalho do slide, com o Ano junto do período (RPS: `2026 · S51 · 14/12 a 20/12`; RPM: `Outubro / 2026`, o mês abre a Vigência e o ano abre o Ano).
 10. Apresentar, PDF e PPT saem do mesmo desenho, no tema da tela. No Apresentar o cursor é o normal (mãozinha no que é clicável); o círculo do ponteiro só com a tecla P.
 11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar. As divisórias de capítulo (entrecapas) e o Encerramento só entram no PDF, no PPT e no Salvar reunião; na tela (lateral, prévia, Apresentar) não aparecem.
@@ -219,6 +220,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 10. O mesmo indicador em dois painéis usa a mesma conta. Na Aderência ao Processo o FCA conta no mês em que é preenchido, o seguinte ao da vigência (dez/26 lá = FCA de nov/26 do FCA · Admin).
 11. Filtro não relê o que já leu: mês lido fica guardado (`CartaCalc.porMes`) e só o que falta vai ao banco; as leituras saem juntas. Fonte secundária (DRE) nunca segura a tela: ela aparece e o resto entra depois. Pedido ao banco tem prazo.
 12. Dia útil = segunda a sexta, fora feriado nacional (`assets/feriados.js`). Feriado, sábado e domingo nunca contam contra a unidade em aderência de preenchimento.
+13. Preventivas Seara: Alinhamento é de 6 em 6 meses, controlado na visão Alinhamento do painel; ele é IV das Preventivas e não entra na aderência geral (Montadora + Frio).
 
 ## 16. Materiais (PDF e deck para mandar a alguém)
 

@@ -51,8 +51,8 @@ create table if not exists public.preventiva_lanc (
   id         uuid primary key default gen_random_uuid(),
   unidade    text not null,
   placa      text not null,
-  escopo     text not null check (escopo in ('montadora','frio')),
-  tipo       text,                      -- L · MP1 · MP2 (montadora) · Básica · Completa (frio)
+  escopo     text not null check (escopo in ('montadora','frio','alinhamento')),   -- alinhamento: de 6 em 6 meses (29/12/2026)
+  tipo       text,                      -- L · MP1 · MP2 (montadora) · Básica · Completa (frio) · nulo (alinhamento)
   data       date not null,             -- data da preventiva realizada
   km         integer,                   -- km na realização (montadora); nulo = derivar do hodômetro
   obs        text,

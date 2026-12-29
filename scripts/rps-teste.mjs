@@ -28,6 +28,8 @@ dias.forEach(d => { [['MCC T1', 98, 95], ['MCC T2', 96, 91], ['CGR', 80, 70]].fo
 /* o Gerot só mostra o indicador que a unidade tem leitura em alguma foto: a foto antiga traz uma leitura de cada indicador do portal */
 { const i = {}; 'sv se svs svd se1 se2 tel docs conf cfs cfq cft blz dc7 dcp cf chf cha chr cko ckt ckp ckm cfn cfl cfm res ck dp ig rla rdv rcd r12 pvn pv7 pv sla os mttr mtbf fcp fcc fca af mm ca al qg'.split(' ').forEach(k => { i[k] = { v: /^(se1|se2|svs|dc7|dcp|cko|ckp|ckm|cfn|cfl|cfm|res|rla|rdv|rcd|r12|pvn|pv7|docs|qg)$/.test(k) ? 0 : /^(pv|sv|conf|cf|ck|blz)$/.test(k) ? 100 : 96 }; });
   GD.push({ dia: '2026-10-20', unidade: 'MCC T2', dados: { score: 90, ind: i } }); GD.push({ dia: '2026-10-20', unidade: 'MCC T1', dados: { score: 90, ind: { che: { v: 96 } } } }); }
+/* Anhanguera (fora do Ginfo): só o que ela tem, com as preventivas abertas em Montadora, Frio e Alinhamento */
+dias.forEach(d => GD.push({ dia: d, unidade: 'ANG', dados: { score: null, ind: { dp: { v: 74, n: 0, b: [] }, pv: { v: 52, n: 0, b: [] }, pvm: { v: 60, n: 0, b: [] }, pvf: { v: 44, n: 0, b: [] }, pva: { v: 0, n: 0, b: [] }, af: { v: 80, n: 0, b: [] }, mm: { v: 93, n: 0, b: [] }, ca: { v: 100, n: 0, b: [] } } } }));
 /* hoje: a foto do dia que ainda não acabou não aparece */
 const HOJE = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
 ['MCC T1', 'MCC T2'].forEach(u => GD.push({ dia: HOJE, unidade: u, dados: { score: 10, ind: ind(10, HOJE) } }));
@@ -113,7 +115,7 @@ const srv = http.createServer((req, res) => { const u = decodeURIComponent(req.u
 await new Promise(r => srv.listen(8796, r));
 const br = await chromium.launch({ executablePath: process.env.PW_CHROME || '/opt/pw-browsers/chromium' });
 
-async function abre({ w = 1600, h = 900, tema = 'dark', semRps = false } = {}) {
+async function abre({ w = 1600, h = 900, tema = 'dark', semRps = false, u = 'MCC' } = {}) {
   const ctx = await br.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   if (semRps) await pg.addInitScript(() => { window.__semRps = true; });
@@ -123,7 +125,7 @@ async function abre({ w = 1600, h = 900, tema = 'dark', semRps = false } = {}) {
   await pg.route('**/fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await pg.route('**/assets/gviz-cache.js*', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   await pg.route('**/assets/build-check.js*', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
-  await pg.goto('http://localhost:8796/rps/index.html?u=MCC', { waitUntil: 'domcontentloaded' });
+  await pg.goto('http://localhost:8796/rps/index.html?u=' + u, { waitUntil: 'domcontentloaded' });
   await pg.waitForFunction(() => window.__apresPronto === true, null, { timeout: 30000 });
   await pg.waitForFunction(() => { const f = document.getElementById('prev'); return f && f.contentWindow && f.contentWindow.__deckPronto; }, null, { timeout: 20000 });
   await pg.waitForTimeout(500);
@@ -666,6 +668,30 @@ for (const [w, h, tema] of [[1366, 768, 'dark'], [1920, 1080, 'light']]) {
   const pag = await pg.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth }));
   t(pag.sh <= pag.ih + 1 && pag.sw <= pag.iw + 1, `${w}×${h}: a página não rola`, pag);
   t(!errs.length, 'sem erro de JavaScript', errs);
+  await ctx.close();
+}
+/* ANHANGUERA: fora do Ginfo. O bloco 1 aparece para lançar à mão e as Preventivas abrem em Montadora, Frio e Alinhamento (Renan, 29/12/2026) */
+{
+  const { ctx, pg, errs } = await abre({ u: 'ANG' });
+  const g = await pg.evaluate(() => { const d = document.getElementById('prev').contentDocument, n = DECK.filter(x => x.item === 'gerot').length; POS = DECK.findIndex(x => x.item === 'gerot'); mostra();
+    return new Promise(r => setTimeout(() => { const d2 = document.getElementById('prev').contentDocument, sl = [...d2.querySelectorAll('.slide')].find(x => x.querySelector('.rps-mx')), rs = [...sl.querySelectorAll('.rps-mx tbody tr')];
+      const L = rs.map(tr => tr.cells[0].textContent.replace(/\s+/g, ' ').trim()), de = nome => rs.find(tr => new RegExp(nome).test(tr.cells[0].textContent));
+      const ck = de('Checklist'), pvm = de('Montadora');
+      r({ cods: CODS.join(), n, L, mk: ck ? ck.querySelectorAll('td[data-mk]').length : -1, kLido: pvm ? pvm.querySelectorAll('td[data-k]').length : -1, pvmCls: pvm ? pvm.className : '' }); }, 900)); });
+  const tem = rx => g.L.some(x => rx.test(x)), pos = rx => g.L.findIndex(x => rx.test(x));
+  t(!errs.length, 'Anhanguera: sem erro de página', errs);
+  t(g.cods === 'ANG' && g.n === 1, 'Anhanguera: Gerot num slide só', [g.cods, g.n]);
+  t(tem(/^1\.2\s*IC\s*Documentos vencidos/) && tem(/^1\.3\s*IC\s*Conformidade/) && tem(/^1\.4\s*IC\s*Checklist$/) && !tem(/031120/), 'Anhanguera: bloco 1 com Documentos vencidos, Conformidade e Checklist (sem o "031120")', g.L.slice(0, 4));
+  t(g.mk > 0, 'Anhanguera: a célula sem leitura do bloco 1 abre o lançamento à mão', g.mk);
+  t(!tem(/Stress Test|CIVF|Resíduos/), 'Anhanguera: o que é só da Ambev não vira linha', g.L);
+  t(pos(/IC\s*Preventivas/) >= 0 && pos(/IV\s*Montadora/) === pos(/IC\s*Preventivas/) + 1 && pos(/IV\s*Frio/) === pos(/IC\s*Preventivas/) + 2 && pos(/IV\s*Alinhamento/) === pos(/IC\s*Preventivas/) + 3, 'Anhanguera: Montadora, Frio e Alinhamento são IVs das Preventivas', g.L.filter(x => /^2\.2/.test(x)));
+  t(g.kLido > 0, 'Anhanguera: os IVs das preventivas vêm da foto diária', g.kLido);
+  await ctx.close();
+}
+{
+  const { ctx, pg } = await abre();
+  const m = await pg.evaluate(() => indsUni().map(x => x.k + ':' + x.t));
+  t(m.some(x => /^chf:Checklist Frota 031120$/.test(x)) && !m.some(x => /^pv[mfa]:/.test(x)), 'unidade do Ginfo: o Checklist segue "Frota 031120" e não ganha os IVs da Seara', m.filter(x => /^(chf|pv)/.test(x)));
   await ctx.close();
 }
 await br.close(); srv.close();

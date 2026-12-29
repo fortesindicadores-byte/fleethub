@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612290943">
+<meta name="build" content="202612291012">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -983,6 +983,11 @@ const IND=[
   {k:'pvn', ic:'2.2',tp:'IV',pai:'pv',t:'Preventivas vencidas',   meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'r':'g', dica:'2.2 Preventivas do Ginfo: placas com a preventiva vencida'},
   {k:'pv7', ic:'2.2',tp:'IV',pai:'pv',t:'Prev. a vencer em 7 dias', meta:0, qtd:1, menor:1, mtd:1, cl:v=>v>0?'y':'g', dica:'2.2 Preventivas do Ginfo: placas com a preventiva vencendo nos próximos 7 dias'},
   {k:'pv',  ic:'2.2',tp:'IC',t:'Preventivas',              meta:100, cl:pm(99.95,95)},
+  /* Preventivas da Seara (Renan, 29/12/2026: "Preventivas tem Montadora e Frio na divisão de IVs" · o Alinhamento, controlado no painel
+     Preventivas Seara, "também será um IV das Preventivas da Seara"): lidos do painel Preventivas Seara pela foto diária; só a Anhanguera tem leitura */
+  {k:'pvm', ic:'2.2',tp:'IV',pai:'pv',t:'Montadora',   meta:100, cl:pm(99.95,95), dica:'Preventivas Seara: veículos com a preventiva da montadora (30.000 km ou 1 ano) dentro do prazo'},
+  {k:'pvf', ic:'2.2',tp:'IV',pai:'pv',t:'Frio',        meta:100, cl:pm(99.95,95), dica:'Preventivas Seara: baús com a preventiva do frio (de 90 em 90 dias) dentro do prazo'},
+  {k:'pva', ic:'2.2',tp:'IV',pai:'pv',t:'Alinhamento', meta:80,  cl:v=>v>=80?'g':'r', dica:'Preventivas Seara: veículos com o alinhamento (de 6 em 6 meses) dentro do prazo'},
   {k:'sla', ic:'2.4',tp:'IC',t:'SLA de atendimento',       meta:75,  mtd:1, cl:pm(75,65), dica:'Ordem de Serviço do Ginfo, no mês: OS atendidas dentro do SLA'},
   {k:'os',  ic:'2.4',tp:'IV',pai:'sla',t:'OS no prazo',              meta:90,  cl:pm(90,70)},
   {k:'mttr',ic:'2.4',tp:'IV',pai:'sla',t:'MTTR (horas)',             num:1, menor:1, mq:1, mtd:1, cl:()=>'', dica:'MTBF e MTTR do Ginfo, no mês: tempo médio de reparo, em horas. Meta: melhor que o 3º quartil das unidades'},
@@ -1052,10 +1057,16 @@ const selPai=(p,lista)=>{ const r=paiDe(p,lista); return r.tp==='IV'?r.pai:(r.ic
 /* O GEROT SÓ MOSTRA O QUE A UNIDADE TEM (Renan, 21/12/2026: "Se a unidade não tem empilhadeira, ou não é empurrada, etc. Nem deve aparecer no gerot").
    Indicador do portal só vira linha quando é do tier da unidade e ela tem alguma leitura dele: nas fotos diárias carregadas (120 dias) ou valor no mês
    ou nas semanas da tela (consumo do ERP, paradas do app, valor à mão). Indicador criado pela unidade (man) aparece sempre. */
+/* UNIDADE FORA DO GINFO (Anhanguera): o bloco 1 do book vem todo do Ginfo, então ela não tem leitura dele. Documentos vencidos, Conformidade
+   e Checklist aparecem assim mesmo, vazios, para a unidade lançar o valor na célula (Renan, 29/12/2026: "Cadê o 1?" → "Linhas para lançar à mão") */
+const FORA_GINFO=['ANG'], MAO_K=['docs','conf','chf'];
+const soForaGinfo=()=>CODS.length>0&&CODS.every(c=>FORA_GINFO.includes(c));
+const aMao=x=>MAO_K.includes(x.k)&&soForaGinfo();
+{ const x=IND.find(i=>i.k==='chf'), t0=x.t; Object.defineProperty(x,'t',{enumerable:true,configurable:true,get(){ return soForaGinfo()?'Checklist':t0; }}); }   // "031120" é a norma da Ambev
 const leuFoto=x=>{ const k=x.alias||x.k; return GD.some(r=>CODS.includes(r.unidade)&&r.dados&&r.dados.ind&&r.dados.ind[k]&&r.dados.ind[k].v!=null); };
 /* Disponibilidade DU só separa alguma coisa quando a unidade também tem WH (empilhadeira): sem WH ela repete o IC Disponibilidade
    (Renan, 29/12/2026, Anhanguera: "o IV Disponibilidade DU não faz sentido") */
-const indsUni=(mes,ws)=>{ mes=mes||mesDe(VIG); ws=ws||[VIG]; const v=INDS().filter(x=>(!x.tier||CODS.some(c=>tierCod(c)===x.tier))&&(x.man||leuFoto(x)||valMes(x.k,mes)!=null||ws.some(w=>valSem(x.k,w)!=null))); return v.some(x=>x.k==='dpw')?v:v.filter(x=>x.k!=='dpu'); };
+const indsUni=(mes,ws)=>{ mes=mes||mesDe(VIG); ws=ws||[VIG]; const v=INDS().filter(x=>(!x.tier||CODS.some(c=>tierCod(c)===x.tier))&&(x.man||aMao(x)||leuFoto(x)||valMes(x.k,mes)!=null||ws.some(w=>valSem(x.k,w)!=null))); return v.some(x=>x.k==='dpw')?v:v.filter(x=>x.k!=='dpu'); };
 const INDS=()=>{ const c=cfgInd(); return IND.filter(x=>!c.off.includes(x.k)&&!(x.tp==='IV'&&x.pai&&c.off.includes(x.pai))).concat(c.extras.map(extraInd)); };
 /* valor lançado à mão: no dia, ou na semana inteira quando a unidade só tem o número da semana */
 const manDia=(k,dia)=>{ const m=RD['manual|'+dia.slice(0,7)], o=m&&m[k]&&m[k][dia]; return o&&o.v!=null?o:null; };
@@ -2613,6 +2624,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612290943"></script>
+<script src="../assets/build-check.js?v=202612291012"></script>
 </body>
 </html>

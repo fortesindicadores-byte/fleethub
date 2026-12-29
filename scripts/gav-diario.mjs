@@ -269,16 +269,24 @@ const foto = await pg.evaluate(FOTO);
 try {
   await pg.goto(BASE + '/preventivas-seara/index.html', { waitUntil: 'domcontentloaded' });
   await pg.waitForFunction("typeof VEICS!=='undefined'&&VEICS.length>0&&typeof LANCS!=='undefined'&&document.getElementById('gAder')&&/%/.test(document.getElementById('gAder').textContent)", null, { timeout: 90000, polling: 1000 });
-  const pv = await pg.evaluate(() => {
-    const M = linhasDe('montadora'), F = linhasDe('frio'), T = [...M, ...F], hoje = hojeBRT();
+  const pv = await pg.evaluate(hist => {
+    /* num dia passado (GAV_HIST, relógio da página no dia) só valem os lançamentos e o hodômetro até aquele dia */
+    const hoje = hojeBRT(), L = e => hist && typeof linhasEm === 'function' ? linhasEm(e, hoje) : linhasDe(e);
+    const M = L('montadora'), F = L('frio'), T = [...M, ...F];
+    /* o Alinhamento (de 6 em 6 meses) é controlado no mesmo painel e é IV das Preventivas da Seara, com Montadora e Frio (Renan, 29/12/2026) */
+    let A = []; try { A = L('alinhamento'); } catch (e) {}
     const ST = { vencida: ['Vencida', 'cr'], atencao: ['Atenção', 'cy'], prazo: ['No prazo', 'cg'] }, O = { cr: 0, cy: 1, cg: 2 };
-    const b = T.filter(l => !l.noPrazo || l.status !== 'prazo').map(l => ({ Placa: l.placa, Tipo: M.includes(l) ? 'Montadora' : 'Frio', 'Próxima': l.tipoProx || '', 'Dias da última': l.dataUlt ? difDias(String(l.dataUlt).slice(0, 10), hoje) : '—', Status: ST[l.status][0], _s: l.noPrazo ? ST[l.status][1] : 'cr' }))
+    const bot = (ls, tipo) => ls.filter(l => !l.noPrazo || l.status !== 'prazo').map(l => ({ Placa: l.placa, Tipo: tipo(l), 'Próxima': l.tipoProx || '', 'Dias da última': l.dataUlt ? difDias(String(l.dataUlt).slice(0, 10), hoje) : '—', Status: ST[l.status][0], _s: l.noPrazo ? ST[l.status][1] : 'cr' }))
       .sort((x, y) => O[x._s] - O[y._s]);
-    return { v: aderencia(T), n: b.length, nf: T.filter(l => !l.noPrazo).length, b };
-  });
+    const um = (ls, tipo) => ({ v: aderencia(ls), nf: ls.filter(l => !l.noPrazo).length, b: bot(ls, () => tipo) });
+    const b = bot(T, l => M.includes(l) ? 'Montadora' : 'Frio');
+    return { v: aderencia(T), n: b.length, nf: T.filter(l => !l.noPrazo).length, b, m: um(M, 'Montadora'), f: um(F, 'Frio'), a: A.length ? um(A, 'Alinhamento') : null };
+  }, !!HIST);
   if (pv.v != null) { foto.ANG = foto.ANG || { score: null, ind: {} };
-    foto.ANG.ind.pv = { v: pv.v, cls: pv.v >= 100 ? 'cg' : pv.v >= 95 ? 'cy' : 'cr', n: pv.n, nf: pv.nf, b: pv.b.slice(0, 15) }; }
-  console.log(`ANG preventivas: ${pv.v}% · ${pv.nf} fora do prazo`);
+    foto.ANG.ind.pv = { v: pv.v, cls: pv.v >= 100 ? 'cg' : pv.v >= 95 ? 'cy' : 'cr', n: pv.n, nf: pv.nf, b: pv.b.slice(0, 15) };
+    const iv = (k, o, bom, at) => { if (o && o.v != null) foto.ANG.ind[k] = { v: o.v, cls: o.v >= bom ? 'cg' : o.v >= at ? 'cy' : 'cr', n: o.b.length, nf: o.nf, b: o.b.slice(0, 25) }; };
+    iv('pvm', pv.m, 100, 95); iv('pvf', pv.f, 100, 95); iv('pva', pv.a, 80, 80); }
+  console.log(`ANG preventivas: ${pv.v}% · ${pv.nf} fora do prazo · montadora ${pv.m && pv.m.v}% · frio ${pv.f && pv.f.v}% · alinhamento ${pv.a ? pv.a.v + '%' : 'sem'}`);
 } catch (e) { console.log('ANG preventivas: não lidas', e.message); }
 // A foto é o RESULTADO DO DIA (Renan, 27/11/2026: "o dia a dia é resultado do dia mesmo, então
 // hoje não teria"): a rodada das 04:00 grava o dia ANTERIOR (o estado ao fim dele); rodada à mão
