@@ -10,17 +10,17 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
 const PORT = srv.address().port;
 // dados: jan → nov/26. CGR: dispersão 10.000 + stress veículos 1.000 + CIVF 100. A indisponibilidade saiu do painel (29/12/2026): o dublê ainda serve o dre_gerencial para provar que ele não entra na conta
 const MM = Array.from({ length: 11 }, (_, i) => String(i + 1).padStart(2, '0'));
-const enche = Array.from({ length: 5 }, () => ({ 'Filial Freightech': 'CDD GUARULHOS', 'Filial GINFO': 'GUARULHOS', Desconto: 0, 'Desc. Total': 0, 'Desconto Total': 0 }));
+const enche = Array.from({ length: 5 }, () => ({ 'Filial Freightech': 'CDD GUARULHOS', 'Filial GINFO': 'GUARULHOS', Projeto: 'ROTA', Desconto: 0, 'Desc. Total': 0, 'Desconto Total': 0 }));
 const ELITE = {
-  'stress-test-frota': MM.map(m => ({ vigencia: m + '/2026', data: [{ 'Filial Freightech': 'CDD RIO DE JANEIRO', Desconto: 400 }, { 'Filial Freightech': 'CDD RIO DE JANEIRO', Desconto: 600 }, { 'Filial Freightech': 'PIRAI EMPURRADA', Desconto: 0 }, ...enche] })),
-  'stress-test-empilhadeira': MM.map(m => ({ vigencia: m + '/2026', data: [{ 'Filial GINFO': 'CUIABA', 'Desc. Total': 500 }, ...enche] })),
-  'civf': MM.map(m => ({ vigencia: m + '/2026', data: [{ 'Filial Freightech': 'CDD CUIABA', 'Desconto Total': 250 }, { 'Filial Freightech': 'CDD RIO DE JANEIRO', 'Desconto Total': 100 }, ...enche] })) };
+  'stress-test-frota': MM.map(m => ({ vigencia: m + '/2026', data: [{ 'Filial Freightech': 'CDD RIO DE JANEIRO', Projeto: 'ROTA', Desconto: 400 }, { 'Filial Freightech': 'CDD RIO DE JANEIRO', Projeto: 'AS', Desconto: 600 }, { 'Filial Freightech': 'PIRAI EMPURRADA', Projeto: 'EMPURRADA', Desconto: 0 }, ...enche] })),
+  'stress-test-empilhadeira': MM.map(m => ({ vigencia: m + '/2026', data: [{ 'Filial GINFO': 'CUIABA', Desconto: 200, 'Desc. Total': 500 }, ...enche] })),
+  'civf': MM.map(m => ({ vigencia: m + '/2026', data: [{ 'Filial Freightech': 'CDD CUIABA', Projeto: 'ROTA', 'Desconto Manutenção': 150, 'Desconto Lavagem': 100, 'Desconto Total': 250 }, { 'Filial Freightech': 'CDD RIO DE JANEIRO', Projeto: 'VANS', 'Desconto Manutenção': 0, 'Desconto Lavagem': 100, 'Desconto Total': 100 }, ...enche] })) };
 const DRE = [10, 11].flatMap((m, i) => [{ id: i * 2 + 1, ano: 2026, mes: m, projeto: 'Rota - CGR', unidade: 'RIO DE JANEIRO', remunerado: -2000 }, { id: i * 2 + 2, ano: 2026, mes: m, projeto: 'Empurrada - PIR', unidade: 'PIRAI', remunerado: -3000 }]);
-const KMA = MM.flatMap(m => [[m + '/2026', 'CGR', 10000], [m + '/2026', 'PIR', -4000]]), KMS = MM.map(m => [m + '/2026', 'x', 1500]);
+const KMA = MM.flatMap(m => [[m + '/2026', 'CGR', 10000, 'ROTA'], [m + '/2026', 'PIR', -4000, 'EMPURRADA']]), KMS = MM.map(m => [m + '/2026', 'x', 1500]);
 const HD = ['ORÇADO', 'REMUNERADO', 'REALIZADO', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'Vigência', 'UNIDADE', 'NÍVEL 3', 'CONTA GERENCIAL'];
 const re = []; for (let m = 0; m < 12; m++) for (const nv3 of ['ROTA - CGR', 'EMPURRADA - PIR', 'ROTA - CBA', 'DISTRIBUIÇÃO URBANA - ANG', 'ROTA - GRL']) re.push([2500000, 1000000, 900000, null, null, null, null, null, null, `Date(2026,${m},1)`, 'X', nv3, 'Receita Líquida']);
 const gv = (hd, rows) => ({ status: 'ok', table: { cols: hd.map((l, i) => ({ id: String.fromCharCode(65 + i), label: l, type: 'string' })), rows: rows.map(r => ({ c: r.map(v => v == null ? null : { v }) })) } });
-const painel = all => `<!doctype html><html><body><div id="titSub">NOV/26</div><script>var ALL=${JSON.stringify(all)}.map(function(r){return {vig:r[0],und:r[1],imp:r[2]};});</script></body></html>`;
+const painel = all => `<!doctype html><html><body><div id="titSub">NOV/26</div><script>var ALL=${JSON.stringify(all)}.map(function(r){return {vig:r[0],und:r[1],imp:r[2],proj:r[3]};});</script></body></html>`;
 const SB = (email, adm) => `window.supabase={createClient:function(){
   var E=${JSON.stringify(ELITE)},D=${JSON.stringify(DRE)};
   function q(t){ var f={}; var o={select:function(){return o;},eq:function(c,v){f[c]=v;return o;},ilike:function(){return o;},order:function(){return o;},like:function(){return o;},
@@ -85,6 +85,27 @@ for (const [w, h, tema] of (process.env.TAM ? [process.env.TAM.split(',')] : [[1
   await pg.evaluate(() => setRef('rem'));
   for (const v of ['disp', 'stv', 'ste', 'civf']) { await pg.evaluate(x => setVw(x), v); await pg.waitForTimeout(200); o[v] = await le(pg); }
   await pg.screenshot({ path: `${SHOT}/rm-${w}-${tema}-civf.png` });
+  const tipoVis = () => pg.evaluate(() => { const x = document.getElementById('ms-tipo'); return { vis: getComputedStyle(x).display !== 'none', ops: (x._items || []).join(), sub: document.getElementById('titSub').textContent }; });
+  o.tpCivf = await tipoVis();
+  await pg.evaluate(() => { const x = document.getElementById('ms-tipo'); x._sel = new Set(['Lavação']); x._render(''); atualizar(); }); await pg.waitForTimeout(250); o.civfLav = await le(pg); o.tpLav = await tipoVis();
+  await pg.screenshot({ path: `${SHOT}/rm-${w}-${tema}-civf-tipo.png` });
+  await pg.evaluate(() => { const x = document.getElementById('ms-tipo'); x._sel = new Set(['Manutenção']); x._render(''); atualizar(); }); await pg.waitForTimeout(200); o.civfMan = await le(pg);
+  await pg.evaluate(() => setVw('total')); await pg.waitForTimeout(200); o.totTipo = await le(pg); o.tpTot = await tipoVis();
+  await pg.evaluate(() => { const x = document.getElementById('ms-tipo'); x._sel = new Set(); x._render(''); setVw('civf'); }); await pg.waitForTimeout(200);
+  // Projeto (todas as visões) e Quinzena (só empilhadeiras)
+  const fil = id => pg.evaluate(i => { const x = document.getElementById(i); return { vis: getComputedStyle(x).display !== 'none', ops: (x._items || []).join() }; }, id);
+  const marca = (id, vs) => pg.evaluate(([i, v]) => { const x = document.getElementById(i); x._sel = new Set(v); x._render(''); atualizar(); }, [id, vs]);
+  o.pjCivf = await fil('ms-proj'); o.qzCivf = await fil('ms-qz');
+  await pg.evaluate(() => setVw('stv')); await marca('ms-proj', ['AUTO SERVIÇO']); await pg.waitForTimeout(200); o.stvAs = await le(pg); o.subPj = await pg.evaluate(() => document.getElementById('titSub').textContent);
+  await pg.evaluate(() => setVw('total')); await marca('ms-proj', ['ROTA']); await pg.waitForTimeout(200); o.totRota = await le(pg);
+  await pg.evaluate(() => setModo('av')); await pg.waitForTimeout(200); o.totRotaAv = await le(pg); await pg.evaluate(() => setModo('brl'));
+  await pg.evaluate(() => setVw('resumo')); await pg.waitForTimeout(250); o.rgRota = await leRes(); await pg.screenshot({ path: `${SHOT}/rm-${w}-${tema}-resumo-proj.png` });
+  await marca('ms-proj', []);
+  await pg.evaluate(() => setVw('ste')); await pg.waitForTimeout(200); o.qzSte = await fil('ms-qz');
+  await marca('ms-qz', ['1ª quinzena']); await pg.waitForTimeout(200); o.ste1 = await le(pg); await pg.screenshot({ path: `${SHOT}/rm-${w}-${tema}-ste-qz.png` });
+  await marca('ms-qz', ['2ª quinzena']); await pg.waitForTimeout(200); o.ste2 = await le(pg);
+  await pg.evaluate(() => setVw('total')); await pg.waitForTimeout(200); o.totQz = await le(pg);
+  await marca('ms-qz', []); await pg.evaluate(() => setVw('civf')); await pg.waitForTimeout(200);
   await pg.evaluate(() => { setVw('total'); const x = document.getElementById('ms-uni'); x._sel = new Set(['CGR', 'PIR']); x._render(''); atualizar(); }); await pg.waitForTimeout(200); o.uni = await le(pg);
   await pg.evaluate(() => { const x = document.getElementById('ms-uni'); x._sel = new Set(); x._render(''); const v = document.getElementById('ms-vig'); v._sel = new Set(['NOV/26']); v._render(''); atualizar(); }); await pg.waitForTimeout(200); o.vig = await le(pg);
   o.vigOpts = await pg.evaluate(() => document.getElementById('ms-vig')._items);
@@ -131,6 +152,18 @@ for (const [k, o] of Object.entries(out)) { if (k === 'gate') continue;
   t(k + ' Dispersão de Km: CGR 10.000, PIR -4.000 e a Seara 1.500', o.disp.tit === 'Dispersão de Km' && o.disp.L.CGR[5] === '-10.000' && o.disp.L.PIR[5] === '4.000' && o.disp.L.ANH[5] === '-1.500' && o.disp.L.CBA[5] === '—');
   t(k + ' Stress Test Veículos: CGR 1.000, PIR 0 (teve dado, sem desconto), CBA sem dado', o.stv.L.CGR[3] === '-1.000' && o.stv.L.PIR[3] === '0' && o.stv.L.CBA[3] === '—' && o.stv.L.CGR[13] === '-11.000');
   t(k + ' Stress Test Empilhadeiras: CBA 500', o.ste.L.CBA[3] === '-500' && o.ste.L.CGR[3] === '—');
+  t(k + ' CIVF: filtro Tipo só na visão CIVF, com Manutenção e Lavação (' + o.tpCivf.ops + ')', o.tpCivf.vis && o.tpCivf.ops === 'Manutenção,Lavação' && !o.tpTot.vis);
+  t(k + ' CIVF · Lavação: CBA 100 e CGR 100, e o subtítulo diz o tipo (' + o.civfLav.L.CBA[3] + ' · ' + o.civfLav.L.CGR[3] + ')', o.civfLav.L.CBA[3] === '-100' && o.civfLav.L.CGR[3] === '-100' && /Lavação/.test(o.tpLav.sub) && Math.max(...o.civfLav.fb) - Math.min(...o.civfLav.fb) <= 2);
+  t(k + ' CIVF · Manutenção: CBA 150 e CGR 0 (' + o.civfMan.L.CBA[3] + ' · ' + o.civfMan.L.CGR[3] + ')', o.civfMan.L.CBA[3] === '-150' && o.civfMan.L.CGR[3] === '0');
+  t(k + ' Total Frota não muda com o Tipo marcado no CIVF', JSON.stringify(o.totTipo.L) === JSON.stringify(o.res.L));
+  t(k + ' Projeto no topo de toda visão, na ordem do portal (' + o.pjCivf.ops + ')', o.pjCivf.vis && o.pjCivf.ops === 'ROTA,VAN,AUTO SERVIÇO,EMPURRADA,ARMAZÉM,DISTRIBUIÇÃO URBANA');
+  t(k + ' Stress Test Veículos · Auto Serviço: CGR 600 e quem não tem o projeto fica sem dado (' + o.stvAs.L.CGR[3] + ' · ' + o.stvAs.L.GRL[3] + ' · ' + o.subPj + ')', o.stvAs.L.CGR[3] === '-600' && o.stvAs.L.GRL[3] === '—' && /AUTO SERVIÇO/.test(o.subPj) && Math.max(...o.stvAs.fb) - Math.min(...o.stvAs.fb) <= 2 && !o.stvAs.sx);
+  t(k + ' Total Frota · Rota: CGR = dispersão 10.000 + stress 400 (' + o.totRota.L.CGR[3] + '), CBA só o CIVF 250 (' + o.totRota.L.CBA[3] + ') e PIR sem dado (' + o.totRota.L.PIR[3] + ')', o.totRota.L.CGR[3] === '-10.400' && o.totRota.L.CBA[3] === '-250' && o.totRota.L.PIR[3] === '—');
+  t(k + ' Total Frota · Rota em AV: a receita é a do projeto (' + o.totRotaAv.L.CGR[3] + ')', o.totRotaAv.L.CGR[3] === '-1,04%');
+  t(k + ' Resumo · Rota: card Total Frota e a lista Por unidade seguem o projeto (' + o.rgRota.cards[0][1] + ' · ' + o.rgRota.dq.map(x => x[0]).join(' ') + ')', o.rgRota.cards[0][1] === '-117.150' && o.rgRota.dq[0][0] === 'CGR' && !o.rgRota.estoura);
+  t(k + ' Quinzena só no Stress Test Empilhadeiras (' + o.qzSte.ops + ')', o.qzSte.vis && o.qzSte.ops === '1ª quinzena,2ª quinzena' && !o.qzCivf.vis);
+  t(k + ' Empilhadeiras · 1ª quinzena 200 e 2ª quinzena 300 em CBA (' + o.ste1.L.CBA[3] + ' · ' + o.ste2.L.CBA[3] + ')', o.ste1.L.CBA[3] === '-200' && o.ste2.L.CBA[3] === '-300' && Math.max(...o.ste1.fb) - Math.min(...o.ste1.fb) <= 2);
+  t(k + ' Total Frota não muda com a Quinzena marcada nas empilhadeiras', JSON.stringify(o.totQz.L) === JSON.stringify(o.res.L));
   t(k + ' CIVF: CBA 250 e CGR 100', o.civf.L.CBA[3] === '-250' && o.civf.L.CGR[3] === '-100');
   t(k + ' filtro Unidade recorta as linhas (' + o.uni.ordem.join(' ') + ')', o.uni.ordem.join() === 'CGR,PIR,Total');
   t(k + ' filtro Vigência: os meses continuam e só o marcado tem dado', o.vig.hd.length === 14 && o.vig.L.CGR[11] === '-11.100' && o.vig.L.CGR[10] === '—' && o.vig.L.CGR[13] === '-11.100');

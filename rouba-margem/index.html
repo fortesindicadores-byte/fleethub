@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291511">
+<meta name="build" content="202612291521">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Rouba Margem · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -600,6 +600,12 @@ html.deck #ch-ind{border-radius:0;}
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
         <div class="ms-wrap" id="ms-uni"><button class="ms-btn" onclick="toggleMs('ms-uni')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Unidade<span class="ms-cnt"></span></button>
         <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-proj"><button class="ms-btn" onclick="toggleMs('ms-proj')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projeto<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-qz" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-qz')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M12 9v11.5"/></svg>Quinzena<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
+        <div class="ms-wrap" id="ms-tipo" style="display:none"><button class="ms-btn" onclick="toggleMs('ms-tipo')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>Tipo<span class="ms-cnt"></span></button>
+        <div class="ms-panel"><div class="ms-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div>
       </div>
       <button class="tool ico" id="btTema" onclick="trocaTema()" title="Claro / escuro"></button>
     </div>
@@ -718,12 +724,27 @@ const FONTE={resumo:'Os quatro itens que tiram margem: dispersão de km, stress 
   total:'A soma dos quatro: dispersão de km, stress test de veículos e de empilhadeiras e CIVF.',
   disp:'Impacto do Painel KM (Δ km × R$/km, com o balanço de massa) e do KM · Seara.',
   stv:'Soma do Desconto por placa no Stress Test de veículos do Ginfo.',
-  ste:'Soma do Desc. Total por equipamento no Stress Test de empilhadeiras do Ginfo.',
-  civf:'Soma do Desconto Total por veículo no CIVF do Ginfo.'};
+  ste:'Soma do Desc. Total por equipamento no Stress Test de empilhadeiras do Ginfo. O filtro Quinzena separa a 1ª (coluna Desconto) da 2ª (o restante do Desc. Total).',
+  civf:'Soma do Desconto Total por veículo no CIVF do Ginfo. O filtro Tipo separa o desconto de Manutenção do de Lavação.'};
 let V={}, TEM={}, REC={}, AVISOS=[], KM_ST='', CARREGADO=false, VW='resumo';
 let REF='rem', MODO='brl'; try{ const r=localStorage.getItem('rm_ref'), m=localStorage.getItem('rm_modo'); if(r==='orc')REF='orc'; if(m==='av')MODO='av'; }catch(e){}
-const zera=()=>{ V={}; TEM={}; ITENS.forEach(k=>{ V[k]={}; TEM[k]=new Set(); }); REC={}; AVISOS=[]; };
-const poe=(k,u,vk,v)=>{ if(!u||!vk) return; if(!V[k][u])V[k][u]={}; V[k][u][vk]=(V[k][u][vk]||0)+(+v||0); TEM[k].add(u+'|'+vk); };
+/* CIVF por TIPO de desconto (Renan, 29/12/2026: "CIVF deve ter filtro de Tipo (Lavação, etc)"): as colunas "Desconto <tipo>" do
+   export do Ginfo (Manutenção, Lavagem), fora a "Desconto Total". O filtro só existe e só vale na visão CIVF. */
+let CIVT={}, CIV_TIPOS=[], FTIPO=[];
+/* PROJETO em todas as visões e QUINZENA no Stress Test de empilhadeiras (Renan, 29/12/2026: "cadê a porra dos filtros de projeto?" ·
+   "Stress Test filtro de quinzena empilhadeiras"). Cada valor é guardado por projeto: Ginfo (coluna Projeto: ROTA · VANS · AS ·
+   EMPURRADA), Painel KM (proj da linha), DRE (prefixo do Nível 3). A empilhadeira não tem coluna de projeto no Ginfo: é ARMAZÉM.
+   Quinzena: o export guardado traz o Desconto da 1ª quinzena e o Desc. Total; a 2ª é a diferença (ou a 2ª coluna, se vier). */
+let FPROJ=[], FQZ=[], STQ={}, QZ_OK=false;
+const QZ=['1ª quinzena','2ª quinzena'], P_ORD=['ROTA','VAN','AUTO SERVIÇO','EMPURRADA','INSUMOS','ARMAZÉM','DISTRIBUIÇÃO URBANA'], SEM_P='SEM PROJETO';
+function projCan(s){ const t=up(String(s==null?'':s).replace(/\(INATIVO\)/i,'')).replace(/\s+-\s+[A-Z]{2,4}$/,'').trim(); if(!t) return SEM_P;
+  if(/VAN/.test(t)) return 'VAN'; if(/^AS$|^AS\b|AUTO/.test(t)) return 'AUTO SERVIÇO'; if(/EMPURR/.test(t)) return 'EMPURRADA'; if(/INSUMO|LATA/.test(t)) return 'INSUMOS';
+  if(/ARMAZ|APOIO/.test(t)) return 'ARMAZÉM'; if(/DISTRIB|SEARA/.test(t)) return 'DISTRIBUIÇÃO URBANA'; if(/ROTA|UDC/.test(t)) return 'ROTA'; return t; }
+const poeX=(M,t,u,vk,v,p)=>{ const o=(((M[t]=M[t]||{})[u]=M[t][u]||{})[vk]=M[t][u][vk]||{}); o[p]=(o[p]||0)+(+v||0); };
+const somaP=o=>{ if(!o) return 0; let x=0; for(const p in o) if(!FPROJ.length||FPROJ.includes(p)) x+=o[p]; return x; };
+const TIPO_ROT=t=>/^lavag/i.test(t)?'Lavação':t;
+const zera=()=>{ V={}; TEM={}; ITENS.forEach(k=>{ V[k]={}; TEM[k]=new Set(); }); REC={}; AVISOS=[]; CIVT={}; CIV_TIPOS=[]; STQ={}; QZ_OK=false; };
+const poe=(k,u,vk,v,p)=>{ if(!u||!vk) return; const o=((V[k][u]=V[k][u]||{})[vk]=V[k][u][vk]||{}); p=p||SEM_P; o[p]=(o[p]||0)+(+v||0); TEM[k].add(u+'|'+vk); };
 const vkVig=s=>{ const t=String(s||''); let m=t.match(/^(\d{2})\/(\d{4})$/); if(m) return m[2]+'-'+m[1]; m=t.match(/^(\d{4})-(\d{2})/); return m?m[1]+'-'+m[2]:''; };
 const chave=(o,...ns)=>{ const ks=Object.keys(o||{}); for(const n of ns){ const k=ks.find(x=>x.trim()===n); if(k!=null) return k; } return null; };
 
@@ -734,12 +755,20 @@ async function leReceita(){
   (tab.rows||[]).forEach(r=>{ let vk=''; const mn=m.mes>=0?mesNum(r[m.mes]):null, an=m.ano>=0?parseInt(r[m.ano]):null;
     if(mn&&an) vk=an+'-'+String(mn).padStart(2,'0'); else if(m.vig>=0&&r[m.vig]!=null){ const d=parseVig(r[m.vig]); if(d) vk=vkD(d); }
     const u=sig(m.nv3>=0?r[m.nv3]:''); if(!vk||!u) return;
-    const o=(REC[u]=REC[u]||{})[vk]||(REC[u][vk]={rem:0,orc:0}); o.rem+=(m.rem>=0?numBR(r[m.rem]):0)||0; o.orc+=(m.orc>=0?numBR(r[m.orc]):0)||0; });
+    const pj=projCan(m.nv3>=0?r[m.nv3]:''), o=((REC[u]=REC[u]||{})[vk]=REC[u][vk]||{})[pj]||(REC[u][vk][pj]={rem:0,orc:0}); o.rem+=(m.rem>=0?numBR(r[m.rem]):0)||0; o.orc+=(m.orc>=0?numBR(r[m.orc]):0)||0; });
 }
 /* os três descontos do Ginfo, mês a mês (o robô do Frota de Elite grava uma linha por placa e vigência) */
 const ELITE={stv:['stress-test-frota',['Filial Freightech','Filial'],['Desconto']],ste:['stress-test-empilhadeira',['Filial GINFO','Filial FT x GINFO','Filial FT'],['Desc. Total']],civf:['civf',['Filial Freightech','Filial'],['Desconto Total']]};
 function somaLinhas(k,vk,rows){ const [,fs,ds]=ELITE[k]; if(!rows.length) return; const kd=chave(rows[0],...ds); if(!kd) return;
-  rows.forEach(r=>{ let u=null; for(const f of fs){ const kf=chave(r,f); if(kf&&r[kf]){ u=sig(r[kf]); if(u) break; } } if(u) poe(k,u,vk,numBR(r[kd])||0); }); }
+  const tipos=k==='civf'?Object.keys(rows[0]).map(c=>{ const m=c.trim().match(/^Desconto\s+(.+)$/i); return m&&!/^total$/i.test(m[1])?[c,TIPO_ROT(m[1].trim())]:null; }).filter(Boolean):[];
+  tipos.forEach(([,t])=>{ if(!CIV_TIPOS.includes(t)) CIV_TIPOS.push(t); });
+  const kp=chave(rows[0],'Projeto');
+  const dq=k==='ste'?Object.keys(rows[0]).filter(c=>c.trim().replace(/_1$/,'')==='Desconto'):[], k1=dq.includes('Desconto')?'Desconto':dq[0], k2=dq.find(c=>c!==k1);
+  if(k1) QZ_OK=true;
+  rows.forEach(r=>{ let u=null; for(const f of fs){ const kf=chave(r,f); if(kf&&r[kf]){ u=sig(r[kf]); if(u) break; } } if(!u) return;
+    const pj=k==='ste'?'ARMAZÉM':projCan(kp?r[kp]:''), tot=numBR(r[kd])||0; poe(k,u,vk,tot,pj);
+    tipos.forEach(([c,t])=>poeX(CIVT,t,u,vk,numBR(r[c])||0,pj));
+    if(k1){ const a=numBR(r[k1])||0; poeX(STQ,QZ[0],u,vk,a,pj); poeX(STQ,QZ[1],u,vk,k2?(numBR(r[k2])||0):tot-a,pj); } }); }
 async function leElite(k){
   const {data,error}=await sb.from('elite_snapshot').select('vigencia,data').eq('indicador',ELITE[k][0]).eq('escopo','mes'); if(error) throw error;
   const vistos=new Set();
@@ -765,10 +794,10 @@ let _kmN=0;
 async function leDispersao(){
   if(window.__rmSemKm){ KM_ST='falhou'; return; }
   const n=++_kmN; KM_ST='lendo';
-  const [amb,sea]=await Promise.all([lePainel('../painel-km/index.html',"ALL.map(r=>[String(r.vig),String(r.und||''),+r.imp||0])"),lePainel('../seara-km/index.html',"ALL.map(r=>[String(r.vig),'ANG',+r.imp||0])")]);
+  const [amb,sea]=await Promise.all([lePainel('../painel-km/index.html',"ALL.map(r=>[String(r.vig),String(r.und||''),+r.imp||0,String(r.proj||'')])"),lePainel('../seara-km/index.html',"ALL.map(r=>[String(r.vig),'ANG',+r.imp||0])")]);
   if(n!==_kmN) return;
   V.disp={}; TEM.disp=new Set();
-  (amb||[]).forEach(r=>poe('disp',sig(r[1]),vkVig(r[0]),r[2])); (sea||[]).forEach(r=>poe('disp','ANG',vkVig(r[0]),r[2]));
+  (amb||[]).forEach(r=>poe('disp',sig(r[1]),vkVig(r[0]),r[2],projCan(r[3]))); (sea||[]).forEach(r=>poe('disp','ANG',vkVig(r[0]),r[2],'DISTRIBUIÇÃO URBANA'));
   KM_ST=amb?'ok':'falhou'; if(!amb) AVISOS.push('dispersão'); montaFiltros(); atualizar();
 }
 async function carregar(){
@@ -786,10 +815,13 @@ async function carregar(){
 /* ── valor de uma unidade num mês: null = sem dado; a soma (Total Frota) junta o que existe ── */
 function valor(k,u,vk){
   if(k==='total'){ let s=null; ITENS.forEach(i=>{ const v=valor(i,u,vk); if(v!=null) s=(s||0)+v; }); return s; }
-  if(!TEM[k].has(u+'|'+vk)) return null;
-  return (V[k][u]&&V[k][u][vk])||0;
+  const o=V[k][u]&&V[k][u][vk]; if(!o||!TEM[k].has(u+'|'+vk)) return null;
+  if(FPROJ.length&&!FPROJ.some(p=>p in o)) return null;          // a unidade não tem esse projeto no mês
+  if(k==='civf'&&FTIPO.length) return FTIPO.reduce((s,t)=>s+somaP(CIVT[t]&&CIVT[t][u]&&CIVT[t][u][vk]),0);
+  if(k==='ste'&&FQZ.length) return FQZ.reduce((s,q)=>s+somaP(STQ[q]&&STQ[q][u]&&STQ[q][u][vk]),0);
+  return somaP(o);
 }
-const recDe=(u,vk)=>{ const o=REC[u]&&REC[u][vk]; return o?(o[REF]||0):0; };
+const recDe=(u,vk)=>{ const o=REC[u]&&REC[u][vk]; if(!o) return 0; let x=0; for(const p in o) if(!FPROJ.length||FPROJ.includes(p)) x+=o[p][REF]||0; return x; };
 
 /* ── filtros (o Ano é de escolha única: a matriz tem os 12 meses de um ano) ── */
 function syncBadge(wrap){ const cnt=wrap.querySelector('.ms-cnt'), n=(wrap._sel&&!wrap._um)?wrap._sel.size:0; if(cnt){ cnt.textContent=n; cnt.style.display=n?'inline-block':'none'; } }
@@ -827,7 +859,10 @@ function montaFiltros(){
   const y0=hojeYM().slice(0,4); if(!anos.size) anos.add(y0);
   const l=[...anos].sort().reverse(), aw=document.getElementById('ms-ano'), tinha=aw._sel instanceof Set&&aw._sel.size?[...aw._sel][0]:null;
   buildMs('ms-ano',l,true); aw._sel=new Set([tinha&&l.includes(tinha)?tinha:(l.includes(y0)?y0:l[0])]); aw._render('');
-  buildMs('ms-uni',UNIS.slice().sort()); cascata();
+  buildMs('ms-uni',UNIS.slice().sort()); buildMs('ms-tipo',CIV_TIPOS.slice()); buildMs('ms-qz',QZ_OK?QZ.slice():[]);
+  const ps=new Set(); ITENS.forEach(k=>{ for(const u in V[k]) for(const vk in V[k][u]) for(const pj in V[k][u][vk]) if(pj!==SEM_P) ps.add(pj); });
+  buildMs('ms-proj',[...ps].sort((a,b)=>{ const i=P_ORD.indexOf(a), j=P_ORD.indexOf(b); return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b); }));
+  cascata();
 }
 function setRef(r){ REF=r; try{localStorage.setItem('rm_ref',r);}catch(e){} atualizar(); }
 function setModo(m){ MODO=m; try{localStorage.setItem('rm_modo',m);}catch(e){} atualizar(); }
@@ -840,6 +875,10 @@ function atualizar(){
   document.querySelectorAll('#tg-ref .dimb').forEach(b=>b.classList.toggle('on',b.dataset.ref===REF));
   document.querySelectorAll('#tg-modo .dimb').forEach(b=>b.classList.toggle('on',b.dataset.modo===MODO));
   const ano=sel('ms-ano')[0]||hojeYM().slice(0,4), vs=sel('ms-vig'), us=sel('ms-uni'), av=MODO==='av';
+  { const tw=document.getElementById('ms-tipo'), mostra=VW==='civf'&&CIV_TIPOS.length>1; if(tw&&(tw.style.display!=='none')!==mostra){ tw.style.display=mostra?'':'none'; tw.querySelector('.ms-panel').classList.remove('open'); }
+    FTIPO=mostra?sel('ms-tipo'):[];
+    const qw=document.getElementById('ms-qz'), mq=VW==='ste'&&QZ_OK; if(qw&&(qw.style.display!=='none')!==mq){ qw.style.display=mq?'':'none'; qw.querySelector('.ms-panel').classList.remove('open'); }
+    FQZ=mq?sel('ms-qz'):[]; FPROJ=sel('ms-proj'); }
   const vks=MES3.map((_,i)=>ano+'-'+String(i+1).padStart(2,'0')), ativo=vks.map(vk=>!vs.length||vs.includes(vigLbl(vk)));
   const unis=UNIS.filter(u=>!us.length||us.includes(u));
   /* um par (valor, receita) por célula; o AV de uma soma é Σ valor ÷ Σ receita das mesmas células */
@@ -861,7 +900,7 @@ function atualizar(){
   document.getElementById('rm-body').innerHTML=linhas.length?corpo+tot:'<tr><td class="loading" colspan="14">Nada no recorte.</td></tr>';
   const lendo=KM_ST==='lendo'&&(VW==='resumo'||VW==='total'||VW==='disp');
   const ts=document.getElementById('titSub');
-  ts.textContent=ano+' · '+(vs.length?(vs.length<=3?vs.slice().reverse().join(', '):vs.length+' vigências'):'todas as vigências')+' · '+(us.length?(us.length<=4?us.join(', '):us.length+' unidades'):'todas as unidades')+(lendo?' · lendo a dispersão de km…':'')+(AVISOS.length?' · sem '+AVISOS.join(', '):'');
+  ts.textContent=ano+' · '+(vs.length?(vs.length<=3?vs.slice().reverse().join(', '):vs.length+' vigências'):'todas as vigências')+' · '+(us.length?(us.length<=4?us.join(', '):us.length+' unidades'):'todas as unidades')+(FPROJ.length?' · '+(FPROJ.length<=3?FPROJ.join(', '):FPROJ.length+' projetos'):'')+(FTIPO.length?' · '+FTIPO.join(', '):'')+(FQZ.length?' · '+FQZ.join(', '):'')+(lendo?' · lendo a dispersão de km…':'')+(AVISOS.length?' · sem '+AVISOS.join(', '):'');
   ts.title=FONTE[VW]+' Negativo (vermelho) = saiu da margem; positivo (verde) = a favor. Δ BRL = valor em R$; AV = valor ÷ receita líquida '+(REF==='orc'?'orçada':'remunerada')+'. Traço = sem dado no mês; 0 = sem desconto.';
   if(ehRes) renderResumo({ano,vks,ativo,unis,av,us}); else encaixaTab();
   if(window.agendaTopo) try{ agendaTopo(); }catch(e){}
@@ -983,5 +1022,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612291511"></script>
+<script src="../assets/build-check.js?v=202612291521"></script>
 </body></html>
