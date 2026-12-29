@@ -46,8 +46,8 @@ async function abre(w, h, tema) {
 const res = pg => pg.evaluate(() => { const g = id => document.getElementById(id), tx = id => g(id).textContent.trim(), ks = [...document.querySelectorAll('#psKpis .kpi')];
   const r = e => e.getBoundingClientRect(), top = document.querySelector('.top'), ft = [...top.querySelectorAll('.ms-wrap')].filter(x => getComputedStyle(x).display !== 'none');
   const cT = r(g('tit')), yc = cT.top + cT.height / 2;
-  return { tit: tx('tit'), sub: tx('titSub'), ader: tx('gAder'), mont: tx('gMont'), frio: tx('gFrio'), alin: tx('gAlin'), ven: tx('gVen'), ate: tx('gAte'), ok: tx('gOk'), sem: tx('gSem'),
-    pe: ['peAder', 'peMont', 'peFrio', 'peAlin', 'peVen', 'peAte', 'peOk', 'peSem'].map(tx), km: tx('gAderM'),
+  return { tit: tx('tit'), sub: tx('titSub'), ader: tx('gAder'), mont: tx('gMont'), frio: tx('gFrio'), alin: tx('gAlin'), ven: tx('gVen'), ate: tx('gAte'), ok: tx('gOk'), sem: document.getElementById('gSem') ? 'tem' : 'saiu',
+    pe: ['peAder', 'peMont', 'peFrio', 'peAlin', 'peVen', 'peAte', 'peOk'].map(tx), km: tx('gAderM'),
     larg: ks.map(k => Math.round(r(k).width)), alt: ks.map(k => Math.round(r(k).height)), est: ks.some(k => [...k.children].some(c => c.scrollWidth > c.clientWidth + 1 && !/ellipsis/.test(getComputedStyle(c).textOverflow))), estQ: ks.flatMap(k => [...k.children].filter(c => c.scrollWidth > c.clientWidth + 1 && !/ellipsis/.test(getComputedStyle(c).textOverflow)).map(c => c.className + ' ' + c.scrollWidth + '>' + c.clientWidth + ' fs' + getComputedStyle(c).fontSize)),
     corV: (getComputedStyle(g('gAder')).color.match(/\d+/g) || []).slice(0, 3).map(Number), farol: g('gAder').classList.contains('dk-far'),
     filtros: ft.map(x => x.querySelector('.ms-btn').textContent.replace(/\d+/g, '').trim()), fTop: ft.map(x => Math.round(r(x).top)), fDy: ft.map(x => Math.round(Math.abs(r(x).top + r(x).height / 2 - yc))),
@@ -85,8 +85,8 @@ for (const [k, o] of Object.entries(out)) { if (k === 'semSql') continue; const 
   t(k + ' título = a visão e subtítulo curto (' + r.tit + ' · ' + r.sub + ')', r.tit === 'Resumo Gerencial' && r.sub === 'Posição em 22/12/2026');
   t(k + ' aderência 55,0% = 11 de 20 (' + r.ader + ' · ' + r.km + ')', r.ader === '55,0%' && /^11 de 20/.test(r.km));
   t(k + ' Montadora 60,0% · Frio 50,0% · Alinhamento 30,0% (' + [r.mont, r.frio, r.alin] + ')', r.mont === '60,0%' && r.frio === '50,0%' && r.alin === '30,0%');
-  t(k + ' sem km na API = 4 (' + r.sem + ')', r.sem === '4');
-  t(k + ' 8 cards do mesmo tamanho (' + r.larg.join(',') + ')', r.larg.length === 8 && Math.max(...r.larg) - Math.min(...r.larg) <= 1 && Math.max(...r.alt) - Math.min(...r.alt) <= 1);
+  t(k + ' card Sem km na API fora do Resumo (' + r.sem + ')', r.sem === 'saiu');
+  t(k + ' 7 cards do mesmo tamanho, sem o Sem km na API (' + r.larg.join(',') + ')', r.larg.length === 7 && Math.max(...r.larg) - Math.min(...r.larg) <= 1 && Math.max(...r.alt) - Math.min(...r.alt) <= 1);
   t(k + ' número na cor do texto com o farol ao lado (' + r.corV + ')', r.farol && Math.max(...r.corV) - Math.min(...r.corV) < 40);
   t(k + ' nada estoura o card (' + r.estQ + ')', !r.est);
   t(k + ' pé de todo card com MoM e Evol. e seta (' + r.pe[0] + ')', r.pe.every(x => /^MoM [▲▼] \d+%?\s*Evol\. [▲▼] \d+%?$/.test(x.replace(/\s+/g, ' '))));

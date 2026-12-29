@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612291012">
+<meta name="build" content="202612291430">
 <title>Preventivas Seara · BI Frota</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -398,7 +398,7 @@ body.claro .ms-panel{background:var(--pop,#fff);box-shadow:0 18px 44px rgba(15,2
 .ms-opt:hover .ms-only{opacity:1;}
 .ms-only:hover{background:rgba(249,115,22,.2);}
 /* fileira de cards do Resumo: todos do mesmo tamanho, título · valor · linha pequena · MoM e Evol. no pé */
-.kpis.ps-kpis{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;margin-bottom:12px;}
+.kpis.ps-kpis{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-bottom:12px;}
 .ps-kpis .kpi{min-width:0;display:flex;flex-direction:column;overflow:hidden;}
 .ps-kpis .kpi .kl,.ps-kpis .kpi .km{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ps-kpis .kpi .km{margin-top:auto;padding-top:6px;}
@@ -487,7 +487,6 @@ html.deck .ps-kpis .kpi .kv{font-size:clamp(18px,1.5vw,30px);}
           <div class="kpi" title="Preventivas vencidas, Montadora e Frio"><div class="kl">Vencidas</div><div class="kv" id="gVen">—</div><div class="km" id="gVenM">—</div><div class="pe" id="peVen"></div></div>
           <div class="kpi" title="Preventivas perto de vencer, Montadora e Frio"><div class="kl">Em atenção</div><div class="kv" id="gAte">—</div><div class="km" id="gAteM">—</div><div class="pe" id="peAte"></div></div>
           <div class="kpi" title="Preventivas no prazo, Montadora e Frio"><div class="kl">No prazo</div><div class="kv" id="gOk">—</div><div class="km" id="gOkM">—</div><div class="pe" id="peOk"></div></div>
-          <div class="kpi" title="Veículos da Montadora sem hodômetro"><div class="kl">Sem km na API</div><div class="kv" id="gSem">—</div><div class="km" id="gSemM">—</div><div class="pe" id="peSem"></div></div>
         </div>
         <div class="tab-wrap" style="flex:1;min-height:0;overflow:hidden;padding:14px 16px 10px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:10px">
@@ -826,7 +825,6 @@ function renderResumo(){
   poe('gVen',H.ven,H.ven?'var(--vermelho)':'var(--verde)'); sub('gVenM','Montadora e Frio'); pe('peVen','ven',false);
   poe('gAte',H.ate,H.ate?'var(--ambar)':'var(--verde)'); sub('gAteM','perto de vencer'); pe('peAte','ate',false);
   poe('gOk',H.ok,'var(--verde)'); sub('gOkM','Montadora e Frio'); pe('peOk','ok',true);
-  poe('gSem',H.sem,H.sem?'var(--vermelho)':''); sub('gSemM','sem hodômetro','veículos da Montadora sem hodômetro'); pe('peSem','sem',false);
   if(window.DeckCards&&DeckCards.linhaCabe) DeckCards.linhaCabe('.ps-kpis .pe',8);
 
   const ms=mesesGraf(ANO);
@@ -1105,7 +1103,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612291012"></script>
+<script src="../assets/build-check.js?v=202612291430"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
