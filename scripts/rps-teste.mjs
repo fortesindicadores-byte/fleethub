@@ -621,6 +621,16 @@ console.log('3 · TOR e chamada, calendário de manutenção e DTO, indicadores 
   t(mu.ins.join() === 'cft,ckt' || mu.ins.join() === 'ckt,cft', 'Personalizar: só o tempo do checklist e o tempo médio da conformidade têm o campo Meta', mu.ins);
   t(/^2(,0)?$/.test(mu.antes[0]) && mu.antes[1] === '—' && /^3(,0)?$/.test(mu.depois[0]) && /^7,5/.test(mu.depois[1]) && cfgI && cfgI.dados.metas && cfgI.dados.metas.ckt === 3 && cfgI.dados.metas.cft === 7.5, 'a meta definida pela unidade grava (ind.metas) e aparece na coluna Meta do Gerot', [mu.antes, mu.depois, cfgI && cfgI.dados.metas]);
   t(mu.cl.join() === 'r,g,g', 'a cor segue a meta da unidade (tempo mínimo: na meta ou acima = verde)', mu.cl);
+  // Gerot num slide só quando a unidade tem poucos indicadores, e o IV Disponibilidade DU só com WH (Renan, 29/12/2026, Anhanguera)
+  const um = await pg.evaluate(async () => { const guard = RD.ind, todos = indsUni().map(x => x.k), n0 = DECK.filter(d => d.item === 'gerot').length;
+    RD.ind = Object.assign({}, guard || {}, { off: todos.slice(18), extras: [] }); monta(); await new Promise(r => setTimeout(r, 700));
+    const g = DECK.filter(d => d.item === 'gerot'), x = document.createElement('div'); x.innerHTML = g.map(d => d.html).join('');
+    const out = { n0, n1: g.length, linhas: x.querySelectorAll('table.rps-mx tbody tr').length, pag: /Gerot · [^<]* · \d de \d/.test(g[0].html), lat: g.map(d => d.lat || '').join('|') };
+    RD.ind = Object.assign({}, guard || {}, { off: ['dpw'], extras: [] }); const semWh = indsUni().map(x => x.k);
+    RD.ind = guard; const comWh = indsUni().map(x => x.k); monta(); await new Promise(r => setTimeout(r, 700));
+    return Object.assign(out, { duSem: semWh.includes('dpu'), duCom: comWh.includes('dpu') && comWh.includes('dpw'), n2: DECK.filter(d => d.item === 'gerot').length }); });
+  t(um.n0 === 3 && um.n1 === 1 && um.linhas <= 24 && !um.pag && um.lat === '' && um.n2 === 3, 'unidade com poucos indicadores (até 24 linhas com o Score): Gerot num slide só, sem "1 de 3"; com muitos, continuam os três', um);
+  t(!um.duSem && um.duCom, 'IV Disponibilidade DU só aparece quando a unidade também tem Disponibilidade WH', um);
   // os links de edição não saem no PDF nem na apresentação
   const fin = await pg.evaluate(() => { const h = docAtual(true); return { final: /<body[^>]*class="[^"]*final/.test(h), regra: /body\.final \.mais,body\.final \.so-ed\{display:none!important\}/.test(h), links: (h.match(/class="[^"]*so-ed/g) || []).length }; });
   t(fin.final && fin.regra && fin.links >= 4, 'PDF e apresentação: os links de edição (so-ed) ficam escondidos', fin);

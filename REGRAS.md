@@ -183,6 +183,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 6. Cabeçalho de tabela de slide `#1C2128` no escuro e `#2A2A2A` no claro, sem linha vertical. Status e prazo = texto + farol redondo.
 7. Gerot: linhas, cabeçalho e Score com a mesma altura; com a semana aberta só o cabeçalho cresce, o Score nunca. Dia = só a letra colorida; semana = só o fundo.
 8. Gerot: numeração do book do DPO/VPO; cada linha classificada IC ou IV (IC = resultado; IV = causa, embaixo do IC). **A linha do IC é inteira em negrito; as dos IVs não têm negrito nenhum.** A meta do tempo do checklist e do tempo médio da conformidade é da unidade (Personalizar indicadores).
+16. Gerot: unidade com até 24 linhas (com o Score) fica num slide só, com a letra em 11 px; acima disso, três slides (Gerot 1 · 2 · 3).
 9. Filtros da reunião moram no cabeçalho do slide, com o Ano junto do período (RPS: `2026 · S51 · 14/12 a 20/12`; RPM: `Outubro / 2026`, o mês abre a Vigência e o ano abre o Ano).
 10. Apresentar, PDF e PPT saem do mesmo desenho, no tema da tela. No Apresentar o cursor é o normal (mãozinha no que é clicável); o círculo do ponteiro só com a tecla P.
 11. Capa, sumário, divisórias e encerramento: os aprovados. Não redesenhar. As divisórias de capítulo (entrecapas) e o Encerramento só entram no PDF, no PPT e no Salvar reunião; na tela (lateral, prévia, Apresentar) não aparecem.
@@ -214,7 +215,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 6. Robô que grava: aviso de falha e entrada na lista do painel Saúde.
 7. Regra de negócio se mede com os dados reais antes de mudar.
 8. Ação cancelada não entra na aderência (nem como não iniciada).
-9. O Gerot só mostra o que a unidade TEM: indicador de outro tier (Empurrada em quem não é Empurrada), de equipamento que ela não tem (empilhadeira) ou sem nenhuma leitura dela não vira linha vazia; a linha não aparece. Vale no Gerot, nos KPIs da TOR e na lista de indicadores do DTO.
+9. O Gerot só mostra o que a unidade TEM: indicador de outro tier (Empurrada em quem não é Empurrada), de equipamento que ela não tem (empilhadeira) ou sem nenhuma leitura dela não vira linha vazia; a linha não aparece. Vale no Gerot, nos KPIs da TOR e na lista de indicadores do DTO. O IV Disponibilidade DU só aparece quando a unidade também tem Disponibilidade WH (sem empilhadeira ele repete o IC).
 10. O mesmo indicador em dois painéis usa a mesma conta. Na Aderência ao Processo o FCA conta no mês em que é preenchido, o seguinte ao da vigência (dez/26 lá = FCA de nov/26 do FCA · Admin).
 11. Filtro não relê o que já leu: mês lido fica guardado (`CartaCalc.porMes`) e só o que falta vai ao banco; as leituras saem juntas. Fonte secundária (DRE) nunca segura a tela: ela aparece e o resto entra depois. Pedido ao banco tem prazo.
 12. Dia útil = segunda a sexta, fora feriado nacional (`assets/feriados.js`). Feriado, sábado e domingo nunca contam contra a unidade em aderência de preenchimento.

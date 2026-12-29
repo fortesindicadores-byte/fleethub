@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231159">
+<meta name="build" content="202612290943">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RPS de Frota · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
@@ -1053,7 +1053,9 @@ const selPai=(p,lista)=>{ const r=paiDe(p,lista); return r.tp==='IV'?r.pai:(r.ic
    Indicador do portal só vira linha quando é do tier da unidade e ela tem alguma leitura dele: nas fotos diárias carregadas (120 dias) ou valor no mês
    ou nas semanas da tela (consumo do ERP, paradas do app, valor à mão). Indicador criado pela unidade (man) aparece sempre. */
 const leuFoto=x=>{ const k=x.alias||x.k; return GD.some(r=>CODS.includes(r.unidade)&&r.dados&&r.dados.ind&&r.dados.ind[k]&&r.dados.ind[k].v!=null); };
-const indsUni=(mes,ws)=>{ mes=mes||mesDe(VIG); ws=ws||[VIG]; return INDS().filter(x=>(!x.tier||CODS.some(c=>tierCod(c)===x.tier))&&(x.man||leuFoto(x)||valMes(x.k,mes)!=null||ws.some(w=>valSem(x.k,w)!=null))); };
+/* Disponibilidade DU só separa alguma coisa quando a unidade também tem WH (empilhadeira): sem WH ela repete o IC Disponibilidade
+   (Renan, 29/12/2026, Anhanguera: "o IV Disponibilidade DU não faz sentido") */
+const indsUni=(mes,ws)=>{ mes=mes||mesDe(VIG); ws=ws||[VIG]; const v=INDS().filter(x=>(!x.tier||CODS.some(c=>tierCod(c)===x.tier))&&(x.man||leuFoto(x)||valMes(x.k,mes)!=null||ws.some(w=>valSem(x.k,w)!=null))); return v.some(x=>x.k==='dpw')?v:v.filter(x=>x.k!=='dpu'); };
 const INDS=()=>{ const c=cfgInd(); return IND.filter(x=>!c.off.includes(x.k)&&!(x.tp==='IV'&&x.pai&&c.off.includes(x.pai))).concat(c.extras.map(extraInd)); };
 /* valor lançado à mão: no dia, ou na semana inteira quando a unidade só tem o número da semana */
 const manDia=(k,dia)=>{ const m=RD['manual|'+dia.slice(0,7)], o=m&&m[k]&&m[k][dia]; return o&&o.v!=null?o:null; };
@@ -1446,10 +1448,14 @@ function sGerot(inst){
   for(let a=1;a<=G;a++) for(let b=a;b<=G;b++){ const ps=[soma(0,a),soma(a,b),soma(b,G)+1].filter((x,k)=>k===0||x>(k===2?1:0)); const mx=Math.max(...ps); if(!melhor||mx<melhor.mx||(mx===melhor.mx&&ps.length>melhor.n)) melhor={mx,a,b,n:ps.length}; }
   const pags=[grupos.slice(0,melhor.a),grupos.slice(melhor.a,melhor.b),grupos.slice(melhor.b)].map(p=>[].concat(...p)).filter((p,k,arr)=>p.length||k===arr.length-1);
   if(pags.length>1&&!pags[pags.length-1].length) pags.pop();
+  /* UM SLIDE quando a unidade tem poucos indicadores (Renan, 29/12/2026, Anhanguera: "pode ser tudo em um slide o Gerot"): até GER_UM
+     linhas (com o Score) cabem num slide sem a letra encolher; acima disso continuam os três */
+  if(pags.length>1&&soma(0,G)+1<=GER_UM){ const um=[].concat(...pags); pags.length=0; pags.push(um); }
   if(PAINEL&&pags.length>1){ const um=[].concat(...pags); pags.length=0; pags.push(um); }
   return pags.map((ls,i)=>{ const ult=i===pags.length-1, nl=ls.length+(ult?1:0);
     return sl({titulo:`Gerot · ${mesT}${pags.length>1?` · ${i+1} de ${pags.length}`:''}`,corpo:`<div class="card tb rps-mxw"><table class="rps-mx abr${cols.length>20?' mdias':''}" style="height:calc(${nl*GER_ALT+20}px*var(--k));max-height:100%">${`<colgroup><col class="ci">${'<col class="ca">'.repeat(4+cols.length)}</colgroup>`}${head1}${head2}<tbody>${ls.map(l=>linha(l.x,l.o)).join('')}${ult?score:''}</tbody></table>${leg}</div>`},inst,i?null:'Gerot'); }).map((o,i,a)=>{ if(a.length>1) o.lat='Gerot '+(i+1); return o; });
 }
+let GER_UM=24;   /* linhas do corpo (com o Score) que cabem num slide com a letra em 11 px: medido, 24 linhas = escala 1,03; 25 = 0,99 */
 const GER_MAX=44, GER_ALT=25;   /* um slide só, mesmo com os IVs abertos (Renan, 16/12/2026: "Não precisa ser 3 slide. Apenas precisa ficar proporcional e caber") */
 /* T1 = Empurrada, Insumos e armazém (VPO); T2 = CDDs e CDI (DPO) */
 const tierCod=c=>/T1|^PIR$/.test(c)?'T1':'T2';
@@ -2607,6 +2613,6 @@ initApp();
 <script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/build-check.js?v=202612231159"></script>
+<script src="../assets/build-check.js?v=202612290943"></script>
 </body>
 </html>
