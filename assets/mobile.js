@@ -368,8 +368,22 @@
       if(!top.offsetParent) return;
       var tit=top.querySelector('h1,h2'); if(!tit||!tit.offsetParent) return;
       var fil=top.querySelector('.filtros'), grupo=fil?[fil]:[].slice.call(top.querySelectorAll(':scope>.hfilter,:scope>.ms-wrap'));
-      if(!grupo.length) return;
       var tw=tit.closest('.tit-wrap')||tit;
+      /* topo SEM filtro à vista (Assistente, Relatórios, Parâmetros Seara, Remoção de Placas, Pneus · Tipos, e a visão que
+         esconde os filtros): o que sobra (tema, ações) vai para a direita, na linha do título, como em todo painel
+         (Renan, 29/12/2026, print do Assistente com o tema colado no título: "Ainda tem essas porra fora de padrão?") */
+      [].slice.call(top.children).forEach(function(e){ if(e.dataset.tcSolto){ e.style.marginLeft=''; e.style.alignSelf=''; e.style.marginTop=''; delete e.dataset.tcSolto; } });
+      var gVis=grupo.filter(function(g){ if(!g.offsetParent) return false; var alvo=g.matches('.filtros')?[].slice.call(g.children):[g]; return alvo.some(function(e){ return e.offsetParent&&e.getBoundingClientRect().width>0; }); });
+      if(!gVis.length){
+        top.classList.remove('tc1','tc2','tc3','tc4','tcs');
+        if(!d.documentElement.classList.contains('deck')) return;
+        var soltos=[].slice.call(top.children).filter(function(e){ return e!==tw&&e!==tit&&!e.classList.contains('tit-wrap')&&!e.classList.contains('tit-sub')&&e.offsetParent&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height<=60; });
+        if(!soltos.length) return;
+        var rs0=d.createRange(); rs0.selectNodeContents(tit); var rbs=rs0.getBoundingClientRect(), cts=(rbs.top+rbs.bottom)/2;
+        soltos.forEach(function(e,i){ e.dataset.tcSolto='1'; if(i===0) e.style.marginLeft='auto'; e.style.alignSelf='flex-start'; e.style.marginTop='0px';
+          var r=e.getBoundingClientRect(); if(rbs.height&&r.height) e.style.marginTop=(cts-(r.top+r.bottom)/2).toFixed(1)+'px'; });
+        return;
+      }
       top.classList.add('tc'); top.classList.remove('tc1','tc2','tc3','tc4','tcs');
       grupo.forEach(function(g){ g.style.zoom=''; if(g.dataset.tcMg!=null){ g.style.marginTop=g.dataset.tcMg; delete g.dataset.tcMg; } }); tw.style.zoom=''; tw.style.minWidth='';
       if(tit.dataset.tcFs!=null){ tit.style.removeProperty('font-size'); if(tit.dataset.tcFs) tit.style.setProperty('font-size',tit.dataset.tcFs); delete tit.dataset.tcFs; }
