@@ -129,8 +129,8 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 13. **TODA tabela ordena clicando em QUALQUER cabeçalho**, com a ordem mantida no redesenho. Tabela em blocos (FCA, um `tbody.fg` por fato) ordena pelo bloco inteiro; tabela com linha de título no meio ordena dentro de cada grupo. `data-no-sort` só na matriz com subtotais (Projeção Orçamentária) e em tabela com ordenação própria. Página com tabela inclui o `sortable-table.js`. Conferir: `scripts/ordena-teste.mjs` (com dados reais: workflow Layout Check, `modo=ordena`).
 14. Célula editável: fundo laranja 7%, borda tracejada.
 15. Tabela com mais de 1.000 linhas no banco: ler paginado, nunca com um `select` só.
-18. Matriz de desconto ou perda (Rouba Margem): débito (saiu da margem) aparece NEGATIVO em vermelho; crédito (a favor) aparece POSITIVO em verde. Negrito só nas totalizadoras (linha Total e coluna Acum); as células de mês não têm negrito.
 17. Matriz agrupada (Projeção Orçamentária: Unidade · Projeto · Pacote · Conta nas linhas): linha fina vertical CONTÍNUA (não pontilhada) depois de cada coluna de grupo e do Acum; o grupo não tem filete por dentro (a célula de Unidade, Projeto e Pacote só fecha quando o grupo acaba); totalizador de cada unidade no tom do cabeçalho, sem linha vertical por cima, e o Total geral preso no pé.
+18. Matriz de desconto ou perda (Rouba Margem): débito (saiu da margem) aparece NEGATIVO em vermelho; crédito (a favor) aparece POSITIVO em verde. Negrito só nas totalizadoras (linha Total e coluna Acum); as células de mês não têm negrito.
 
 ## 9. Gráficos
 

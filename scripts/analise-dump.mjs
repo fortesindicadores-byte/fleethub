@@ -131,6 +131,8 @@ if (SO === 'carencia') {
 if (SO === 'dreger') {
   const g = await tudo('dre_gerencial', 'id', '&ano=eq.2026&mes=gte.10');
   grava('dre-gerencial', g.map(({ id, arquivo, updated_by, ...r }) => r));
+  // o balancete da API da TI dos mesmos meses (conta × projeto × filial), para achar em que conta do razão mora uma estrutura
+  try { const c = await tudo('dre_api_conta', 'id', '&ano=eq.2026&mes=gte.10'); grava('dre-api-conta', c.map(({ id, carregado_em, ...r }) => r)); } catch (e) { console.log(`dre_api_conta: falhou (${e.message})`); }
   process.exit(0);
 }
 
