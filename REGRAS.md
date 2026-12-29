@@ -231,6 +231,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 13. Preventivas Seara: Alinhamento é de 6 em 6 meses, controlado na visão Alinhamento do painel; ele é IV das Preventivas e não entra na aderência geral (Montadora + Frio).
 14. Unidade fora do Ginfo (Anhanguera) entra nos painéis de nota com o que ela TEM: no Scorecard, Disponibilidade (app), Preventivas (painel Seara), pneus (Prolog), Consumo e R$/L (Seara), FCA e Custos; o que ela não tem fica sem nota e o peso é repartido.
 15. Quebra Grande = lançamento da Carta acima de 10% do valor do ativo no Freightech. Na Anhanguera, que não tem valor de ativo, é acima de 10% do orçado da conta no mês.
+16. Nota do DPO (pilar Frota) = a "Jornada do Pilar" do checklist, COM a trava de nível: Sim de Entrega e Armazém somados; nível 0 exige 100%, níveis 1 e 2 exigem 80% e o nível 3 exige 70% para liberar o seguinte; os Sim de nível bloqueado não contam; o divisor é o total de requisitos aplicáveis. Nunca o % de todos os Sim sem a trava.
 
 ## 16. Materiais (PDF e deck para mandar a alguém)
 
