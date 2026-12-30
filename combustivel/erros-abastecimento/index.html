@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612301009">
+<meta name="build" content="202612301010">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Erros de Abastecimento · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -550,10 +550,10 @@ html.deck #ch-ind{border-radius:0;}
 #ea-rkcard .thead-row{flex-wrap:nowrap;} #ea-rkcard .thead-row>div:first-child{min-width:0;} #ea-rkcard .gsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #ea-rkcard .twrap{margin-top:8px;border-radius:0;}
 html.deck #ea-rkcard .twrap{background:none;border:0;}
-#ea-rk{width:100%;font-size:12px;}
-#ea-rk th,#ea-rk td{padding:7px 8px;white-space:nowrap;}
+#ea-rk{width:100%;font-size:12px;table-layout:fixed;}   /* larguras fixas: nome longo corta com reticências, a tabela nunca passa do card */
+#ea-rk th,#ea-rk td{padding:7px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #ea-rk th.tx,#ea-rk td.tx{text-align:left!important;}
-#ea-rk td.nm{max-width:230px;overflow:hidden;text-overflow:ellipsis;color:var(--txt);font-weight:600;}
+#ea-rk td.nm{color:var(--txt);font-weight:600;}
 #ea-rk td.un{color:var(--txt2);}
 #ea-rk td.pc{font-weight:700;color:var(--txt);}
 #ea-rk thead th{position:sticky;top:0;z-index:2;}
@@ -867,7 +867,7 @@ function renderRanking(rec,recTodasUnis,us){
     const g={}; recTodasUnis.forEach(a=>{ (g[a.uni]=g[a.uni]||[]).push(a); });
     const ls=Object.keys(g).map(u=>({u,o:conta(g[u])})).sort((a,b)=>taxa(b.o,k)-taxa(a.o,k)||b.o[k]-a.o[k]||a.u.localeCompare(b.u)), filt=us.length>0;
     set('rk-tit','Por unidade'); set('rk-sub',nomeIt+' · do maior para o menor'); document.getElementById('rk-sub').title='';
-    hd.innerHTML='<tr><th class="tx">Unidade</th><th>Abast.</th><th>Erros</th><th>% erro</th></tr>';
+    hd.innerHTML='<tr><th class="tx">Unidade</th><th style="width:22%">Abast.</th><th style="width:20%">Erros</th><th style="width:22%">% erro</th></tr>';
     bd.innerHTML=ls.length?ls.map(x=>`<tr class="${filt?(us.includes(x.u)?'on':'off'):''}"><td class="tx nm">${esc(x.u)}</td>${linha(x.o,k,1)}</tr>`).join('')+`<tr class="total"><td class="tx">Total</td>${linha(conta(recTodasUnis),k)}</tr>`:'<tr><td class="loading" colspan="4">Nada no recorte.</td></tr>';
     return; }
   set('rk-tit','Por abastecedor');
@@ -877,7 +877,7 @@ function renderRanking(rec,recTodasUnis,us){
     .sort((a,b)=>taxa(b.o,k)-taxa(a.o,k)||b.o[k]-a.o[k]||a.m.localeCompare(b.m));
   const semNome=rec.length-com.length;
   set('rk-sub',nomeIt+' · do maior para o menor'); document.getElementById('rk-sub').title='Só quem tem '+MIN_AB+' abastecimentos ou mais no recorte.'+(semNome&&com.length?' '+br(semNome)+' abastecimento(s) do recorte ainda sem o nome do motorista.':'');
-  hd.innerHTML='<tr><th class="tx">Abastecedor</th><th class="tx">Unidade</th><th>Abast.</th><th>Erros</th><th>% erro</th></tr>';
+  hd.innerHTML='<tr><th class="tx">Abastecedor</th><th class="tx" style="width:15%">Unidade</th><th style="width:14%">Abast.</th><th style="width:13%">Erros</th><th style="width:15%">% erro</th></tr>';
   if(!com.length){ bd.innerHTML=`<tr><td class="loading" colspan="5">${SEM_MOT?'O nome do motorista ainda não é gravado na base das APIs (falta rodar o SQL).':'Os abastecimentos deste recorte ainda não têm o nome do motorista.'}</td></tr>`; return; }
   bd.innerHTML=ls.length?ls.map(x=>`<tr><td class="tx nm" title="${esc(x.m)}">${esc(x.m)}</td><td class="tx un">${esc(x.u)}</td>${linha(x.o,k,1)}</tr>`).join('')+`<tr class="total"><td class="tx">Total</td><td class="tx"></td>${linha(conta(com),k)}</tr>`
     :`<tr><td class="loading" colspan="5">Ninguém com ${MIN_AB} abastecimentos ou mais no recorte.</td></tr>`;
@@ -941,5 +941,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612301009"></script>
+<script src="../../assets/build-check.js?v=202612301010"></script>
 </body></html>

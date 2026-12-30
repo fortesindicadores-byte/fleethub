@@ -88,6 +88,8 @@ const semRolagem = pg => pg.evaluate(() => { const d = document.documentElement,
   t('pé com MoM em pp e seta', /MoM ▲ 0,0 pp|MoM [▲▼] \d/.test(c[0].pe), c[0].pe);
   t('Arla não conta', /160/.test(c[0].m));
   const rk = await pg.evaluate(() => [...document.querySelectorAll('#rk-body tr')].map(r => [...r.cells].map(x => x.textContent)));
+  const lg = await pg.evaluate(() => { const td = document.querySelector('#rk-body td.nm'), o = td.textContent; td.textContent = 'FRANCISCO DE ASSIS NASCIMENTO ALBUQUERQUE CAVALCANTI DOS SANTOS FILHO'; const w = document.querySelector('#ea-rkcard .twrap'), r = { est: w.scrollWidth > w.clientWidth + 1, corta: td.scrollWidth > td.clientWidth }; td.textContent = o; return r; });
+  t('nome longo corta com reticências e a tabela não passa do card', !lg.est && lg.corta, JSON.stringify(lg));
   t('ranking por abastecedor, do maior % para o menor', rk[0][0] === 'JOAO SILVA' && rk[0][4] === '5,0%' && rk[1][4] === '2,5%' && rk[3][4] === '0,0%' && rk[4][0] === 'Total', JSON.stringify(rk));
   t('unidade do abastecedor em coluna própria', rk[0][1] === 'CGR');
   await pg.click('#tg-rk .dimb[data-rk=uni]'); await pg.waitForTimeout(200);
