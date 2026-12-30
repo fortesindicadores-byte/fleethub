@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612301006">
+<meta name="build" content="202612301245">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -304,7 +304,8 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 .dstq{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;}
 .dstq-l{display:flex;align-items:center;gap:9px;flex:1 1 0;min-height:0;padding:2px 0;border-bottom:1px solid var(--linha);}
 .dstq-l:last-child{border-bottom:0;}
-.dstq-l.off{opacity:.42;} .dstq-l.on .dstq-u,.dstq-l.on .dstq-s{font-weight:800;}   /* filtro de Unidade: todas ficam, a filtrada em evidência (regra 5.13) */
+.dstq-l.off{opacity:.42;} .dstq-l.on .dstq-u,.dstq-l.on .dstq-s{font-weight:800;}
+#ap-rk tr.ev-off td,#ap-evo tr.ev-off td{opacity:.42;} #ap-rk tr.ev-on td.conta,#ap-evo tr.ev-on td.conta{font-weight:800;}   /* Ranking e Mês a mês: a mesma regra */   /* filtro de Unidade: todas ficam, a filtrada em evidência (regra 5.13) */
 .dstq-p{font-size:.77em;font-weight:800;color:var(--txt4);width:18px;flex:0 0 18px;}
 .dstq-u{flex:1;min-width:0;font-size:.88em;font-weight:700;color:var(--txt);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -795,6 +796,9 @@ function atualizar(){
   /* Destaques: com filtro de Unidade a lista mantém todas (posição do ranking inteiro) e a filtrada fica em evidência */
   const rkD=selU.length?UNIS.map(u=>{ const n=notas(u,vks); return {u,n,score:pont(n)}; }).filter(x=>x.score!=null).sort((a,b)=>b.score-a.score):rk;
   _selD=selU.slice();
+  /* Ranking e Mês a mês: a mesma regra (todas as unidades, as filtradas em evidência; a linha Rede é de todas) */
+  _last.rkT=rkD; _last.unisT=selU.length?UNIS.slice():unis;
+  if(selU.length){ _last.redeT={}; IND.forEach(i=>{ _last.redeT[i.k]=soma(UNIS,vks,i.k); }); const pT=rkD.map(x=>x.score); _last.geralT=pT.length?pT.reduce((a,b)=>a+b,0)/pT.length:null; } else { _last.redeT=rede; _last.geralT=geral; }
   renderCards(); renderDestaques(rkD); renderRanking(); renderEvolucao(); renderMeto();
   if(VW==='resumo') chartTemporal();
 }
@@ -837,25 +841,26 @@ addEventListener('resize',()=>{ clearTimeout(renderDestaques._t); renderDestaque
 const cc=v=>band(v)?'c'+band(v)+'-c':'';
 const pil=v=>v==null?'—':`<span class="ap-pill ${band(v)}">${Math.round(v)}</span>`;
 function cel(v,t){ return `<td class="num ${cc(v)}" title="${t&&t.n?fmtI(t.ok)+' de '+fmtI(t.n):'sem itens'}">${p0(v)}</td>`; }
+const evCls=u=>_selD.length?(_selD.includes(u)?'ev-on':'ev-off'):'';
 function renderRanking(){
-  if(!_last) return; const {rk,rede,geral}=_last;
+  if(!_last) return; const {rkT:rk,redeT:rede,geralT:geral}=_last;
   document.getElementById('rk-head').innerHTML=`<tr><th class="num">#</th><th class="uni">Unidade</th>`+
     IND.map(i=>`<th class="num" title="${esc(i.txt)}">${i.lbl}</th>`).join('')+`<th class="num th-sc">Aderência</th></tr>`;
-  document.getElementById('rk-body').innerHTML=rk.map((x,j)=>`<tr><td class="num">${j+1}º</td><td class="conta">${esc(x.u)}</td>`+
+  document.getElementById('rk-body').innerHTML=rk.map((x,j)=>`<tr class="${evCls(x.u)}"><td class="num">${j+1}º</td><td class="conta">${esc(x.u)}</td>`+
     IND.map(i=>cel(x.n[i.k],x.n[i.k+'_t'])).join('')+`<td class="num sc">${pil(x.score)}</td></tr>`).join('')+
     (rk.length?`<tr class="total"><td></td><td class="conta">Rede</td>`+
       IND.map(i=>cel(rede[i.k].n?rede[i.k].ok/rede[i.k].n*100:null,rede[i.k])).join('')+`<td class="num sc">${pil(geral)}</td></tr>`:'<tr><td colspan="${IND.length+3}" class="loading">Sem dados no período</td></tr>');
 }
 /* ── mês a mês: pontuação de cada unidade em cada mês ── */
 function renderEvolucao(){
-  if(!_last) return; const {unis,vks:sel}=_last;
+  if(!_last) return; const {unisT:unis,vks:sel}=_last;
   /* colunas = os meses do(s) ano(s) do filtro; mês fora da Vigência fica sem dado (Renan, 05/12/2026: "Os meses devem continuar, apenas os dados que não") */
   const vks=vksAno().slice(-24);
   const linhas=unis.map(u=>({u,m:vks.map(v=>sel.includes(v)?pont(notas(u,[v])):null),tot:pont(notas(u,sel))})).filter(x=>x.tot!=null).sort((a,b)=>b.tot-a.tot);
   document.getElementById('evo-head').innerHTML=`<tr><th class="uni">Unidade</th>${vks.map(v=>`<th class="num">${vigLbl(v)}</th>`).join('')}<th class="num th-sc">Aderência</th></tr>`;
   const c=v=>`<td class="num ${cc(v)}">${v==null?'—':Math.round(v)}</td>`;
   const med=j=>{ const a=linhas.map(x=>x.m[j]).filter(v=>v!=null); return a.length?a.reduce((s,v)=>s+v,0)/a.length:null; };
-  document.getElementById('evo-body').innerHTML=linhas.map(x=>`<tr><td class="conta">${esc(x.u)}</td>${x.m.map(c).join('')}<td class="num sc">${pil(x.tot)}</td></tr>`).join('')+
+  document.getElementById('evo-body').innerHTML=linhas.map(x=>`<tr class="${evCls(x.u)}"><td class="conta">${esc(x.u)}</td>${x.m.map(c).join('')}<td class="num sc">${pil(x.tot)}</td></tr>`).join('')+
     (linhas.length?`<tr class="total"><td class="conta">Média das unidades</td>${vks.map((v,j)=>c(med(j))).join('')}${(m=>`<td class="num sc">${pil(m)}</td>`)(linhas.reduce((s,x)=>s+x.tot,0)/linhas.length)}</tr>`:'');
 }
 function renderMeto(){
@@ -945,7 +950,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612301006"></script>
+<script src="../assets/build-check.js?v=202612301245"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

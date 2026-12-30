@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612301006">
+<meta name="build" content="202612301245">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Scorecard · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -306,7 +306,8 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 .dstq{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;}
 .dstq-l{display:flex;align-items:center;gap:9px;flex:1 1 0;min-height:0;padding:2px 0;border-bottom:1px solid var(--linha);}
 .dstq-l:last-child{border-bottom:0;}
-.dstq-l.off{opacity:.42;} .dstq-l.on .dstq-u,.dstq-l.on .dstq-s{font-weight:800;}   /* filtro de Unidade: todas ficam, a filtrada em evidência (regra 5.13) */
+.dstq-l.off{opacity:.42;} .dstq-l.on .dstq-u,.dstq-l.on .dstq-s{font-weight:800;}
+#rk-table tr.ev-off td,#evo-table tr.ev-off td{opacity:.42;} #rk-table tr.ev-on td.uni,#evo-table tr.ev-on td.u{font-weight:800;}   /* Ranking e Evolução: a mesma regra */   /* filtro de Unidade: todas ficam, a filtrada em evidência (regra 5.13) */
 .dstq-p{font-size:.77em;font-weight:800;color:var(--txt4);width:18px;flex:0 0 18px;}
 .dstq-u{flex:1;min-width:0;font-size:.88em;font-weight:700;color:var(--txt);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -1235,6 +1236,8 @@ function rkDica(x,c){
   const nm={saude:'Sulco bom ou regular',pressao:'Pressão calibrada',afer:'Aferidos em 30 dias'};
   return c.t+': '+c.de.map(k=>{ const o=RK_COLS.find(r=>r.k===k), v=x.notes[k]; return (nm[k]||o.t||o.l)+' '+(v==null?'—':Math.round(v)); }).join(' · ');
 }
+/* filtro de Unidade ou Tier: as tabelas por unidade mantêm TODAS e as filtradas ficam em evidência (regra 5.13) */
+function evCls(u){ const s=unisEf(); return s.length?(s.includes(u)?'ev-on':'ev-off'):''; }
 function renderRanking(rk,periodo){
   const head=document.getElementById('rk-head'),body=document.getElementById('rk-body');
   if(!head||!body)return;
@@ -1247,7 +1250,7 @@ function renderRanking(rk,periodo){
   body.innerHTML=rk.map((x,i)=>{
     const sc=Math.round(x.score);const scCls=band(x.score);
     const scBg=scCls==='g'?'#3BB33B':scCls==='y'?'#EAB308':scCls==='o'?'#F97316':scCls==='r'?'#FF6666':'transparent';
-    return `<tr><td class="rank lft">${i+1}</td><td class="uni lft">${x.uni}</td>`+
+    return `<tr class="${evCls(x.uni)}"><td class="rank lft">${i+1}</td><td class="uni lft">${x.uni}</td>`+
       `<td class="scol"><span class="sc-pill" style="background:${scBg}">${sc}</span></td>`+
       RK_COLS_.map(c=>{const v=rkVal(x,c);return `<td class="ind-col" title="${rkDica(x,c)}" style="color:${cellFg2(v,c.rr)}">${v==null?'—':Math.round(v)}</td>`;}).join('')+'</tr>';
   }).join('');
@@ -1534,10 +1537,10 @@ function renderEvolucao(rk,cands){
   const tem=new Set(ord.map(x=>x.uni));
   const sem=rk.filter(x=>!tem.has(x.uni));
   const cor=v=>`style="color:${cellFg(band(v))}"`;
-  const lin=ord.map((x,i)=>`<tr><td class="p">${i+1}º</td><td class="u">${x.uni}</td><td>${UNI_T1.has(x.uni)?'T1':'T2'}</td>`+
+  const lin=ord.map((x,i)=>`<tr class="${evCls(x.uni)}"><td class="p">${i+1}º</td><td class="u">${x.uni}</td><td>${UNI_T1.has(x.uni)?'T1':'T2'}</td>`+
     `<td class="n" ${cor(x.ant)}>${n1(x.ant)}</td><td class="n" ${cor(x.atu)}>${n1(x.atu)}</td>`+
     `<td class="n" style="font-weight:800;color:${x.d>0?'var(--verde)':x.d<0?'var(--vermelho)':'var(--txt2)'}">${x.d>0?'▲ +':x.d<0?'▼ ':''}${n1(x.d)}</td></tr>`)
-    .concat(sem.map(x=>`<tr><td class="p">—</td><td class="u">${x.uni}</td><td>${UNI_T1.has(x.uni)?'T1':'T2'}</td>`+
+    .concat(sem.map(x=>`<tr class="${evCls(x.uni)}"><td class="p">—</td><td class="u">${x.uni}</td><td>${UNI_T1.has(x.uni)?'T1':'T2'}</td>`+
     `<td class="n">—</td><td class="n" ${cor(x.score)}>${n1(x.score)}</td><td class="n">—</td></tr>`));
   body.innerHTML=lin.join('')||'<tr><td class="loading" colspan="6">Sem período para comparar</td></tr>';
 }
@@ -1613,7 +1616,7 @@ function renderDestaques(rk){
   const box=document.getElementById('dstq'); if(!box)return;
   _lastRk=rk;
   if(!rk.length){ box.innerHTML='<div class="loading">Sem dados</div>'; return; }
-  const selD=getMsValues('ms-uni'), filt=selD.length>0;   // filtro de Unidade: todas ficam, a filtrada em evidência (regra 5.13)
+  const selD=unisEf(), filt=selD.length>0;   // filtro de Unidade: todas ficam, a filtrada em evidência (regra 5.13)
   box.innerHTML=rk.map((x,i)=>`<div class="dstq-l${filt?(selD.includes(x.uni)?' on':' off'):''}"><span class="dstq-p">${i+1}º</span>`+
     `<span class="dstq-u">${x.uni}</span>`+
     `<span class="dstq-s" style="color:${cellFg(band(x.score))}">${Math.round(x.score)}</span></div>`).join('');
@@ -1703,7 +1706,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>ScApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612301006"></script>
+<script src="../assets/build-check.js?v=202612301245"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
