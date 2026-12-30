@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291747">
+<meta name="build" content="202612300942">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Erros de Abastecimento · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -854,14 +854,21 @@ function atualizar(){
 function renderRanking(rec,recTodasUnis,us){
   document.querySelectorAll('#tg-rk .dimb').forEach(b=>b.classList.toggle('on',b.dataset.rk===RK));
   const k=chInd, nomeIt=k==='total'?'% de erro':NOME[k], hd=document.getElementById('rk-head'), bd=document.getElementById('rk-body');
-  const linha=(o,k)=>`<td class="num">${br(o.n)}</td><td class="num">${br(o[k])}</td><td class="num pc">${fPct(taxa(o,k))}</td>`;
+  /* % erro com a letra em escala: maior = vermelho, meio (mediana) = amarelo, menor = verde (Renan, 30/12/2026); o Total fica sem cor */
+  let corPc=()=>'';
+  const escala=vs=>{ vs=vs.filter(v=>v!=null&&isFinite(v)).sort((x,y)=>y-x); if(vs.length<2||vs[0]===vs[vs.length-1]){ corPc=()=>''; return; }
+    const mx=vs[0], mn=vs[vs.length-1], h=vs.length>>1, md=vs.length%2?vs[h]:(vs[h-1]+vs[h])/2;
+    corPc=v=>{ if(v==null||!isFinite(v)) return ''; const alto=v>=md, f=Math.round((alto?(mx>md?(v-md)/(mx-md):1):(md>mn?(md-v)/(md-mn):1))*100);
+      return ` style="color:color-mix(in srgb,var(${alto?'--vermelho':'--verde'}) ${f}%,var(--ambar))!important"`; }; };
+  const linha=(o,k,cor)=>`<td class="num">${br(o.n)}</td><td class="num">${br(o[k])}</td><td class="num pc"${cor?corPc(taxa(o,k)):''}>${fPct(taxa(o,k))}</td>`;
   if(RK==='uni'){
     /* todas as unidades aparecem; a do filtro só fica em evidência (regra 5.13) */
     const g={}; recTodasUnis.forEach(a=>{ (g[a.uni]=g[a.uni]||[]).push(a); });
     const ls=Object.keys(g).map(u=>({u,o:conta(g[u])})).sort((a,b)=>taxa(b.o,k)-taxa(a.o,k)||b.o[k]-a.o[k]||a.u.localeCompare(b.u)), filt=us.length>0;
     set('rk-tit','Por unidade'); set('rk-sub',nomeIt+' · do maior para o menor'); document.getElementById('rk-sub').title='';
     hd.innerHTML='<tr><th class="tx">Unidade</th><th>Abast.</th><th>Erros</th><th>% erro</th></tr>';
-    bd.innerHTML=ls.length?ls.map(x=>`<tr class="${filt?(us.includes(x.u)?'on':'off'):''}"><td class="tx nm">${esc(x.u)}</td>${linha(x.o,k)}</tr>`).join('')+`<tr class="total"><td class="tx">Total</td>${linha(conta(recTodasUnis),k)}</tr>`:'<tr><td class="loading" colspan="4">Nada no recorte.</td></tr>';
+    escala(ls.map(x=>taxa(x.o,k)));
+    bd.innerHTML=ls.length?ls.map(x=>`<tr class="${filt?(us.includes(x.u)?'on':'off'):''}"><td class="tx nm">${esc(x.u)}</td>${linha(x.o,k,1)}</tr>`).join('')+`<tr class="total"><td class="tx">Total</td>${linha(conta(recTodasUnis),k)}</tr>`:'<tr><td class="loading" colspan="4">Nada no recorte.</td></tr>';
     return; }
   set('rk-tit','Por abastecedor');
   const com=rec.filter(a=>a.motorista), g={};
@@ -872,7 +879,8 @@ function renderRanking(rec,recTodasUnis,us){
   set('rk-sub',nomeIt+' · do maior para o menor'); document.getElementById('rk-sub').title='Só quem tem '+MIN_AB+' abastecimentos ou mais no recorte.'+(semNome&&com.length?' '+br(semNome)+' abastecimento(s) do recorte ainda sem o nome do motorista.':'');
   hd.innerHTML='<tr><th class="tx">Abastecedor</th><th class="tx">Unidade</th><th>Abast.</th><th>Erros</th><th>% erro</th></tr>';
   if(!com.length){ bd.innerHTML=`<tr><td class="loading" colspan="5">${SEM_MOT?'O nome do motorista ainda não é gravado na base das APIs (falta rodar o SQL).':'Os abastecimentos deste recorte ainda não têm o nome do motorista.'}</td></tr>`; return; }
-  bd.innerHTML=ls.length?ls.map(x=>`<tr><td class="tx nm" title="${esc(x.m)}">${esc(x.m)}</td><td class="tx un">${esc(x.u)}</td>${linha(x.o,k)}</tr>`).join('')+`<tr class="total"><td class="tx">Total</td><td class="tx"></td>${linha(conta(com),k)}</tr>`
+  escala(ls.map(x=>taxa(x.o,k)));
+  bd.innerHTML=ls.length?ls.map(x=>`<tr><td class="tx nm" title="${esc(x.m)}">${esc(x.m)}</td><td class="tx un">${esc(x.u)}</td>${linha(x.o,k,1)}</tr>`).join('')+`<tr class="total"><td class="tx">Total</td><td class="tx"></td>${linha(conta(com),k)}</tr>`
     :`<tr><td class="loading" colspan="5">Ninguém com ${MIN_AB} abastecimentos ou mais no recorte.</td></tr>`;
 }
 /* TANQUES: a capacidade considerada por placa (modelo, ano e quando o tanque maior apareceu) */
@@ -934,5 +942,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612291747"></script>
+<script src="../../assets/build-check.js?v=202612300942"></script>
 </body></html>
