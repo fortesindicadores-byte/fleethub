@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612301400">
+<meta name="build" content="202612301430">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1624,10 +1624,8 @@ function pintaCortina(){
   b.innerHTML = (fechado?_olhoX:_olho)+`<span>${fechado?'Liberar resultado':'Ocultar resultado'}</span>`;
   b.title = fechado ? 'Hoje as unidades veem o aviso de apuração. Clique para divulgar.'
                     : 'Hoje as unidades veem os números. Clique para fechar até a divulgação.';
-  const av=document.getElementById('cortinaAviso');
-  av.classList.toggle('on', fechado && EH_ADMIN);
-  av.innerHTML = `<b>Resultado oculto.</b> As unidades estão vendo o aviso de período de apuração —
-    você continua enxergando os números normalmente. Clique em <b>Liberar resultado</b> quando for divulgar.`;
+  /* sem a tarja amarela embaixo do título (Renan, 30/12/2026: "se já fica amarelo lá em cima. só polui"): o botão do topo avisa, e a dica dele explica */
+  const av=document.getElementById('cortinaAviso'); if(av){ av.classList.remove('on'); av.innerHTML=''; }
 }
 
 async function trocaCortina(){
@@ -1764,7 +1762,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612301400"></script>
+<script src="../assets/build-check.js?v=202612301430"></script>
 <script>
 /* layout novo: o Score vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */

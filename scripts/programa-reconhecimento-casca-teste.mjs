@@ -242,7 +242,8 @@ for (const lado of ['antigo', 'novo']) {
         aviso: vis(document.getElementById('cortinaAviso')) ? document.getElementById('cortinaAviso').textContent.replace(/\s+/g, ' ').trim().slice(0, 40) : null };
     });
     ok(`${lado} · fechado + admin: vê os números`, !m.oculto && !m.cortina && m.rk === 12 && m.hero !== '—', JSON.stringify(m));
-    ok(`${lado} · fechado + admin: faixa amarela e botão "Liberar resultado"`, /Resultado oculto/.test(m.aviso || '') && m.btn === 'Liberar resultado', m.aviso + ' · ' + m.btn);
+    // a tarja amarela saiu do painel novo em 30/12/2026: fica só o botão do topo
+    ok(`${lado} · fechado + admin: botão "Liberar resultado"${lado === 'novo' ? ', sem a tarja' : ' e a faixa amarela'}`, (lado === 'novo' ? m.aviso == null : /Resultado oculto/.test(m.aviso || '')) && m.btn === 'Liberar resultado', m.aviso + ' · ' + m.btn);
     if (SHOTS && lado === 'novo') await page.screenshot({ path: path.join(SHOTS, PASTA, 'cortina-admin.png') });
     await page.click('#cortinaBtn'); await page.waitForTimeout(400);
     const d = await page.evaluate(() => ({ btn: document.getElementById('cortinaBtn').textContent.trim(), gravou: window.__T.gravou && window.__T.gravou.ligado,
