@@ -2649,3 +2649,5 @@ Ele mandou três arquivos (*"Estudo DPO, VPO e gerot (meramente ilustrativo), gu
 
 
 **FROTA DE ELITE: O BOTÃO MÉDIA SAIU DO GRÁFICO (Renan, 30/12/2026: *"Não acredito que tem a porra da média simples ali?"* · *"Tira essa porra. Só confunde"*).** O gráfico Evolução Temporal do Resumo abre em **Pontuação** (a nota do programa, com os pesos) e os botões são Pontuação + os 11 indicadores. A série `media_geral` (média simples de todos os indicadores, sem peso, sobra do painel antigo) foi apagada do `IND_LABELS`, do `getFieldAvg` e do seletor. Média simples de indicadores não aparece em lugar nenhum do Frota de Elite.
+
+**FCA · ADMIN: FILTROS ENCOSTADOS NA DIREITA (Renan, 30/12/2026, print com o tema a ~50 px da borda dos cards: *"Porque essa porra não está à direita?"*).** O aviso "Salvo ✓" (`.saved-msg`) ficava invisível (`opacity:0`) depois do botão de tema e segurava a largura dele. Saiu do fluxo (`position:absolute`, embaixo do tema, no canto direito do `.top`). Medido em 1366 e 1913: sobra 0. **Elemento invisível no topo não pode ocupar espaço: `display:none` ou fora do fluxo.**
