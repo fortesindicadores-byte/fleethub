@@ -116,6 +116,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 12. Card em AV (% da receita): MoM e Evol. são a diferença em pontos percentuais (`▼ 0,43 pp`), não variação em %.
 10. O mesmo valor não aparece duas vezes no card (ex.: o % ao lado do número e de novo embaixo).
 11. Contagem por faixa (Bloquear · Recapar · Regular · Bom; Em dia · Atenção · Vencidas) é card na fileira, nunca fileira de etiquetas coloridas em cima da tabela. Legenda de faixas em pílulas coloridas também não.
+13. Resumo com um número geral e contagens (FCA · Admin, FCA da unidade, Plano de Ação, Planner): o formato é o do Frota de Elite, cardzão do geral à esquerda com a altura de dois andares e os outros cards em duas linhas ao lado; os gráficos ficam com o resto da altura.
 
 ## 8. Tabelas
 

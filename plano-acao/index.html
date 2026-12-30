@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="build" content="202612231159">
+<meta name="build" content="202612301640">
 <title>Plano de Ação · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="../assets/aderencia-view.css?v=202610091430">
-<script src="../assets/aderencia-view.js?v=202612032330"></script>
+<script src="../assets/aderencia-view.js?v=202612301640"></script>
 <script src="../assets/gerot-base.js?v=202612211437"></script>
 <style>
 :root{--bg:#0C1017;--card:#141B26;--border:#1E2D40;--orange:#F97316;--blue:#38BDF8;--text:#F1F5F9;--text2:#94A3B8;--text3:#475569;--green:#3BB33B;--red:#FF6666;--amber:#F4A100;}
@@ -774,7 +774,7 @@ body.light-mode .kcard-fato{color:#000000!important;}
      a geração de Custos (?gen=all) grava causa, ação e dono em cada fato de set/26 em diante. Só a geração usa. -->
 <script src="../assets/estatistica.js"></script>
 <script src="../assets/correlacoes-dados.js?v=202610140300"></script>
-<script src="../assets/carta-calc.js?v=202612231159"></script>
+<script src="../assets/carta-calc.js?v=202612301640"></script>
 <script src="../assets/arvore-impacto.js"></script>
 <script src="../assets/seara-bench-modelo.js"></script>
 <script src="../assets/dispersao-km.js?v=202611181300"></script>
@@ -819,7 +819,8 @@ table.pa-tab td.pa-a{width:52%;white-space:normal;line-height:1.4;}
 .pa-card .pa-ac{padding-bottom:4px;color:var(--txt)!important;font-size:12.5px!important;}
 .pa-ini{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--hover);font-size:9.5px;font-weight:800;color:var(--txt2);}
 </style>
-<link rel="stylesheet" href="../assets/deck.css?v=202612230809">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
+<style>.top .tit-wrap{flex:1 1 auto;min-width:min-content;}</style>
+<link rel="stylesheet" href="../assets/deck.css?v=202612301640">   <!-- layout novo do portal (Renan, 03/12/2026: "mude todos os painéis pra visão nova. Literalmente todos"); o antigo fica em ?estilo=classico -->
 <script>try{ var _e=new URLSearchParams(location.search).get('estilo'); if(_e!=='classico'&&(window.top===window.self||_e==='deck')) document.documentElement.classList.add('deck'); }catch(e){}</script>
 <script src="../assets/deck-cards.js?v=202612210913"></script>
 </head>
@@ -879,7 +880,7 @@ table.pa-tab td.pa-a{width:52%;white-space:normal;line-height:1.4;}
 
   <main class="board">
     <div class="top">
-      <h1 id="tituloVista">Tabela</h1>
+      <div class="tit-wrap"><h1 id="tituloVista">Tabela</h1></div>
       <div class="hfilter"><label>Ano</label><div class="ms-wrap" id="ms-ano"><button class="ms-btn" onclick="toggleMs('ms-ano')"><span class="ms-lbl">Ano</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Vigência</label><div class="ms-wrap" id="ms-vig"><button class="ms-btn" onclick="toggleMs('ms-vig')"><span class="ms-lbl">Vigência</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
       <div class="hfilter"><label>Projeto</label><div class="ms-wrap" id="ms-proj"><button class="ms-btn" onclick="toggleMs('ms-proj')"><span class="ms-lbl">Projeto</span><span class="ms-cnt"></span><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="#F97316"/></svg></button><div class="ms-panel"><div class="ms-search"><input type="text" placeholder="Pesquisar…"></div><div class="ms-list"></div></div></div></div>
@@ -2389,7 +2390,7 @@ initApp();
 <script src="../assets/ctrlk.js"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/sortable-table.js?v=202612231110"></script>
-<script src="../assets/build-check.js?v=202612231159"></script>
+<script src="../assets/build-check.js?v=202612301640"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

@@ -91,7 +91,7 @@
     const ordSel = (sel || []).map(ordDe).filter(Boolean);
     const ano = ordSel.length ? Math.max(...ordSel.map(o => Math.floor(o / 100)))
                               : Math.max(...[...comDado].map(o => Math.floor(o / 100)));
-    const meses = MES.map((m, i) => ({ ord: ano * 100 + i, lbl: m + '.', dado: comDado.has(ano * 100 + i) }));
+    const meses = MES.map((m, i) => ({ ord: ano * 100 + i, lbl: m.toUpperCase() + '/' + String(ano).slice(2), dado: comDado.has(ano * 100 + i) }));
     const foco = meses.map(m => ordSel.length ? ordSel.includes(m.ord) : m.dado);
     return { meses, foco };
   }
@@ -107,13 +107,13 @@
       const ds = c.data.datasets[0], m = c.getDatasetMeta(0), ctx = c.ctx;
       const mob = window.innerWidth < 768;
       ctx.save();
-      ctx.font = `700 ${mob ? 8 : 11}px Montserrat`;
+      ctx.font = `700 ${mob ? 9 : 13}px Montserrat`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.fillStyle = claroAgora() ? '#000000' : '#F1F5F9';
       m.data.forEach((b, i) => {
         const v = ds.data[i];
         if (v == null || !ds._on[i]) return;
-        ctx.fillText(Math.round(v) + '%', b.x, b.y - 8);
+        ctx.fillText(Math.round(v) + '%', b.x, b.y - 6);
       });
       ctx.restore();
     },
@@ -141,11 +141,13 @@
     // do remunerado no Km/L
     const idx = data.map((v, i) => v == null ? -1 : i).filter(i => i >= 0);
     const ini = idx.length ? idx[0] : 0, fim = idx.length ? idx[idx.length - 1] : -1;
-    const metaD = data.map((_, i) => i >= ini && i <= fim ? META : null);
-    const grid = { color: claro ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.06)' };
-    const tick = { color: claro ? '#444' : '#94A3B8', font: { family: 'Montserrat', size: mob ? 8 : 11 } };
-    const tickY = { color: claro ? '#444' : '#94A3B8', font: { family: 'Montserrat', size: mob ? 7 : 9 },
-      callback: v => v > 100 ? '' : Math.round(v) + '%' };
+    // Desenho de referência = Evolução mensal da Aderência ao Processo (Renan, 30/12/2026: "e os gráficos
+    // também, deixe no nosso padrão"): sem eixo Y nem grade, rótulo e mês em 13 px, mês em caixa alta
+    // (JAN/26), meta em tracejado fino de ponta a ponta. A letra do mês encolhe no card estreito para não girar.
+    const metaD = data.map(() => META);
+    const larg = (cv.parentElement && cv.parentElement.clientWidth) || cv.clientWidth || 600;
+    const fx = mob ? 8 : Math.max(9, Math.min(13, Math.floor((larg / Math.max(labels.length, 1)) / 4.1)));
+    const tick = { color: claro ? '#444' : '#94A3B8', font: { family: 'Montserrat', size: fx }, autoSkip: false, maxRotation: 0 };
     const tooltip = { backgroundColor: '#141B26', titleColor: '#F97316', bodyColor: '#F1F5F9',
       borderColor: '#1E2D40', borderWidth: 1,
       titleFont: { family: 'Montserrat' }, bodyFont: { family: 'Montserrat' },
@@ -170,11 +172,8 @@
       data: { labels, datasets: [
         { type: 'bar', label: 'Aderência', data, backgroundColor: bg, borderColor: bc,
           borderWidth: 1, borderRadius: 3, order: 2, _on: on },
-        { type: 'line', label: 'Meta ' + META + '%', data: metaD, borderColor: metaC, borderWidth: 3,
-          tension: .3, fill: false, borderDash: [5, 3], spanGaps: true, order: 1,
-          pointRadius: metaD.map((v, i) => v == null ? 0 : (on[i] ? 6 : 3)),
-          pointBackgroundColor: metaD.map(v => v == null ? 'transparent' : metaC),
-          pointBorderWidth: metaD.map((v, i) => v == null ? 0 : (on[i] ? 2 : 0)) },
+        { type: 'line', label: 'Meta ' + META + '%', data: metaD, borderColor: claro ? '#444' : '#C9D0DD', borderWidth: 1.5,
+          fill: false, borderDash: [6, 4], order: 1, pointRadius: 0, pointHoverRadius: 0 },
       ] },
       plugins: [barLabels],
       options: {
@@ -187,8 +186,8 @@
           tooltip,
         },
         scales: {
-          x: { grid, ticks: tick },
-          y: { beginAtZero: false, min: yMin, max: yMax, grid, ticks: tickY },
+          x: { grid: { display: false }, border: { display: false }, ticks: tick },
+          y: { display: false, beginAtZero: false, min: yMin, max: yMax },
         },
       },
     });
