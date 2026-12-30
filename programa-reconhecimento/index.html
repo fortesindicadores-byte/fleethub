@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291542">
+<meta name="build" content="202612301310">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -361,6 +361,7 @@ table.dre thead th.num{text-align:right;}
 #ranking-table th:last-child{width:96px;padding-right:14px;}
 #ranking-table td:last-child{padding-right:14px;}
 #ranking-table td:nth-child(2){overflow:hidden;text-overflow:ellipsis;}
+#ranking-table tr.ev-off td{opacity:.42;} #ranking-table tr.ev-on td:nth-child(2){font-weight:800!important;}
 .rank-num{font-size:13px;font-weight:700;color:var(--txt3)!important;}
 .rank-1 .rank-num{color:var(--gold)!important;}
 .rank-2 .rank-num{color:#9CA3AF!important;}
@@ -1215,14 +1216,16 @@ function getRankingData(data) {
 
 /* ── Ranking table ── */
 function renderRanking(data) {
-  const rows = getRankingData(data).map((r, i) => (r._rank = i+1, r)).filter(uniOk);
+  /* filtro de Unidade: o ranking mantém TODAS as unidades, na posição real, e as filtradas ficam em evidência (regra 5.13) */
+  const rows = getRankingData(data).map((r, i) => (r._rank = i+1, r));
+  const ev = r => selUni.length ? (uniOk(r) ? ' ev-on' : ' ev-off') : '';
   const tbody = document.getElementById('ranking-tbody');
   const medals = ['🥇','🥈','🥉'];
   tbody.innerHTML = rows.map(r => {
     const rank = r._rank, i = rank-1;
     const sc = scorePill(r.pont);
     const p = (v,invert=false) => v==null ? '<span class="ind-dash">—</span>' : `<span class="${indClass(v,invert)}">${v.toFixed(0)}%</span>`;
-    return `<tr class="rank-${rank<=3?rank:'x'}">
+    return `<tr class="rank-${rank<=3?rank:'x'}${ev(r)}">
       <td class="rank-num">${rank<=3?medals[i]:rank}</td>
       <td style="font-weight:600">${r.unit}</td>
       <td class="num ind-col">${p(r.disp)}</td>
@@ -1791,7 +1794,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612291542"></script>
+<script src="../assets/build-check.js?v=202612301310"></script>
 <script>
 /* layout novo: o Score vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */
