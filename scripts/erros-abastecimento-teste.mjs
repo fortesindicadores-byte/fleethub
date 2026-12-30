@@ -160,14 +160,17 @@ for (const [w, h, tema] of [[1600, 900, 'light'], [1920, 1080, 'dark'], [1934, 9
   t('sem a coluna motorista: por unidade funciona', /RON/.test(await txt(pg, '#rk-body')));
   await b.close();
 }
-{ // Campo Grande só entra de dez/26 em diante (antes o tanque interno não era lido pelas APIs)
+{ // Campo Grande só entra de 01/01/2027 em diante e só pelo Gasola; dez/26 do Gasola serve de hodômetro anterior
   const d2 = (m, n) => new Date(Date.UTC(2026, m, 1 + n)).toISOString().slice(0, 10);
-  const extra = [];
-  for (let i = 0; i < 10; i++) extra.push({ sistema: 'PROFROTAS', id_origem: 'cn' + i, item: 1, data: d2(10, i) + 'T10:00:00Z', dia: d2(10, i), unidade: 'CGR', placa: 'EEE1E11', produto: 'DIESEL S10', litros: 150, hodometro: 200000 + i * 450, motorista: 'JOSE ALVES', valido: true });
-  for (let i = 0; i < 12; i++) extra.push({ sistema: 'GASOLA', id_origem: 'cd' + i, item: 1, data: d2(11, i) + 'T10:00:00Z', dia: d2(11, i), unidade: 'CGR', placa: 'EEE1E11', produto: 'DIESEL S10', litros: 150, hodometro: 204500 + i * 450, motorista: 'JOSE ALVES', valido: true });
+  const extra = [], lin = (sis, idp, m, i, h) => ({ sistema: sis, id_origem: idp + i, item: 1, data: d2(m, i) + 'T10:00:00Z', dia: d2(m, i), unidade: 'CGR', placa: 'EEE1E11', produto: 'DIESEL S10', litros: 150, hodometro: h, motorista: 'JOSE ALVES', valido: true });
+  for (let i = 0; i < 10; i++) extra.push(lin('PROFROTAS', 'cn', 10, i, 150000 + i * 450));   // nov/26, posto externo: fora
+  for (let i = 0; i < 12; i++) extra.push(lin('GASOLA', 'cd', 11, i, 204500 + i * 450));      // dez/26, Gasola: só referência
+  for (let i = 0; i < 8; i++) extra.push(lin('GASOLA', 'cj', 12, i, 209900 + i * 450));       // jan/27, Gasola: entra
+  for (let i = 0; i < 3; i++) extra.push(lin('PROFROTAS', 'cp', 12, i, 500000 + i * 450));    // jan/27, outro sistema: fora
   const { b, pg, erros } = await cenario({ extra });
-  const r = await pg.evaluate(() => ({ cgr: A.filter(a => a.unidade === 'CGR').length, antes: A.filter(a => a.unidade === 'CGR' && a.vk < '2026-12').length, ron: A.filter(a => a.unidade === 'RON').length, tq: !!(Array.isArray(TQ) ? TQ.find(t => t.placa === 'EEE1E11') : TQ['EEE1E11']) }));
-  t('Campo Grande: só os abastecimentos de dez/26 em diante entram (12 de 22)', !erros.length && r.cgr === 12 && r.antes === 0, JSON.stringify(r));
+  const r = await pg.evaluate(() => { const c = A.filter(a => a.unidade === 'CGR'); return { cgr: c.length, antes: c.filter(a => a.dia < '2027-01-01').length, outro: c.filter(a => a.sistema !== 'GASOLA').length, err: c.filter(a => a.e).length, ron: A.filter(a => a.unidade === 'RON').length, tq: !!(Array.isArray(TQ) ? TQ.find(t => t.placa === 'EEE1E11') : TQ['EEE1E11']) }; });
+  t('Campo Grande: só o Gasola de 01/01/2027 em diante entra (8 de 33)', !erros.length && r.cgr === 8 && r.antes === 0 && r.outro === 0, JSON.stringify(r));
+  t('Campo Grande: o 1º de janeiro é conferido contra o Gasola de dezembro, sem salto falso', r.err === 0, JSON.stringify(r));
   t('Campo Grande: as outras unidades não mudam e a placa continua em Tanques', r.ron === 80 && r.tq, JSON.stringify(r));
   await b.close();
 }
