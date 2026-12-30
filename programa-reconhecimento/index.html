@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612301310">
+<meta name="build" content="202612301400">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -377,17 +377,25 @@ table.dre thead th.num{text-align:right;}
 .ind-dash{color:var(--txt3);}
 body.claro .ind-yellow{color:#b45309;}
 
-/* ── 3 · Evolução Temporal + Distribuição dos Pesos, lado a lado como antes ── */
-.pesos-chart-row{flex:1;min-height:0;display:flex;gap:12px;}
-.pesos-chart-row .chart-card{flex:1;min-width:0;}
-.peso-box{flex:0 0 clamp(400px,34%,660px);min-width:0;display:flex;flex-direction:column;padding:14px 16px 12px;}
-.peso-title{font-size:12px;font-weight:800;color:var(--laranja);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
-.peso-grid{display:flex;flex-direction:column;flex:1;min-height:0;}
-.peso-item{font-size:13px;color:var(--txt2);display:flex;justify-content:space-between;align-items:center;flex:1;padding:0 6px;border-bottom:1px solid var(--linha);}
-.peso-item:last-child{border-bottom:none;}
-.peso-item span{color:var(--txt2);}
-.peso-item b{color:var(--txt);font-weight:800;margin-left:12px;white-space:nowrap;font-size:13.5px;}
-.peso-header{display:flex;justify-content:space-between;font-size:9.5px;font-weight:800;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;padding:0 6px 8px;border-bottom:1px solid rgba(249,115,22,.25);margin-bottom:2px;}
+/* ── Resumo: Evolução Temporal + Indicadores em tabela, lado a lado (Renan, 30/12/2026) ── */
+.el-baixo{flex:3 1 0;min-height:220px;max-height:56vh;display:flex;gap:12px;}
+.el-baixo>.chart-card{flex:3 1 0;min-width:0;max-height:none!important;min-height:0!important;}
+.ind-tab-card{flex:2 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;padding:12px 16px 10px;}
+.ind-tab-card .chart-title{margin-bottom:8px;}
+.ind-tab-card .twrap{flex:1 1 auto;min-height:0;}
+.tsub.tpe{margin:8px 0 0;flex:0 0 auto;}
+#ind-tab th.n,#ind-tab td.n,#meto-tab th.n,#meto-tab td.n{text-align:right;}
+#ind-tab td.n{font-weight:700;}
+#ind-tab td:first-child{color:var(--txt);font-weight:600;}
+#ind-tab td{padding-top:clamp(4px,.85vh,9px);padding-bottom:clamp(4px,.85vh,9px);}   /* os 11 indicadores cabem sem rolar no notebook */
+/* ── Metodologia ── */
+#vw-metodologia .meto-sec{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;}
+#meto-tab{table-layout:fixed;}
+#meto-tab th:nth-child(1){width:17%;} #meto-tab th:nth-child(2){width:7%;} #meto-tab th:nth-child(4){width:24%;}
+#meto-tab td{white-space:normal;line-height:1.35;}
+#meto-tab td:first-child{color:var(--txt);font-weight:600;}
+#meto-tab td.n{font-weight:700;color:var(--txt);}
+#vw-metodologia .tsub.tpe{font-size:11px;line-height:1.5;}
 
 /* ── 4 · Pódio — fundo temático, SEMPRE escuro (nos dois temas) ── */
 .podio-section{flex:1;min-height:0;display:flex;flex-direction:column;
@@ -494,11 +502,10 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
   .ind-dupla{flex-direction:column;align-items:stretch;gap:8px;}
   .ind-dupla .ind-meia+.ind-meia{border-left:0;padding-left:0;border-top:1px solid var(--linha);padding-top:8px;}
   #vw-resumo .gcard{height:300px;max-height:none;}
-  /* Evolução + Pesos: empilhar */
-  .pesos-chart-row{display:block;}
-  .pesos-chart-row .chart-card{height:300px;margin-bottom:12px;}
-  .peso-box{display:block;}
-  .peso-item{padding:6px;}
+  /* Evolução + Indicadores: empilhar */
+  .el-baixo{display:block;max-height:none;}
+  .el-baixo>.chart-card{height:300px;margin-bottom:12px;}
+  .ind-tab-card{display:block;margin-bottom:12px;}
   .ind-selector{gap:3px;justify-content:flex-start;}
   .ind-btn{font-size:8px;padding:3px 6px;}
   /* Pódio */
@@ -561,8 +568,8 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
     <div class="s-sec s-vis">Visões</div>
     <button class="s-item on" data-vw="resumo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Resumo Gerencial</button>
     <button class="s-item" data-vw="ranking"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V11M16 21V7M12 21V3"/><path d="M3 21h18"/></svg> Ranking Geral</button>
-    <button class="s-item" data-vw="evolucao"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><polyline points="21 4 21 9 16 9"/></svg> Evolução Temporal</button>
     <button class="s-item" data-vw="podio"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="7" width="6" height="14"/><rect x="2" y="12" width="7" height="9"/><rect x="15" y="14" width="7" height="7"/></svg> Pódio</button>
+    <button class="s-item" data-vw="metodologia"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M9 8h7M9 12h7"/></svg> Metodologia</button>
 
     <div class="s-sec">Atalhos</div>
     <button class="s-item" id="btApres" onclick="gerarApresentacao()" title="Call de Resultados em PDF: indicadores, premiações e recados do mês">
@@ -666,15 +673,23 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
             <span class="cl-note">Vale para os indicadores (%) e para a pontuação final.</span>
           </div>
         </div>
-        <!-- INDICADORES · pontuação média (pior → melhor) -->
-        <div class="card gcard chart-card">
-          <div class="chart-header">
-            <div>
-              <div class="chart-title">Indicadores · Pontuação Média</div>
-              <div class="chart-sub">Média por indicador no período · do pior para o melhor</div>
+        <!-- EVOLUÇÃO TEMPORAL à esquerda e os INDICADORES em tabela à direita (Renan, 30/12/2026) -->
+        <div class="el-baixo">
+          <div class="card gcard chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Evolução Temporal</div>
+                <div class="chart-sub">Média mensal por indicador · metas 85% e 95% tracejadas</div>
+              </div>
+              <div class="ind-selector" id="ind-selector"></div>
             </div>
+            <div class="gcv"><canvas id="chartTemporal"></canvas></div>
           </div>
-          <div class="gcv"><canvas id="chartIndicadores"></canvas></div>
+          <div class="card ind-tab-card">
+            <div class="chart-title">Indicadores · Pontuação Média</div>
+            <div class="twrap"><table class="dre" id="ind-tab" data-vao="0"><thead><tr><th>Indicador</th><th class="n">Média</th></tr></thead><tbody id="ind-tab-body"><tr><td class="loading" colspan="2">Carregando…</td></tr></tbody></table></div>
+            <div class="tsub tpe">Média por indicador no período · do pior para o melhor</div>
+          </div>
         </div>
       </section>
 
@@ -716,27 +731,6 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
         </div>
       </section>
 
-      <!-- ══ 3 · EVOLUÇÃO TEMPORAL + PESOS lado a lado ══ -->
-      <section class="vw" id="vw-evolucao">
-        <div class="pesos-chart-row">
-          <div class="card gcard chart-card">
-            <div class="chart-header">
-              <div>
-                <div class="chart-title" style="display:none">Evolução Temporal</div>
-                <div class="chart-sub">Média mensal por indicador · metas 85% e 95% tracejadas</div>
-              </div>
-              <div class="ind-selector" id="ind-selector"></div>
-            </div>
-            <div class="gcv"><canvas id="chartTemporal"></canvas></div>
-          </div>
-          <div class="card peso-box">
-            <div class="peso-title">Distribuição dos Pesos</div>
-            <div class="peso-header"><span>Indicador</span><span>Peso</span></div>
-            <div class="peso-grid" id="peso-grid"></div>
-          </div>
-        </div>
-      </section>
-
       <!-- ══ 4 · PÓDIO — sem card, estilo dramático ══ -->
       <section class="vw" id="vw-podio">
         <div class="podio-section" id="podio-section">
@@ -747,6 +741,14 @@ body.claro .podio-slot.primeiro .pedestal{box-shadow:0 -4px 24px rgba(196,145,26
           <div class="podio-wrap" id="podio-wrap">
             <!-- renderizado via JS -->
           </div>
+        </div>
+      </section>
+
+      <!-- ══ METODOLOGIA: cada indicador, o peso e o que mede (Renan, 30/12/2026) ══ -->
+      <section class="vw" id="vw-metodologia">
+        <div class="card tsec meto-sec">
+          <div class="twrap"><table class="dre" id="meto-tab" data-vao="0"><thead><tr><th>Indicador</th><th class="n">Peso</th><th>O que mede</th><th>Fonte</th></tr></thead><tbody id="meto-body"></tbody></table></div>
+          <div class="tsub tpe">A pontuação da unidade é a média dos indicadores, cada um com o seu peso. Cada indicador vale a própria aderência, até 100. Indicador que a unidade não tem fica fora da conta e o peso dele é repartido entre os outros. Faixas: 95 ou mais = meta batida · 85 a 94,9 = atenção · abaixo de 85 = crítico.</div>
         </div>
       </section>
 
@@ -845,7 +847,6 @@ let selAno = [];
 let _anoAuto = window.top === window.self;
 let _VIGS_TODAS = [];
 let chartTemporal = null;
-let chartIndicadores = null;
 let activeInd = 'media_geral';
 
 /* ── Fetch ── */
@@ -1266,19 +1267,36 @@ function scorePill(v) {
   return `<span class="score-pill ${cls}">${v.toFixed(1)}</span>`;
 }
 
-/* ── Caixa de pesos (distribuição após redistribuir Combustível) ── */
-function renderPesos() {
-  const grid = document.getElementById('peso-grid');
-  if (!grid) return;
+/* ── Metodologia: cada indicador, o peso e o que mede ── */
+const METO = {
+  disp:   ['Tempo em que a frota ficou disponível para operar no mês, sobre o tempo total.', 'Ginfo · 2.4 MTBF e MTTR'],
+  prev:   ['Preventivas realizadas dentro do prazo, sobre as devidas no mês.', 'Ginfo · 2.2 Preventivas'],
+  comb:   ['Km/L realizado contra o Km/L remunerado: litros previstos para o km rodado ÷ litros abastecidos.', 'ERP (abastecimentos) e Freightech'],
+  pneus:  ['Placas com a aferição de pneus (calibragem e milimetragem) realizada no mês.', 'Ginfo · 3.4 Pneus'],
+  checkT: ['Viagens com o checklist de saída realizado (T2: Frota 031120 · T1: Empurrada).', 'Ginfo · 1.3 Aderência Frota 031120 e Empurrada'],
+  checkWH:['Checklists de empilhadeira realizados no Armazém.', 'Ginfo · 1.3 Aderência Armazém'],
+  conf:   ['Checks de conformidade realizados dentro do prazo, sobre os devidos.', 'Ginfo · 1.2 Aderência Conformidade'],
+  stVeic: ['Veículos sem desconto no Stress Test: rodaram pelo menos uma vez no mês.', 'Ginfo · Stress Test Frota'],
+  stEmp:  ['Empilhadeiras sem desconto no Stress Test: rodaram nas duas quinzenas, com os checklists.', 'Ginfo · Stress Test Empilhadeira'],
+  sla:    ['Ordens de serviço executadas dentro do SLA de atendimento.', 'Ginfo · 2.4 Ordem de Serviço'],
+  civf:   ['Veículos sem desconto no CIVF (manutenção e lavação conferidas no mês).', 'Ginfo · CIVF'],
+};
+function pesosPct() {
   const total = FIELD_ORDER.reduce((s,f)=>s+FIELD_WEIGHTS[f], 0);
   // redistribui proporcionalmente p/ somar 100 (maior resto p/ arredondar exato)
   const raw = FIELD_ORDER.map(f => ({f, exact: FIELD_WEIGHTS[f]/total*100}));
   raw.forEach(o => { o.base = Math.floor(o.exact); o.rem = o.exact - o.base; });
   let left = 100 - raw.reduce((s,o)=>s+o.base, 0);
   raw.slice().sort((a,b)=>b.rem-a.rem).forEach(o => { if (left>0) { o.base++; left--; } });
-  grid.innerHTML = raw.map(o =>
-    `<div class="peso-item"><span>${PESO_LABELS[o.f]||o.f}</span><b>${o.base}%</b></div>`
-  ).join('');
+  return raw;
+}
+function renderPesos() {
+  const body = document.getElementById('meto-body');
+  if (!body) return;
+  const raw = pesosPct();
+  body.innerHTML = raw.map(o =>
+    `<tr><td>${PESO_LABELS[o.f]||o.f}</td><td class="n">${o.base}%</td><td>${(METO[o.f]||[''])[0]}</td><td>${(METO[o.f]||['',''])[1]}</td></tr>`
+  ).join('') + `<tr class="total"><td>Total</td><td class="n">${raw.reduce((s,o)=>s+o.base,0)}%</td><td></td><td></td></tr>`;
 }
 
 /* ── Pódio ── */
@@ -1526,68 +1544,17 @@ function renderChart() {
 }
 
 /* ── Indicadores · pontuação média (pior → melhor) ── */
+/* Indicadores · Pontuação Média em TABELA (era gráfico de barras; Renan, 30/12/2026): do pior para o melhor,
+   com a letra pintada pela mesma faixa que pintava as barras (≥ 95 verde · 85 a 94,9 amarelo · < 85 vermelho) */
 function renderIndChart(data) {
-  const isLight = document.body.classList.contains('claro');
-  const gridC   = isLight ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.06)';
-  const tickC   = isLight ? '#444' : '#94A3B8';
-  const tooltip = {backgroundColor:'#141B26',titleColor:'#F97316',bodyColor:'#F1F5F9',borderColor:'#1E2D40',borderWidth:1,titleFont:{family:'Montserrat'},bodyFont:{family:'Montserrat'}};
-  const metaClr = isLight ? 'rgba(0,0,0,.60)' : 'rgba(255,255,255,.70)';
-
-  // média de cada indicador no período filtrado; descarta os sem dado; ordena pior → melhor
+  const body = document.getElementById('ind-tab-body'); if (!body) return;
   const items = FIELD_ORDER
-    .map(f => ({label: IND_LABELS[f] || f, v: getFieldAvg(data, f)}))
+    .map(f => ({label: PESO_LABELS[f] || IND_LABELS[f] || f, v: getFieldAvg(data, f)}))
     .filter(o => o.v != null)
     .sort((a, b) => a.v - b.v);
-
-  const labels = items.map(o => o.label);
-  const vals   = items.map(o => o.v);
-  // cores condicionais padrão do painel (mesma regra do gráfico temporal)
-  const face   = v => v >= 95 ? 'rgba(59,179,59,.85)'  : v >= 85 ? 'rgba(250,204,21,.85)' : 'rgba(255,102,102,.85)';
-  const edge   = v => v >= 95 ? 'rgba(59,179,59,1)'    : v >= 85 ? 'rgba(250,204,21,1)'   : 'rgba(255,102,102,1)';
-
-  // Escala Y adaptável — MESMA regra do gráfico temporal (não começa do 0)
-  const minV = vals.length ? Math.min(...vals) : 0;
-  const maxV = vals.length ? Math.max(...vals) : 100;
-  const yMin = Math.max(0,   Math.floor((minV - 10) / 10) * 10);
-  const yMax = Math.min(130, Math.ceil((Math.max(maxV, 100) + 8) / 10) * 10);
-
-  const ctx = document.getElementById('chartIndicadores').getContext('2d');
-  if (chartIndicadores) chartIndicadores.destroy();
-  chartIndicadores = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [
-        {
-          label: 'Pontuação média',
-          data: vals,
-          backgroundColor: vals.map(face),
-          borderColor: vals.map(edge),
-          borderWidth: 1,
-          borderRadius: 4,
-          order: 3,
-          datalabels: {
-            anchor: 'end', align: 'end', offset: 2,
-            color: isLight ? '#1a1a1a' : '#F1F5F9',
-            font: {family:'Montserrat', size:13, weight:'700'},
-            formatter: v => v != null ? v.toFixed(1) : '',
-          },
-        },
-        { label:'Meta 85%', data: labels.map(()=>85), type:'line', borderColor:metaClr, borderWidth:2, borderDash:[5,3], tension:0, fill:false, pointRadius:0, order:1, datalabels:{display:false} },
-        { label:'Meta 95%', data: labels.map(()=>95), type:'line', borderColor:metaClr, borderWidth:2, borderDash:[5,3], tension:0, fill:false, pointRadius:0, order:2, datalabels:{display:false} },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {legend: {labels:{color: isLight?'#1a1a1a':'#F1F5F9', font:{family:'Montserrat',size:10}, boxWidth:12, padding:16}}, tooltip, datalabels: {}},
-      scales: {
-        x: {grid:{display:false}, ticks:{color:tickC, font:{family:'Montserrat',size:10}, autoSkip:false}},
-        /* sem linhas de grade nem eixo Y: toda barra já tem o rótulo (Renan, 21/12/2026) */
-        y: {display:false, grid:{display:false}, min:yMin, max:yMax},
-      },
-    },
-  });
+  body.innerHTML = items.length
+    ? items.map(o => `<tr><td>${o.label}</td><td class="n"><span class="${indClass(o.v)}">${o.v.toFixed(1)}</span></td></tr>`).join('')
+    : '<tr><td class="loading" colspan="2">Sem dados</td></tr>';
 }
 
 /* ── Atualizar ── */
@@ -1699,16 +1666,19 @@ function initAccessLog() {
 
 
 /* ── navegação entre as visões ────────────────────────────────────────────── */
-const TIT={resumo:'Resumo Gerencial',ranking:'Ranking Geral',evolucao:'Evolução Temporal',podio:'Pódio'};
+const TIT={resumo:'Resumo Gerencial',ranking:'Ranking Geral',podio:'Pódio',metodologia:'Metodologia'};
 let VW='resumo';
 function redesenhaGraficos(){ if(RAW.length){ renderChart(); renderIndChart(getFiltered()); } }
 function setVw(v){
+  if(v==='evolucao') v='resumo';   // a Evolução Temporal mora no Resumo desde 30/12/2026 (Check de Metas e links antigos)
   if(!TIT[v]) return;
   VW=v;
   document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
   document.querySelectorAll('.vw').forEach(x=>x.classList.toggle('on', x.id==='vw-'+v));
   set('tit', TIT[v]||'');
-  const _wu=document.getElementById('ms-uni-wrap'); if(_wu) _wu.style.display = v==='podio' ? 'none' : '';   // o Pódio é o do programa inteiro
+  const _wu=document.getElementById('ms-uni-wrap'); if(_wu) _wu.style.display = (v==='podio'||v==='metodologia') ? 'none' : '';   // o Pódio é o do programa inteiro
+  ['ms-ano-wrap','ms-vig-wrap'].forEach(i=>{ const w=document.getElementById(i); if(w) w.style.display = v==='metodologia' ? 'none' : ''; });   // a Metodologia não tem recorte
+  if(window.agendaTopo) try{ agendaTopo(); }catch(e){}
   if(RAW.length) setTimeout(redesenhaGraficos,30);   // canvas escondido nasce com 0px
 }
 document.querySelectorAll('.s-item[data-vw]').forEach(b=>b.addEventListener('click',()=>setVw(b.dataset.vw)));
@@ -1794,7 +1764,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612301310"></script>
+<script src="../assets/build-check.js?v=202612301400"></script>
 <script>
 /* layout novo: o Score vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */
@@ -1807,6 +1777,10 @@ DeckCards.auto();
   html.deck .el-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,5fr);gap:12px;flex:0 0 auto;height:calc(var(--dk-card-h)*1.4);}
   /* cards um pouco mais baixos e o gráfico com o resto da altura (Renan, 17/12/2026: "diminua um pouco a altura dos cards, e aumente a altura do gráfico") */
   html.deck #vw-resumo .gcard{max-height:none;}
+  /* embaixo dos cards, as MESMAS colunas deles: o gráfico vai até o fim do 3º card de indicador e a tabela ocupa os 2 últimos */
+  html.deck .el-baixo{display:grid;grid-template-columns:minmax(0,1fr) calc((100% - 12px)/3.1 - 7.2px);max-height:none;}
+  /* tabela ao lado de gráfico fica em card (regra 8.2) */
+  html.deck .el-baixo>.ind-tab-card{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;padding:12px 16px 10px!important;}
   html.deck .el-top>.dkc{grid-template-columns:1fr!important;height:100%;}
   html.deck .el-top>.dkc .c{height:100%;}
   html.deck .el-top>.dkc .v{font-size:44px;}

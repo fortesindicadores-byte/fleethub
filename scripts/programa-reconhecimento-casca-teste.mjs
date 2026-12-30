@@ -135,11 +135,17 @@ const leNumeros = () => {
     s.querySelector('.pedestal-unit')?.textContent, s.querySelector('.pedestal-score')?.textContent, s.querySelector('img')?.getAttribute('src')].join('|')).join(' ;; ');
   out.vigs = [...document.querySelectorAll('#ms-vig-list .ms-opt:not(.all-opt)')].map(o => o.querySelector('input').value + '=' + o.querySelector('label').textContent + (o.querySelector('input').checked ? '*' : '')).join(',');
   // o Resumo Executivo saiu do painel (Renan, 06/10/2026) — não se compara mais
-  out.pesos = (document.getElementById('peso-grid') || {}).textContent?.replace(/\s+/g, ' ').trim();
+  // os pesos moram na visão Metodologia desde 30/12/2026 (antes, na caixa ao lado do gráfico temporal)
+  out.pesos = document.getElementById('meto-body') ? [...document.querySelectorAll('#meto-body tr:not(.total)')].map(r => r.cells[0].textContent.replace(/\s+/g, '') + r.cells[1].textContent.trim()).join('')
+    : (document.getElementById('peso-grid') || {}).textContent?.replace(/\s+/g, '').trim();
   out.indBtns = [...document.querySelectorAll('#ind-selector .ind-btn')].map(b => (b.title || b.textContent) + (b.classList.contains('active') ? '*' : '')).join(',');
   const ch = id => { const k = window.Chart && Chart.getChart && Chart.getChart(document.getElementById(id)); return k ? JSON.stringify([k.data.labels, k.data.datasets.map(d => [d.label, d.data, d.backgroundColor])]) : null; };
   out.chartTemporal = ch('chartTemporal');
-  out.chartIndicadores = ch('chartIndicadores');
+  // Indicadores · Pontuação Média virou tabela em 30/12/2026: compara-se a lista de médias (pior → melhor)
+  { const k = window.Chart && Chart.getChart && document.getElementById('chartIndicadores') && Chart.getChart(document.getElementById('chartIndicadores'));
+    out.chartIndicadores = document.getElementById('ind-tab-body') ? JSON.stringify([...document.querySelectorAll('#ind-tab-body tr')].map(r => r.cells[1] ? r.cells[1].textContent.trim() : ''))
+      : k ? JSON.stringify(k.data.datasets[0].data.map(v => v.toFixed(1))) : null; }
+  out.indTab = [...document.querySelectorAll('#ind-tab-body tr')].map(r => r.cells[0].textContent.trim() + '=' + (r.cells[1] ? r.cells[1].textContent.trim() + '[' + ((r.cells[1].querySelector('span') || {}).className || '') + ']' : '')).join(' ;; ');
   return out;
 };
 
@@ -174,7 +180,11 @@ ok('hero carregou com número', b['hero-score'] && b['hero-score'] !== '—', b[
 ok('ranking com as 12 unidades', b.ranking.split(' ;; ').length === 12);
 ok('pódio com três degraus', b.podio.split(' ;; ').length === 3);
 ok('lista de vigências com os 8 meses, o mais recente no topo', b.vigs.split(',').length === 8 && b.vigs.startsWith('2026/08/01'), b.vigs.slice(0, 60));
-ok('gráficos com dados', !!b.chartTemporal && !!b.chartIndicadores);
+ok('gráfico temporal e tabela de indicadores com dados', !!b.chartTemporal && !!b.chartIndicadores);
+{ const l = b.indTab.split(' ;; '), v = l.map(x => parseFloat(x.split('=')[1])), cls = l.map(x => (x.match(/\[(.*)\]/) || [])[1] || '');
+  ok('tabela de indicadores: 11 linhas, do pior para o melhor', l.length === 11 && v.every((x, i) => !i || x >= v[i - 1]), b.indTab.slice(0, 200));
+  ok('tabela de indicadores: letra pintada pela faixa (≥ 95 verde · 85 a 94,9 amarelo · < 85 vermelho)', v.every((x, i) => cls[i].includes(x >= 95 ? 'ind-green' : x >= 85 ? 'ind-yellow' : 'ind-red')), JSON.stringify(cls)); }
+ok('Metodologia: os 11 indicadores com o peso, somando 100%', b.pesos === 'Disponibilidade20%Preventivas15%Combustível10%Pneus10%ChecklistT1/T210%ChecklistWH10%Conformidade5%StressTestVeíc.5%StressTestEmp.5%SLAMan.5%CIVF5%', b.pesos);
 { // filtro Ano: 1º do topo, abre no ano do último mês fechado e a Vigência só lista os meses dele
   const { ctx, page } = await abre(browser, null, { width: 1600, height: 900 }, 'dark');
   const a = await page.evaluate(() => ({ primeiro: document.querySelector('.filtros .ms-wrap').id, sel: selAno.slice(),
@@ -191,6 +201,7 @@ for (const nome of Object.keys(passos)) {
     if (k === 'ms-vig-cnt') continue;   // a contagem: no antigo o display '' nunca a mostrava; o texto é o mesmo, conferido abaixo
     // filtro Ano (Renan, 05/12/2026): sem vigência marcada o período passa a dizer o ano aberto
     if (/^(hero-period|podio-period|ranking-sub)$/.test(k) && A[k] === 'Todos os períodos' && N[k] === 'Ano 2026') { ok(`igual antes × depois [${nome}]: ${k} (Todos os períodos → Ano 2026)`, true); continue; }
+    if (k === 'indTab') continue;   // só existe no novo
     ok(`igual antes × depois [${nome}]: ${k}`, JSON.stringify(A[k]) === JSON.stringify(N[k]),
       JSON.stringify(A[k]) === JSON.stringify(N[k]) ? '' : `${String(A[k]).slice(0, 140)} × ${String(N[k]).slice(0, 140)}`);
   }
@@ -249,7 +260,7 @@ for (const lado of ['antigo', 'novo']) {
 }
 
 // 3 · casca: sem rolagem, visões, tema, exportação — 1366×768 e 1600×900
-const VISOES = ['resumo', 'ranking', 'evolucao', 'podio'];
+const VISOES = ['resumo', 'ranking', 'podio', 'metodologia'];
 for (const vp of [{ width: 1366, height: 768 }, { width: 1600, height: 900 }]) {
   for (const tema of ['dark', 'light']) {
     const { ctx, page, errs } = await abre(browser, null, vp, tema);
@@ -292,7 +303,7 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 1600, height: 900 }]) {
       }
     }
     if (vp.width === 1600 && tema === 'dark') {
-      await page.click('.s-item[data-vw="evolucao"]'); await page.waitForTimeout(250);
+      await page.click('.s-item[data-vw="resumo"]'); await page.waitForTimeout(250);
       const antes = await page.evaluate(() => [document.body.classList.contains('claro'), Chart.getChart(document.getElementById('chartTemporal')).options.scales.x.ticks.color]);
       await page.click('#btTema'); await page.waitForTimeout(300);
       const depois = await page.evaluate(() => [document.body.classList.contains('claro'), Chart.getChart(document.getElementById('chartTemporal')).options.scales.x.ticks.color, localStorage.getItem('bi_theme')]);

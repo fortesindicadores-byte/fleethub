@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612231110">
+<meta name="build" content="202612301400">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Check de Metas · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -772,7 +772,7 @@ function montaRoteiro(avisa){
   R.push(P('Pódio','Acum '+ano,'../programa-reconhecimento/',
     `__cm.vw('ranking'); __cm.elite(${JSON.stringify(ACUM)});`,{alvo:"document.querySelector('#ranking-table')",podio:true}));
   R.push(P('Evolução','Frota de Elite · '+ano,'../programa-reconhecimento/',
-    `__cm.vw('evolucao'); __cm.elite([]);`,{alvo:"document.querySelector('#chartTemporal').closest('.chart-card')"}));
+    `__cm.vw('resumo'); __cm.elite([]);`,{alvo:"document.querySelector('#chartTemporal').closest('.chart-card')"}));
   /* PAINEL DE METAS: aponta a TABELA, não o .main (Renan, 19/09/2026: "painel
      de metas não aparece"). O painel tem dois gráficos, então o alvo cheio
      fazia o slide virar "gráfico + tabela": o gráfico levava flex:1 e a tabela
@@ -2093,10 +2093,10 @@ initApp();
 <script src="../assets/mobile.js?v=202612230809"></script>
 <script src="../assets/modo-tv.js?v=202612211605"></script>
 <script src="../assets/ctrlk.js"></script>
-<script src="../assets/sortable-table.js?v=202612231110"></script>
+<script src="../assets/sortable-table.js?v=202612301400"></script>
 <script src="../assets/apres-slides.js?v=202612221149"></script>
 <script src="slides.js?v=202610192320"></script>
-<script src="../assets/build-check.js?v=202612231110"></script>
+<script src="../assets/build-check.js?v=202612301400"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
