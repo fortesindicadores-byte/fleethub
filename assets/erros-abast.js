@@ -43,7 +43,7 @@
   const NOME={seq:'Hodômetro inválido',alto:'Km/L muito alto',baixo:'Km/L muito baixo',tanque:'Litros acima do tanque'};
   const DICA={
     seq:'Hodômetro menor que o do abastecimento anterior da placa, ou repetido em outro dia.',
-    alto:'Rodou mais km do que o combustível que cabia no tanque permite. Salto que o abastecimento seguinte confirma é lacuna (abasteceu fora das APIs) e não conta.',
+    alto:'Hodômetro saltou: rodou mais km do que o combustível que cabia no tanque permite. Todo salto conta como erro.',
     baixo:'Os litros não cabem no tanque, somando o que já tinha entrado e descontando o que o km rodado gastou.',
     tanque:'O abastecimento sozinho passa da capacidade do tanque do veículo.'};
   /* ficha do fabricante: só modelos de tanque único conhecido. Cavalos (Actros, FH, Meteor, TGX) saem com
@@ -128,8 +128,11 @@
         /* quanto dava para rodar com o que estava no tanque */
         const disp=cap?(hi==null?cap:hi):null, alcance=cap?Math.max(disp,0)*kml*K_MELHOR+cap*0.10*kml:SALTO;
         if(d>alcance){
-          if(n&&n.h>=f.h&&n.h-f.h<=aut){ f.lacuna=true; aceita(); zera(); entra(); }
-          else { f.err.push('alto'); f.km=d; entra(); }
+          /* salto de hodômetro é SEMPRE erro (Renan, 30/12/2026: "Isso é erro"). Quando o abastecimento seguinte continua
+             do valor alto, a sequência passa a seguir dele (senão todos os seguintes sairiam como erro também). */
+          f.err.push('alto'); f.km=d;
+          if(n&&n.h>=f.h&&n.h-f.h<=aut){ f.salto=true; f.motivo='salto que o seguinte manteve'; aceita(); zera(); entra(); }
+          else { f.motivo='salto que o seguinte não manteve'; entra(); }
           continue; }
         if(d===0&&f.dia!==ref.dia){ f.err.push('seq'); f.motivo='repetido em outro dia'; }
         f.km=d;

@@ -232,7 +232,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 14. Unidade fora do Ginfo (Anhanguera) entra nos painéis de nota com o que ela TEM: no Scorecard, Disponibilidade (app), Preventivas (painel Seara), pneus (Prolog), Consumo e R$/L (Seara), FCA e Custos; o que ela não tem fica sem nota e o peso é repartido.
 15. Quebra Grande = lançamento da Carta acima de 10% do valor do ativo no Freightech. Na Anhanguera, que não tem valor de ativo, é acima de 10% do orçado da conta no mês.
 16. Nota do DPO (pilar Frota) = a "Jornada do Pilar" do checklist, COM a trava de nível: Sim de Entrega e Armazém somados; nível 0 exige 100%, níveis 1 e 2 exigem 80% e o nível 3 exige 70% para liberar o seguinte; os Sim de nível bloqueado não contam; o divisor é o total de requisitos aplicáveis. Nunca o % de todos os Sim sem a trava.
-17. Erro de abastecimento (painel Erros de Abastecimento) sai de um motor só, `assets/erros-abast.js`: cada abastecimento de diesel das APIs é conferido contra o anterior da mesma placa e contra o tanque. Salto de hodômetro que o abastecimento seguinte confirma é lacuna (abasteceu fora das APIs), não erro. O abastecedor é o motorista das APIs: grava-se só o nome, nunca o CPF.
+17. Erro de abastecimento (painel Erros de Abastecimento) sai de um motor só, `assets/erros-abast.js`: cada abastecimento de diesel das APIs é conferido contra o anterior da mesma placa e contra o tanque. Todo salto de hodômetro (rodou mais do que o tanque permite) é erro, mesmo quando o abastecimento seguinte continua do valor alto. O abastecedor é o motorista das APIs: grava-se só o nome, nunca o CPF.
 
 ## 16. Materiais (PDF e deck para mandar a alguém)
 
