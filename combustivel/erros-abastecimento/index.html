@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612301135">
+<meta name="build" content="202612301150">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Erros de Abastecimento · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -700,7 +700,8 @@ const SISTEMA={PROFROTAS:'Pró-Frotas',SUMA:'SUMA',GASOLA:'Gasola'};
 const SEM_P='SEM PROJETO', MIN_AB=5, META=0.01;
 /* Unidade cujo tanque interno ainda não chega pelas APIs: os abastecimentos de antes do mês abaixo são só os de posto
    externo (Campo Grande: 66 de ~5.900 de jan a nov/26; o tanque interno era SUMA, que não é lido) e não entram no % de erro.
-   De dez/26 em diante o tanque interno de CGR vem pelo Gasola. O motor continua lendo tudo (o hodômetro anterior vale). */
+   De dez/26 em diante o tanque interno de CGR vem pelo Gasola. Saem ANTES do motor: comparar o 1º abastecimento de dezembro
+   com um de meses atrás dava salto de hodômetro falso (16 dos 39 erros de CGR em dez/26). */
 const DESDE_UNI={CGR:'2026-12'};   // meta do % de erro: 1%
 //       // o ranking por abastecedor só lista quem tem 5 abastecimentos ou mais no recorte
 const TIT={resumo:'Resumo Gerencial',tanques:'Tanques'};
@@ -750,10 +751,10 @@ async function carregar(){
     if(!ADMIN&&!MINHAS.length){ vazio('Seu cadastro não tem unidade. Peça ao administrador para liberar a sua unidade.','Sem unidade no perfil'); return; }
     const [linhas,cad]=await Promise.all([leAbast(),leCadastro()]);
     let ls=linhas; if(!ADMIN) ls=ls.filter(r=>MINHAS.includes(r.unidade));
+    ls=ls.filter(r=>!(DESDE_UNI[r.unidade]&&String(r.dia||'').slice(0,7)<DESDE_UNI[r.unidade]));
     CAD=cad; const res=ErrosAbast.calcula(ls,cad);
     A=res.abast; TQ=res.tanques; ATE='';
     A.forEach(a=>{ a.vk=a.dia.slice(0,7); a.proj=(cad[a.placa]&&cad[a.placa].projeto)||SEM_P; a.uni=a.unidade||'—'; a.e=a.err.length>0; if(a.dia>ATE) ATE=a.dia; });
-    A=A.filter(a=>!(DESDE_UNI[a.unidade]&&a.vk<DESDE_UNI[a.unidade]));
     if(!A.length){ vazio('Nenhum abastecimento de diesel nas APIs para as suas unidades.','Sem abastecimentos'); return; }
     CARREGADO=true; montaFiltros(); atualizar();
   }catch(e){ console.error(e); const m=(e&&e.message)||String(e); vazio(/abast_api|PGRST205|42P01/.test(m)?'A tabela dos abastecimentos das APIs ainda não existe no banco.':'Não foi possível ler os abastecimentos agora.','Erro ao carregar os dados'); }
@@ -948,5 +949,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612301135"></script>
+<script src="../../assets/build-check.js?v=202612301150"></script>
 </body></html>
