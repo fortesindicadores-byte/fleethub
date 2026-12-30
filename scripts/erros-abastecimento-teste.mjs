@@ -76,6 +76,9 @@ const semRolagem = pg => pg.evaluate(() => { const d = document.documentElement,
 
 {
   const { b, pg, erros, abriu } = await cenario();
+  const mt = await pg.evaluate(() => ({ linha: chT.data.datasets.filter(d => d.type === 'line').map(d => [d.data[0], (d.borderDash || []).length]), cores: [...document.querySelectorAll('#rk-body tr:not(.total) td.pc')].map(td => [parseFloat(td.textContent.replace(',', '.')), getComputedStyle(td).color]), total: getComputedStyle(document.querySelector('#rk-body tr.total td.pc')).color, txt: getComputedStyle(document.querySelector('#rk-body tr.total td')).color }));
+  t('gráfico com a linha de meta de 1% tracejada', mt.linha.length === 1 && mt.linha[0][0] === 1 && mt.linha[0][1] === 2, JSON.stringify(mt.linha));
+  t('% erro: vermelho acima de 1%, verde na meta ou abaixo, Total sem cor', mt.cores.length > 1 && mt.cores.every(([v, c]) => v > 1 ? /255, 82, 82|255, 0, 0/.test(c) : /59, 179, 59|0, 179, 0/.test(c)) && mt.total === mt.txt, JSON.stringify(mt));
   t('abre na vigência mais recente com dado', abriu && abriu.v.length === 1 && abriu.v[0] === abriu.itens[0] && abriu.sub.includes(abriu.v[0]), JSON.stringify(abriu));
   t('sem erro de página', !erros.length, erros.join(' | '));
   const c = await cards(pg);

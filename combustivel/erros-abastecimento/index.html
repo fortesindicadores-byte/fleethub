@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612300949">
+<meta name="build" content="202612301009">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Erros de Abastecimento · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -697,7 +697,8 @@ const MERC='ABCDEFGHIJ';
 const placaKey=p=>{ const x=String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,''); return /^[A-Z]{3}\d{4}$/.test(x)?x.slice(0,4)+MERC[+x[4]]+x.slice(5):x; };
 const projNome=p=>{ const x=up(p); if(!x) return ''; if(/VAN/.test(x)) return 'VAN'; if(/AUTO ?SERVI/.test(x)||x==='AS') return 'AUTO SERVIÇO'; if(/ARMAZ|APOIO/.test(x)) return 'ARMAZÉM'; if(/LATA|INSUMO/.test(x)) return 'INSUMOS'; return x; };
 const SISTEMA={PROFROTAS:'Pró-Frotas',SUMA:'SUMA',GASOLA:'Gasola'};
-const SEM_P='SEM PROJETO', MIN_AB=5;       // o ranking por abastecedor só lista quem tem 5 abastecimentos ou mais no recorte
+const SEM_P='SEM PROJETO', MIN_AB=5, META=0.01;   // meta do % de erro: 1%
+//       // o ranking por abastecedor só lista quem tem 5 abastecimentos ou mais no recorte
 const TIT={resumo:'Resumo Gerencial',tanques:'Tanques'};
 const TIPOS=ErrosAbast.TIPOS, NOME=ErrosAbast.NOME, DICA_T=ErrosAbast.DICA;
 const ITENS=[['total','% de erro']].concat(TIPOS.map(t=>[t,NOME[t]]));
@@ -840,30 +841,26 @@ function atualizar(){
   renderRanking(rec,A.filter(a=>semUni(a)&&noMes(a)),us);
   /* evolução mensal do tipo escolhido: os 12 meses do ano, sempre; mês da Vigência forte (.85), os outros fracos (.2), rótulo só no foco */
   const nomeIt=(ITENS.find(x=>x[0]===chInd)||ITENS[0])[1];
-  set('ch-sub',(chInd==='total'?'% de erro':nomeIt)+' · por mês');
+  set('ch-sub',(chInd==='total'?'% de erro · por mês · meta '+br(META*100,0)+'%':nomeIt+' · por mês'));
   const cv=document.getElementById('ch-temp'); if(typeof Chart==='undefined'||!cv){ if(window.agendaTopo) try{ agendaTopo(); }catch(e){} return; }
   const vks=MES3.map((_,i)=>ano+'-'+String(i+1).padStart(2,'0')), claro=document.body.classList.contains('claro'), LAR=claro?'#FF551F':'#F97316';
   const data=vks.map(vk=>cm[vk]?taxa(cm[vk],chInd)*100:null), foco=vks.map(vk=>!vs.length||vs.includes(vigLbl(vk)));
   const bg=foco.map(f=>LAR+(vs.length?(f?'D9':'33'):'A6')), bd=foco.map(f=>LAR+(f?'':'66'));
   const vals=data.filter(v=>v!=null), mx=vals.length?Math.max(...vals):1;
   if(chT) chT.destroy();
-  chT=new Chart(cv,{type:'bar',data:{labels:vks.map(vigLbl),datasets:[{data,backgroundColor:bg,borderColor:bd,borderWidth:1,borderRadius:3}]},plugins:typeof ChartDataLabels!=='undefined'?[ChartDataLabels]:[],
+  chT=new Chart(cv,{type:'bar',data:{labels:vks.map(vigLbl),datasets:[{data,backgroundColor:bg,borderColor:bd,borderWidth:1,borderRadius:3,order:2}].concat(chInd==='total'?[{type:'line',label:'Meta',data:vks.map(()=>META*100),borderColor:claro?'#444':'#C9D0DD',borderWidth:1.5,borderDash:[6,4],pointRadius:0,pointHoverRadius:0,fill:false,order:1,datalabels:{display:false}}]:[])},plugins:typeof ChartDataLabels!=='undefined'?[ChartDataLabels]:[],
     options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>{ const c=cm[vks[x.dataIndex]]; return br(x.raw,1)+'%'+(c?' · '+br(c[chInd])+' de '+br(c.n):''); }}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>{ if(x.dataset.type==='line') return 'Meta '+br(x.raw,0)+'%'; const c=cm[vks[x.dataIndex]]; return br(x.raw,1)+'%'+(c?' · '+br(c[chInd])+' de '+br(c.n):''); }}},
         datalabels:{display:x=>data[x.dataIndex]!=null&&foco[x.dataIndex],anchor:'end',align:'top',color:claro?'#333':'#F1F5F9',font:{family:'Montserrat',size:12,weight:'700'},formatter:v=>v==null?'':br(v,1)+'%'}},
-      scales:{x:{grid:{display:false},ticks:{color:claro?'#444':'#94A3B8',font:{family:'Montserrat',size:12}},border:{display:false}},y:{display:false,min:0,max:mx*1.12||1}}}});
+      scales:{x:{grid:{display:false},ticks:{color:claro?'#444':'#94A3B8',font:{family:'Montserrat',size:12}},border:{display:false}},y:{display:false,min:0,max:Math.max(mx,chInd==='total'?META*100:0)*1.12||1}}}});
   if(window.agendaTopo) try{ agendaTopo(); }catch(e){}
 }
 /* ranking ao lado do gráfico: Abastecedor (o motorista das APIs) ou Unidade; do maior % para o menor */
 function renderRanking(rec,recTodasUnis,us){
   document.querySelectorAll('#tg-rk .dimb').forEach(b=>b.classList.toggle('on',b.dataset.rk===RK));
   const k=chInd, nomeIt=k==='total'?'% de erro':NOME[k], hd=document.getElementById('rk-head'), bd=document.getElementById('rk-body');
-  /* % erro com a letra em escala: maior = vermelho, meio (mediana) = amarelo, menor = verde (Renan, 30/12/2026); o Total fica sem cor */
-  let corPc=()=>'';
-  const escala=vs=>{ vs=vs.filter(v=>v!=null&&isFinite(v)).sort((x,y)=>y-x); if(vs.length<2||vs[0]===vs[vs.length-1]){ corPc=()=>''; return; }
-    const mx=vs[0], mn=vs[vs.length-1], h=vs.length>>1, md=vs.length%2?vs[h]:(vs[h-1]+vs[h])/2;
-    corPc=v=>{ if(v==null||!isFinite(v)) return ''; const alto=v>=md, f=Math.round((alto?(mx>md?(v-md)/(mx-md):1):(md>mn?(md-v)/(md-mn):1))*100);
-      return ` style="color:color-mix(in srgb,var(${alto?'--vermelho':'--verde'}) ${f}%,var(--ambar))!important"`; }; };
+  /* % erro contra a meta de 1%: vermelho acima, verde na meta ou abaixo (Renan, 30/12/2026); o Total e os tipos de erro (sem meta) ficam sem cor */
+  const corPc=v=>k!=='total'||v==null||!isFinite(v)?'':` style="color:var(${v>META?'--vermelho':'--verde'})!important"`;
   const linha=(o,k,cor)=>`<td class="num">${br(o.n)}</td><td class="num">${br(o[k])}</td><td class="num pc"${cor?corPc(taxa(o,k)):''}>${fPct(taxa(o,k))}</td>`;
   if(RK==='uni'){
     /* todas as unidades aparecem; a do filtro só fica em evidência (regra 5.13) */
@@ -871,7 +868,6 @@ function renderRanking(rec,recTodasUnis,us){
     const ls=Object.keys(g).map(u=>({u,o:conta(g[u])})).sort((a,b)=>taxa(b.o,k)-taxa(a.o,k)||b.o[k]-a.o[k]||a.u.localeCompare(b.u)), filt=us.length>0;
     set('rk-tit','Por unidade'); set('rk-sub',nomeIt+' · do maior para o menor'); document.getElementById('rk-sub').title='';
     hd.innerHTML='<tr><th class="tx">Unidade</th><th>Abast.</th><th>Erros</th><th>% erro</th></tr>';
-    escala(ls.map(x=>taxa(x.o,k)));
     bd.innerHTML=ls.length?ls.map(x=>`<tr class="${filt?(us.includes(x.u)?'on':'off'):''}"><td class="tx nm">${esc(x.u)}</td>${linha(x.o,k,1)}</tr>`).join('')+`<tr class="total"><td class="tx">Total</td>${linha(conta(recTodasUnis),k)}</tr>`:'<tr><td class="loading" colspan="4">Nada no recorte.</td></tr>';
     return; }
   set('rk-tit','Por abastecedor');
@@ -883,7 +879,6 @@ function renderRanking(rec,recTodasUnis,us){
   set('rk-sub',nomeIt+' · do maior para o menor'); document.getElementById('rk-sub').title='Só quem tem '+MIN_AB+' abastecimentos ou mais no recorte.'+(semNome&&com.length?' '+br(semNome)+' abastecimento(s) do recorte ainda sem o nome do motorista.':'');
   hd.innerHTML='<tr><th class="tx">Abastecedor</th><th class="tx">Unidade</th><th>Abast.</th><th>Erros</th><th>% erro</th></tr>';
   if(!com.length){ bd.innerHTML=`<tr><td class="loading" colspan="5">${SEM_MOT?'O nome do motorista ainda não é gravado na base das APIs (falta rodar o SQL).':'Os abastecimentos deste recorte ainda não têm o nome do motorista.'}</td></tr>`; return; }
-  escala(ls.map(x=>taxa(x.o,k)));
   bd.innerHTML=ls.length?ls.map(x=>`<tr><td class="tx nm" title="${esc(x.m)}">${esc(x.m)}</td><td class="tx un">${esc(x.u)}</td>${linha(x.o,k,1)}</tr>`).join('')+`<tr class="total"><td class="tx">Total</td><td class="tx"></td>${linha(conta(com),k)}</tr>`
     :`<tr><td class="loading" colspan="5">Ninguém com ${MIN_AB} abastecimentos ou mais no recorte.</td></tr>`;
 }
@@ -946,5 +941,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612300949"></script>
+<script src="../../assets/build-check.js?v=202612301009"></script>
 </body></html>
