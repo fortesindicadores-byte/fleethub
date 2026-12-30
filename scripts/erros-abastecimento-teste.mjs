@@ -15,7 +15,7 @@ const t = (nome, cond, extra = '') => { if (cond) ok++; else falha++; console.lo
 // ── base sintética: 2 unidades, 4 placas 26.260 (275 L, 3 km/L), 40 abastecimentos cada em out e nov/2026 ──
 const dia = n => new Date(Date.UTC(2026, 9, 1 + n)).toISOString().slice(0, 10);
 const A = []; let id = 1;
-const PL = [['AAA1A11', 'CGR', 'JOAO SILVA'], ['BBB1B11', 'CGR', 'MARIA SOUZA'], ['CCC1C11', 'PIR', 'PEDRO LIMA'], ['DDD1D11', 'PIR', 'ANA COSTA']];
+const PL = [['AAA1A11', 'RON', 'JOAO SILVA'], ['BBB1B11', 'RON', 'MARIA SOUZA'], ['CCC1C11', 'PIR', 'PEDRO LIMA'], ['DDD1D11', 'PIR', 'ANA COSTA']];
 PL.forEach(([pl, uni, mot], k) => { for (let i = 0; i < 40; i++) A.push({ sistema: k % 2 ? 'GASOLA' : 'PROFROTAS', id_origem: String(id++), item: 1, data: dia(i) + 'T10:00:00Z', dia: dia(i), unidade: uni, placa: pl, produto: 'DIESEL S10', litros: 150, hodometro: 100000 + i * 450, motorista: mot, valido: true }); });
 const de = (pl, i) => A.find(x => x.placa === pl && x.dia === dia(i));
 // erros plantados: JOAO 2 (menor que o anterior em out; salto de 10 mil em nov) · MARIA 1 (400 L num tanque de 275, nov) · ANA 1 (repetido em outro dia, out)
@@ -24,11 +24,12 @@ de('AAA1A11', 35).hodometro += 10000;
 de('BBB1B11', 36).litros = 400;
 de('DDD1D11', 12).hodometro = de('DDD1D11', 11).hodometro;
 // Arla e inválido não contam
-A.push({ sistema: 'PROFROTAS', id_origem: 'arla', item: 2, data: dia(3) + 'T10:00:00Z', dia: dia(3), unidade: 'CGR', placa: 'AAA1A11', produto: 'ARLA 32', litros: 20, hodometro: 1, motorista: 'JOAO SILVA', valido: true });
+A.push({ sistema: 'PROFROTAS', id_origem: 'arla', item: 2, data: dia(3) + 'T10:00:00Z', dia: dia(3), unidade: 'RON', placa: 'AAA1A11', produto: 'ARLA 32', litros: 20, hodometro: 1, motorista: 'JOAO SILVA', valido: true });
 const GINFO = PL.map(([pl, , ], k) => ({ Placa: pl, Marca: 'VOLKSWAGEN', Modelo: 'VW CONSTELLATION 26.260', Projeto: k < 2 ? 'ROTA' : 'EMPURRADA', 'Ano Fabricação': 2023 }));
 const TETO = 1000;
 
-async function cenario({ vp = { width: 1366, height: 768 }, tema = 'dark', admin = true, unidade = '', semMot = false } = {}) {
+async function cenario({ vp = { width: 1366, height: 768 }, tema = 'dark', admin = true, unidade = '', semMot = false, extra = [] } = {}) {
+  const A0 = A.concat(extra);
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block', timezoneId: 'America/Sao_Paulo' });
   const pg = await ctx.newPage();
@@ -51,8 +52,8 @@ async function cenario({ vp = { width: 1366, height: 768 }, tema = 'dark', admin
       const rg = h['range']; if (rg) { const mm = rg.match(/(\d+)-(\d+)/); if (mm) { off = +mm[1]; lim = +mm[2] - off + 1; } }
       lim = Math.min(lim, 70);                                                  // teto pequeno: obriga a paginar
       const cols = sel.split(',');
-      const fatia = A.slice(off, off + lim).map(x => Object.fromEntries(cols.map(c => [c, x[c] ?? null])));
-      return r.fulfill({ status: 200, body: JSON.stringify(fatia), contentType: 'application/json', headers: { ...hd, 'Content-Range': `${off}-${off + fatia.length - 1}/${A.length}` } });
+      const fatia = A0.slice(off, off + lim).map(x => Object.fromEntries(cols.map(c => [c, x[c] ?? null])));
+      return r.fulfill({ status: 200, body: JSON.stringify(fatia), contentType: 'application/json', headers: { ...hd, 'Content-Range': `${off}-${off + fatia.length - 1}/${A0.length}` } });
     }
     return r.fulfill({ status: 200, body: '[]', contentType: 'application/json', headers: hd });
   });
@@ -97,17 +98,17 @@ const semRolagem = pg => pg.evaluate(() => { const d = document.documentElement,
   const lg = await pg.evaluate(() => { const td = document.querySelector('#rk-body td.nm'), o = td.textContent; td.textContent = 'FRANCISCO DE ASSIS NASCIMENTO ALBUQUERQUE CAVALCANTI DOS SANTOS FILHO'; const w = document.querySelector('#ea-rkcard .twrap'), r = { est: w.scrollWidth > w.clientWidth + 1, corta: td.scrollWidth > td.clientWidth }; td.textContent = o; return r; });
   t('nome longo corta com reticências e a tabela não passa do card', !lg.est && lg.corta, JSON.stringify(lg));
   t('ranking por abastecedor, do maior % para o menor', rk[0][0] === 'JOAO SILVA' && rk[0][4] === '5,0%' && rk[1][4] === '2,5%' && rk[3][4] === '0,0%' && rk[4][0] === 'Total', JSON.stringify(rk));
-  t('unidade do abastecedor em coluna própria', rk[0][1] === 'CGR');
+  t('unidade do abastecedor em coluna própria', rk[0][1] === 'RON');
   await pg.click('#tg-rk .dimb[data-rk=uni]'); await pg.waitForTimeout(200);
   const ru = await pg.evaluate(() => [...document.querySelectorAll('#rk-body tr')].map(r => [...r.cells].map(x => x.textContent)));
-  t('toggle Unidade: CGR 3 de 80 = 3,8% · PIR 1 de 80 = 1,3%', ru[0][0] === 'CGR' && ru[0][3] === '3,8%' && ru[1][0] === 'PIR' && ru[1][3] === '1,3%', JSON.stringify(ru));
+  t('toggle Unidade: RON 3 de 80 = 3,8% · PIR 1 de 80 = 1,3%', ru[0][0] === 'RON' && ru[0][3] === '3,8%' && ru[1][0] === 'PIR' && ru[1][3] === '1,3%', JSON.stringify(ru));
   const tg = await pg.evaluate(() => [...document.querySelectorAll('#tg-rk .dimb')].map(x => Math.round(x.getBoundingClientRect().width)));
   t('toggles do mesmo tamanho', tg[0] === tg[1], JSON.stringify(tg));
   // filtro Unidade: a tabela por unidade mantém todas e destaca a filtrada; os cards seguem o filtro
   await pg.evaluate(() => { const w = document.getElementById('ms-uni'); w._sel = new Set(['PIR']); w._render(''); cascata('ms-uni'); atualizar(); });
   const c2 = await cards(pg);
   t('filtro Unidade PIR: 1 de 80', /1 de 80/.test(c2[0].m), c2[0].m);
-  t('por unidade mantém as duas, PIR em evidência', await pg.evaluate(() => { const r = [...document.querySelectorAll('#rk-body tr')]; return r.length === 3 && r.find(x => x.cells[0].textContent === 'PIR').classList.contains('on') && r.find(x => x.cells[0].textContent === 'CGR').classList.contains('off'); }));
+  t('por unidade mantém as duas, PIR em evidência', await pg.evaluate(() => { const r = [...document.querySelectorAll('#rk-body tr')]; return r.length === 3 && r.find(x => x.cells[0].textContent === 'PIR').classList.contains('on') && r.find(x => x.cells[0].textContent === 'RON').classList.contains('off'); }));
   t('placas do filtro seguem a unidade', await pg.evaluate(() => document.getElementById('ms-placa')._items.join() === 'CCC1C11,DDD1D11'));
   await pg.evaluate(() => { const w = document.getElementById('ms-uni'); w._sel = new Set(); w._render(''); cascata('ms-uni'); document.getElementById('ms-vig')._sel = new Set(['NOV/26']); document.getElementById('ms-vig')._render(''); atualizar(); });
   const c3 = await cards(pg);
@@ -156,7 +157,18 @@ for (const [w, h, tema] of [[1600, 900, 'light'], [1920, 1080, 'dark'], [1934, 9
   await pg.evaluate(() => setRk('mot'));
   t('sem a coluna motorista: o ranking avisa', /nome do motorista/.test(await txt(pg, '#rk-body')), await txt(pg, '#rk-body'));
   await pg.evaluate(() => setRk('uni'));
-  t('sem a coluna motorista: por unidade funciona', /CGR/.test(await txt(pg, '#rk-body')));
+  t('sem a coluna motorista: por unidade funciona', /RON/.test(await txt(pg, '#rk-body')));
+  await b.close();
+}
+{ // Campo Grande só entra de dez/26 em diante (antes o tanque interno não era lido pelas APIs)
+  const d2 = (m, n) => new Date(Date.UTC(2026, m, 1 + n)).toISOString().slice(0, 10);
+  const extra = [];
+  for (let i = 0; i < 10; i++) extra.push({ sistema: 'PROFROTAS', id_origem: 'cn' + i, item: 1, data: d2(10, i) + 'T10:00:00Z', dia: d2(10, i), unidade: 'CGR', placa: 'EEE1E11', produto: 'DIESEL S10', litros: 150, hodometro: 200000 + i * 450, motorista: 'JOSE ALVES', valido: true });
+  for (let i = 0; i < 12; i++) extra.push({ sistema: 'GASOLA', id_origem: 'cd' + i, item: 1, data: d2(11, i) + 'T10:00:00Z', dia: d2(11, i), unidade: 'CGR', placa: 'EEE1E11', produto: 'DIESEL S10', litros: 150, hodometro: 204500 + i * 450, motorista: 'JOSE ALVES', valido: true });
+  const { b, pg, erros } = await cenario({ extra });
+  const r = await pg.evaluate(() => ({ cgr: A.filter(a => a.unidade === 'CGR').length, antes: A.filter(a => a.unidade === 'CGR' && a.vk < '2026-12').length, ron: A.filter(a => a.unidade === 'RON').length, tq: !!(Array.isArray(TQ) ? TQ.find(t => t.placa === 'EEE1E11') : TQ['EEE1E11']) }));
+  t('Campo Grande: só os abastecimentos de dez/26 em diante entram (12 de 22)', !erros.length && r.cgr === 12 && r.antes === 0, JSON.stringify(r));
+  t('Campo Grande: as outras unidades não mudam e a placa continua em Tanques', r.ron === 80 && r.tq, JSON.stringify(r));
   await b.close();
 }
 console.log(`\n${ok} ok · ${falha} falha(s)`);
