@@ -234,7 +234,7 @@ html.deck .gv-tag{background:none!important;border:0!important;padding:0!importa
 html.deck .adv-gcard{background:var(--dk-card)!important;border:1px solid var(--dk-brd)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 /* Resumo do FCA: gráficos ocupam toda a altura que sobra; farol ao lado do número de cada card pela faixa
    (Renan, 03/12/2026: "Sem espaço lá embaixo… do lado de concluídas, farol verde, em andamento amarelo…") */
-html.deck .adv-gr2{max-height:none!important;flex:1 1 0!important;}
+html.deck .adv-gr2{max-height:none!important;flex:1 1 0!important;gap:12px;}
 html.deck .adv>.dkc{min-width:0;max-width:100%;}
 html.deck .dkc .adv-kpi.k-verde>.kv::after,html.deck .dkc .adv-kpi.k-ambar>.kv::after,html.deck .dkc .adv-kpi.k-vermelho>.kv::after{content:"";display:inline-block;width:.3em;height:.3em;min-width:9px;min-height:9px;border-radius:50%;margin-left:.3em;vertical-align:.18em;}
 html.deck .dkc .adv-kpi.k-verde>.kv::after{background:var(--band-green);}
@@ -243,7 +243,7 @@ html.deck .dkc .adv-kpi.k-vermelho>.kv::after{background:var(--band-red);}
 /* Resumo de aderência (FCA · Admin, FCA da unidade, Plano de Ação, Planner) no formato do Frota de Elite (Renan, 30/12/2026:
    "cardzão para o geral e os outros em 2 andares. Assim, inclusive, os gráficos ficam mais baixos"). */
 @media(min-width:861px){
-  html.deck .adv>.dkc{grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr);height:calc(var(--dk-card-h)*1.4);}
+  html.deck .adv>.dkc{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr);height:calc(var(--dk-card-h)*1.4);}
   html.deck .adv>.dkc>.c{height:auto!important;min-height:0!important;padding:clamp(8px,1.25vh,12px) 14px clamp(7px,1.05vh,10px);}
   html.deck .adv>.dkc>.c:first-child{grid-row:1 / span 2;padding:16px 20px 14px;}
   html.deck .adv>.dkc>.c:first-child .v{font-size:44px;}

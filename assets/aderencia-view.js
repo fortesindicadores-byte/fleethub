@@ -146,8 +146,13 @@
     // (JAN/26), meta em tracejado fino de ponta a ponta. A letra do mês encolhe no card estreito para não girar.
     const metaD = data.map(() => META);
     const larg = (cv.parentElement && cv.parentElement.clientWidth) || cv.clientWidth || 600;
-    const fx = mob ? 8 : Math.max(9, Math.min(13, Math.floor((larg / Math.max(labels.length, 1)) / 4.1)));
-    const tick = { color: claro ? '#444' : '#94A3B8', font: { family: 'Montserrat', size: fx }, autoSkip: false, maxRotation: 0 };
+    // Rótulo do eixo X pela largura real do gráfico (Renan, 30/12/2026: "os rótulos do eixo x ficam muito
+    // colados no notebook… ou deixe apenas jan, fev"): com menos de 80 px por mês sai só o mês (JAN).
+    const nL = Math.max(labels.length, 1);
+    const vao = c => ((c && c.chart && c.chart.width) || larg) / nL;
+    const tick = { color: claro ? '#444' : '#94A3B8', autoSkip: false, maxRotation: 0,
+      font: c => { const v = vao(c); return { family: 'Montserrat', size: mob ? 8 : Math.max(9, Math.min(13, Math.floor(v / (v < 80 ? 2.9 : 5.6)))) }; },
+      callback: function (val) { const l = String(this.getLabelForValue(val)); return (!mob && vao(this) < 80) ? l.split('/')[0] : l; } };
     const tooltip = { backgroundColor: '#141B26', titleColor: '#F97316', bodyColor: '#F1F5F9',
       borderColor: '#1E2D40', borderWidth: 1,
       titleFont: { family: 'Montserrat' }, bodyFont: { family: 'Montserrat' },

@@ -116,7 +116,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 12. Card em AV (% da receita): MoM e Evol. são a diferença em pontos percentuais (`▼ 0,43 pp`), não variação em %.
 10. O mesmo valor não aparece duas vezes no card (ex.: o % ao lado do número e de novo embaixo).
 11. Contagem por faixa (Bloquear · Recapar · Regular · Bom; Em dia · Atenção · Vencidas) é card na fileira, nunca fileira de etiquetas coloridas em cima da tabela. Legenda de faixas em pílulas coloridas também não.
-13. Resumo com um número geral e contagens (FCA · Admin, FCA da unidade, Plano de Ação, Planner): o formato é o do Frota de Elite, cardzão do geral à esquerda com a altura de dois andares e os outros cards em duas linhas ao lado; os gráficos ficam com o resto da altura.
+13. Resumo com um número geral e contagens (FCA · Admin, FCA da unidade, Plano de Ação, Planner): o formato é o do Frota de Elite, cardzão do geral à esquerda com a altura de dois andares e os outros cards em duas linhas ao lado; os gráficos ficam com o resto da altura. Os cards têm todos a MESMA largura (4 colunas iguais, vão de 12 px), para a divisa do meio bater com a divisa entre os dois gráficos.
 
 ## 8. Tabelas
 
@@ -154,6 +154,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 11. Lista de ranking "nome + valor" não precisa de barrinha nem badge. Limpo.
 12. Rótulos de dinheiro: 842 · 12,3 mil · 468 mil · 1,25 mi. Sem "R$" e sem "k".
 13. Gráfico com rótulo em todas as barras não tem linhas de grade nem eixo Y.
+15. Rótulo do eixo X não fica colado: com menos de 80 px por mês sai só o mês (`JAN`, `FEV`), sem o ano.
 14. Gráfico mensal de referência = Evolução mensal da Aderência ao Processo: UMA série de barra larga, pintada pela faixa (aderência) ou pelo resultado (vermelho/verde), mês em caixa alta (`AGO/26`), meta tracejada. Mais de um indicador: seletor do indicador no canto do card, nunca séries lado a lado em cor fixa.
 
 ## 10. Números e textos
