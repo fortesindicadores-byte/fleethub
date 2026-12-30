@@ -202,6 +202,9 @@ for (const nome of Object.keys(passos)) {
     // filtro Ano (Renan, 05/12/2026): sem vigência marcada o período passa a dizer o ano aberto
     if (/^(hero-period|podio-period|ranking-sub)$/.test(k) && A[k] === 'Todos os períodos' && N[k] === 'Ano 2026') { ok(`igual antes × depois [${nome}]: ${k} (Todos os períodos → Ano 2026)`, true); continue; }
     if (k === 'indTab') continue;   // só existe no novo
+    // o botão Média (média simples, sem peso) saiu do novo: o gráfico abre em Pontuação
+    if (k === 'indBtns') { const a2 = String(A[k]).replace('Média Geral*,Pontuação', 'Pontuação*').replace('Média Geral,', ''); ok(`igual antes × depois [${nome}]: indBtns (sem a Média)`, a2 === N[k], a2 + ' × ' + N[k]); continue; }
+    if (k === 'chartTemporal' && /Média Geral/.test(JSON.stringify(A[k]))) continue;
     ok(`igual antes × depois [${nome}]: ${k}`, JSON.stringify(A[k]) === JSON.stringify(N[k]),
       JSON.stringify(A[k]) === JSON.stringify(N[k]) ? '' : `${String(A[k]).slice(0, 140)} × ${String(N[k]).slice(0, 140)}`);
   }

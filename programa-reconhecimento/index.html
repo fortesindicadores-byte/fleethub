@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612301430">
+<meta name="build" content="202612301510">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Frota de Elite · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -810,7 +810,6 @@ function calcScore_(fields){ let num=0,den=0;
   return den>0?(num/den)*100:null; }
 
 const IND_LABELS = {
-  media_geral: 'Média Geral',
   pontuacao:   'Pontuação',
   disp:        'Disponib.',
   prev:        'Preventivas',
@@ -847,7 +846,7 @@ let selAno = [];
 let _anoAuto = window.top === window.self;
 let _VIGS_TODAS = [];
 let chartTemporal = null;
-let activeInd = 'media_geral';
+let activeInd = 'pontuacao';
 
 /* ── Fetch ── */
 /* v19 = consumo remunerado em contestação: o Combustível do CDD Rio de Janeiro, de abr/26 em
@@ -1356,7 +1355,7 @@ function renderPodio(data) {
 function buildIndSelector() {
   const sel = document.getElementById('ind-selector');
   /* abreviados para caber numa linha, como o eixo X da RPM (Renan, 05/12/2026: "Abreviado pra caber tudo lá em cima") */
-  const CURTO={media_geral:'Média',pontuacao:'Pontuação',disp:'Disp.',prev:'Prev.',comb:'Comb.',pneus:'Pneus',checkT:'T1/T2',
+  const CURTO={pontuacao:'Pontuação',disp:'Disp.',prev:'Prev.',comb:'Comb.',pneus:'Pneus',checkT:'T1/T2',
     checkWH:'WH',conf:'Conf.',stVeic:'ST Veíc.',stEmp:'ST Emp.',civf:'CIVF',sla:'SLA'};
   sel.innerHTML = Object.entries(IND_LABELS).map(([k,v]) =>
     `<button class="ind-btn${k===activeInd?' active':''}" title="${v}" onclick="setActiveInd('${k}')">${CURTO[k]||v}</button>`
@@ -1378,11 +1377,6 @@ function setActiveInd(ind) {
 }
 
 function getFieldAvg(rows, key) {
-  if (key === 'media_geral') {
-    const fields = ['disp','prev','comb','pneus','checkT','checkWH','conf','stVeic','stEmp','civf','sla'];
-    const allVals = rows.flatMap(r => fields.map(f=>r[f]).filter(v=>v!=null));
-    return allVals.length ? allVals.reduce((a,b)=>a+b,0)/allVals.length : null;
-  }
   const field = key === 'pontuacao' ? 'pont' : key;
   const vals = rows.map(r=>r[field]).filter(v=>v!=null);
   return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
@@ -1762,7 +1756,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612301430"></script>
+<script src="../assets/build-check.js?v=202612301510"></script>
 <script>
 /* layout novo: o Score vira um card da altura das duas linhas de indicadores, à esquerda deles
    (o mesmo arranjo do Scorecard e do farol do Gestão à Vista) */
