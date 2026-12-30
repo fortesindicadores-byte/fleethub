@@ -86,7 +86,7 @@ Referência máxima de desenho: **Visão Financeira** (`visao-financeira/index.h
 7. Filtro que só vale numa visão aparece só nela. Filtro de recorte dos dados (vigência, unidade, projeto, situação...) é UM conjunto só e vale em TODAS as visões do painel que mostram esses dados, com a mesma escolha (Compra de Pneus: Resumo Gerencial e Pedidos).
 8. **Os filtros ficam na linha do título**: o centro dos filtros é o centro do título (não o do bloco título + subtítulo). O que fica ao lado deles (tema, ações) alinha ao mesmo centro.
 9. Busca de tela não aceita preenchimento automático do navegador.
-13. Ranking por unidade (bottom) de um Resumo: com filtro de Unidade, a lista mantém TODAS as unidades e a filtrada só fica em evidência (negrito, as outras apagadas); cards e gráfico seguem o filtro.
+13. **Padrão em todo painel:** ranking ou tabela por unidade de um Resumo (ao lado do gráfico): com filtro de Unidade, mantém TODAS as unidades e a filtrada só fica em evidência (negrito, as outras apagadas); cards e gráfico seguem o filtro. Hoje: Rouba Margem, Erros de Abastecimento, Scorecard e Aderência ao Processo (Destaques).
 12. Topo SEM filtro (ou visão que esconde os filtros): o botão de tema e as ações ficam à DIREITA, no centro do título, como nos painéis com filtro. Nunca colados no título.
 14. Filtro mínimo de todo painel, pelo que ele mostra: Ano e Vigência (tem mês) · Unidade (tem unidade) · Tier (tem T1 e T2) · Projeto · Placa (tem linha por placa) · Pacote antes de Conta (tem conta). Painel novo nasce com eles.
 15. Filtro Unidade num ranking: a tabela mostra só as unidades marcadas, com a POSIÇÃO REAL do ranking inteiro; pódio e premiação não seguem o filtro (ele some nessa visão).

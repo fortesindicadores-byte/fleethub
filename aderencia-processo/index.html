@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291542">
+<meta name="build" content="202612301006">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Aderência ao Processo · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -304,6 +304,7 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 .dstq{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;}
 .dstq-l{display:flex;align-items:center;gap:9px;flex:1 1 0;min-height:0;padding:2px 0;border-bottom:1px solid var(--linha);}
 .dstq-l:last-child{border-bottom:0;}
+.dstq-l.off{opacity:.42;} .dstq-l.on .dstq-u,.dstq-l.on .dstq-s{font-weight:800;}   /* filtro de Unidade: todas ficam, a filtrada em evidência (regra 5.13) */
 .dstq-p{font-size:.77em;font-weight:800;color:var(--txt4);width:18px;flex:0 0 18px;}
 .dstq-u{flex:1;min-width:0;font-size:.88em;font-weight:700;color:var(--txt);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -791,7 +792,10 @@ function atualizar(){
   const erros=Object.entries(FONTES).filter(([k,f])=>k[0]!=='_'&&!f.ok).map(([k])=>k);
   set('titSub',periodo+' · '+(unis.length===UNIS.length?'todas as unidades':unis.length+' unidade(s)')+(erros.length?' · sem resposta: '+erros.join(', '):''));
   _last={vks,unis,rk,geral,rede,periodo};
-  renderCards(); renderDestaques(rk); renderRanking(); renderEvolucao(); renderMeto();
+  /* Destaques: com filtro de Unidade a lista mantém todas (posição do ranking inteiro) e a filtrada fica em evidência */
+  const rkD=selU.length?UNIS.map(u=>{ const n=notas(u,vks); return {u,n,score:pont(n)}; }).filter(x=>x.score!=null).sort((a,b)=>b.score-a.score):rk;
+  _selD=selU.slice();
+  renderCards(); renderDestaques(rkD); renderRanking(); renderEvolucao(); renderMeto();
   if(VW==='resumo') chartTemporal();
 }
 
@@ -817,10 +821,11 @@ function renderCards(){
     k.classList.toggle('esq',r.right+8+w>innerWidth-8); }));
 }
 let _lastRk=[];
+let _selD=[];
 function renderDestaques(rk){
-  const box=document.getElementById('dstq'); if(!box) return; _lastRk=rk;
+  const box=document.getElementById('dstq'); if(!box) return; _lastRk=rk; const filt=_selD.length>0;
   if(!rk.length){ box.innerHTML='<div class="loading">Sem dados</div>'; return; }
-  box.innerHTML=rk.map((x,i)=>`<div class="dstq-l"><span class="dstq-p">${i+1}º</span><span class="dstq-u">${esc(x.u)}</span>`+
+  box.innerHTML=rk.map((x,i)=>`<div class="dstq-l${filt?(_selD.includes(x.u)?' on':' off'):''}"><span class="dstq-p">${i+1}º</span><span class="dstq-u">${esc(x.u)}</span>`+
     `<span class="dstq-s" style="color:${cellFg(band(x.score))}">${Math.round(x.score)}</span></div>`).join('');
   box.style.fontSize=''; let f=1;
   while(f>0.7&&box.clientHeight>0&&box.scrollHeight>box.clientHeight){ f-=0.05; box.style.fontSize=f+'em'; }
@@ -940,7 +945,7 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../assets/build-check.js?v=202612291542"></script>
+<script src="../assets/build-check.js?v=202612301006"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612291542">
+<meta name="build" content="202612301006">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Scorecard · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -306,6 +306,7 @@ table.dre td.cg-t,.cg-t{color:var(--verde)!important;font-weight:700;}
 .dstq{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;}
 .dstq-l{display:flex;align-items:center;gap:9px;flex:1 1 0;min-height:0;padding:2px 0;border-bottom:1px solid var(--linha);}
 .dstq-l:last-child{border-bottom:0;}
+.dstq-l.off{opacity:.42;} .dstq-l.on .dstq-u,.dstq-l.on .dstq-s{font-weight:800;}   /* filtro de Unidade: todas ficam, a filtrada em evidência (regra 5.13) */
 .dstq-p{font-size:.77em;font-weight:800;color:var(--txt4);width:18px;flex:0 0 18px;}
 .dstq-u{flex:1;min-width:0;font-size:.88em;font-weight:700;color:var(--txt);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -1612,7 +1613,8 @@ function renderDestaques(rk){
   const box=document.getElementById('dstq'); if(!box)return;
   _lastRk=rk;
   if(!rk.length){ box.innerHTML='<div class="loading">Sem dados</div>'; return; }
-  box.innerHTML=rk.map((x,i)=>`<div class="dstq-l"><span class="dstq-p">${i+1}º</span>`+
+  const selD=getMsValues('ms-uni'), filt=selD.length>0;   // filtro de Unidade: todas ficam, a filtrada em evidência (regra 5.13)
+  box.innerHTML=rk.map((x,i)=>`<div class="dstq-l${filt?(selD.includes(x.uni)?' on':' off'):''}"><span class="dstq-p">${i+1}º</span>`+
     `<span class="dstq-u">${x.uni}</span>`+
     `<span class="dstq-s" style="color:${cellFg(band(x.score))}">${Math.round(x.score)}</span></div>`).join('');
   // sem barra de rolagem: se as linhas não couberem na altura do card, a letra encolhe
@@ -1701,7 +1703,7 @@ function gerarApresentacao(){
   ApresBase.botao(document.getElementById('btApres'),aviso=>ScApresentacao.gerar({aviso,img:new URL('../assets/img/fundo-conlog.jpg',location.href).href}));
 }
 </script>
-<script src="../assets/build-check.js?v=202612291542"></script>
+<script src="../assets/build-check.js?v=202612301006"></script>
 <script>DeckCards.auto();</script>
 </body>
 </html>
