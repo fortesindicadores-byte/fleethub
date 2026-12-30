@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612301010">
+<meta name="build" content="202612301105">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Erros de Abastecimento · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -845,14 +845,16 @@ function atualizar(){
   const cv=document.getElementById('ch-temp'); if(typeof Chart==='undefined'||!cv){ if(window.agendaTopo) try{ agendaTopo(); }catch(e){} return; }
   const vks=MES3.map((_,i)=>ano+'-'+String(i+1).padStart(2,'0')), claro=document.body.classList.contains('claro'), LAR=claro?'#FF551F':'#F97316';
   const data=vks.map(vk=>cm[vk]?taxa(cm[vk],chInd)*100:null), foco=vks.map(vk=>!vs.length||vs.includes(vigLbl(vk)));
-  const bg=foco.map(f=>LAR+(vs.length?(f?'D9':'33'):'A6')), bd=foco.map(f=>LAR+(f?'':'66'));
+  /* barra pintada pelo resultado contra a meta (padrão do gráfico mensal de referência): vermelha acima de 1%, verde na meta ou abaixo; tipo de erro, sem meta, fica laranja */
+  const VM=claro?'#FF0000':'#FF5252', VD=claro?'#00B300':'#3BB33B', corB=v=>chInd!=='total'?LAR:(v>META*100?VM:VD);
+  const bg=data.map((v,i)=>v==null?'transparent':corB(v)+(vs.length?(foco[i]?'D9':'33'):'A6')), bd=data.map(v=>v==null?'transparent':corB(v));
   const vals=data.filter(v=>v!=null), mx=vals.length?Math.max(...vals):1;
   if(chT) chT.destroy();
   chT=new Chart(cv,{type:'bar',data:{labels:vks.map(vigLbl),datasets:[{data,backgroundColor:bg,borderColor:bd,borderWidth:1,borderRadius:3,order:2}].concat(chInd==='total'?[{type:'line',label:'Meta',data:vks.map(()=>META*100),borderColor:claro?'#444':'#C9D0DD',borderWidth:1.5,borderDash:[6,4],pointRadius:0,pointHoverRadius:0,fill:false,order:1,datalabels:{display:false}}]:[])},plugins:typeof ChartDataLabels!=='undefined'?[ChartDataLabels]:[],
-    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:28}},
       plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>{ if(x.dataset.type==='line') return 'Meta '+br(x.raw,0)+'%'; const c=cm[vks[x.dataIndex]]; return br(x.raw,1)+'%'+(c?' · '+br(c[chInd])+' de '+br(c.n):''); }}},
-        datalabels:{display:x=>data[x.dataIndex]!=null&&foco[x.dataIndex],anchor:'end',align:'top',color:claro?'#333':'#F1F5F9',font:{family:'Montserrat',size:12,weight:'700'},formatter:v=>v==null?'':br(v,1)+'%'}},
-      scales:{x:{grid:{display:false},ticks:{color:claro?'#444':'#94A3B8',font:{family:'Montserrat',size:12}},border:{display:false}},y:{display:false,min:0,max:Math.max(mx,chInd==='total'?META*100:0)*1.12||1}}}});
+        datalabels:{display:x=>data[x.dataIndex]!=null&&foco[x.dataIndex],anchor:'end',align:'top',color:claro?'#333':'#F1F5F9',font:{family:'Montserrat',size:13,weight:'700'},formatter:v=>v==null?'':br(v,1)+'%'}},
+      scales:{x:{grid:{display:false},ticks:{color:claro?'#444':'#94A3B8',font:{family:'Montserrat',size:13}},border:{display:false}},y:{display:false,min:0,max:Math.max(mx,chInd==='total'?META*100:0)*1.12||1}}}});
   if(window.agendaTopo) try{ agendaTopo(); }catch(e){}
 }
 /* ranking ao lado do gráfico: Abastecedor (o motorista das APIs) ou Unidade; do maior % para o menor */
@@ -941,5 +943,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612301010"></script>
+<script src="../../assets/build-check.js?v=202612301105"></script>
 </body></html>

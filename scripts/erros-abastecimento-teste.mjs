@@ -77,6 +77,12 @@ const semRolagem = pg => pg.evaluate(() => { const d = document.documentElement,
 {
   const { b, pg, erros, abriu } = await cenario();
   const mt = await pg.evaluate(() => ({ linha: chT.data.datasets.filter(d => d.type === 'line').map(d => [d.data[0], (d.borderDash || []).length]), cores: [...document.querySelectorAll('#rk-body tr:not(.total) td.pc')].map(td => [parseFloat(td.textContent.replace(',', '.')), getComputedStyle(td).color]), total: getComputedStyle(document.querySelector('#rk-body tr.total td.pc')).color, txt: getComputedStyle(document.querySelector('#rk-body tr.total td')).color }));
+  const br = await pg.evaluate(() => { const d = chT.data.datasets.find(x => x.type !== 'line'); return d.data.map((v, i) => [v, d.backgroundColor[i], d.borderColor[i]]).filter(x => x[0] != null); });
+  t('barras pintadas pela meta: vermelha acima de 1%, verde na meta ou abaixo', br.length > 1 && br.every(([v, bg, bd]) => (v > 1 ? /^#FF5252/i : /^#3BB33B/i).test(bg) && (v > 1 ? /^#FF5252$/i : /^#3BB33B$/i).test(bd)), JSON.stringify(br));
+  await pg.evaluate(() => chSelInd('seq')); await pg.waitForTimeout(150);
+  const br2 = await pg.evaluate(() => { const d = chT.data.datasets; return { linha: d.filter(x => x.type === 'line').length, cor: d[0].data.map((v, i) => [v, d[0].backgroundColor[i]]).filter(x => x[0] != null).every(x => /^#F97316/i.test(x[1])) }; });
+  t('tipo de erro (sem meta): sem linha de meta e barras laranja', br2.linha === 0 && br2.cor, JSON.stringify(br2));
+  await pg.evaluate(() => chSelInd('total')); await pg.waitForTimeout(150);
   t('gráfico com a linha de meta de 1% tracejada', mt.linha.length === 1 && mt.linha[0][0] === 1 && mt.linha[0][1] === 2, JSON.stringify(mt.linha));
   t('% erro: vermelho acima de 1%, verde na meta ou abaixo, Total sem cor', mt.cores.length > 1 && mt.cores.every(([v, c]) => v > 1 ? /255, 82, 82|255, 0, 0/.test(c) : /59, 179, 59|0, 179, 0/.test(c)) && mt.total === mt.txt, JSON.stringify(mt));
   t('abre na vigência mais recente com dado', abriu && abriu.v.length === 1 && abriu.v[0] === abriu.itens[0] && abriu.sub.includes(abriu.v[0]), JSON.stringify(abriu));
