@@ -65,14 +65,18 @@ async function cenario({ vp = { width: 1366, height: 768 }, tema = 'dark', admin
   await pg.goto('file://' + join(RAIZ, 'combustivel/erros-abastecimento/index.html'), { waitUntil: 'domcontentloaded' });
   await pg.waitForFunction(() => !/Carregando/.test(document.getElementById('titSub').textContent), null, { timeout: 20000 });
   await pg.waitForTimeout(700);
-  return { b, pg, erros };
+  /* o painel abre na vigência mais recente com dado; os testes de conta olham o ano inteiro */
+  const abriu = await pg.evaluate(() => { const w = document.getElementById('ms-vig'); if (!w || !w._sel) return null; const v = [...w._sel], sub = document.getElementById('titSub').textContent; w._sel = new Set(); w._render(''); atualizar(); return { v, itens: w._items.slice(0, 2), sub }; });
+  await pg.waitForTimeout(200);
+  return { b, pg, erros, abriu };
 }
 const txt = (pg, s) => pg.locator(s).first().textContent();
 const cards = pg => pg.evaluate(() => [...document.querySelectorAll('#cards .kpi')].map(k => ({ l: k.querySelector('.kl').textContent, v: k.querySelector('.kv').textContent, m: k.querySelector('.km').textContent, pe: k.querySelector('.pe').textContent, w: Math.round(k.getBoundingClientRect().width) })));
 const semRolagem = pg => pg.evaluate(() => { const d = document.documentElement, c = document.querySelector('.vw.on'); return d.scrollHeight <= innerHeight + 1 && d.scrollWidth <= innerWidth + 1 && c.scrollWidth <= c.clientWidth + 1 && [...c.querySelectorAll('.twrap')].every(w => w.scrollWidth <= w.clientWidth + 1); });
 
 {
-  const { b, pg, erros } = await cenario();
+  const { b, pg, erros, abriu } = await cenario();
+  t('abre na vigência mais recente com dado', abriu && abriu.v.length === 1 && abriu.v[0] === abriu.itens[0] && abriu.sub.includes(abriu.v[0]), JSON.stringify(abriu));
   t('sem erro de página', !erros.length, erros.join(' | '));
   const c = await cards(pg);
   t('5 cards do mesmo tamanho', c.length === 5 && new Set(c.map(x => x.w)).size === 1, JSON.stringify(c.map(x => x.w)));
@@ -97,6 +101,9 @@ const semRolagem = pg => pg.evaluate(() => { const d = document.documentElement,
   await pg.evaluate(() => { const w = document.getElementById('ms-uni'); w._sel = new Set(); w._render(''); cascata('ms-uni'); document.getElementById('ms-vig')._sel = new Set(['NOV/26']); document.getElementById('ms-vig')._render(''); atualizar(); });
   const c3 = await cards(pg);
   t('Vigência NOV/26: 2 erros (salto e tanque)', /^2 de /.test(c3[0].m), c3[0].m);
+  const gf = await pg.evaluate(() => { const d = chT.data.datasets[0]; return { n: d.data.filter(v => v != null).length, bg: d.backgroundColor.slice(9, 11) }; });
+  t('gráfico com a Vigência filtrada: os outros meses continuam, mais fracos', gf.n >= 2 && /33$/.test(gf.bg[0]) && /D9$/.test(gf.bg[1]), gf);
+  t('card com um mês só tem base no Evol.', !/Evol\. —/.test(c3[0].pe), c3[0].pe);
   await pg.evaluate(() => { document.getElementById('ms-vig')._sel = new Set(); document.getElementById('ms-vig')._render(''); document.getElementById('ch-ind').value = 'tanque'; chSelInd('tanque'); setRk('mot'); });
   const rt = await pg.evaluate(() => [...document.querySelectorAll('#rk-body tr')].map(r => [...r.cells].map(x => x.textContent)));
   t('seletor do tipo vale no ranking: MARIA primeiro em Litros acima do tanque', rt[0][0] === 'MARIA SOUZA' && rt[0][3] === '1', JSON.stringify(rt[0]));

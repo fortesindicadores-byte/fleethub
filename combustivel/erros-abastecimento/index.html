@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="202612300946">
+<meta name="build" content="202612300949">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Erros de Abastecimento · Fleet Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -770,8 +770,9 @@ function buildMs(id,items,um){
       else if(box.classList.contains('ms-all')) sel.clear();
       else if(sel.size===0){ if(!box.checked) wrap._items.forEach(v=>{ if(v!==box.dataset.v) sel.add(v); }); }
       else{ if(box.checked) sel.add(box.dataset.v); else sel.delete(box.dataset.v); if(wrap._items.length&&wrap._items.every(v=>sel.has(v))) sel.clear(); }
+      if(id==='ms-vig'||id==='ms-ano') VIG_AUTO=false;
       wrap._render(srch.value); if(wrap._um) wrap.querySelector('.ms-panel').classList.remove('open'); cascata(id); atualizar(); });
-    list.addEventListener('click',e=>{ const only=e.target.closest('.ms-only'); if(!only) return; e.preventDefault(); e.stopPropagation(); wrap._sel.clear(); wrap._sel.add(only.dataset.v); wrap._render(srch.value); cascata(id); atualizar(); });
+    list.addEventListener('click',e=>{ const only=e.target.closest('.ms-only'); if(!only) return; e.preventDefault(); e.stopPropagation(); if(id==='ms-vig') VIG_AUTO=false; wrap._sel.clear(); wrap._sel.add(only.dataset.v); wrap._render(srch.value); cascata(id); atualizar(); });
     srch.addEventListener('input',()=>wrap._render(srch.value)); srch.addEventListener('click',e=>e.stopPropagation()); }
   wrap._render('');
 }
@@ -794,10 +795,11 @@ function montaFiltros(){
   buildMs('ms-uni',[...new Set(A.map(a=>a.uni))].sort());
   buildMs('ms-sis',[...new Set(A.map(a=>SISTEMA[a.sistema]||a.sistema))].sort());
   cascata();
+  if(VIG_AUTO){ const vw=document.getElementById('ms-vig'); if(vw&&vw._items&&vw._items.length){ vw._sel=new Set([vw._items[0]]); vw._render(''); } }
   const uw=document.getElementById('ms-uni'); if(uw) uw.style.display=uw._items.length>1?'':'none';
 }
 function setRk(r){ RK=r; try{localStorage.setItem('ea_rk',r);}catch(e){} atualizar(); }
-let chT=null, chInd='total';
+let chT=null, chInd='total', VIG_AUTO=true;   // a Vigência abre no mês mais recente com dado e acompanha o dado novo até alguém escolher
 function chSelInd(v){ chInd=v; atualizar(); }
 (function(){ const e=document.getElementById('ch-ind'); if(e) e.innerHTML=ITENS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join(''); })();
 
@@ -828,25 +830,27 @@ function atualizar(){
   const cm={}; for(const vk in porMes) cm[vk]=conta(porMes[vk]);
   const tot=conta(rec), meses=[...new Set(rec.map(a=>a.vk))].sort(), ult=meses[meses.length-1], pri=meses[0];
   const antes=vk=>{ const a=+vk.slice(0,4), m=+vk.slice(5,7); return m===1?(a-1)+'-12':a+'-'+String(m-1).padStart(2,'0'); };
+  const pAno=Object.keys(cm).filter(vk=>vk.slice(0,4)===ano).sort()[0];       // com um mês só no recorte, o Evol. compara com o primeiro mês do ano com dado
   document.getElementById('cards').innerHTML=ITENS.map(([k,nome])=>{
-    const v=taxa(tot,k), at=ult?taxa(cm[ult],k):null, bm=ult?taxa(cm[antes(ult)],k):null, be=ult&&pri&&pri!==ult?taxa(cm[pri],k):null;
+    const v=taxa(tot,k), at=ult?taxa(cm[ult],k):null, bm=ult?taxa(cm[antes(ult)],k):null, pe0=pri&&pri!==ult?pri:pAno, be=ult&&pe0&&pe0!==ult?taxa(cm[pe0],k):null;
     return `<div class="kpi" title="${esc(k==='total'?'Abastecimentos com pelo menos um erro ÷ abastecimentos conferidos.':DICA_T[k])}"><div class="kl">${esc(nome)}</div><div class="kv">${fPct(v)}</div>`+
       `<div class="km">${br(tot[k])} de ${br(tot.n)} abastecimentos</div>`+
-      `<div class="pe">${peItem('MoM',at,bm,ult?vigLbl(ult)+' contra '+vigLbl(antes(ult)):'')}${peItem('Evol.',at,be,ult&&pri?vigLbl(ult)+' contra '+vigLbl(pri):'')}</div></div>`; }).join('');
+      `<div class="pe">${peItem('MoM',at,bm,ult?vigLbl(ult)+' contra '+vigLbl(antes(ult)):'')}${peItem('Evol.',at,be,ult&&pe0?vigLbl(ult)+' contra '+vigLbl(pe0):'')}</div></div>`; }).join('');
   if(window.DeckCards&&DeckCards.linhaCabe) try{ DeckCards.linhaCabe('#cards .pe',8.5); }catch(e){}
   renderRanking(rec,A.filter(a=>semUni(a)&&noMes(a)),us);
-  /* evolução mensal do tipo escolhido: os 12 meses do ano; mês fora da Vigência fica sem dado */
+  /* evolução mensal do tipo escolhido: os 12 meses do ano, sempre; mês da Vigência forte (.85), os outros fracos (.2), rótulo só no foco */
   const nomeIt=(ITENS.find(x=>x[0]===chInd)||ITENS[0])[1];
   set('ch-sub',(chInd==='total'?'% de erro':nomeIt)+' · por mês');
   const cv=document.getElementById('ch-temp'); if(typeof Chart==='undefined'||!cv){ if(window.agendaTopo) try{ agendaTopo(); }catch(e){} return; }
   const vks=MES3.map((_,i)=>ano+'-'+String(i+1).padStart(2,'0')), claro=document.body.classList.contains('claro'), LAR=claro?'#FF551F':'#F97316';
-  const data=vks.map(vk=>(!vs.length||vs.includes(vigLbl(vk)))&&cm[vk]?taxa(cm[vk],chInd)*100:null);
+  const data=vks.map(vk=>cm[vk]?taxa(cm[vk],chInd)*100:null), foco=vks.map(vk=>!vs.length||vs.includes(vigLbl(vk)));
+  const bg=foco.map(f=>LAR+(vs.length?(f?'D9':'33'):'A6')), bd=foco.map(f=>LAR+(f?'':'66'));
   const vals=data.filter(v=>v!=null), mx=vals.length?Math.max(...vals):1;
   if(chT) chT.destroy();
-  chT=new Chart(cv,{type:'bar',data:{labels:vks.map(vigLbl),datasets:[{data,backgroundColor:LAR+'A6',borderColor:LAR,borderWidth:1,borderRadius:3}]},plugins:typeof ChartDataLabels!=='undefined'?[ChartDataLabels]:[],
+  chT=new Chart(cv,{type:'bar',data:{labels:vks.map(vigLbl),datasets:[{data,backgroundColor:bg,borderColor:bd,borderWidth:1,borderRadius:3}]},plugins:typeof ChartDataLabels!=='undefined'?[ChartDataLabels]:[],
     options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},
       plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>{ const c=cm[vks[x.dataIndex]]; return br(x.raw,1)+'%'+(c?' · '+br(c[chInd])+' de '+br(c.n):''); }}},
-        datalabels:{display:x=>data[x.dataIndex]!=null,anchor:'end',align:'top',color:claro?'#333':'#F1F5F9',font:{family:'Montserrat',size:12,weight:'700'},formatter:v=>v==null?'':br(v,1)+'%'}},
+        datalabels:{display:x=>data[x.dataIndex]!=null&&foco[x.dataIndex],anchor:'end',align:'top',color:claro?'#333':'#F1F5F9',font:{family:'Montserrat',size:12,weight:'700'},formatter:v=>v==null?'':br(v,1)+'%'}},
       scales:{x:{grid:{display:false},ticks:{color:claro?'#444':'#94A3B8',font:{family:'Montserrat',size:12}},border:{display:false}},y:{display:false,min:0,max:mx*1.12||1}}}});
   if(window.agendaTopo) try{ agendaTopo(); }catch(e){}
 }
@@ -942,5 +946,5 @@ initPdfExport({
   isLight:()=>document.body.classList.contains('claro'), setTheme:aplicaTema
 });
 </script>
-<script src="../../assets/build-check.js?v=202612300946"></script>
+<script src="../../assets/build-check.js?v=202612300949"></script>
 </body></html>
